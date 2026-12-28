@@ -32,7 +32,7 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__type_traits/type_identity.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __format_detail {
 #if defined(__CCE__) && !defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
@@ -66,7 +66,7 @@ class basic_format_string {
 
 public:
     template <__SIZE_TYPE__ Size>
-    CANN_ASC_STL_API consteval basic_format_string(__format_detail::input_array<CharT, Size> text) noexcept
+    asc_stl_lib_api consteval basic_format_string(__format_detail::input_array<CharT, Size> text) noexcept
         : data_(text), size_(Size - 1)
     {
         validate(text);
@@ -76,34 +76,34 @@ public:
     // this access get(); data()/size() are the wiring the fixed-buffer
     // renderer consumes and are kept as the in-library face of the stored
     // literal.
-    CANN_ASC_STL_API constexpr __format_detail::input_pointer data() const noexcept
+    asc_stl_lib_api constexpr __format_detail::input_pointer data() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API constexpr __SIZE_TYPE__ size() const noexcept
+    asc_stl_lib_api constexpr __SIZE_TYPE__ size() const noexcept
     {
         return size_;
     }
 
 private:
-    CANN_ASC_STL_API static constexpr bool escaped_field(char current, char next) noexcept
+    asc_stl_lib_api static constexpr bool escaped_field(char current, char next) noexcept
     {
         return (current == '{' || current == '}') && next == current;
     }
-    CANN_ASC_STL_API static constexpr bool empty_field(char current, char next) noexcept
+    asc_stl_lib_api static constexpr bool empty_field(char current, char next) noexcept
     {
         return current == '{' && next == '}';
     }
-    CANN_ASC_STL_API static constexpr bool typed_field(char current, char next, char closing, bool complete) noexcept
+    asc_stl_lib_api static constexpr bool typed_field(char current, char next, char closing, bool complete) noexcept
     {
         return current == '{' && complete && next == ':' && closing == '}';
     }
-    CANN_ASC_STL_API static constexpr bool numeric_presentation(char value) noexcept
+    asc_stl_lib_api static constexpr bool numeric_presentation(char value) noexcept
     {
         return value == 'd' || value == 'x' || value == 'X' || value == 'o' || value == 'b';
     }
     template <__SIZE_TYPE__ Size>
-    CANN_ASC_STL_API static constexpr void validate(__format_detail::input_array<CharT, Size> text) noexcept
+    asc_stl_lib_api static constexpr void validate(__format_detail::input_array<CharT, Size> text) noexcept
     {
         constexpr bool numeric[] = {__format_detail::is_format_integer<Args>::value..., false};
         __SIZE_TYPE__ field = 0;
@@ -146,6 +146,6 @@ using format_string = basic_format_string<char, type_identity_t<Args>...>;
 
 #endif  // asc_stl_lib_detail_has_consteval()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_format_format_string_h

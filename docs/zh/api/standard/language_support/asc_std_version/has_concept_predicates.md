@@ -49,7 +49,7 @@
 
 #if asc_stl_lib_has_concept_predicates
 template <class T>
-CANN_ASC_STL_API T doubled_pitch(T width)
+asc_stl_lib_api T doubled_pitch(T width)
 {
     static_assert(asc::std::integral<T>);
     return width * 2;

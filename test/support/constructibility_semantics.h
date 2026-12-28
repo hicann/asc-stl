@@ -52,50 +52,50 @@ struct base_class {};
 struct derived_class : base_class {};
 
 struct throwing_dtor {
-    CANN_ASC_STL_API ~throwing_dtor() noexcept(false)
+    asc_stl_lib_api ~throwing_dtor() noexcept(false)
     {}
 };
 
 struct deleted_copy {
-    CANN_ASC_STL_API deleted_copy() = default;
-    CANN_ASC_STL_API deleted_copy(const deleted_copy&) = delete;
-    CANN_ASC_STL_API deleted_copy& operator=(const deleted_copy&) = delete;
+    asc_stl_lib_api deleted_copy() = default;
+    asc_stl_lib_api deleted_copy(const deleted_copy&) = delete;
+    asc_stl_lib_api deleted_copy& operator=(const deleted_copy&) = delete;
 };
 
 struct throwing_assign {
-    CANN_ASC_STL_API throwing_assign() = default;
-    CANN_ASC_STL_API throwing_assign& operator=(const throwing_assign&) noexcept(false)
+    asc_stl_lib_api throwing_assign() = default;
+    asc_stl_lib_api throwing_assign& operator=(const throwing_assign&) noexcept(false)
     {
         return *this;
     }
 };
 
 struct throwing_copy {
-    CANN_ASC_STL_API throwing_copy() = default;
-    CANN_ASC_STL_API throwing_copy(const throwing_copy&) noexcept(false)
+    asc_stl_lib_api throwing_copy() = default;
+    asc_stl_lib_api throwing_copy(const throwing_copy&) noexcept(false)
     {}
 };
 
 struct noexcept_movable {
-    CANN_ASC_STL_API noexcept_movable() = default;
-    CANN_ASC_STL_API noexcept_movable(noexcept_movable&&) noexcept = default;
-    CANN_ASC_STL_API noexcept_movable& operator=(noexcept_movable&&) noexcept = default;
-    CANN_ASC_STL_API noexcept_movable(const noexcept_movable&) noexcept = default;
-    CANN_ASC_STL_API noexcept_movable& operator=(const noexcept_movable&) noexcept = default;
+    asc_stl_lib_api noexcept_movable() = default;
+    asc_stl_lib_api noexcept_movable(noexcept_movable&&) noexcept = default;
+    asc_stl_lib_api noexcept_movable& operator=(noexcept_movable&&) noexcept = default;
+    asc_stl_lib_api noexcept_movable(const noexcept_movable&) noexcept = default;
+    asc_stl_lib_api noexcept_movable& operator=(const noexcept_movable&) noexcept = default;
 };
 
 struct two_arg_only {
-    CANN_ASC_STL_API two_arg_only(int, int)
+    asc_stl_lib_api two_arg_only(int, int)
     {}
 };
 
 struct explicit_default {
-    CANN_ASC_STL_API explicit explicit_default()
+    asc_stl_lib_api explicit explicit_default()
     {}
 };
 
 struct throwing_conversion {
-    CANN_ASC_STL_API operator int() noexcept(false)
+    asc_stl_lib_api operator int() noexcept(false)
     {
         return 7;
     }
@@ -279,7 +279,7 @@ static_assert(asc::std::inv_sqrt3_v<float> == 0.57735026918962576450914878050195
 static_assert(asc::std::egamma_v<float> == 0.577215664901532860606512090082402431f);
 static_assert(asc::std::phi_v<float> == 1.618033988749894848204586834365638118f);
 
-CANN_ASC_STL_API constexpr int evaluate() noexcept
+asc_stl_lib_api constexpr int evaluate() noexcept
 {
     // Runtime independent goldens: IEEE 754 bit patterns, round trips, and
     // scaled float arithmetic stay off runtime double operations, which the

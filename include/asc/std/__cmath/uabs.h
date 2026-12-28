@@ -34,7 +34,7 @@
 #include <asc/std/__type_traits/is_signed.h>
 #include <asc/std/__type_traits/make_unsigned.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Unsigned-view absolute value of an integral argument. The result type is
 // derived through make_unsigned, so a single definition covers every
@@ -44,7 +44,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // static_assert is reached before make_unsigned<bool> substitution drops
 // the candidate from the overload set.
 template <class T, enable_if_t<is_integral<T>::value, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto __uabs(T value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr auto __uabs(T value) noexcept
 {
     static_assert(!is_same<T, bool>::value, "__uabs is not defined for bool");
     using unsigned_type = make_unsigned_t<T>;
@@ -55,6 +55,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto __uabs(T value) noexcept
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_uabs_h

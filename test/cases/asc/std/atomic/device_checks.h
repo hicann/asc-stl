@@ -22,28 +22,21 @@
 #include "support/atomic_alias_boundaries.h"
 
 namespace asc_stl_test_atomic {
-CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_boolean_atomic(void* workspace)
 {
     namespace s = asc::std;
-    if (const int result = check_aliases(workspace))
-        return result;
     using flag_type = s::atomic<bool>;
     auto* state = ::new (workspace) flag_type(true);
     if (!state->fetch_add(true) || !state->fetch_and(true) || !state->load() || !state->fetch_sub(true) ||
         state->fetch_sub(true) || !state->load())
         return 17;
     state->~flag_type();
-    using cell = s::atomic<int>;
-    auto* c = static_cast<cell*>(workspace);
-    ::new (static_cast<void*>(c)) cell(seed);
-    if (!s::atomic_is_lock_free(c) || s::atomic_load(c) != 7 || s::kill_dependency(seed) != 7)
-        return 1;
-    s::atomic_init(c, 1);
-    s::atomic_store(c, 9);
-    s::atomic_store_explicit(c, 11, s::memory_order_release);
-    if (s::atomic_load_explicit(c, s::memory_order_acquire) != 11 || s::atomic_exchange(c, 3) != 11 ||
-        s::atomic_exchange_explicit(c, 0, s::memory_order_relaxed) != 3)
-        return 2;
+    return 0;
+}
+
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_compare_exchange(asc::std::atomic<int>* c)
+{
+    namespace s = asc::std;
     int expected = 4;
     if (s::atomic_compare_exchange_strong(c, &expected, 5) || expected != 0 ||
         !s::atomic_compare_exchange_strong_explicit(c, &expected, 5, s::memory_order_release, s::memory_order_relaxed))
@@ -60,6 +53,12 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     }
     if (!changed)
         return 5;
+    return 0;
+}
+
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_integer_updates(asc::std::atomic<int>* c, int seed)
+{
+    namespace s = asc::std;
     if (s::atomic_fetch_add(c, 3) != 1 || s::atomic_fetch_add_explicit(c, 5, s::memory_order_relaxed) != 4 ||
         s::atomic_fetch_sub(c, 3) != 9 || s::atomic_fetch_sub_explicit(c, 4, s::memory_order_seq_cst) != 6 ||
         s::atomic_fetch_or(c, 12) != 2 || s::atomic_fetch_or_explicit(c, 1, s::memory_order_relaxed) != 14 ||
@@ -75,7 +74,12 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     *c = -seed;
     if (static_cast<int>(*c) != -seed || (*c = 0) != 0 || c->load() != 0)
         return 15;
-    c->~cell();
+    return 0;
+}
+
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_atomic_flag(void* workspace)
+{
+    namespace s = asc::std;
     using flag = s::atomic_flag;
     auto* f = static_cast<flag*>(workspace);
     ::new (static_cast<void*>(f)) flag{};
@@ -88,6 +92,12 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     if (s::atomic_flag_test(f))
         return 8;
     f->~flag();
+    return 0;
+}
+
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_atomic_reference(void* workspace)
+{
+    namespace s = asc::std;
     using word = unsigned;
     auto* w = static_cast<word*>(workspace);
     ::new (static_cast<void*>(w)) word(7);
@@ -120,6 +130,34 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     const bool updated = *w == 17;
     w->~word();
     return updated ? 0 : 12;
+}
+
+asc_stl_lib_host_simt_api int check(int seed, void* workspace)
+{
+    namespace s = asc::std;
+    if (const int result = check_aliases(workspace))
+        return result;
+    if (const int failure = check_boolean_atomic(workspace))
+        return failure;
+    using cell = s::atomic<int>;
+    auto* c = static_cast<cell*>(workspace);
+    ::new (static_cast<void*>(c)) cell(seed);
+    if (!s::atomic_is_lock_free(c) || s::atomic_load(c) != 7 || s::kill_dependency(seed) != 7)
+        return 1;
+    s::atomic_init(c, 1);
+    s::atomic_store(c, 9);
+    s::atomic_store_explicit(c, 11, s::memory_order_release);
+    if (s::atomic_load_explicit(c, s::memory_order_acquire) != 11 || s::atomic_exchange(c, 3) != 11 ||
+        s::atomic_exchange_explicit(c, 0, s::memory_order_relaxed) != 3)
+        return 2;
+    if (const int failure = check_compare_exchange(c))
+        return failure;
+    if (const int failure = check_integer_updates(c, seed))
+        return failure;
+    c->~cell();
+    if (const int failure = check_atomic_flag(workspace))
+        return failure;
+    return check_atomic_reference(workspace);
 }
 }  // namespace asc_stl_test_atomic
 

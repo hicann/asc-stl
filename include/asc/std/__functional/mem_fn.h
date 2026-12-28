@@ -32,18 +32,18 @@
 #include <asc/std/__functional/weak_result_type.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 class __mem_fn : public __weak_result_type<T> {
 public:
     using type = T;
 
-    CANN_ASC_STL_API constexpr explicit __mem_fn(type function) noexcept : function_(function)
+    asc_stl_lib_api constexpr explicit __mem_fn(type function) noexcept : function_(function)
     {}
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr invoke_result_t<type, Args...> operator()(Args&&... args) const
+    asc_stl_lib_api constexpr invoke_result_t<type, Args...> operator()(Args&&... args) const
     {
         return ::asc::std::__invoke(
             function_, ::asc::std::forward<Args>(args)...);  // NOLINT(build/include_what_you_use)
@@ -54,11 +54,11 @@ private:
 };
 
 template <class R, class T>
-CANN_ASC_STL_API constexpr __mem_fn<R T::*> mem_fn(R T::*member) noexcept
+asc_stl_lib_api constexpr __mem_fn<R T::*> mem_fn(R T::*member) noexcept
 {
     return __mem_fn<R T::*>(member);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_mem_fn_h

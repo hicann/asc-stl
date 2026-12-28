@@ -30,7 +30,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__chrono/duration.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace chrono {
 struct __month_constant_factory;
@@ -44,7 +44,7 @@ private:
     // undefined behavior of reading an uninitialized unsigned value
     unsigned char __month_{};
 
-    CANN_ASC_STL_API constexpr void __add_clamped(long long __add) noexcept
+    asc_stl_lib_api constexpr void __add_clamped(long long __add) noexcept
     {
         const auto __mu = static_cast<long long>(static_cast<unsigned>(__month_)) + (__add - 1);
         const auto __yr = (__mu >= 0 ? __mu : __mu - 11) / 12;
@@ -52,57 +52,57 @@ private:
     }
 
 public:
-    CANN_ASC_STL_API constexpr month() = default;
-    CANN_ASC_STL_API explicit constexpr month(unsigned __month) noexcept : __month_(static_cast<unsigned char>(__month))
+    asc_stl_lib_api constexpr month() = default;
+    asc_stl_lib_api explicit constexpr month(unsigned __month) noexcept : __month_(static_cast<unsigned char>(__month))
     {}
-    CANN_ASC_STL_API constexpr month& operator++() noexcept
+    asc_stl_lib_api constexpr month& operator++() noexcept
     {
         __add_clamped(1);
         return *this;
     }
-    CANN_ASC_STL_API constexpr month operator++(int) noexcept
+    asc_stl_lib_api constexpr month operator++(int) noexcept
     {
         month __tmp = *this;
         __add_clamped(1);
         return __tmp;
     }
-    CANN_ASC_STL_API constexpr month& operator--() noexcept
+    asc_stl_lib_api constexpr month& operator--() noexcept
     {
         __add_clamped(-1);
         return *this;
     }
-    CANN_ASC_STL_API constexpr month operator--(int) noexcept
+    asc_stl_lib_api constexpr month operator--(int) noexcept
     {
         month __tmp = *this;
         __add_clamped(-1);
         return __tmp;
     }
 
-    CANN_ASC_STL_API constexpr month& operator+=(const months& __dm) noexcept
+    asc_stl_lib_api constexpr month& operator+=(const months& __dm) noexcept
     {
         __add_clamped(__dm.count());
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr month& operator-=(const months& __dm) noexcept
+    asc_stl_lib_api constexpr month& operator-=(const months& __dm) noexcept
     {
         __add_clamped(-static_cast<long long>(__dm.count()));
         return *this;
     }
 
-    CANN_ASC_STL_API explicit constexpr operator unsigned() const noexcept
+    asc_stl_lib_api explicit constexpr operator unsigned() const noexcept
     {
         return __month_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool ok() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool ok() const noexcept
     {
         return __month_ >= 1 && __month_ <= 12;
     }
 
     // Arithmetics
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr month operator+(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr month operator+(
         const month& __lhs, const months& __rhs) noexcept
     {
         month __ret{__lhs};
@@ -110,7 +110,7 @@ public:
         return __ret;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr month operator+(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr month operator+(
         const months& __lhs, const month& __rhs) noexcept
     {
         month __ret{__rhs};
@@ -118,7 +118,7 @@ public:
         return __ret;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr month operator-(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr month operator-(
         const month& __lhs, const months& __rhs) noexcept
     {
         month __ret{__lhs};
@@ -126,7 +126,7 @@ public:
         return __ret;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr months operator-(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr months operator-(
         const month& __lhs, const month& __rhs) noexcept
     {
         auto const __dm = static_cast<unsigned>(__lhs) - static_cast<unsigned>(__rhs);
@@ -134,14 +134,14 @@ public:
     }
 
     // Comparisons
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator==(
         const month& __lhs, const month& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) == static_cast<unsigned>(__rhs);
     }
 
 #if !asc_stl_lib_detail_has_cxx20()
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator!=(
         const month& __lhs, const month& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) != static_cast<unsigned>(__rhs);
@@ -150,25 +150,25 @@ public:
 
     // Traditional relational operators (spaceship not supported)
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator<(
         const month& __lhs, const month& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) < static_cast<unsigned>(__rhs);
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator>(
         const month& __lhs, const month& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) > static_cast<unsigned>(__rhs);
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator<=(
         const month& __lhs, const month& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) <= static_cast<unsigned>(__rhs);
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator>=(
         const month& __lhs, const month& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) >= static_cast<unsigned>(__rhs);
@@ -196,6 +196,6 @@ inline constexpr month November = __month_constant_factory::make(11);
 inline constexpr month December = __month_constant_factory::make(12);
 }  // namespace chrono
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_chrono_month_h

@@ -37,7 +37,7 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __unique_copy_tags {
 struct __reread_from_input_tag {};
@@ -46,7 +46,7 @@ struct __read_from_tmp_value_tag {};
 }  // namespace __unique_copy_tags
 
 template <class _AlgPolicy, class _BinaryPredicate, class _InputIterator, class _Sent, class _OutputIterator>
-CANN_ASC_STL_API constexpr pair<_InputIterator, _OutputIterator> __unique_copy(_InputIterator __first, _Sent __last,
+asc_stl_lib_api constexpr pair<_InputIterator, _OutputIterator> __unique_copy(_InputIterator __first, _Sent __last,
     _OutputIterator __result, _BinaryPredicate&& __pred, __unique_copy_tags::__read_from_tmp_value_tag)
 {
     if (__first != __last) {
@@ -65,7 +65,7 @@ CANN_ASC_STL_API constexpr pair<_InputIterator, _OutputIterator> __unique_copy(_
 }
 
 template <class _AlgPolicy, class _BinaryPredicate, class _ForwardIterator, class _Sent, class _OutputIterator>
-CANN_ASC_STL_API constexpr pair<_ForwardIterator, _OutputIterator> __unique_copy(_ForwardIterator __first, _Sent __last,
+asc_stl_lib_api constexpr pair<_ForwardIterator, _OutputIterator> __unique_copy(_ForwardIterator __first, _Sent __last,
     _OutputIterator __result, _BinaryPredicate&& __pred, __unique_copy_tags::__reread_from_input_tag)
 {
     if (__first != __last) {
@@ -84,7 +84,7 @@ CANN_ASC_STL_API constexpr pair<_ForwardIterator, _OutputIterator> __unique_copy
 }
 
 template <class _AlgPolicy, class _BinaryPredicate, class _InputIterator, class _Sent, class _InputAndOutputIterator>
-CANN_ASC_STL_API constexpr pair<_InputIterator, _InputAndOutputIterator> __unique_copy(_InputIterator __first,
+asc_stl_lib_api constexpr pair<_InputIterator, _InputAndOutputIterator> __unique_copy(_InputIterator __first,
     _Sent __last, _InputAndOutputIterator __result, _BinaryPredicate&& __pred,
     __unique_copy_tags::__reread_from_output_tag)
 {
@@ -101,7 +101,7 @@ CANN_ASC_STL_API constexpr pair<_InputIterator, _InputAndOutputIterator> __uniqu
 }
 
 template <class _InputIterator, class _OutputIterator, class _BinaryPredicate>
-CANN_ASC_STL_API constexpr _OutputIterator unique_copy(
+asc_stl_lib_api constexpr _OutputIterator unique_copy(
     _InputIterator __first, _InputIterator __last, _OutputIterator __result, _BinaryPredicate __pred)
 {
     using __algo_tag =
@@ -118,7 +118,7 @@ CANN_ASC_STL_API constexpr _OutputIterator unique_copy(
 }
 
 template <class _InputIterator, class _OutputIterator>
-CANN_ASC_STL_API constexpr _OutputIterator unique_copy(
+asc_stl_lib_api constexpr _OutputIterator unique_copy(
     _InputIterator __first, _InputIterator __last, _OutputIterator __result)
 {
     return ::asc::std::unique_copy(::asc::std::move(__first), ::asc::std::move(__last),
@@ -126,6 +126,6 @@ CANN_ASC_STL_API constexpr _OutputIterator unique_copy(
         __equal_to{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_unique_copy_h

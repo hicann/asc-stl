@@ -35,7 +35,7 @@
 
 #if asc_stl_lib_detail_has_concepts()
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if !asc_stl_lib_detail_device_compilation()
 template <class _Iter1, class _Iter2, class _BinaryPred, class _Proj1 = identity, class _Proj2 = identity>
@@ -51,11 +51,11 @@ concept indirectly_comparable = indirectly_readable<_Iter1> && indirectly_readab
     predicate<_BinaryPred&, indirect_result_t<_Proj1&, _Iter1>, indirect_result_t<_Proj2&, _Iter2>>;
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #else
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Iter1, class Iter2, class BinaryPred, class Proj1, class Proj2, class = void>
 inline constexpr bool __indirectly_comparable_impl = false;
@@ -66,7 +66,7 @@ inline constexpr bool __indirectly_comparable_impl<Iter1, Iter2, BinaryPred, Pro
 template <class Iter1, class Iter2, class BinaryPred, class Proj1 = identity, class Proj2 = identity>
 inline constexpr bool indirectly_comparable = __indirectly_comparable_impl<Iter1, Iter2, BinaryPred, Proj1, Proj2>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif
 

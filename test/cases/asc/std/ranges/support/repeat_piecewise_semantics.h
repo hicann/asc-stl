@@ -22,7 +22,7 @@
 
 namespace asc_stl_repeat_piecewise_test {
 
-CANN_ASC_STL_API int evaluate()
+asc_stl_lib_api int evaluate()
 {
     using repeat_type = asc::std::ranges::repeat_view<int, int>;
     const repeat_type empty(asc::std::piecewise_construct, asc::std::tuple<int>(7), asc::std::tuple<int>(0));

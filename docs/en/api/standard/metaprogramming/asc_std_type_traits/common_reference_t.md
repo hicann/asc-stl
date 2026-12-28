@@ -55,7 +55,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 
 namespace traits_common_reference_t {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Ref = asc::std::common_reference_t<T&, const T&>;
     Ref lo = x < y ? x : y;

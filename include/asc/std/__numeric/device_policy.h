@@ -30,7 +30,7 @@
 #include <asc/algorithm>
 #include <asc/execution.policy.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Adapter entry that lets the asc::parallel numeric frontends
 // (adjacent_difference, exclusive_scan, inclusive_scan, reduce,
@@ -48,6 +48,6 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // deferred to the facade owners (keep it in lockstep with the __algorithm
 // adapter twin).
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_device_policy_h

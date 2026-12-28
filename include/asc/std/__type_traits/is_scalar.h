@@ -35,7 +35,7 @@
 #include <asc/std/__type_traits/is_pointer.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // CCE may resolve __is_scalar to a declaration from hosted headers.
 // Use the standard trait composition consistently across its compilation passes.
@@ -56,6 +56,6 @@ inline constexpr bool is_scalar_v =
 template <class T>
 struct is_scalar : bool_constant<is_scalar_v<T>> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_scalar_h

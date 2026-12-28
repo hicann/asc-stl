@@ -57,35 +57,35 @@
 #pragma clang diagnostic ignored "-Wuser-defined-literals"
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Mixed complex/float multiplication in direct form: the binary
 // operator* of complex is itself a template over complex<T>, so a scalar
 // right operand cannot deduce T and these non-template overloads are the
 // only direct-form spelling. They predate the literals below and stay.
-CANN_ASC_STL_API constexpr complex<float> operator*(const complex<float>& left, float right) noexcept
+asc_stl_lib_api constexpr complex<float> operator*(const complex<float>& left, float right) noexcept
 {
     return {left.real() * right, left.imag() * right};
 }
-CANN_ASC_STL_API constexpr complex<float> operator*(float left, const complex<float>& right) noexcept
+asc_stl_lib_api constexpr complex<float> operator*(float left, const complex<float>& right) noexcept
 {
     return right * left;
 }
 
 inline namespace literals {
 inline namespace complex_literals {
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr complex<float> operator""if(long double x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr complex<float> operator""if(long double x) noexcept
 {
     return {0.0f, static_cast<float>(x)};
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr complex<float> operator""if(unsigned long long x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr complex<float> operator""if(unsigned long long x) noexcept
 {
     return {0.0f, static_cast<float>(x)};
 }
 }  // namespace complex_literals
 }  // namespace literals
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #if defined(__clang__)
 #pragma clang diagnostic pop

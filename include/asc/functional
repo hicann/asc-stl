@@ -34,7 +34,7 @@ namespace asc {
 
 struct always_true {
     template <class... Args>
-    CANN_ASC_STL_API constexpr bool operator()(Args&&...) const noexcept
+    asc_stl_lib_api constexpr bool operator()(Args&&...) const noexcept
     {
         return true;
     }
@@ -42,7 +42,7 @@ struct always_true {
 
 struct always_false {
     template <class... Args>
-    CANN_ASC_STL_API constexpr bool operator()(Args&&...) const noexcept
+    asc_stl_lib_api constexpr bool operator()(Args&&...) const noexcept
     {
         return false;
     }
@@ -57,20 +57,20 @@ public:
         ::asc::std::enable_if_t<!::asc::std::is_same_v<::asc::std::decay_t<U>, equal_to_value> &&
                 ::asc::std::is_constructible_v<T, U&&>,
             int> = 0>
-    CANN_ASC_STL_API explicit constexpr equal_to_value(U&& value) noexcept(
+    asc_stl_lib_api explicit constexpr equal_to_value(U&& value) noexcept(
         ::asc::std::is_nothrow_constructible_v<T, U&&>)
         : value_(::asc::std::forward<U>(value))
     {}
 
-    CANN_ASC_STL_API equal_to_value(const equal_to_value&) = default;
-    CANN_ASC_STL_API equal_to_value(equal_to_value&&) = default;
-    CANN_ASC_STL_API equal_to_value& operator=(const equal_to_value&) = default;
-    CANN_ASC_STL_API equal_to_value& operator=(equal_to_value&&) = default;
-    CANN_ASC_STL_API ~equal_to_value() = default;
+    asc_stl_lib_api equal_to_value(const equal_to_value&) = default;
+    asc_stl_lib_api equal_to_value(equal_to_value&&) = default;
+    asc_stl_lib_api equal_to_value& operator=(const equal_to_value&) = default;
+    asc_stl_lib_api equal_to_value& operator=(equal_to_value&&) = default;
+    asc_stl_lib_api ~equal_to_value() = default;
 
     template <class U,
         class = decltype(static_cast<bool>(::asc::std::declval<const U&>() == ::asc::std::declval<const T&>()))>
-    CANN_ASC_STL_API constexpr bool operator()(const U& value) const
+    asc_stl_lib_api constexpr bool operator()(const U& value) const
         noexcept(noexcept(static_cast<bool>(value == value_)))
     {
         return static_cast<bool>(value == value_);
@@ -91,7 +91,7 @@ struct minimum {
         ::asc::std::enable_if_t<
             ::asc::std::is_same_v<U, T> && detail::functional_extreme_call<U, const U&, const U&, true>::value, int> =
             0>
-    CANN_ASC_STL_API constexpr T operator()(const T& left, const T& right) const
+    asc_stl_lib_api constexpr T operator()(const T& left, const T& right) const
         noexcept(detail::functional_extreme_call<U, const U&, const U&, true>::nothrow)
     {
         return detail::functional_less(right, left) ? T(right) : T(left);
@@ -104,7 +104,7 @@ struct minimum<void> {
 
     template <class Left, class Right,
         ::asc::std::enable_if_t<detail::functional_extreme_result<Left&&, Right&&, true>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Left&& left, Right&& right) const
+    asc_stl_lib_api constexpr auto operator()(Left&& left, Right&& right) const
         noexcept(detail::functional_extreme_result<Left&&, Right&&, true>::nothrow) ->
         typename detail::functional_extreme_result<Left&&, Right&&, true>::type
     {
@@ -124,7 +124,7 @@ struct maximum {
         ::asc::std::enable_if_t<
             ::asc::std::is_same_v<U, T> && detail::functional_extreme_call<U, const U&, const U&, false>::value, int> =
             0>
-    CANN_ASC_STL_API constexpr T operator()(const T& left, const T& right) const
+    asc_stl_lib_api constexpr T operator()(const T& left, const T& right) const
         noexcept(detail::functional_extreme_call<U, const U&, const U&, false>::nothrow)
     {
         return detail::functional_less(left, right) ? T(right) : T(left);
@@ -137,7 +137,7 @@ struct maximum<void> {
 
     template <class Left, class Right,
         ::asc::std::enable_if_t<detail::functional_extreme_result<Left&&, Right&&, false>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Left&& left, Right&& right) const
+    asc_stl_lib_api constexpr auto operator()(Left&& left, Right&& right) const
         noexcept(detail::functional_extreme_result<Left&&, Right&&, false>::nothrow) ->
         typename detail::functional_extreme_result<Left&&, Right&&, false>::type
     {
@@ -159,7 +159,7 @@ template <class Operator, class T>
 inline constexpr bool has_identity_element_v = detail::functional_properties<Operator, T>::has_identity;
 
 template <class Operator, class T, ::asc::std::enable_if_t<has_identity_element_v<Operator, T>, int> = 0>
-CANN_ASC_STL_API constexpr T identity_element() noexcept
+asc_stl_lib_api constexpr T identity_element() noexcept
 {
     return detail::functional_properties<Operator, T>::identity;
 }
@@ -168,7 +168,7 @@ template <class Operator, class T>
 inline constexpr bool has_absorbing_element_v = detail::functional_properties<Operator, T>::has_absorbing;
 
 template <class Operator, class T, ::asc::std::enable_if_t<has_absorbing_element_v<Operator, T>, int> = 0>
-CANN_ASC_STL_API constexpr T absorbing_element() noexcept
+asc_stl_lib_api constexpr T absorbing_element() noexcept
 {
     return detail::functional_properties<Operator, T>::absorbing;
 }

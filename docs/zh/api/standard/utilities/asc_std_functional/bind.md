@@ -103,7 +103,7 @@ constexpr auto bind(Fp&& f, BoundArgs&&... bound_args);
 #include <asc/std/functional>
 
 namespace functional_bind {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto add_bias = asc::std::bind(asc::std::plus<int>{}, asc::std::placeholders::_1, y);
     return add_bias(x);
@@ -127,7 +127,7 @@ __global__ void apply_bind(const int* input, const int* parameter, int* output, 
 #include <asc/std/functional>
 
 namespace functional_bind {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto add_bias = asc::std::bind(asc::std::plus<int>{}, asc::std::placeholders::_1, y);
     return add_bias(x);

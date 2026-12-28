@@ -26,18 +26,18 @@ namespace asc_stl_runtime_review {
 struct count_static_calls {
     int* calls;
     template <class Index>
-    CANN_ASC_STL_API void operator()(Index) const
+    asc_stl_lib_api void operator()(Index) const
     {
         ++*calls;
     }
 };
 struct increment_value {
-    CANN_ASC_STL_API void operator()(int& value) const
+    asc_stl_lib_api void operator()(int& value) const
     {
         ++value;
     }
 };
-CANN_ASC_STL_API bool nonpositive_counts()
+asc_stl_lib_api bool nonpositive_counts()
 {
     int calls = 0;
     asc::static_for<int, -1>(count_static_calls{&calls});
@@ -45,7 +45,7 @@ CANN_ASC_STL_API bool nonpositive_counts()
     const auto result = asc::std::ranges::for_each_n(&value, -__PTRDIFF_MAX__ - 1, increment_value{});
     return calls == 0 && value == 7 && result.in == &value;
 }
-CANN_ASC_STL_API bool checked_narrow_product()
+asc_stl_lib_api bool checked_narrow_product()
 {
     const auto overflow = asc::mul_overflow<unsigned short>(65535u, 65535u);
     const auto exact = asc::mul_overflow<unsigned short>(255u, 257u);

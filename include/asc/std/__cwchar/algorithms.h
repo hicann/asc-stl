@@ -36,9 +36,9 @@
 #include <cwchar>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
-CANN_ASC_STL_API __SIZE_TYPE__ wcslen(const wchar_t* input) noexcept
+asc_stl_lib_api __SIZE_TYPE__ wcslen(const wchar_t* input) noexcept
 {
     asc_stl_lib_detail_assert(input, "wcslen: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -52,7 +52,7 @@ CANN_ASC_STL_API __SIZE_TYPE__ wcslen(const wchar_t* input) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int wcscmp(const wchar_t* left, const wchar_t* right) noexcept
+asc_stl_lib_api int wcscmp(const wchar_t* left, const wchar_t* right) noexcept
 {
     asc_stl_lib_detail_assert(left && right, "wcscmp: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -66,7 +66,7 @@ CANN_ASC_STL_API int wcscmp(const wchar_t* left, const wchar_t* right) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int wcsncmp(const wchar_t* left, const wchar_t* right, __SIZE_TYPE__ count) noexcept
+asc_stl_lib_api int wcsncmp(const wchar_t* left, const wchar_t* right, __SIZE_TYPE__ count) noexcept
 {
     asc_stl_lib_detail_assert(count == 0 || (left && right), "wcsncmp: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -84,7 +84,7 @@ CANN_ASC_STL_API int wcsncmp(const wchar_t* left, const wchar_t* right, __SIZE_T
 #endif
 }
 
-CANN_ASC_STL_API wchar_t* wcscpy(wchar_t* destination, const wchar_t* source) noexcept
+asc_stl_lib_api wchar_t* wcscpy(wchar_t* destination, const wchar_t* source) noexcept
 {
     asc_stl_lib_detail_assert(destination && source, "wcscpy: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -98,7 +98,7 @@ CANN_ASC_STL_API wchar_t* wcscpy(wchar_t* destination, const wchar_t* source) no
 #endif
 }
 
-CANN_ASC_STL_API wchar_t* wcsncpy(wchar_t* destination, const wchar_t* source, __SIZE_TYPE__ count) noexcept
+asc_stl_lib_api wchar_t* wcsncpy(wchar_t* destination, const wchar_t* source, __SIZE_TYPE__ count) noexcept
 {
     asc_stl_lib_detail_assert(count == 0 || (destination && source), "wcsncpy: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -115,7 +115,7 @@ CANN_ASC_STL_API wchar_t* wcsncpy(wchar_t* destination, const wchar_t* source, _
 #endif
 }
 
-CANN_ASC_STL_API wchar_t* wcscat(wchar_t* destination, const wchar_t* source) noexcept
+asc_stl_lib_api wchar_t* wcscat(wchar_t* destination, const wchar_t* source) noexcept
 {
     asc_stl_lib_detail_assert(destination && source, "wcscat: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -126,7 +126,7 @@ CANN_ASC_STL_API wchar_t* wcscat(wchar_t* destination, const wchar_t* source) no
 #endif
 }
 
-CANN_ASC_STL_API wchar_t* wcsncat(wchar_t* destination, const wchar_t* source, __SIZE_TYPE__ count) noexcept
+asc_stl_lib_api wchar_t* wcsncat(wchar_t* destination, const wchar_t* source, __SIZE_TYPE__ count) noexcept
 {
     asc_stl_lib_detail_assert(destination && (count == 0 || source), "wcsncat: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -142,7 +142,7 @@ CANN_ASC_STL_API wchar_t* wcsncat(wchar_t* destination, const wchar_t* source, _
 #endif
 }
 
-CANN_ASC_STL_API const wchar_t* wcschr(const wchar_t* input, wchar_t value) noexcept
+asc_stl_lib_api const wchar_t* wcschr(const wchar_t* input, wchar_t value) noexcept
 {
     asc_stl_lib_detail_assert(input, "wcschr: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -159,12 +159,12 @@ CANN_ASC_STL_API const wchar_t* wcschr(const wchar_t* input, wchar_t value) noex
 #endif
 }
 
-CANN_ASC_STL_API wchar_t* wcschr(wchar_t* input, wchar_t value) noexcept
+asc_stl_lib_api wchar_t* wcschr(wchar_t* input, wchar_t value) noexcept
 {
     return const_cast<wchar_t*>(::asc::std::wcschr(static_cast<const wchar_t*>(input), value));
 }
 
-CANN_ASC_STL_API const wchar_t* wcsrchr(const wchar_t* input, wchar_t value) noexcept
+asc_stl_lib_api const wchar_t* wcsrchr(const wchar_t* input, wchar_t value) noexcept
 {
     asc_stl_lib_detail_assert(input, "wcsrchr: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -180,12 +180,12 @@ CANN_ASC_STL_API const wchar_t* wcsrchr(const wchar_t* input, wchar_t value) noe
 #endif
 }
 
-CANN_ASC_STL_API wchar_t* wcsrchr(wchar_t* input, wchar_t value) noexcept
+asc_stl_lib_api wchar_t* wcsrchr(wchar_t* input, wchar_t value) noexcept
 {
     return const_cast<wchar_t*>(::asc::std::wcsrchr(static_cast<const wchar_t*>(input), value));
 }
 
-CANN_ASC_STL_API __SIZE_TYPE__ wcsspn(const wchar_t* input, const wchar_t* accepted) noexcept
+asc_stl_lib_api __SIZE_TYPE__ wcsspn(const wchar_t* input, const wchar_t* accepted) noexcept
 {
     asc_stl_lib_detail_assert(input && accepted, "wcsspn: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -201,7 +201,7 @@ CANN_ASC_STL_API __SIZE_TYPE__ wcsspn(const wchar_t* input, const wchar_t* accep
 #endif
 }
 
-CANN_ASC_STL_API __SIZE_TYPE__ wcscspn(const wchar_t* input, const wchar_t* rejected) noexcept
+asc_stl_lib_api __SIZE_TYPE__ wcscspn(const wchar_t* input, const wchar_t* rejected) noexcept
 {
     asc_stl_lib_detail_assert(input && rejected, "wcscspn: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -217,7 +217,7 @@ CANN_ASC_STL_API __SIZE_TYPE__ wcscspn(const wchar_t* input, const wchar_t* reje
 #endif
 }
 
-CANN_ASC_STL_API const wchar_t* wcspbrk(const wchar_t* input, const wchar_t* accepted) noexcept
+asc_stl_lib_api const wchar_t* wcspbrk(const wchar_t* input, const wchar_t* accepted) noexcept
 {
     asc_stl_lib_detail_assert(input && accepted, "wcspbrk: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -232,12 +232,12 @@ CANN_ASC_STL_API const wchar_t* wcspbrk(const wchar_t* input, const wchar_t* acc
 #endif
 }
 
-CANN_ASC_STL_API wchar_t* wcspbrk(wchar_t* input, const wchar_t* accepted) noexcept
+asc_stl_lib_api wchar_t* wcspbrk(wchar_t* input, const wchar_t* accepted) noexcept
 {
     return const_cast<wchar_t*>(::asc::std::wcspbrk(static_cast<const wchar_t*>(input), accepted));
 }
 
-CANN_ASC_STL_API const wchar_t* wcsstr(const wchar_t* input, const wchar_t* needle) noexcept
+asc_stl_lib_api const wchar_t* wcsstr(const wchar_t* input, const wchar_t* needle) noexcept
 {
     asc_stl_lib_detail_assert(input && needle, "wcsstr: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -256,12 +256,12 @@ CANN_ASC_STL_API const wchar_t* wcsstr(const wchar_t* input, const wchar_t* need
 #endif
 }
 
-CANN_ASC_STL_API wchar_t* wcsstr(wchar_t* input, const wchar_t* needle) noexcept
+asc_stl_lib_api wchar_t* wcsstr(wchar_t* input, const wchar_t* needle) noexcept
 {
     return const_cast<wchar_t*>(::asc::std::wcsstr(static_cast<const wchar_t*>(input), needle));
 }
 
-CANN_ASC_STL_API const wchar_t* wmemchr(const wchar_t* input, wchar_t value, __SIZE_TYPE__ count) noexcept
+asc_stl_lib_api const wchar_t* wmemchr(const wchar_t* input, wchar_t value, __SIZE_TYPE__ count) noexcept
 {
     asc_stl_lib_detail_assert(count == 0 || input, "wmemchr: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -276,12 +276,12 @@ CANN_ASC_STL_API const wchar_t* wmemchr(const wchar_t* input, wchar_t value, __S
 #endif
 }
 
-CANN_ASC_STL_API wchar_t* wmemchr(wchar_t* input, wchar_t value, __SIZE_TYPE__ count) noexcept
+asc_stl_lib_api wchar_t* wmemchr(wchar_t* input, wchar_t value, __SIZE_TYPE__ count) noexcept
 {
     return const_cast<wchar_t*>(::asc::std::wmemchr(static_cast<const wchar_t*>(input), value, count));
 }
 
-CANN_ASC_STL_API wchar_t* wmemcpy(wchar_t* destination, const wchar_t* source, __SIZE_TYPE__ count) noexcept
+asc_stl_lib_api wchar_t* wmemcpy(wchar_t* destination, const wchar_t* source, __SIZE_TYPE__ count) noexcept
 {
     asc_stl_lib_detail_assert(count == 0 || (destination && source), "wmemcpy: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -298,7 +298,7 @@ CANN_ASC_STL_API wchar_t* wmemcpy(wchar_t* destination, const wchar_t* source, _
 #endif
 }
 
-CANN_ASC_STL_API wchar_t* wmemmove(wchar_t* destination, const wchar_t* source, __SIZE_TYPE__ count) noexcept
+asc_stl_lib_api wchar_t* wmemmove(wchar_t* destination, const wchar_t* source, __SIZE_TYPE__ count) noexcept
 {
     asc_stl_lib_detail_assert(count == 0 || (destination && source), "wmemmove: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -319,7 +319,7 @@ CANN_ASC_STL_API wchar_t* wmemmove(wchar_t* destination, const wchar_t* source, 
 #endif
 }
 
-CANN_ASC_STL_API int wmemcmp(const wchar_t* left, const wchar_t* right, __SIZE_TYPE__ count) noexcept
+asc_stl_lib_api int wmemcmp(const wchar_t* left, const wchar_t* right, __SIZE_TYPE__ count) noexcept
 {
     asc_stl_lib_detail_assert(count == 0 || (left && right), "wmemcmp: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -334,7 +334,7 @@ CANN_ASC_STL_API int wmemcmp(const wchar_t* left, const wchar_t* right, __SIZE_T
 #endif
 }
 
-CANN_ASC_STL_API wchar_t* wmemset(wchar_t* destination, wchar_t value, __SIZE_TYPE__ count) noexcept
+asc_stl_lib_api wchar_t* wmemset(wchar_t* destination, wchar_t value, __SIZE_TYPE__ count) noexcept
 {
     asc_stl_lib_detail_assert(count == 0 || destination, "wmemset: null pointer");
 #if asc_stl_lib_detail_device_compilation()
@@ -347,6 +347,6 @@ CANN_ASC_STL_API wchar_t* wmemset(wchar_t* destination, wchar_t value, __SIZE_TY
 #endif
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cwchar_algorithms_h

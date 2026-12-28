@@ -65,7 +65,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_float128
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // __is_ext_compiler_fp_v
 //
@@ -96,7 +96,7 @@ inline constexpr bool __is_ext_compiler_fp_v<__float128> = true;
 //! characteristic macros (Ascend devices have no 128-bit floating point, so
 //! binary128/fp80 are always void there).
 template <__fp_format Fmt>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto __fp_native_type_impl() noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr auto __fp_native_type_impl() noexcept
 {
     if constexpr (Fmt == __fp_format::__binary32) {
         return float{};
@@ -133,6 +133,6 @@ inline constexpr bool __fp_has_native_type_v = !is_void_v<__fp_native_type_t<Fmt
 template <class T>
 inline constexpr bool __fp_is_native_type_v = __is_std_fp_v<T> || __is_ext_compiler_fp_v<T>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_floating_point_native_type_h

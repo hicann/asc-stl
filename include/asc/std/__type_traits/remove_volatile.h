@@ -33,7 +33,7 @@
 #define asc_stl_lib_detail_builtin_remove_volatile(...) __remove_volatile(__VA_ARGS__)
 #endif  // asc_stl_lib_detail_has_builtin(__remove_volatile)
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if defined(asc_stl_lib_detail_builtin_remove_volatile) && !defined(asc_stl_lib_detail_use_remove_volatile_fallback)
 template <class _Tp>
@@ -61,6 +61,6 @@ using remove_volatile_t = typename remove_volatile<_Tp>::type;
 #endif  // defined(asc_stl_lib_detail_builtin_remove_volatile) &&
         // !defined(asc_stl_lib_detail_use_remove_volatile_fallback)
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_remove_volatile_h

@@ -29,7 +29,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Predicate>
 struct negation : bool_constant<!static_cast<bool>(Predicate::value)> {};
@@ -38,6 +38,6 @@ inline constexpr bool negation_v = !static_cast<bool>(Predicate::value);
 template <class Predicate>
 using _Not = negation<Predicate>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_negation_h

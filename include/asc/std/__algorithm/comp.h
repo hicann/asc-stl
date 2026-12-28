@@ -30,11 +30,11 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct __equal_to {
     template <class T, class U>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool operator()(const T& left, const U& right) const
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool operator()(const T& left, const U& right) const
         noexcept(noexcept(left == right))
     {
         return left == right;
@@ -43,13 +43,13 @@ struct __equal_to {
 
 struct __less {
     template <class T, class U>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool operator()(const T& left, const U& right) const
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool operator()(const T& left, const U& right) const
         noexcept(noexcept(left < right))
     {
         return left < right;
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_comp_h

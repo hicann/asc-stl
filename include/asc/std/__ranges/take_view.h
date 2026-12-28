@@ -96,59 +96,59 @@ public:
     public:
         constexpr __sentinel() = default;
 
-        CANN_ASC_STL_API constexpr explicit __sentinel(sentinel_t<_Base> __end) : __end_(::asc::std::move(__end))
+        asc_stl_lib_api constexpr explicit __sentinel(sentinel_t<_Base> __end) : __end_(::asc::std::move(__end))
         {}
 
         asc_stl_lib_detail_template(bool _OtherConst = _Const)
         asc_stl_lib_detail_requires(((_OtherConst && convertible_to<sentinel_t<_View>, sentinel_t<_Base>>)))
-        CANN_ASC_STL_API constexpr __sentinel(__sentinel<!_OtherConst> __s) : __end_(::asc::std::move(__s.__end_))
+        asc_stl_lib_api constexpr __sentinel(__sentinel<!_OtherConst> __s) : __end_(::asc::std::move(__s.__end_))
         {}
 
-        CANN_ASC_STL_API constexpr sentinel_t<_Base> base() const
+        asc_stl_lib_api constexpr sentinel_t<_Base> base() const
         {
             return __end_;
         }
 
-        CANN_ASC_STL_API friend constexpr bool operator==(const _Iter<_Const>& __lhs, const __sentinel& __rhs)
+        asc_stl_lib_api friend constexpr bool operator==(const _Iter<_Const>& __lhs, const __sentinel& __rhs)
         {
             return __lhs.count() == 0 || __lhs.base() == __rhs.__end_;
         }
         // Both reversed ==/!= overloads are kept for C++17 compatibility; under
         // C++20 the explicit candidates agree with the rewritten operators.
-        CANN_ASC_STL_API friend constexpr bool operator==(const __sentinel& __lhs, const _Iter<_Const>& __rhs)
+        asc_stl_lib_api friend constexpr bool operator==(const __sentinel& __lhs, const _Iter<_Const>& __rhs)
         {
             return __rhs.count() == 0 || __rhs.base() == __lhs.__end_;
         }
-        CANN_ASC_STL_API friend constexpr bool operator!=(const _Iter<_Const>& __lhs, const __sentinel& __rhs)
+        asc_stl_lib_api friend constexpr bool operator!=(const _Iter<_Const>& __lhs, const __sentinel& __rhs)
         {
             return !(__lhs == __rhs);
         }
-        CANN_ASC_STL_API friend constexpr bool operator!=(const __sentinel& __lhs, const _Iter<_Const>& __rhs)
+        asc_stl_lib_api friend constexpr bool operator!=(const __sentinel& __lhs, const _Iter<_Const>& __rhs)
         {
             return !(__lhs == __rhs);
         }
 
         asc_stl_lib_detail_template(bool _OtherConst = !_Const)
         asc_stl_lib_detail_requires((sentinel_for<sentinel_t<_Base>, iterator_t<__maybe_const<_OtherConst, _View>>>))
-        CANN_ASC_STL_API friend constexpr bool operator==(const _Iter<_OtherConst>& __lhs, const __sentinel& __rhs)
+        asc_stl_lib_api friend constexpr bool operator==(const _Iter<_OtherConst>& __lhs, const __sentinel& __rhs)
         {
             return __lhs.count() == 0 || __lhs.base() == __rhs.__end_;
         }
         asc_stl_lib_detail_template(bool _OtherConst = !_Const)
         asc_stl_lib_detail_requires((sentinel_for<sentinel_t<_Base>, iterator_t<__maybe_const<_OtherConst, _View>>>))
-        CANN_ASC_STL_API friend constexpr bool operator==(const __sentinel& __lhs, const _Iter<_OtherConst>& __rhs)
+        asc_stl_lib_api friend constexpr bool operator==(const __sentinel& __lhs, const _Iter<_OtherConst>& __rhs)
         {
             return __rhs.count() == 0 || __rhs.base() == __lhs.__end_;
         }
         asc_stl_lib_detail_template(bool _OtherConst = !_Const)
         asc_stl_lib_detail_requires((sentinel_for<sentinel_t<_Base>, iterator_t<__maybe_const<_OtherConst, _View>>>))
-        CANN_ASC_STL_API friend constexpr bool operator!=(const _Iter<_OtherConst>& __lhs, const __sentinel& __rhs)
+        asc_stl_lib_api friend constexpr bool operator!=(const _Iter<_OtherConst>& __lhs, const __sentinel& __rhs)
         {
             return !(__lhs == __rhs);
         }
         asc_stl_lib_detail_template(bool _OtherConst = !_Const)
         asc_stl_lib_detail_requires((sentinel_for<sentinel_t<_Base>, iterator_t<__maybe_const<_OtherConst, _View>>>))
-        CANN_ASC_STL_API friend constexpr bool operator!=(const __sentinel& __lhs, const _Iter<_OtherConst>& __rhs)
+        asc_stl_lib_api friend constexpr bool operator!=(const __sentinel& __lhs, const _Iter<_OtherConst>& __rhs)
         {
             return !(__lhs == __rhs);
         }
@@ -160,11 +160,11 @@ public:
     = default;
 #else
     template <bool __asc_enabled = true, enable_if_t<__asc_enabled && (default_initializable<_View>), int> = 0>
-    CANN_ASC_STL_API constexpr take_view()
+    asc_stl_lib_api constexpr take_view()
     {}
 #endif
 
-    CANN_ASC_STL_API constexpr take_view(_View __base, range_difference_t<_View> __count)
+    asc_stl_lib_api constexpr take_view(_View __base, range_difference_t<_View> __count)
         : __base_(::asc::std::move(__base)), __count_(__count)
     {
         asc_stl_lib_detail_assert(__count_ >= 0, "take_view: count must be nonnegative");
@@ -172,19 +172,19 @@ public:
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((copy_constructible<_View2>))
-    CANN_ASC_STL_API constexpr _View base() const&
+    asc_stl_lib_api constexpr _View base() const&
     {
         return __base_;
     }
 
-    CANN_ASC_STL_API constexpr _View base() &&
+    asc_stl_lib_api constexpr _View base() &&
     {
         return ::asc::std::move(__base_);
     }
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires(((!__take_simple_view<_View2>)))
-    CANN_ASC_STL_API constexpr auto begin()
+    asc_stl_lib_api constexpr auto begin()
     {
         if constexpr (sized_range<_View>) {
             if constexpr (random_access_range<_View>) {
@@ -201,7 +201,7 @@ public:
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((range<const _View2>))
-    CANN_ASC_STL_API constexpr auto begin() const
+    asc_stl_lib_api constexpr auto begin() const
     {
         if constexpr (sized_range<const _View>) {
             if constexpr (random_access_range<const _View>) {
@@ -218,7 +218,7 @@ public:
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires(((!__take_simple_view<_View2>)))
-    CANN_ASC_STL_API constexpr auto end()
+    asc_stl_lib_api constexpr auto end()
     {
         if constexpr (sized_range<_View>) {
             if constexpr (random_access_range<_View>) {
@@ -233,7 +233,7 @@ public:
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((range<const _View2>))
-    CANN_ASC_STL_API constexpr auto end() const
+    asc_stl_lib_api constexpr auto end() const
     {
         if constexpr (sized_range<const _View>) {
             if constexpr (random_access_range<const _View>) {
@@ -248,7 +248,7 @@ public:
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((sized_range<_View2>))
-    CANN_ASC_STL_API constexpr auto size()
+    asc_stl_lib_api constexpr auto size()
     {
         const auto __n = ::asc::std::ranges::__size_cpo{}(__base_);
         return static_cast<decltype(__n)>(views::__clamp_count(__n, __count_));
@@ -256,7 +256,7 @@ public:
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((sized_range<const _View2>))
-    CANN_ASC_STL_API constexpr auto size() const
+    asc_stl_lib_api constexpr auto size() const
     {
         auto __n = ::asc::std::ranges::__size_cpo{}(__base_);
         return static_cast<decltype(__n)>(views::__clamp_count(__n, __count_));
@@ -332,7 +332,7 @@ struct __fn {
     // empty_view passthrough: the result is the original (empty) range.
     asc_stl_lib_detail_template(class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>)
     asc_stl_lib_detail_requires((convertible_to<_Np, range_difference_t<_Range>> && __is_empty_view<_RawRange>))
-    CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Np&&) const -> _RawRange
+    asc_stl_lib_api constexpr auto operator()(_Range&& __range, _Np&&) const -> _RawRange
     {
         return static_cast<::asc::std::decay_t<decltype((::asc::std::forward<_Range>(__range)))>>(
             ::asc::std::forward<_Range>(__range));
@@ -344,7 +344,7 @@ struct __fn {
         class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>, class _Dist = range_difference_t<_Range>)
     asc_stl_lib_detail_requires((convertible_to<_Np, range_difference_t<_Range>> && (!__is_empty_view<_RawRange>) &&
         random_access_range<_RawRange> && sized_range<_RawRange> && __is_passthrough_specialization<_RawRange>))
-    CANN_ASC_STL_API constexpr auto operator()(_Range&& __rng, _Np&& __n) const -> __passthrough_type_t<_RawRange>
+    asc_stl_lib_api constexpr auto operator()(_Range&& __rng, _Np&& __n) const -> __passthrough_type_t<_RawRange>
     {
         const auto count = views::__clamp_count(::asc::std::ranges::size(__rng), static_cast<_Dist>(__n));
         auto first = ::asc::std::ranges::__begin_cpo{}(__rng);
@@ -362,7 +362,7 @@ struct __fn {
         class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>, class _Dist = range_difference_t<_Range>)
     asc_stl_lib_detail_requires((convertible_to<_Np, range_difference_t<_Range>> &&
         __is_repeat_specialization<_RawRange> && sized_range<_RawRange>))
-    CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Np&& __n) const -> _RawRange
+    asc_stl_lib_api constexpr auto operator()(_Range&& __range, _Np&& __n) const -> _RawRange
     {
         const auto __dist = ::asc::std::ranges::size(__range);
         return _RawRange(
@@ -374,7 +374,7 @@ struct __fn {
         class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>, class _Dist = range_difference_t<_Range>)
     asc_stl_lib_detail_requires((convertible_to<_Np, range_difference_t<_Range>> &&
         __is_repeat_specialization<_RawRange> && (!sized_range<_RawRange>)))
-    CANN_ASC_STL_API constexpr auto operator()(
+    asc_stl_lib_api constexpr auto operator()(
         _Range&& __range, _Np&& __n) const -> repeat_view<range_value_t<_RawRange>, _Dist>
     {
         return ::asc::std::ranges::views::repeat(
@@ -387,7 +387,7 @@ struct __fn {
         class _Range, class _Np, class _RawRange = remove_cvref_t<_Range>, class _Dist = range_difference_t<_Range>)
     asc_stl_lib_detail_requires((convertible_to<_Np, range_difference_t<_Range>> && (!__is_empty_view<_RawRange>) &&
         random_access_range<_RawRange> && sized_range<_RawRange> && __is_iota_specialization<_RawRange>))
-    CANN_ASC_STL_API constexpr auto operator()(
+    asc_stl_lib_api constexpr auto operator()(
         _Range&& __rng, _Np&& __n) const -> iota_view<range_value_t<_RawRange>, range_value_t<_RawRange>>
     {
         auto first = ::asc::std::ranges::__begin_cpo{}(__rng);
@@ -400,7 +400,7 @@ struct __fn {
     asc_stl_lib_detail_requires(((!__is_empty_view<_RawRange>) && (!__is_repeat_specialization<_RawRange>) &&
         (!(random_access_range<_RawRange> && sized_range<_RawRange> &&
             (__is_passthrough_specialization<_RawRange> || __is_iota_specialization<_RawRange>)))))
-    CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Np&& __n) const
+    asc_stl_lib_api constexpr auto operator()(_Range&& __range, _Np&& __n) const
     {
         auto view = ::asc::std::ranges::views::all(::asc::std::forward<_Range>(__range));
         // NOLINTNEXTLINE(build/include_what_you_use)

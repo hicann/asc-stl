@@ -52,7 +52,7 @@
 #include <asc/std/cstddef>
 #include <asc/std/tuple>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct is_bind_expression
@@ -99,19 +99,19 @@ struct is_reference_wrapper<reference_wrapper<T>> : true_type {};
 }  // namespace detail
 
 template <class T, class U>
-CANN_ASC_STL_API T& __mu(reference_wrapper<T> wrapper, U&)
+asc_stl_lib_api T& __mu(reference_wrapper<T> wrapper, U&)
 {
     return wrapper.get();
 }
 
 template <class Ti, class... Uj, size_t... Indx>
-CANN_ASC_STL_API invoke_result_t<Ti&, Uj...> __mu_expand(Ti& ti, tuple<Uj...>& uj, __tuple_indices<Indx...>)
+asc_stl_lib_api invoke_result_t<Ti&, Uj...> __mu_expand(Ti& ti, tuple<Uj...>& uj, __tuple_indices<Indx...>)
 {
     return ti(::asc::std::forward<Uj>(::asc::std::get<Indx>(uj))...);
 }
 
 template <class Ti, class... Uj>
-CANN_ASC_STL_API enable_if_t<is_bind_expression<Ti>::value, invoke_result_t<Ti&, Uj...>> __mu(Ti& ti, tuple<Uj...>& uj)
+asc_stl_lib_api enable_if_t<is_bind_expression<Ti>::value, invoke_result_t<Ti&, Uj...>> __mu(Ti& ti, tuple<Uj...>& uj)
 {
     using Indices = __make_tuple_indices_t<sizeof...(Uj)>;
     return ::asc::std::__mu_expand(ti, uj, Indices());
@@ -126,7 +126,7 @@ struct __mu_return2<true, Ti, Uj> {
 };
 
 template <class Ti, class Uj>
-CANN_ASC_STL_API
+asc_stl_lib_api
     enable_if_t<0 < is_placeholder<Ti>::value, typename __mu_return2<0 < is_placeholder<Ti>::value, Ti, Uj>::type>
     __mu(Ti&, Uj& uj)
 {
@@ -135,7 +135,7 @@ CANN_ASC_STL_API
 }
 
 template <class Ti, class Uj>
-CANN_ASC_STL_API enable_if_t<!is_bind_expression<Ti>::value && is_placeholder<Ti>::value == 0 &&
+asc_stl_lib_api enable_if_t<!is_bind_expression<Ti>::value && is_placeholder<Ti>::value == 0 &&
         !detail::is_reference_wrapper<remove_cv_t<Ti>>::value,
     Ti&>
 __mu(Ti& ti, Uj&)
@@ -215,7 +215,7 @@ template <class Fp, class BoundArgs, class TupleUj>
 using __bind_return_t = typename __bind_return<Fp, BoundArgs, TupleUj>::type;
 
 template <class Fp, class BoundArgs, size_t... Indx, class Args>
-CANN_ASC_STL_API __bind_return_t<Fp, BoundArgs, Args> __apply_functor(
+asc_stl_lib_api __bind_return_t<Fp, BoundArgs, Args> __apply_functor(
     Fp& f, BoundArgs& bound_args, __tuple_indices<Indx...>, Args&& args)
 {
     return ::asc::std::__invoke(f, ::asc::std::__mu(::asc::std::get<Indx>(bound_args), args)...);
@@ -236,19 +236,19 @@ private:
 public:
     template <class Gp, class... BA,
         class = enable_if_t<is_constructible<Fd, Gp>::value && !is_same<remove_reference_t<Gp>, __bind>::value>>
-    CANN_ASC_STL_API explicit constexpr __bind(Gp&& f, BA&&... bound_args)
+    asc_stl_lib_api explicit constexpr __bind(Gp&& f, BA&&... bound_args)
         : f_(::asc::std::forward<Gp>(f)), bound_args_(::asc::std::forward<BA>(bound_args)...)
     {}
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr __bind_return_t<Fd, Td, tuple<Args&&...>> operator()(Args&&... args)
+    asc_stl_lib_api constexpr __bind_return_t<Fd, Td, tuple<Args&&...>> operator()(Args&&... args)
     {
         return ::asc::std::__apply_functor(
             f_, bound_args_, Indices(), tuple<Args&&...>(::asc::std::forward<Args>(args)...));
     }
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr __bind_return_t<const Fd, const Td, tuple<Args&&...>> operator()(Args&&... args) const
+    asc_stl_lib_api constexpr __bind_return_t<const Fd, const Td, tuple<Args&&...>> operator()(Args&&... args) const
     {
         return ::asc::std::__apply_functor(
             f_, bound_args_, Indices(), tuple<Args&&...>(::asc::std::forward<Args>(args)...));
@@ -269,12 +269,12 @@ public:
 
     template <class Gp, class... BA,
         class = enable_if_t<is_constructible<Fd, Gp>::value && !is_same<remove_reference_t<Gp>, __bind_r>::value>>
-    CANN_ASC_STL_API explicit constexpr __bind_r(Gp&& f, BA&&... bound_args)
+    asc_stl_lib_api explicit constexpr __bind_r(Gp&& f, BA&&... bound_args)
         : base(::asc::std::forward<Gp>(f), ::asc::std::forward<BA>(bound_args)...)
     {}
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr enable_if_t<
+    asc_stl_lib_api constexpr enable_if_t<
         is_convertible<__bind_return_t<Fd, Td, tuple<Args&&...>>, result_type>::value || is_void<Rp>::value,
         result_type>
     operator()(Args&&... args)
@@ -283,7 +283,7 @@ public:
     }
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr enable_if_t<
+    asc_stl_lib_api constexpr enable_if_t<
         is_convertible<__bind_return_t<const Fd, const Td, tuple<Args&&...>>,  // NOLINT(build/include_what_you_use)
             result_type>::value ||
             is_void<Rp>::value,
@@ -298,7 +298,7 @@ template <class Rp, class Fp, class... BoundArgs>
 struct is_bind_expression<__bind_r<Rp, Fp, BoundArgs...>> : public true_type {};
 
 template <class Fp, class... BoundArgs>
-CANN_ASC_STL_API constexpr __bind<Fp, BoundArgs...> bind(Fp&& f, BoundArgs&&... bound_args)
+asc_stl_lib_api constexpr __bind<Fp, BoundArgs...> bind(Fp&& f, BoundArgs&&... bound_args)
 {
     using type = __bind<Fp, BoundArgs...>;
     return type(::asc::std::forward<Fp>(f),
@@ -306,13 +306,13 @@ CANN_ASC_STL_API constexpr __bind<Fp, BoundArgs...> bind(Fp&& f, BoundArgs&&... 
 }
 
 template <class Rp, class Fp, class... BoundArgs>
-CANN_ASC_STL_API constexpr __bind_r<Rp, Fp, BoundArgs...> bind(Fp&& f, BoundArgs&&... bound_args)
+asc_stl_lib_api constexpr __bind_r<Rp, Fp, BoundArgs...> bind(Fp&& f, BoundArgs&&... bound_args)
 {
     using type = __bind_r<Rp, Fp, BoundArgs...>;
     return type(::asc::std::forward<Fp>(f),
         ::asc::std::forward<BoundArgs>(bound_args)...);  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_bind_h

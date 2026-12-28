@@ -32,18 +32,18 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct identity {
     using is_transparent = void;
 
     template <class T>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T&& operator()(T&& value) const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr T&& operator()(T&& value) const noexcept
     {
         return ::asc::std::forward<T>(value);  // NOLINT(build/include_what_you_use)
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_identity_h

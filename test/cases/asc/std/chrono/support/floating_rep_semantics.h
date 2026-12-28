@@ -24,13 +24,13 @@ namespace asc_stl_chrono_trait_test {
 
 struct customized_rep {
     float value;
-    CANN_ASC_STL_API constexpr customized_rep(float input = 0) noexcept : value(input)
+    asc_stl_lib_api constexpr customized_rep(float input = 0) noexcept : value(input)
     {}
 };
 
 struct ordinary_rep {
     float value;
-    CANN_ASC_STL_API constexpr ordinary_rep(float input = 0) noexcept : value(input)
+    asc_stl_lib_api constexpr ordinary_rep(float input = 0) noexcept : value(input)
     {}
 };
 
@@ -51,7 +51,7 @@ static_assert(!asc::std::chrono::treat_as_floating_point_v<ordinary_rep>);
 static_assert(asc::std::is_constructible_v<asc::std::chrono::duration<customized_rep>, float>);
 static_assert(!asc::std::is_constructible_v<asc::std::chrono::duration<ordinary_rep>, float>);
 
-CANN_ASC_STL_API int evaluate_custom_floating_rep()
+asc_stl_lib_api int evaluate_custom_floating_rep()
 {
     const asc::std::chrono::duration<customized_rep> value(1.5F);
     return value.count().value == 1.5F ? 0 : 1;

@@ -8,6 +8,35 @@ CANN package version are independent conditions. Selected newer library features
 are backported where ordinary C++17 templates can express them; API pages define
 the delivered overloads and execution locations.
 
+## Migrating ASC-STL macros
+
+Project macros use `asc_stl_lib_` and lowercase words separated by single underscores.
+Update source checks and compiler options together. There are no default aliases.
+An old `#if` can silently select a fallback when the identifier is undefined.
+The library diagnoses retired configuration flags when it reads the relevant headers.
+
+| Previous name | Current name |
+| --- | --- |
+| `CANN_ASC_STL` | `asc_stl_lib_version` |
+| `CANN_ASC_STL_LIB_type_identity` | `asc_stl_lib_type_identity` |
+| `CANN_ASC_STL_HAS_TYPE_IDENTITY` | `asc_stl_lib_has_type_identity` |
+| `CANN_ASC_STL_ATOMIC_FLAG_INIT` | `asc_stl_lib_atomic_flag_init` |
+| `CANN_ASC_STL_API` | `asc_stl_lib_api` |
+| `CANN_ASC_STL_HOST_DEVICE` | `asc_stl_lib_host_device` |
+| `ASC_SIMT_UBUF` | `asc_stl_lib_simt_ubuf` |
+| `-DASC_ENABLE_ASSERTIONS` | `-Dasc_stl_lib_enable_assertions` |
+| `-DASC_ENABLE_HOST_ASSERTIONS` | `-Dasc_stl_lib_enable_host_assertions` |
+| `-DASC_ENABLE_DEVICE_ASSERTIONS` | `-Dasc_stl_lib_enable_device_assertions` |
+| `-DCANN_ASC_STL_USE_SIMT_LAUNCH=1` | `-Dasc_stl_lib_use_simt_launch=1` |
+| `-DASC_STL_EXPERIMENTAL_SIMT_CLOCK_HZ=N` | `-Dasc_stl_lib_experimental_simt_clock_hz=N` |
+
+For standard revisions, replace `CANN_ASC_STL_LIB_` with `asc_stl_lib_` and keep the
+[feature suffix](std_feature_test.md). A revision such as `201806L` differs from a subset flag
+such as `1`. For example, `asc_stl_lib_has_unique_object_representations` is a revision.
+Host `__cpp_lib_*` macros, SDK identifiers, CMake cache variables and environment variables
+keep their names. For the clock setting, pass the same verified frequency in Hz to every
+translation unit. Only the compiler definition changes.
+
 ## Type and expression predicates
 
 Public predicate names in `<asc/std/concepts>`, `<asc/std/iterator>` and
@@ -62,13 +91,13 @@ and execution constraints. These macros describe ASC-STL, not Host `std`.
 
 | Macro suffix after `asc_stl_lib_has_` | Capability |
 | --- | --- |
-| `SOURCE_LOCATION`, `UNREACHABLE`, `TYPE_IDENTITY`, `ENDIAN` | Corresponding vocabulary facilities |
-| `IS_CONSTANT_EVALUATED` | Reliable compiler distinction between constant and runtime evaluation |
-| `CONCEPT_PREDICATES`, `NATIVE_CONCEPTS` | Boolean predicate vocabulary and native concept form, respectively |
-| `SPAN`, `TO_ARRAY`, `MDSPAN`, `SUBMDSPAN` | Listed view, array conversion and slicing interfaces |
-| `EXPECTED`, `OPTIONAL_REFERENCE`, `INPLACE_VECTOR` | Listed interfaces and nonthrowing domains |
-| `PHILOX`, `ALLOCATE_AT_LEAST` | Counter-based engine and allocator detection/fallback |
-| `FORMAT_TO_N_RESULT`, `FORMAT` | Result aggregate and typed formatting with immediate validation |
+| `source_location`, `unreachable`, `type_identity`, `endian` | Corresponding vocabulary facilities |
+| `is_constant_evaluated` | Reliable compiler distinction between constant and runtime evaluation |
+| `concept_predicates`, `native_concepts` | Boolean predicate vocabulary and native concept form, respectively |
+| `span`, `to_array`, `mdspan`, `submdspan` | Listed view, array conversion and slicing interfaces |
+| `expected`, `optional_reference`, `inplace_vector` | Listed interfaces and nonthrowing domains |
+| `philox`, `allocate_at_least` | Counter-based engine and allocator detection/fallback |
+| `format_to_n_result`, `format` | Result aggregate and typed formatting with immediate validation |
 
 A Host example can branch on the ASC-STL capability:
 

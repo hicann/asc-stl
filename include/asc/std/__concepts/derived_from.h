@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/is_convertible.h>
 #include <asc/std/__type_traits/void_t.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_concepts()
 template <class Derived, class Base>
@@ -49,6 +49,6 @@ inline constexpr bool derived_from = __derived_from_impl<Derived, Base>;
 
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_concepts_derived_from_h

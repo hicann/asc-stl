@@ -49,8 +49,8 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mdspan_concepts_h

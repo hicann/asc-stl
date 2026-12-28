@@ -68,7 +68,7 @@ __global__ void consume_in_fun_result(const int* input, int* output, unsigned co
     int values[4] = {row[0], row[1], row[2], row[3]};
     struct Sum {
         int total = 0;
-        CANN_ASC_STL_API void operator()(int x) { total += x; }
+        asc_stl_lib_api void operator()(int x) { total += x; }
     };
     const asc::std::ranges::in_fun_result<int*, Sum> reduced =
         asc::std::ranges::for_each(values, Sum{});

@@ -39,7 +39,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_concepts()
 template <class T, class... Args>
@@ -88,7 +88,7 @@ inline constexpr bool copy_constructible = __copy_constructible_impl<T>;
 
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 namespace asc {
 

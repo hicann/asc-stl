@@ -51,9 +51,9 @@ public:
     using data_handle_type = typename NestedAccessor::data_handle_type;
     using offset_policy = conjugated_accessor<typename NestedAccessor::offset_policy>;
 
-    CANN_ASC_STL_API constexpr conjugated_accessor() = default;
+    asc_stl_lib_api constexpr conjugated_accessor() = default;
 
-    CANN_ASC_STL_API constexpr conjugated_accessor(const NestedAccessor& accessor) : nested_accessor_(accessor)
+    asc_stl_lib_api constexpr conjugated_accessor(const NestedAccessor& accessor) : nested_accessor_(accessor)
     {}
 
     // Implicitly convertible nested accessor: non-explicit converting
@@ -62,7 +62,7 @@ public:
         enable_if_t<is_constructible_v<NestedAccessor, const OtherNestedAccessor&> &&
                 is_convertible_v<OtherNestedAccessor, NestedAccessor>,
             int> = 0>
-    CANN_ASC_STL_API constexpr conjugated_accessor(const conjugated_accessor<OtherNestedAccessor>& other)
+    asc_stl_lib_api constexpr conjugated_accessor(const conjugated_accessor<OtherNestedAccessor>& other)
         : nested_accessor_(other.nested_accessor())
     {}
 
@@ -71,22 +71,22 @@ public:
         enable_if_t<is_constructible_v<NestedAccessor, const OtherNestedAccessor&> &&
                 !is_convertible_v<OtherNestedAccessor, NestedAccessor>,
             int> = 0>
-    CANN_ASC_STL_API explicit constexpr conjugated_accessor(const conjugated_accessor<OtherNestedAccessor>& other)
+    asc_stl_lib_api explicit constexpr conjugated_accessor(const conjugated_accessor<OtherNestedAccessor>& other)
         : nested_accessor_(other.nested_accessor())
     {}
 
-    CANN_ASC_STL_API constexpr reference access(data_handle_type pointer, size_t index) const noexcept
+    asc_stl_lib_api constexpr reference access(data_handle_type pointer, size_t index) const noexcept
     {
         return conj_if_needed(nested_element_type(nested_accessor_.access(pointer, index)));
     }
 
-    CANN_ASC_STL_API constexpr typename offset_policy::data_handle_type offset(
+    asc_stl_lib_api constexpr typename offset_policy::data_handle_type offset(
         data_handle_type pointer, size_t index) const noexcept
     {
         return nested_accessor_.offset(pointer, index);
     }
 
-    CANN_ASC_STL_API constexpr const NestedAccessor& nested_accessor() const noexcept
+    asc_stl_lib_api constexpr const NestedAccessor& nested_accessor() const noexcept
     {
         return nested_accessor_;
     }
@@ -96,7 +96,7 @@ private:
 };
 
 template <class Element, class Extents, class Layout, class Accessor>
-CANN_ASC_STL_API constexpr auto conjugated(mdspan<Element, Extents, Layout, Accessor> input)
+asc_stl_lib_api constexpr auto conjugated(mdspan<Element, Extents, Layout, Accessor> input)
 {
     using value_type = typename decltype(input)::value_type;
     // P3050 optimization: arithmetic types, and types with no viable qualified
@@ -120,7 +120,7 @@ CANN_ASC_STL_API constexpr auto conjugated(mdspan<Element, Extents, Layout, Acce
 
 // Conjugation is self-annihilating
 template <class Element, class Extents, class Layout, class NestedAccessor>
-CANN_ASC_STL_API constexpr auto conjugated(mdspan<Element, Extents, Layout, conjugated_accessor<NestedAccessor>> input)
+asc_stl_lib_api constexpr auto conjugated(mdspan<Element, Extents, Layout, conjugated_accessor<NestedAccessor>> input)
 {
     using return_element_type = typename NestedAccessor::element_type;
     using return_accessor_type = NestedAccessor;

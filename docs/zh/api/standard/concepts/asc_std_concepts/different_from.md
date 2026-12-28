@@ -69,7 +69,7 @@ T 和 U 是要比较的两个类型。此 ASC-STL 扩展先移除引用和顶层
 
 namespace concept_different_from {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::different_from<short, T>);
     return static_cast<T>(static_cast<short>(x));

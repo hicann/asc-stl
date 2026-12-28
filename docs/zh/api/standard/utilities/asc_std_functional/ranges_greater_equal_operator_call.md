@@ -70,7 +70,7 @@ template<class T, class U> constexpr bool operator()(T&& lhs, U&& rhs) const noe
 #include <asc/std/functional>
 
 namespace functional_ranges_greater_equal_operator_call {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     return asc::std::ranges::greater_equal{}(x, y);
 }

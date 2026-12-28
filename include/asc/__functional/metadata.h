@@ -60,7 +60,7 @@ template <class T>
 using functional_const_reference = const ::asc::std::remove_reference_t<T>&;
 
 template <class Left, class Right>
-CANN_ASC_STL_API constexpr auto functional_less(const Left& left, const Right& right) noexcept(
+asc_stl_lib_api constexpr auto functional_less(const Left& left, const Right& right) noexcept(
     noexcept(static_cast<bool>(left < right))) -> decltype(static_cast<bool>(left < right))
 {
     if constexpr (::asc::std::is_integral_v<Left> && ::asc::std::is_integral_v<Right> &&

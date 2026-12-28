@@ -59,49 +59,49 @@ public:
         using pointer = T*;
         using reference = T&;
 
-        CANN_ASC_STL_HOST_SIMT_API iterator() = default;
-        CANN_ASC_STL_HOST_SIMT_API explicit iterator(link* current) : current_(current)
+        asc_stl_lib_host_simt_api iterator() = default;
+        asc_stl_lib_host_simt_api explicit iterator(link* current) : current_(current)
         {}
-        CANN_ASC_STL_HOST_SIMT_API reference operator*() const
+        asc_stl_lib_host_simt_api reference operator*() const
         {
             asc_stl_lib_detail_assert(current_ && current_->next, "list::operator*: invalid iterator");
             return static_cast<node*>(current_)->value;
         }
-        CANN_ASC_STL_HOST_SIMT_API pointer operator->() const
+        asc_stl_lib_host_simt_api pointer operator->() const
         {
             asc_stl_lib_detail_assert(current_ && current_->next, "list::operator->: invalid iterator");
             return ::asc::std::addressof(static_cast<node*>(current_)->value);
         }
-        CANN_ASC_STL_HOST_SIMT_API iterator& operator++()
+        asc_stl_lib_host_simt_api iterator& operator++()
         {
             asc_stl_lib_detail_assert(current_ && current_->next, "list::operator++: invalid iterator");
             current_ = current_->next;
             return *this;
         }
-        CANN_ASC_STL_HOST_SIMT_API iterator operator++(int)
+        asc_stl_lib_host_simt_api iterator operator++(int)
         {
             iterator previous = *this;
             ++*this;
             return previous;
         }
-        CANN_ASC_STL_HOST_SIMT_API iterator& operator--()
+        asc_stl_lib_host_simt_api iterator& operator--()
         {
             asc_stl_lib_detail_assert(
                 current_ && current_->previous, "list::operator--: iterator cannot be decremented");
             current_ = current_->previous;
             return *this;
         }
-        CANN_ASC_STL_HOST_SIMT_API iterator operator--(int)
+        asc_stl_lib_host_simt_api iterator operator--(int)
         {
             iterator previous = *this;
             --*this;
             return previous;
         }
-        friend CANN_ASC_STL_HOST_SIMT_API bool operator==(iterator left, iterator right)
+        friend asc_stl_lib_host_simt_api bool operator==(iterator left, iterator right)
         {
             return left.current_ == right.current_;
         }
-        friend CANN_ASC_STL_HOST_SIMT_API bool operator!=(iterator left, iterator right)
+        friend asc_stl_lib_host_simt_api bool operator!=(iterator left, iterator right)
         {
             return !(left == right);
         }
@@ -110,11 +110,11 @@ public:
         link* current_ = nullptr;
     };
 
-    CANN_ASC_STL_HOST_SIMT_API explicit list(const Allocator& allocator) noexcept : allocator_(allocator)
+    asc_stl_lib_host_simt_api explicit list(const Allocator& allocator) noexcept : allocator_(allocator)
     {}
     list(const list&) = delete;
     list& operator=(const list&) = delete;
-    CANN_ASC_STL_HOST_SIMT_API list(list&& other) noexcept
+    asc_stl_lib_host_simt_api list(list&& other) noexcept
         : allocator_(other.allocator_), head_(other.head_), end_{other.end_.previous, nullptr}, size_(other.size_)
     {
         if (end_.previous)
@@ -123,7 +123,7 @@ public:
         other.end_.previous = nullptr;
         other.size_ = 0;
     }
-    CANN_ASC_STL_HOST_SIMT_API list& operator=(list&& other) noexcept
+    asc_stl_lib_host_simt_api list& operator=(list&& other) noexcept
     {
         if (this != &other) {
             clear();
@@ -139,65 +139,65 @@ public:
         }
         return *this;
     }
-    CANN_ASC_STL_HOST_SIMT_API ~list()
+    asc_stl_lib_host_simt_api ~list()
     {
         clear();
     }
 
-    CANN_ASC_STL_HOST_SIMT_API bool empty() const noexcept
+    asc_stl_lib_host_simt_api bool empty() const noexcept
     {
         return size_ == 0;
     }
-    CANN_ASC_STL_HOST_SIMT_API size_type size() const noexcept
+    asc_stl_lib_host_simt_api size_type size() const noexcept
     {
         return size_;
     }
-    CANN_ASC_STL_HOST_SIMT_API reference front() noexcept
+    asc_stl_lib_host_simt_api reference front() noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "list::front: empty container");
         return head_->value;
     }
-    CANN_ASC_STL_HOST_SIMT_API const_reference front() const noexcept
+    asc_stl_lib_host_simt_api const_reference front() const noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "list::front: empty container");
         return head_->value;
     }
-    CANN_ASC_STL_HOST_SIMT_API reference back() noexcept
+    asc_stl_lib_host_simt_api reference back() noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "list::back: empty container");
         return static_cast<node*>(end_.previous)->value;
     }
-    CANN_ASC_STL_HOST_SIMT_API const_reference back() const noexcept
+    asc_stl_lib_host_simt_api const_reference back() const noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "list::back: empty container");
         return static_cast<node*>(end_.previous)->value;
     }
-    CANN_ASC_STL_HOST_SIMT_API iterator begin() noexcept
+    asc_stl_lib_host_simt_api iterator begin() noexcept
     {
         return iterator(head_ ? head_ : &end_);
     }
-    CANN_ASC_STL_HOST_SIMT_API iterator end() noexcept
+    asc_stl_lib_host_simt_api iterator end() noexcept
     {
         return iterator(&end_);
     }
-    CANN_ASC_STL_HOST_SIMT_API void push_front(const T& value)
+    asc_stl_lib_host_simt_api void push_front(const T& value)
     {
         emplace_front(value);
     }
-    CANN_ASC_STL_HOST_SIMT_API void push_front(T&& value)
+    asc_stl_lib_host_simt_api void push_front(T&& value)
     {
         emplace_front(static_cast<T&&>(value));
     }
-    CANN_ASC_STL_HOST_SIMT_API void push_back(const T& value)
+    asc_stl_lib_host_simt_api void push_back(const T& value)
     {
         emplace_back(value);
     }
-    CANN_ASC_STL_HOST_SIMT_API void push_back(T&& value)
+    asc_stl_lib_host_simt_api void push_back(T&& value)
     {
         emplace_back(static_cast<T&&>(value));
     }
     template <class... Args>
-    CANN_ASC_STL_HOST_SIMT_API reference emplace_front(Args&&... args)
+    asc_stl_lib_host_simt_api reference emplace_front(Args&&... args)
     {
         node* created = make_node(nullptr, head_ ? head_ : &end_, static_cast<Args&&>(args)...);
         if (head_ != nullptr)
@@ -209,7 +209,7 @@ public:
         return created->value;
     }
     template <class... Args>
-    CANN_ASC_STL_HOST_SIMT_API reference emplace_back(Args&&... args)
+    asc_stl_lib_host_simt_api reference emplace_back(Args&&... args)
     {
         node* created = make_node(end_.previous, &end_, static_cast<Args&&>(args)...);
         if (end_.previous != nullptr)
@@ -220,7 +220,7 @@ public:
         ++size_;
         return created->value;
     }
-    CANN_ASC_STL_HOST_SIMT_API void pop_front()
+    asc_stl_lib_host_simt_api void pop_front()
     {
         asc_stl_lib_detail_assert(!empty(), "list::pop_front: empty container");
         node* removed = head_;
@@ -232,7 +232,7 @@ public:
         destroy_node(removed);
         --size_;
     }
-    CANN_ASC_STL_HOST_SIMT_API void pop_back()
+    asc_stl_lib_host_simt_api void pop_back()
     {
         asc_stl_lib_detail_assert(!empty(), "list::pop_back: empty container");
         node* removed = static_cast<node*>(end_.previous);
@@ -244,14 +244,14 @@ public:
         destroy_node(removed);
         --size_;
     }
-    CANN_ASC_STL_HOST_SIMT_API void clear() noexcept
+    asc_stl_lib_host_simt_api void clear() noexcept
     {
         while (head_ != nullptr)
             pop_front();
     }
 
 private:
-    CANN_ASC_STL_HOST_SIMT_API void raise_allocation_failure() const
+    asc_stl_lib_host_simt_api void raise_allocation_failure() const
     {
 #if !asc_stl_lib_detail_device_compilation()
         throw ::std::bad_alloc();
@@ -260,7 +260,7 @@ private:
 #endif
     }
     template <class... Args>
-    CANN_ASC_STL_HOST_SIMT_API node* make_node(link* before, link* after, Args&&... args)
+    asc_stl_lib_host_simt_api node* make_node(link* before, link* after, Args&&... args)
     {
         node_allocator nodes(allocator_);
         node_pointer created = nodes.allocate(1);
@@ -271,7 +271,7 @@ private:
         ::new (static_cast<void*>(::asc::std::to_address(created))) node(before, after, static_cast<Args&&>(args)...);
         return ::asc::std::to_address(created);
     }
-    CANN_ASC_STL_HOST_SIMT_API void destroy_node(node* removed)
+    asc_stl_lib_host_simt_api void destroy_node(node* removed)
     {
         node_allocator nodes(allocator_);
         node_pointer storage = ::asc::std::pointer_traits<node_pointer>::pointer_to(*removed);

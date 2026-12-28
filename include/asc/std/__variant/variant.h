@@ -67,7 +67,7 @@
 #include <initializer_list>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class... Types>
 class variant : private __variant_base<Types...>::type {
@@ -81,19 +81,19 @@ class variant : private __variant_base<Types...>::type {
 
 public:
     template <class First = variant_alternative_t<0, variant>, enable_if_t<is_default_constructible_v<First>, int> = 0>
-    CANN_ASC_STL_API constexpr variant() noexcept(is_nothrow_default_constructible_v<First>) : base(in_place_index<0>)
+    asc_stl_lib_api constexpr variant() noexcept(is_nothrow_default_constructible_v<First>) : base(in_place_index<0>)
     {}
-    CANN_ASC_STL_API constexpr variant(const variant&) = default;
-    CANN_ASC_STL_API constexpr variant(variant&&) = default;
+    asc_stl_lib_api constexpr variant(const variant&) = default;
+    asc_stl_lib_api constexpr variant(variant&&) = default;
     template <class T, enable_if_t<!is_same_v<remove_cvref_t<T>, variant>, int> = 0,
         __SIZE_TYPE__ Index = __variant_best_match<T, void, Types...>::value,
         enable_if_t<Index != variant_npos && is_constructible_v<variant_alternative_t<Index, variant>, T>, int> = 0>
-    CANN_ASC_STL_API constexpr variant(T&& value) noexcept(
+    asc_stl_lib_api constexpr variant(T&& value) noexcept(
         is_nothrow_constructible_v<variant_alternative_t<Index, variant>, T>)
         : base(in_place_index<Index>, ::asc::std::forward<T>(value))
     {}
     template <size_t Index, class... Args, enable_if_t<(Index < sizeof...(Types)), int> = 0>
-    CANN_ASC_STL_API constexpr explicit variant(in_place_index_t<Index>, Args&&... args) noexcept(
+    asc_stl_lib_api constexpr explicit variant(in_place_index_t<Index>, Args&&... args) noexcept(
         is_nothrow_constructible_v<variant_alternative_t<Index, variant>, Args...>)
         : base(in_place_index<Index>, ::asc::std::forward<Args>(args)...)
     {}
@@ -102,7 +102,7 @@ public:
         enable_if_t<(Index < sizeof...(Types)) &&
                 is_constructible_v<variant_alternative_t<Index, variant>, ::std::initializer_list<Up>&, Args...>,
             int> = 0>
-    CANN_ASC_STL_API constexpr explicit variant(in_place_index_t<Index>, ::std::initializer_list<Up> list,
+    asc_stl_lib_api constexpr explicit variant(in_place_index_t<Index>, ::std::initializer_list<Up> list,
         Args&&... args) noexcept(is_nothrow_constructible_v<variant_alternative_t<Index, variant>,
         ::std::initializer_list<Up>&, Args...>)
         : base(in_place_index<Index>, list, ::asc::std::forward<Args>(args)...)
@@ -110,7 +110,7 @@ public:
 #endif
     template <class T, class... Args, __SIZE_TYPE__ Index = __variant_index_v<T, Types...>,
         enable_if_t<Index != variant_npos && __variant_type_count_v<T, Types...> == 1, int> = 0>
-    CANN_ASC_STL_API constexpr explicit variant(in_place_type_t<T>, Args&&... args) noexcept(
+    asc_stl_lib_api constexpr explicit variant(in_place_type_t<T>, Args&&... args) noexcept(
         is_nothrow_constructible_v<T, Args...>)
         : base(in_place_index<Index>, ::asc::std::forward<Args>(args)...)
     {}
@@ -119,14 +119,14 @@ public:
         enable_if_t<Index != variant_npos && __variant_type_count_v<T, Types...> == 1 &&
                 is_constructible_v<T, ::std::initializer_list<Up>&, Args...>,
             int> = 0>
-    CANN_ASC_STL_API constexpr explicit variant(in_place_type_t<T>, ::std::initializer_list<Up> list,
+    asc_stl_lib_api constexpr explicit variant(in_place_type_t<T>, ::std::initializer_list<Up> list,
         Args&&... args) noexcept(is_nothrow_constructible_v<T, ::std::initializer_list<Up>&, Args...>)
         : base(in_place_index<Index>, list, ::asc::std::forward<Args>(args)...)
     {}
 #endif
-    CANN_ASC_STL_API ~variant() = default;
-    CANN_ASC_STL_API constexpr variant& operator=(const variant&) = default;
-    CANN_ASC_STL_API constexpr variant& operator=(variant&&) = default;
+    asc_stl_lib_api ~variant() = default;
+    asc_stl_lib_api constexpr variant& operator=(const variant&) = default;
+    asc_stl_lib_api constexpr variant& operator=(variant&&) = default;
 
     template <class T, enable_if_t<!is_same_v<remove_cvref_t<T>, variant>, int> = 0,
         __SIZE_TYPE__ Index = __variant_best_match<T, void, Types...>::value,
@@ -134,7 +134,7 @@ public:
                 (is_assignable_v<variant_alternative_t<Index, variant>&, T> &&
                     is_constructible_v<variant_alternative_t<Index, variant>, T>),
             int> = 0>
-    CANN_ASC_STL_API constexpr variant& operator=(T&& value)
+    asc_stl_lib_api constexpr variant& operator=(T&& value)
     {
         if (index_ == Index) {
             __variant_storage_get<Index>(storage_) = ::asc::std::forward<T>(value);
@@ -144,7 +144,7 @@ public:
         return *this;
     }
     template <size_t Index, class... Args>
-    CANN_ASC_STL_API constexpr variant_alternative_t<Index, variant>& emplace(Args&&... args)
+    asc_stl_lib_api constexpr variant_alternative_t<Index, variant>& emplace(Args&&... args)
     {
         static_assert(Index < sizeof...(Types), "variant index out of range");
         return this->template __emplace<Index>(::asc::std::forward<Args>(args)...);
@@ -154,7 +154,7 @@ public:
         enable_if_t<(Index < sizeof...(Types)) &&
                 is_constructible_v<variant_alternative_t<Index, variant>, ::std::initializer_list<Up>&, Args...>,
             int> = 0>
-    CANN_ASC_STL_API constexpr variant_alternative_t<Index, variant>& emplace(
+    asc_stl_lib_api constexpr variant_alternative_t<Index, variant>& emplace(
         ::std::initializer_list<Up> list, Args&&... args)
     {
         static_assert(Index < sizeof...(Types), "variant index out of range");
@@ -163,7 +163,7 @@ public:
 #endif
     template <class T, class... Args, __SIZE_TYPE__ Index = __variant_index_v<T, Types...>,
         enable_if_t<Index != variant_npos && __variant_type_count_v<T, Types...> == 1, int> = 0>
-    CANN_ASC_STL_API constexpr T& emplace(Args&&... args)
+    asc_stl_lib_api constexpr T& emplace(Args&&... args)
     {
         return emplace<Index>(::asc::std::forward<Args>(args)...);
     }
@@ -172,43 +172,42 @@ public:
         enable_if_t<Index != variant_npos && __variant_type_count_v<T, Types...> == 1 &&
                 is_constructible_v<T, ::std::initializer_list<Up>&, Args...>,
             int> = 0>
-    CANN_ASC_STL_API constexpr T& emplace(::std::initializer_list<Up> list, Args&&... args)
+    asc_stl_lib_api constexpr T& emplace(::std::initializer_list<Up> list, Args&&... args)
     {
         static_assert(Index < sizeof...(Types), "variant index out of range");
         return this->template __emplace<Index>(list, ::asc::std::forward<Args>(args)...);
     }
 #endif
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __SIZE_TYPE__ index() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr __SIZE_TYPE__ index() const noexcept
     {
         return index_;
     }
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool valueless_by_exception() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool valueless_by_exception() const noexcept
     {
         return index_ == variant_npos;
     }
     template <size_t Index>
-    CANN_ASC_STL_API constexpr decltype(auto) __get() & noexcept
+    asc_stl_lib_api constexpr decltype(auto) __get() & noexcept
     {
         return __variant_storage_get<Index>(storage_);
     }
     template <size_t Index>
-    CANN_ASC_STL_API constexpr decltype(auto) __get() const& noexcept
+    asc_stl_lib_api constexpr decltype(auto) __get() const& noexcept
     {
         return __variant_storage_get<Index>(storage_);
     }
     template <size_t Index>
-    CANN_ASC_STL_API constexpr decltype(auto) __get() && noexcept
+    asc_stl_lib_api constexpr decltype(auto) __get() && noexcept
     {
         return ::asc::std::move(__variant_storage_get<Index>(storage_));  // NOLINT(build/include_what_you_use)
     }
     template <size_t Index>
-    CANN_ASC_STL_API constexpr decltype(auto) __get() const&& noexcept
+    asc_stl_lib_api constexpr decltype(auto) __get() const&& noexcept
     {
         return ::asc::std::move(__variant_storage_get<Index>(storage_));
     }
-    CANN_ASC_STL_API constexpr void swap(variant& other) noexcept(
-        __fold_and_v<(is_nothrow_move_constructible_v<Types> && is_nothrow_move_assignable_v<Types> &&
-            is_nothrow_swappable_v<Types>)...>)
+    asc_stl_lib_api constexpr void swap(variant& other) noexcept(__fold_and_v<(is_nothrow_move_constructible_v<Types> &&
+            is_nothrow_move_assignable_v<Types> && is_nothrow_swappable_v<Types>)...>)
     {
         if (index_ == other.index_) {
             base::__visit_index(index_, [&](auto index) {
@@ -225,7 +224,7 @@ public:
 
 // Free-function form of member swap: both ADL and unqualified swap call sites resolve to this overload.
 template <class... Types>
-CANN_ASC_STL_API constexpr void swap(  // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr void swap(  // NOLINT(build/include_what_you_use)
     variant<Types...>& left, variant<Types...>& right) noexcept(noexcept(left.swap(right)))
 {
     left.swap(right);
@@ -233,7 +232,7 @@ CANN_ASC_STL_API constexpr void swap(  // NOLINT(build/include_what_you_use)
 // Only same-index values use the alternative's operator. Valueless
 // variants precede all occupied ones, including for partial orders.
 template <class Compare, class... Types>
-CANN_ASC_STL_API constexpr bool __variant_compare(
+asc_stl_lib_api constexpr bool __variant_compare(
     const variant<Types...>& left, const variant<Types...>& right, Compare compare)
 {
     if (left.valueless_by_exception() || right.valueless_by_exception()) {
@@ -248,36 +247,36 @@ CANN_ASC_STL_API constexpr bool __variant_compare(
     return result;
 }
 template <class... Types>
-CANN_ASC_STL_API constexpr bool operator==(const variant<Types...>& left, const variant<Types...>& right)
+asc_stl_lib_api constexpr bool operator==(const variant<Types...>& left, const variant<Types...>& right)
 {
     return ::asc::std::__variant_compare(left, right, equal_to<>{});  // NOLINT(build/include_what_you_use)
 }
 template <class... Types>
-CANN_ASC_STL_API constexpr bool operator!=(const variant<Types...>& left, const variant<Types...>& right)
+asc_stl_lib_api constexpr bool operator!=(const variant<Types...>& left, const variant<Types...>& right)
 {
     return ::asc::std::__variant_compare(left, right, not_equal_to<>{});  // NOLINT(build/include_what_you_use)
 }
 template <class... Types>
-CANN_ASC_STL_API constexpr bool operator<(const variant<Types...>& left, const variant<Types...>& right)
+asc_stl_lib_api constexpr bool operator<(const variant<Types...>& left, const variant<Types...>& right)
 {
     return ::asc::std::__variant_compare(left, right, less<>{});  // NOLINT(build/include_what_you_use)
 }
 template <class... Types>
-CANN_ASC_STL_API constexpr bool operator>(const variant<Types...>& left, const variant<Types...>& right)
+asc_stl_lib_api constexpr bool operator>(const variant<Types...>& left, const variant<Types...>& right)
 {
     return ::asc::std::__variant_compare(left, right, greater<>{});  // NOLINT(build/include_what_you_use)
 }
 template <class... Types>
-CANN_ASC_STL_API constexpr bool operator<=(const variant<Types...>& left, const variant<Types...>& right)
+asc_stl_lib_api constexpr bool operator<=(const variant<Types...>& left, const variant<Types...>& right)
 {
     return ::asc::std::__variant_compare(left, right, less_equal<>{});  // NOLINT(build/include_what_you_use)
 }
 template <class... Types>
-CANN_ASC_STL_API constexpr bool operator>=(const variant<Types...>& left, const variant<Types...>& right)
+asc_stl_lib_api constexpr bool operator>=(const variant<Types...>& left, const variant<Types...>& right)
 {
     return ::asc::std::__variant_compare(left, right, greater_equal<>{});  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_variant_variant_h

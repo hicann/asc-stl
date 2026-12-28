@@ -46,7 +46,7 @@
 #include <asc/std/__type_traits/is_trivially_move_constructible.h>
 #include <asc/std/__type_traits/type_list.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct variant_size;
@@ -81,6 +81,6 @@ struct variant_alternative<Index, const volatile T> {
     using type = add_cv_t<typename variant_alternative<Index, T>::type>;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_variant_variant_traits_h

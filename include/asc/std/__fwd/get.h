@@ -38,47 +38,47 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr tuple_element_t<Index, tuple<Types...>>& get(tuple<Types...>&) noexcept;
+asc_stl_lib_api constexpr tuple_element_t<Index, tuple<Types...>>& get(tuple<Types...>&) noexcept;
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr const tuple_element_t<Index, tuple<Types...>>& get(const tuple<Types...>&) noexcept;
+asc_stl_lib_api constexpr const tuple_element_t<Index, tuple<Types...>>& get(const tuple<Types...>&) noexcept;
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr tuple_element_t<Index, tuple<Types...>>&& get(tuple<Types...>&&) noexcept;
+asc_stl_lib_api constexpr tuple_element_t<Index, tuple<Types...>>&& get(tuple<Types...>&&) noexcept;
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr const tuple_element_t<Index, tuple<Types...>>&&  // NOLINT(build/include_what_you_use)
-get(const tuple<Types...>&&) noexcept;                                      // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr const tuple_element_t<Index, tuple<Types...>>&&  // NOLINT(build/include_what_you_use)
+get(const tuple<Types...>&&) noexcept;                                     // NOLINT(build/include_what_you_use)
 
 template <size_t Index, class T1, class T2>
-CANN_ASC_STL_API constexpr tuple_element_t<Index, pair<T1, T2>>& get(pair<T1, T2>&) noexcept;
+asc_stl_lib_api constexpr tuple_element_t<Index, pair<T1, T2>>& get(pair<T1, T2>&) noexcept;
 template <size_t Index, class T1, class T2>
-CANN_ASC_STL_API constexpr const tuple_element_t<Index, pair<T1, T2>>& get(const pair<T1, T2>&) noexcept;
+asc_stl_lib_api constexpr const tuple_element_t<Index, pair<T1, T2>>& get(const pair<T1, T2>&) noexcept;
 template <size_t Index, class T1, class T2>
-CANN_ASC_STL_API constexpr tuple_element_t<Index, pair<T1, T2>>&& get(pair<T1, T2>&&) noexcept;
+asc_stl_lib_api constexpr tuple_element_t<Index, pair<T1, T2>>&& get(pair<T1, T2>&&) noexcept;
 template <size_t Index, class T1, class T2>
-CANN_ASC_STL_API constexpr const tuple_element_t<Index, pair<T1, T2>>&& get(const pair<T1, T2>&&) noexcept;
+asc_stl_lib_api constexpr const tuple_element_t<Index, pair<T1, T2>>&& get(const pair<T1, T2>&&) noexcept;
 
 template <size_t Index, class T, size_t Size>
-CANN_ASC_STL_API constexpr T& get(array<T, Size>&) noexcept;
+asc_stl_lib_api constexpr T& get(array<T, Size>&) noexcept;
 template <size_t Index, class T, size_t Size>
-CANN_ASC_STL_API constexpr const T& get(const array<T, Size>&) noexcept;
+asc_stl_lib_api constexpr const T& get(const array<T, Size>&) noexcept;
 template <size_t Index, class T, size_t Size>
-CANN_ASC_STL_API constexpr T&& get(array<T, Size>&&) noexcept;
+asc_stl_lib_api constexpr T&& get(array<T, Size>&&) noexcept;
 template <size_t Index, class T, size_t Size>
-CANN_ASC_STL_API constexpr const T&& get(const array<T, Size>&&) noexcept;
+asc_stl_lib_api constexpr const T&& get(const array<T, Size>&&) noexcept;
 
 template <size_t Index, class T>
-CANN_ASC_STL_API constexpr T& get(complex<T>&) noexcept;
+asc_stl_lib_api constexpr T& get(complex<T>&) noexcept;
 template <size_t Index, class T>
-CANN_ASC_STL_API constexpr const T& get(const complex<T>&) noexcept;
+asc_stl_lib_api constexpr const T& get(const complex<T>&) noexcept;
 template <size_t Index, class T>
-CANN_ASC_STL_API constexpr T&& get(complex<T>&&) noexcept;
+asc_stl_lib_api constexpr T&& get(complex<T>&&) noexcept;
 template <size_t Index, class T>
-CANN_ASC_STL_API constexpr const T&& get(const complex<T>&&) noexcept;
+asc_stl_lib_api constexpr const T&& get(const complex<T>&&) noexcept;
 
 template <size_t Index, class TupleLike>
-CANN_ASC_STL_API constexpr decltype(auto) __adl_get(TupleLike&& value) noexcept(
+asc_stl_lib_api constexpr decltype(auto) __adl_get(TupleLike&& value) noexcept(
     noexcept(get<Index>(::asc::std::forward<TupleLike>(value))))
 {
     // The using declaration inside the function body makes asc::std::get
@@ -89,6 +89,6 @@ CANN_ASC_STL_API constexpr decltype(auto) __adl_get(TupleLike&& value) noexcept(
     return get<Index>(::asc::std::forward<TupleLike>(value));  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_get_h

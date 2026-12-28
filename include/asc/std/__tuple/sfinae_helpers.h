@@ -34,7 +34,7 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 enum class __smf_availability { __trivial, __available, __deleted };
 template <class T>
@@ -72,6 +72,6 @@ struct __tuple_impl_sfinae_helper<Impl, false, false> {
     __tuple_impl_sfinae_helper& operator=(__tuple_impl_sfinae_helper&&) = delete;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_sfinae_helpers_h

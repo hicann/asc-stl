@@ -39,12 +39,12 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/swap.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #ifndef asc_stl_lib_detail_iter_swap_defined
 #define asc_stl_lib_detail_iter_swap_defined
 template <class ForwardIterator1, class ForwardIterator2>
-CANN_ASC_STL_API constexpr auto iter_swap(ForwardIterator1 left, ForwardIterator2 right) noexcept(
+asc_stl_lib_api constexpr auto iter_swap(ForwardIterator1 left, ForwardIterator2 right) noexcept(
     noexcept(swap(*left, *right))) -> decltype(void(swap(*left, *right)))
 {
     using ::asc::std::swap;
@@ -95,7 +95,7 @@ inline constexpr bool __movable_exchangeable<_ForwardIterator1, _ForwardIterator
 struct __iter_swap_fn {
     template <class _ForwardIterator1, class _ForwardIterator2,
         enable_if_t<__unqualified_iter_swap<_ForwardIterator1, _ForwardIterator2>, int> = 0>
-    CANN_ASC_STL_API constexpr void operator()(_ForwardIterator1&& __a, _ForwardIterator2&& __b) const noexcept(
+    asc_stl_lib_api constexpr void operator()(_ForwardIterator1&& __a, _ForwardIterator2&& __b) const noexcept(
         noexcept(iter_swap(::asc::std::declval<_ForwardIterator1>(), ::asc::std::declval<_ForwardIterator2>())))
     {
         (void)iter_swap(::asc::std::forward<_ForwardIterator1>(__a), ::asc::std::forward<_ForwardIterator2>(__b));
@@ -103,7 +103,7 @@ struct __iter_swap_fn {
 
     template <class _ForwardIterator1, class _ForwardIterator2,
         enable_if_t<__readable_swappable<_ForwardIterator1, _ForwardIterator2>, int> = 0>
-    CANN_ASC_STL_API constexpr void operator()(_ForwardIterator1&& __a, _ForwardIterator2&& __b) const
+    asc_stl_lib_api constexpr void operator()(_ForwardIterator1&& __a, _ForwardIterator2&& __b) const
         noexcept(noexcept(::asc::std::ranges::__swap_cpo{}(
             *::asc::std::declval<_ForwardIterator1>(), *::asc::std::declval<_ForwardIterator2>())))
     {
@@ -112,7 +112,7 @@ struct __iter_swap_fn {
 
     template <class _ForwardIterator1, class _ForwardIterator2,
         enable_if_t<__movable_exchangeable<_ForwardIterator1, _ForwardIterator2>, int> = 0>
-    CANN_ASC_STL_API constexpr void operator()(_ForwardIterator1&& __a, _ForwardIterator2&& __b) const
+    asc_stl_lib_api constexpr void operator()(_ForwardIterator1&& __a, _ForwardIterator2&& __b) const
         noexcept(noexcept(*::asc::std::declval<_ForwardIterator1>() = ::asc::std::iter_move(
                               ::asc::std::declval<_ForwardIterator2>())) &&
             noexcept(*::asc::std::declval<_ForwardIterator2>() = ::asc::std::iter_move(
@@ -130,6 +130,6 @@ inline constexpr __iter_swap::__iter_swap_fn iter_swap{};
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_iter_swap_h

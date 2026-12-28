@@ -48,7 +48,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -56,7 +56,7 @@ namespace ranges {
 // rvalue to an lvalue reference).
 template <class _Range>
 struct __conversion_tester {
-    CANN_ASC_STL_API static void __fun(_Range&);
+    asc_stl_lib_api static void __fun(_Range&);
     static void __fun(_Range&&) = delete;
 };
 
@@ -103,41 +103,41 @@ public:
         enable_if_t<!is_same_v<remove_cvref_t<_Tp>, ref_view> && is_convertible_v<_Tp, _Range&> &&
                 __convertible_to_lvalue<_Tp, _Range>::value,
             int> = 0>
-    CANN_ASC_STL_API constexpr ref_view(_Tp&& __t)
+    asc_stl_lib_api constexpr ref_view(_Tp&& __t)
         : view_interface<ref_view<_Range>>(),
           __range_(::asc::std::addressof(
               static_cast<_Range&>(::asc::std::forward<_Tp>(__t))))  // NOLINT(build/include_what_you_use)
     {}
 
-    CANN_ASC_STL_API constexpr _Range& base() const
+    asc_stl_lib_api constexpr _Range& base() const
     {
         return *__range_;
     }
 
-    CANN_ASC_STL_API constexpr iterator_t<_Range> begin() const
+    asc_stl_lib_api constexpr iterator_t<_Range> begin() const
     {
         return ::asc::std::ranges::__begin_cpo{}(*__range_);
     }
 
-    CANN_ASC_STL_API constexpr sentinel_t<_Range> end() const
+    asc_stl_lib_api constexpr sentinel_t<_Range> end() const
     {
         return ::asc::std::ranges::__end_cpo{}(*__range_);
     }
 
     template <class _Range2 = _Range, enable_if_t<__ref_view_has_empty<const _Range2&>::value, int> = 0>
-    CANN_ASC_STL_API constexpr bool empty() const
+    asc_stl_lib_api constexpr bool empty() const
     {
         return ::asc::std::ranges::__empty_cpo{}(*__range_);
     }
 
     template <class _Range2 = _Range, enable_if_t<__ref_view_has_size<_Range2>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto size() const
+    asc_stl_lib_api constexpr auto size() const
     {
         return ::asc::std::ranges::__size_cpo{}(*__range_);
     }
 
     template <class _Range2 = _Range, enable_if_t<__ref_view_has_data<_Range2>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto data() const
+    asc_stl_lib_api constexpr auto data() const
     {
         return ::asc::std::ranges::__data_cpo{}(*__range_);
     }
@@ -151,6 +151,6 @@ inline constexpr bool enable_borrowed_range<ref_view<_Tp>> = true;
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_ref_view_h

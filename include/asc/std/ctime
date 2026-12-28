@@ -45,7 +45,7 @@
 #endif
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if defined(__CCE__) || defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
 using clock_t = long long;
@@ -62,7 +62,7 @@ using ::time_t;
 using ::timespec;
 #endif
 
-CANN_ASC_STL_API clock_t clock() noexcept
+asc_stl_lib_api clock_t clock() noexcept
 {
 #if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
     return static_cast<clock_t>(::clock64());
@@ -73,7 +73,7 @@ CANN_ASC_STL_API clock_t clock() noexcept
 #endif
 }
 
-CANN_ASC_STL_API constexpr double difftime(time_t end, time_t start) noexcept
+asc_stl_lib_api constexpr double difftime(time_t end, time_t start) noexcept
 {
     // Subtract the integer magnitudes before conversion to preserve single ticks
     // near the limits of time_t without overflowing signed arithmetic.
@@ -110,18 +110,18 @@ CANN_ASC_STL_API constexpr double difftime(time_t end, time_t start) noexcept
 // Wall-clock entry points are Host-only: the device vocabulary provides the
 // monotonic clock() counter plus the difftime conversion, while calendar time
 // has no counterpart on the AI Core.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API time_t time(time_t* timer) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api time_t time(time_t* timer) noexcept
 {
     return ::time(timer);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API int timespec_get(timespec* ts, int base) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api int timespec_get(timespec* ts, int base) noexcept
 {
     asc_stl_lib_detail_assert(ts, "timespec_get requires writable storage");
     return ::timespec_get(ts, base);
 }
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_ctime

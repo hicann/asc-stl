@@ -39,10 +39,10 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/limits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, class U>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_equal(T left, U right) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool cmp_equal(T left, U right) noexcept
 {
     static_assert(__is_integer_v<T> && __is_integer_v<U>, "cmp_equal requires integer types");
     if constexpr (is_signed_v<T> == is_signed_v<U>) {
@@ -54,12 +54,12 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_equal(T left, U right)
     }
 }
 template <class T, class U>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_not_equal(T left, U right) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool cmp_not_equal(T left, U right) noexcept
 {
     return !::asc::std::cmp_equal(left, right);
 }
 template <class T, class U>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_less(T left, U right) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool cmp_less(T left, U right) noexcept
 {
     static_assert(__is_integer_v<T> && __is_integer_v<U>, "cmp_less requires integer types");
     if constexpr (is_signed_v<T> == is_signed_v<U>) {
@@ -71,22 +71,22 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_less(T left, U right) 
     }
 }
 template <class T, class U>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_greater(T left, U right) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool cmp_greater(T left, U right) noexcept
 {
     return ::asc::std::cmp_less(right, left);
 }
 template <class T, class U>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_less_equal(T left, U right) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool cmp_less_equal(T left, U right) noexcept
 {
     return !::asc::std::cmp_greater(left, right);
 }
 template <class T, class U>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool cmp_greater_equal(T left, U right) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool cmp_greater_equal(T left, U right) noexcept
 {
     return !::asc::std::cmp_less(left, right);
 }
 template <class T, class U>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool in_range(U value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool in_range(U value) noexcept
 {
     static_assert(__is_integer_v<T> && __is_integer_v<U>, "in_range requires integer types");
     return ::asc::std::cmp_greater_equal(  // NOLINT(build/include_what_you_use)
@@ -95,6 +95,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool in_range(U value) noexcept
             value, numeric_limits<T>::max());  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_cmp_h

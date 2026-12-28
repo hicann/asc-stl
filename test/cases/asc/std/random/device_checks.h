@@ -25,15 +25,15 @@ struct fixed_draw {
     using result_type = unsigned;
     unsigned next;
     unsigned calls = 0;
-    CANN_ASC_STL_API static constexpr unsigned min()
+    asc_stl_lib_api static constexpr unsigned min()
     {
         return 0;
     }
-    CANN_ASC_STL_API static constexpr unsigned max()
+    asc_stl_lib_api static constexpr unsigned max()
     {
         return 0xffffffffu;
     }
-    CANN_ASC_STL_API unsigned operator()()
+    asc_stl_lib_api unsigned operator()()
     {
         ++calls;
         return next;
@@ -41,7 +41,7 @@ struct fixed_draw {
 };
 
 struct reject_then_accept : fixed_draw {
-    CANN_ASC_STL_API unsigned operator()()
+    asc_stl_lib_api unsigned operator()()
     {
         return ++calls == 1 ? 3u : 2u;
     }
@@ -60,7 +60,30 @@ union engine_workspace {
 inline constexpr unsigned last_offset = 9;
 
 template <class Engine>
-CANN_ASC_STL_API bool philox_words(void* workspace, unsigned first_offset, unsigned stride)
+asc_stl_lib_api asc_stl_lib_detail_force_inline bool check_philox_counters(
+    Engine& stepped, Engine& jump, Engine& stream)
+{
+    stepped.seed(0);
+    stepped.set_counter({0, 0, 0, 1});
+    if (!(stepped == stream) || stepped() != stream())
+        return false;
+    jump.seed();
+    stepped.seed(Engine::default_seed);
+    if (jump != stepped)
+        return false;
+    stepped.seed(Engine::max());
+    if (jump == stepped)
+        return false;
+    jump.seed(0);
+    stepped.seed(0);
+    jump.set_counter({0, 0, Engine::max(), Engine::max()});
+    jump.discard(Engine::word_count);
+    stepped.set_counter({0, 1, 0, 0});
+    return jump == stepped && jump() == stepped();
+}
+
+template <class Engine>
+asc_stl_lib_api bool philox_words(void* workspace, unsigned first_offset, unsigned stride)
 {
     auto* states = ::new (workspace) engine_fixture<Engine>{};
     Engine& stream = states->stream;
@@ -89,26 +112,10 @@ CANN_ASC_STL_API bool philox_words(void* workspace, unsigned first_offset, unsig
     }
     if (first_offset != 0)
         return true;
-    stepped.seed(0);
-    stepped.set_counter({0, 0, 0, 1});
-    if (!(stepped == stream) || stepped() != stream())
-        return false;
-    jump.seed();
-    stepped.seed(Engine::default_seed);
-    if (jump != stepped)
-        return false;
-    stepped.seed(Engine::max());
-    if (jump == stepped)
-        return false;
-    jump.seed(0);
-    stepped.seed(0);
-    jump.set_counter({0, 0, Engine::max(), Engine::max()});
-    jump.discard(Engine::word_count);
-    stepped.set_counter({0, 1, 0, 0});
-    return jump == stepped && jump() == stepped();
+    return check_philox_counters(stepped, jump, stream);
 }
 
-CANN_ASC_STL_API bool philox_engines(void* workspace, unsigned first_offset, unsigned stride)
+asc_stl_lib_api bool philox_engines(void* workspace, unsigned first_offset, unsigned stride)
 {
     namespace s = ::asc::std;
     auto* slot = static_cast<unsigned char*>(workspace) + first_offset * sizeof(engine_workspace);
@@ -116,12 +123,8 @@ CANN_ASC_STL_API bool philox_engines(void* workspace, unsigned first_offset, uns
         philox_words<s::philox4x64>(slot, first_offset, stride);
 }
 
-CANN_ASC_STL_API int check_partition(int input, void* workspace, unsigned first_offset, unsigned stride)
+asc_stl_lib_api int check_lcg_sequence(int input)
 {
-    if (first_offset > last_offset)
-        return 0;
-    if (first_offset != 0)
-        return philox_engines(workspace, first_offset, stride) ? 0 : 5;
     namespace s = ::asc::std;
     using lcg = s::linear_congruential_engine<unsigned, 5, 3, 17>;
     fixed_draw seed{static_cast<unsigned>(input + 27)};
@@ -143,12 +146,12 @@ CANN_ASC_STL_API int check_partition(int input, void* workspace, unsigned first_
     other.seed(17);
     if (!(first == other) || seed.calls != 2)
         return 3;
-    s::minstd_rand engine(0);
-    s::minstd_rand0 rand0(0);
-    if (engine() != 48271 || rand0() != 16807)
-        return 4;
-    if (!philox_engines(workspace, first_offset, stride))
-        return 5;
+    return 0;
+}
+
+asc_stl_lib_api int check_philox_parameters()
+{
+    namespace s = ::asc::std;
     static_assert(s::is_same_v<s::philox4x32::result_type, s::uint_fast32_t> &&
         s::is_same_v<s::philox4x64::result_type, s::uint_fast64_t>);
     static_assert(s::philox4x32::multipliers[1] == 0xd2511f53u && s::philox4x32::round_consts[1] == 0xbb67ae85u);
@@ -162,13 +165,15 @@ CANN_ASC_STL_API int check_partition(int input, void* workspace, unsigned first_
         s::philox4x32::multipliers[0] != 0xcd9e8d57U || s::philox4x32::round_consts[0] != 0x9e3779b9U ||
         s::philox4x32::min() != 0 || s::philox4x32::max() != 0xffffffffu)
         return 6;
+    return 0;
+}
 
+template <class DiType, class EngineType, class FixedType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_integer_parameters(
+    DiType& di, EngineType& engine, FixedType& fixed)
+{
+    namespace s = ::asc::std;
     using integer = s::uniform_int_distribution<int>;
-    integer di(-2, 2);
-    const integer defaults;
-    if (defaults.a() != 0 || defaults.b() != s::numeric_limits<int>::max())
-        return 16;
-    const integer::param_type fixed(13, 13);
     integer alternate(di.param());
     if (!(di == alternate) || alternate.min() != -2 || alternate.max() != 2 || fixed.a() != 13 || fixed.b() != 13)
         return 7;
@@ -178,16 +183,14 @@ CANN_ASC_STL_API int check_partition(int input, void* workspace, unsigned first_
         !(alternate.param() == fixed) || di.a() != -2 || di.b() != 2 || alternate(engine) != 13 ||
         di(engine, fixed) != 13)
         return 8;
-    unsigned mask = 0;
-    for (int i = 0; i < 128; ++i) {
-        const int value = di(engine);
-        if (value < -2 || value > 2)
-            return 9;
-        mask |= 1u << (value + 2);
-    }
-    if (mask != 31)
-        return 10;
+    return 0;
+}
 
+template <class DiType, class FixedType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_integer_limits(DiType& di, FixedType& fixed)
+{
+    namespace s = ::asc::std;
+    using integer = s::uniform_int_distribution<int>;
     reject_then_accept rejected{};
     if (di(rejected, integer::param_type(-1, 1)) != 1 || rejected.calls != 2 || di.a() != -2 || di.b() != 2)
         return 18;
@@ -202,17 +205,26 @@ CANN_ASC_STL_API int check_partition(int input, void* workspace, unsigned first_
     full.next = 0xffffffffu;
     if (all_bits(full) != 0xffffffffu)
         return 21;
+    return 0;
+}
 
-    fixed_draw bits{0};
+template <class BitsType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_canonical_bits(BitsType& bits)
+{
+    namespace s = ::asc::std;
     if (s::generate_canonical<float, 0>(bits) != 0 || bits.calls != 1)
         return 11;
     bits.next = 0xffffffffu;
     if (s::generate_canonical<float, 24>(bits) != 0x1.fffffep-1F)
         return 12;
+    return 0;
+}
+
+template <class UType, class VType, class PType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_real_parameters(UType& u, VType& v, PType& p)
+{
+    namespace s = ::asc::std;
     using real = s::uniform_real_distribution<float>;
-    const real::param_type p(-3.0F, 1.0F);
-    real u;
-    real v(p);
     const real::param_type positive_zero(0.0F, 1.0F), negative_zero(-0.0F, 1.0F);
     const real::param_type next_upper(0.0F, 0x1.000002p0F);
     if (positive_zero != negative_zero || !(positive_zero != next_upper) ||
@@ -224,6 +236,14 @@ CANN_ASC_STL_API int check_partition(int input, void* workspace, unsigned first_
     v.reset();
     if (!(u.param() == p) || u.param() != p || !(u == v) || u.a() != -3.0F || u.b() != 1.0F)
         return 14;
+    return 0;
+}
+
+template <class UType, class VType, class PType, class BitsType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_real_samples(UType& u, VType& v, PType& p, BitsType& bits)
+{
+    namespace s = ::asc::std;
+    using real = s::uniform_real_distribution<float>;
     bits.next = 0x80000000u;
     if (u(bits) != -1.0F || real(2.0F, 6.0F)(bits) != 4.0F || u(bits, real::param_type()) != 0.5F)
         return 15;
@@ -240,7 +260,57 @@ CANN_ASC_STL_API int check_partition(int input, void* workspace, unsigned first_
     return 0;
 }
 
-CANN_ASC_STL_API int check(int input, void* workspace)
+asc_stl_lib_api int check_partition(int input, void* workspace, unsigned first_offset, unsigned stride)
+{
+    if (first_offset > last_offset)
+        return 0;
+    if (first_offset != 0)
+        return philox_engines(workspace, first_offset, stride) ? 0 : 5;
+    namespace s = ::asc::std;
+    if (const int failure = check_lcg_sequence(input))
+        return failure;
+    s::minstd_rand engine(0);
+    s::minstd_rand0 rand0(0);
+    if (engine() != 48271 || rand0() != 16807)
+        return 4;
+    if (!philox_engines(workspace, first_offset, stride))
+        return 5;
+    if (const int failure = check_philox_parameters())
+        return failure;
+
+    using integer = s::uniform_int_distribution<int>;
+    integer di(-2, 2);
+    const integer defaults;
+    if (defaults.a() != 0 || defaults.b() != s::numeric_limits<int>::max())
+        return 16;
+    const integer::param_type fixed(13, 13);
+    if (const int failure = check_integer_parameters(di, engine, fixed))
+        return failure;
+    unsigned mask = 0;
+    for (int i = 0; i < 128; ++i) {
+        const int value = di(engine);
+        if (value < -2 || value > 2)
+            return 9;
+        mask |= 1u << (value + 2);
+    }
+    if (mask != 31)
+        return 10;
+
+    if (const int failure = check_integer_limits(di, fixed))
+        return failure;
+    fixed_draw bits{0};
+    if (const int failure = check_canonical_bits(bits))
+        return failure;
+    using real = s::uniform_real_distribution<float>;
+    const real::param_type p(-3.0F, 1.0F);
+    real u;
+    real v(p);
+    if (const int failure = check_real_parameters(u, v, p))
+        return failure;
+    return check_real_samples(u, v, p, bits);
+}
+
+asc_stl_lib_api int check(int input, void* workspace)
 {
     return check_partition(input, workspace, 0, 1);
 }

@@ -31,7 +31,7 @@
 #include <asc/std/__type_traits/is_void.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <typename, typename T>
 struct __select_2nd {
@@ -53,11 +53,11 @@ inline constexpr bool is_assignable_v = __is_assignable(T1, T2);
 // wins exactly for viable argument pairs and the conversion fallback covers
 // the rest.
 template <class Tp, class Arg>
-CANN_ASC_STL_API typename __select_2nd<decltype((asc::std::declval<Tp>() = asc::std::declval<Arg>())), true_type>::type
+asc_stl_lib_api typename __select_2nd<decltype((asc::std::declval<Tp>() = asc::std::declval<Arg>())), true_type>::type
 __is_assignable_test(int);
 
 template <class, class>
-CANN_ASC_STL_API false_type __is_assignable_test(long);
+asc_stl_lib_api false_type __is_assignable_test(long);
 
 template <class Tp, class Arg, bool = is_void_v<Tp> || is_void_v<Arg> >
 struct __is_assignable_imp : decltype((asc::std::__is_assignable_test<Tp, Arg>(0))) {};
@@ -73,6 +73,6 @@ inline constexpr bool is_assignable_v = is_assignable<Tp, Arg>::value;
 
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_assignable_h

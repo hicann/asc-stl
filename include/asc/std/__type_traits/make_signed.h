@@ -45,7 +45,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_int128
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Always use the type-list implementation: the compiler family provides no
 // stable __make_signed builtin type transform, so host and device semantics
@@ -132,6 +132,6 @@ struct make_signed {
     using type = make_signed_t<T>;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_make_signed_h

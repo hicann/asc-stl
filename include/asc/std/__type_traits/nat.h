@@ -29,7 +29,7 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct __nat {
     __nat() = delete;
@@ -38,6 +38,6 @@ struct __nat {
     ~__nat() = delete;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_nat_h

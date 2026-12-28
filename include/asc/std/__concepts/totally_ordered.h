@@ -36,7 +36,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_concepts()
 template <class T, class U>
@@ -120,6 +120,6 @@ template <class T, class U>
 inline constexpr bool totally_ordered_with = __totally_ordered_with_impl<T, U>;
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_concepts_totally_ordered_h

@@ -51,7 +51,7 @@ template <class T>
 using cmath_integer_t = ::asc::std::enable_if_t<cmath_integer_v<T>, int>;
 
 // Invalid constant expressions must be rejected even when runtime checks are off.
-CANN_ASC_STL_API constexpr void cmath_require(bool condition) noexcept
+asc_stl_lib_api constexpr void cmath_require(bool condition) noexcept
 {
     if (::asc::std::__default_is_constant_evaluated() && !condition) {
         __builtin_unreachable();
@@ -60,7 +60,7 @@ CANN_ASC_STL_API constexpr void cmath_require(bool condition) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr void cmath_division_domain(T a, T b) noexcept
+asc_stl_lib_api constexpr void cmath_division_domain(T a, T b) noexcept
 {
     cmath_require(b != T{0});
     if constexpr (::asc::std::is_signed_v<T>) {
@@ -71,7 +71,7 @@ CANN_ASC_STL_API constexpr void cmath_division_domain(T a, T b) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr T cmath_product(T a, T b) noexcept
+asc_stl_lib_api constexpr T cmath_product(T a, T b) noexcept
 {
     // Overflow checks use additional divisions. Compile them out on the fast path.
     if (asc_stl_lib_detail_assertions_enabled || ::asc::std::__default_is_constant_evaluated()) {

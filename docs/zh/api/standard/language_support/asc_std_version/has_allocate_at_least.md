@@ -50,7 +50,7 @@
 struct RowSlots {
     using value_type = int;
     int* slots;
-    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    asc_stl_lib_api int* allocate(asc::std::size_t n) noexcept
     {
         return n == 2 ? slots : nullptr;
     }

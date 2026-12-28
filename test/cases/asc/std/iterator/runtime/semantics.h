@@ -21,7 +21,7 @@
 
 namespace asc_stl_b024_runtime {
 template <class OutputPointer, class CursorPointer>
-CANN_ASC_STL_API void evaluate(OutputPointer output, CursorPointer cursor)
+asc_stl_lib_api void evaluate(OutputPointer output, CursorPointer cursor)
 {
     output[0] = asc_stl_b024_test::evaluate();
     // Deterministic device randomness and caller-owned work claiming on top of

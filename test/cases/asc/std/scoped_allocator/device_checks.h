@@ -35,20 +35,20 @@ struct local {
     int id = 0;
     pointer buffer = nullptr;
     int* balance = nullptr;
-    CANN_ASC_STL_API pointer allocate(size_type n)
+    asc_stl_lib_api pointer allocate(size_type n)
     {
         *balance += static_cast<int>(n);
         return buffer;
     }
-    CANN_ASC_STL_API void deallocate(pointer, size_type n)
+    asc_stl_lib_api void deallocate(pointer, size_type n)
     {
         *balance -= static_cast<int>(n);
     }
-    CANN_ASC_STL_API size_type max_size() const
+    asc_stl_lib_api size_type max_size() const
     {
         return buffer ? 1 : 0;
     }
-    CANN_ASC_STL_API bool operator==(const local& other) const
+    asc_stl_lib_api bool operator==(const local& other) const
     {
         return id == other.id;
     }
@@ -56,15 +56,83 @@ struct local {
 struct lifetime {
     int* destroyed;
     int value;
-    CANN_ASC_STL_API lifetime(int* count, int x) : destroyed(count), value(x)
+    asc_stl_lib_api lifetime(int* count, int x) : destroyed(count), value(x)
     {}
-    CANN_ASC_STL_API ~lifetime()
+    asc_stl_lib_api ~lifetime()
     {
         ++*destroyed;
     }
 };
 
-CANN_ASC_STL_API int check(int seed = 7)
+template <class InnerType, class SlotType, class BalanceType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_allocator_lifetime(
+    InnerType& inner, SlotType& slot, BalanceType& balance, int seed)
+{
+    int* empty_slot = inner.allocate(0);
+    if (empty_slot != slot || balance != 0)
+        return 8;
+    inner.deallocate(empty_slot, 0);
+    if (balance != 0)
+        return 9;
+    alignas(lifetime) unsigned char storage[sizeof(lifetime)];
+    auto* object = reinterpret_cast<lifetime*>(storage);
+    int destroyed = 0;
+    inner.construct(object, &destroyed, -seed);
+    if (object->value != -seed || destroyed != 0)
+        return 10;
+    inner.destroy(object);
+    if (destroyed != 1)
+        return 11;
+    return 0;
+}
+
+template <class OuterType, class InnerType, class SlotType, class BalanceType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_nested_allocation(
+    OuterType& outer, InnerType& inner, SlotType& slot, BalanceType& balance, int seed)
+{
+    int* p = outer.allocate(1);
+    outer.construct(p, seed + 4);
+    if (p != slot || *p != seed + 4 || balance != 1)
+        return 2;
+    outer.destroy(p);
+    outer.deallocate(p, 1);
+    p = inner.allocate(1);
+    inner.construct(p, -4);
+    if (*p != -4 || balance != 1)
+        return 3;
+    inner.destroy(p);
+    inner.deallocate(p, 1);
+    return 0;
+}
+
+template <class InnerType, class AType, class BType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_default_allocator(InnerType& inner, AType& a, BType& b)
+{
+    using alloc = local<int>;
+    using nested = asc::std::scoped_allocator_adaptor<alloc, alloc>;
+    const nested default_nested{};
+    if (default_nested.max_size() != 0 || default_nested.inner_allocator().outer_allocator().buffer != nullptr ||
+        inner != nested(a, b) || !(inner != nested(b, b)) || !(inner != nested(a, a)))
+        return 7;
+    return 0;
+}
+
+template <class InnerType, class AType, class BType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_allocator_assignment(InnerType& inner, AType& a, BType& b)
+{
+    using alloc = local<int>;
+    using nested = asc::std::scoped_allocator_adaptor<alloc, alloc>;
+    nested assigned(b, a);
+    assigned = inner;
+    if (assigned.outer_allocator().id != 1 || assigned.inner_allocator().outer_allocator().id != 2)
+        return 4;
+    assigned = nested(b, b);
+    if (assigned.outer_allocator().id != 2 || assigned.inner_allocator().outer_allocator().id != 2)
+        return 5;
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed = 7)
 {
     using alloc = local<int>;
     using single = asc::std::scoped_allocator_adaptor<alloc>;
@@ -91,44 +159,14 @@ CANN_ASC_STL_API int check(int seed = 7)
         &c.inner_allocator() != &outer || ci.outer_allocator().id != 1 ||
         ci.inner_allocator().outer_allocator().id != 2 || inner.inner_allocator().outer_allocator().id != 2)
         return 1;
-    const nested default_nested{};
-    if (default_nested.max_size() != 0 || default_nested.inner_allocator().outer_allocator().buffer != nullptr ||
-        inner != nested(a, b) || !(inner != nested(b, b)) || !(inner != nested(a, a)))
-        return 7;
-    int* empty_slot = inner.allocate(0);
-    if (empty_slot != slot || balance != 0)
-        return 8;
-    inner.deallocate(empty_slot, 0);
-    if (balance != 0)
-        return 9;
-    alignas(lifetime) unsigned char storage[sizeof(lifetime)];
-    auto* object = reinterpret_cast<lifetime*>(storage);
-    int destroyed = 0;
-    inner.construct(object, &destroyed, -seed);
-    if (object->value != -seed || destroyed != 0)
-        return 10;
-    inner.destroy(object);
-    if (destroyed != 1)
-        return 11;
-    int* p = outer.allocate(1);
-    outer.construct(p, seed + 4);
-    if (p != slot || *p != seed + 4 || balance != 1)
-        return 2;
-    outer.destroy(p);
-    outer.deallocate(p, 1);
-    p = inner.allocate(1);
-    inner.construct(p, -4);
-    if (*p != -4 || balance != 1)
-        return 3;
-    inner.destroy(p);
-    inner.deallocate(p, 1);
-    nested assigned(b, a);
-    assigned = inner;
-    if (assigned.outer_allocator().id != 1 || assigned.inner_allocator().outer_allocator().id != 2)
-        return 4;
-    assigned = nested(b, b);
-    if (assigned.outer_allocator().id != 2 || assigned.inner_allocator().outer_allocator().id != 2)
-        return 5;
+    if (const int failure = check_default_allocator(inner, a, b))
+        return failure;
+    if (const int failure = check_allocator_lifetime(inner, slot, balance, seed))
+        return failure;
+    if (const int failure = check_nested_allocation(outer, inner, slot, balance, seed))
+        return failure;
+    if (const int failure = check_allocator_assignment(inner, a, b))
+        return failure;
     return balance == 0 ? 0 : 6;
 }
 }  // namespace asc_stl_test_scoped_allocator

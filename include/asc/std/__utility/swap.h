@@ -36,10 +36,10 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-CANN_ASC_STL_API constexpr __swap_result_t<T> swap(T& left, type_identity_t<T>& right) noexcept(
+asc_stl_lib_api constexpr __swap_result_t<T> swap(T& left, type_identity_t<T>& right) noexcept(
     is_nothrow_move_constructible_v<T> && is_nothrow_move_assignable_v<T>)
 {
 #if asc_stl_lib_detail_device_compilation()
@@ -52,7 +52,7 @@ CANN_ASC_STL_API constexpr __swap_result_t<T> swap(T& left, type_identity_t<T>& 
     right = ::asc::std::move(temporary);
 }
 template <class T, size_t N>
-CANN_ASC_STL_API constexpr enable_if_t<__detect_adl_swap::__has_no_adl_swap_array<T, N>::value &&
+asc_stl_lib_api constexpr enable_if_t<__detect_adl_swap::__has_no_adl_swap_array<T, N>::value &&
     __is_swappable<T>::value>
 swap(T (&left)[N], T (&right)[N]) noexcept(__is_nothrow_swappable<T>::value)
 {
@@ -61,6 +61,6 @@ swap(T (&left)[N], T (&right)[N]) noexcept(__is_nothrow_swappable<T>::value)
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_swap_h

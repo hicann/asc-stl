@@ -44,7 +44,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_int128
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <bool, class T = void>
 struct __fp_storage_enable_if {};
@@ -58,7 +58,7 @@ struct __fp_storage_enable_if<true, T> {
 // wider-than-binary64 formats need __int128 storage and stay in the
 // unsupported static_assert branch when it is unavailable.
 template <__fp_format Fmt>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto __fp_storage_type_impl() noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr auto __fp_storage_type_impl() noexcept
 {
     if constexpr (Fmt == __fp_format::__fp8_e4m3 || Fmt == __fp_format::__fp8_e5m2 || Fmt == __fp_format::__fp8_e8m0 ||
         Fmt == __fp_format::__fp6_e2m3 || Fmt == __fp_format::__fp6_e3m2 || Fmt == __fp_format::__fp4_e2m1) {
@@ -87,7 +87,7 @@ template <class Tp>
 using __fp_storage_of_t = __fp_storage_t<__fp_format_of_v<Tp>>;
 
 template <class Tp>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr Tp __fp_from_storage(__fp_storage_of_t<Tp> v) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr Tp __fp_from_storage(__fp_storage_of_t<Tp> v) noexcept
 {
     if constexpr (__is_std_fp_v<Tp> || __fp_is_compiler_fp_v<Tp>) {
         return asc::std::bit_cast<Tp>(v);
@@ -114,11 +114,11 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr Tp __fp_from_storage(__fp_stora
 }
 
 template <class Tp, class Up>
-CANN_ASC_STL_API constexpr auto __fp_from_storage(const Up&) noexcept ->
+asc_stl_lib_api constexpr auto __fp_from_storage(const Up&) noexcept ->
     typename __fp_storage_enable_if<!is_same_v<Up, __fp_storage_of_t<Tp>>, Tp>::type = delete;
 
 template <class Tp>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __fp_storage_of_t<Tp> __fp_get_storage(Tp v) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr __fp_storage_of_t<Tp> __fp_get_storage(Tp v) noexcept
 {
     if constexpr (__is_std_fp_v<Tp> || __fp_is_compiler_fp_v<Tp>) {
         return asc::std::bit_cast<__fp_storage_of_t<Tp>>(v);
@@ -138,6 +138,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __fp_storage_of_t<Tp> __fp_get_
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_floating_point_storage_h

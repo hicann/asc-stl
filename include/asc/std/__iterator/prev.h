@@ -35,10 +35,10 @@
 #include <asc/std/__iterator/iterator_traits.h>
 #include <asc/std/__type_traits/enable_if.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class InputIterator>
-CANN_ASC_STL_API constexpr InputIterator prev(
+asc_stl_lib_api constexpr InputIterator prev(
     InputIterator value, typename iterator_traits<InputIterator>::difference_type count = 1)
 {
     asc_stl_lib_detail_assert(count <= 0 || __advance_detail::__has_bidirectional_traversal<InputIterator>,
@@ -48,32 +48,32 @@ CANN_ASC_STL_API constexpr InputIterator prev(
     return value;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 // [range.iter.op.prev]
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
 namespace __prev {
 struct __fn {
     template <class _Ip, enable_if_t<bidirectional_iterator<_Ip>, int> = 0>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Ip operator()(_Ip __x) const
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr _Ip operator()(_Ip __x) const
     {
         --__x;
         return __x;
     }
 
     template <class _Ip, enable_if_t<bidirectional_iterator<_Ip>, int> = 0>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Ip operator()(_Ip __x, iter_difference_t<_Ip> __n) const
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr _Ip operator()(_Ip __x, iter_difference_t<_Ip> __n) const
     {
         ::asc::std::ranges::__advance_cpo{}(__x, -__n);
         return __x;
     }
 
     template <class _Ip, enable_if_t<bidirectional_iterator<_Ip>, int> = 0>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Ip operator()(
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr _Ip operator()(
         _Ip __x, iter_difference_t<_Ip> __n, _Ip __bound_iter) const
     {
         ::asc::std::ranges::__advance_cpo{}(__x, -__n, __bound_iter);
@@ -91,6 +91,6 @@ using __prev_cpo = __prev::__fn;
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_prev_h

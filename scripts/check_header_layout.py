@@ -122,12 +122,12 @@ def audit_system_header(path: Path, include_root: Path, lines: list[str]) -> lis
 def audit_namespace(lines: list[str]) -> list[str]:
     errors: list[str] = []
     for index, line in enumerate(lines):
-        if line == "CANN_ASC_STL_BEGIN_NAMESPACE":
+        if line == "asc_stl_lib_begin_namespace":
             if index == 0 or lines[index - 1] != "":
                 errors.append(f"line {index + 1}: expected blank line before namespace begin")
             if index + 1 >= len(lines) or lines[index + 1] != "":
                 errors.append(f"line {index + 1}: expected blank line after namespace begin")
-        if line == "CANN_ASC_STL_END_NAMESPACE":
+        if line == "asc_stl_lib_end_namespace":
             if index == 0 or lines[index - 1] != "":
                 errors.append(f"line {index + 1}: expected blank line before namespace end")
             if index + 1 >= len(lines) or lines[index + 1] != "":

@@ -35,18 +35,18 @@
 #include <asc/std/__utility/ctad_support.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class ForwardIterator, class BinaryPredicate = equal_to<>>  // NOLINT(build/include_what_you_use)
 class default_searcher {
 public:
-    CANN_ASC_STL_API constexpr default_searcher(
+    asc_stl_lib_api constexpr default_searcher(
         ForwardIterator first, ForwardIterator last, BinaryPredicate predicate = BinaryPredicate())
         : first_(first), last_(last), predicate_(predicate)
     {}
 
     template <class ForwardIterator2>
-    CANN_ASC_STL_API constexpr pair<ForwardIterator2, ForwardIterator2> operator()(
+    asc_stl_lib_api constexpr pair<ForwardIterator2, ForwardIterator2> operator()(
         ForwardIterator2 first, ForwardIterator2 last) const
     {
         const auto found = ::asc::std::search(first, last, first_, last_, predicate_);
@@ -70,6 +70,6 @@ private:
 
 asc_stl_lib_detail_ctad_supported_for_type(default_searcher);
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_default_searcher_h

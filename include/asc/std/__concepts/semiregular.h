@@ -32,11 +32,11 @@
 #include <asc/std/__concepts/constructible.h>
 #include <asc/std/__concepts/copyable.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 asc_stl_lib_detail_concept semiregular = copyable<T> && default_initializable<T>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_concepts_semiregular_h

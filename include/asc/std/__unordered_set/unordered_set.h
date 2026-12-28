@@ -39,49 +39,49 @@ class unordered_set {
 public:
     using size_type = __SIZE_TYPE__;
     using iterator = typename table_type::iterator;
-    CANN_ASC_STL_API explicit unordered_set(const Allocator& allocator) : table_(Hash{}, Equal{}, allocator)
+    asc_stl_lib_api explicit unordered_set(const Allocator& allocator) : table_(Hash{}, Equal{}, allocator)
     {}
     unordered_set(const unordered_set&) = delete;
     unordered_set& operator=(const unordered_set&) = delete;
-    CANN_ASC_STL_API unordered_set(unordered_set&&) noexcept = default;
-    CANN_ASC_STL_API unordered_set& operator=(unordered_set&&) noexcept = default;
-    CANN_ASC_STL_API bool empty() const noexcept
+    asc_stl_lib_api unordered_set(unordered_set&&) noexcept = default;
+    asc_stl_lib_api unordered_set& operator=(unordered_set&&) noexcept = default;
+    asc_stl_lib_api bool empty() const noexcept
     {
         return table_.empty();
     }
-    CANN_ASC_STL_API size_type size() const noexcept
+    asc_stl_lib_api size_type size() const noexcept
     {
         return table_.size();
     }
-    CANN_ASC_STL_API size_type bucket_count() const noexcept
+    asc_stl_lib_api size_type bucket_count() const noexcept
     {
         return table_.bucket_count();
     }
-    CANN_ASC_STL_API iterator begin() noexcept
+    asc_stl_lib_api iterator begin() noexcept
     {
         return table_.begin();
     }
-    CANN_ASC_STL_API iterator end() noexcept
+    asc_stl_lib_api iterator end() noexcept
     {
         return table_.end();
     }
-    CANN_ASC_STL_API __arena_pair<iterator, bool> insert(const Key& key)
+    asc_stl_lib_api __arena_pair<iterator, bool> insert(const Key& key)
     {
         return table_.insert(key);
     }
-    CANN_ASC_STL_API __arena_pair<iterator, bool> insert(Key&& key)
+    asc_stl_lib_api __arena_pair<iterator, bool> insert(Key&& key)
     {
         return table_.insert(static_cast<Key&&>(key));
     }
-    CANN_ASC_STL_API iterator find(const Key& key) noexcept
+    asc_stl_lib_api iterator find(const Key& key) noexcept
     {
         return table_.find(key);
     }
-    CANN_ASC_STL_API size_type count(const Key& key) noexcept
+    asc_stl_lib_api size_type count(const Key& key) noexcept
     {
         return table_.count(key);
     }
-    CANN_ASC_STL_API void clear() noexcept
+    asc_stl_lib_api void clear() noexcept
     {
         table_.clear();
     }

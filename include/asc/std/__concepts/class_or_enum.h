@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/is_union.h>
 #include <asc/std/__type_traits/remove_cvref.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_concepts()
 template <class T>
@@ -47,6 +47,6 @@ template <class T>
 inline constexpr bool __workaround_52970 = is_class_v<remove_cvref_t<T>> || is_union_v<remove_cvref_t<T>>;
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_concepts_class_or_enum_h

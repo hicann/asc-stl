@@ -54,7 +54,7 @@ template<class T = void> struct negate;
 #include <asc/std/functional>
 
 namespace functional_negate {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::negate<int> operation{};
     return operation(x);

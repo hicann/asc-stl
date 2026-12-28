@@ -41,12 +41,12 @@
 #include <asc/std/limits>
 #include <asc/std/numbers>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // log
 
 // 0.5 * log1p on [-0.25, 0.5]:
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API float __internal_unsafe_log1p_poly(float x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api float __internal_unsafe_log1p_poly(float x) noexcept
 {
     float log1p_poly = 0.5f * -4.50736098e-2f;
     log1p_poly = ::asc::std::fma(log1p_poly, x, 0.5f * 0.10464530f);
@@ -65,7 +65,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API float __internal_unsafe_log1p_p
 // 0.5 * log1p on [-0.25, 0.5] (Host double polynomial; fp64 is a host-only
 // math path):
 #if !asc_stl_lib_detail_device_compilation()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API double __internal_unsafe_log1p_poly(double x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api double __internal_unsafe_log1p_poly(double x) noexcept
 {
     double log1p_poly = 0.5 * -7.09111630733153322503e-3;
     log1p_poly = ::asc::std::fma(log1p_poly, x, 0.5 * 2.66022308034025677103e-2);
@@ -97,7 +97,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API double __internal_unsafe_log1p_poly(
 namespace __complex_log_detail {
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T __log_reduced(T max_reduced, T min_reduced, int32_t exp) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api T __log_reduced(T max_reduced, T min_reduced, int32_t exp) noexcept
 {
     // We now have max and min reduced so that 0.5 <= max <= 1.0. However, we
     // need to have it so hypot(max, min)^2 is reduced. At the moment we have:
@@ -161,7 +161,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T __log_reduced(T max_reduced, 
 }
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api
 #if defined(__BISHENG_CCEC__) && __clang_major__ == 15 && asc_stl_lib_detail_compiler_pure_simt && \
     defined(__NPU_ARCH__) && __NPU_ARCH__ == 3510 && !defined(asc_stl_lib_disable_bisheng_workaround)
     // BiSheng 15 can fail in HiTPE instruction selection when log calls this helper out of line.
@@ -254,7 +254,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API
 // near-libm accuracy without calling the heavy hypot/log pair, and denormal,
 // NaN, infinite and zero inputs are handled explicitly.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> log(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> log(const complex<T>& value) noexcept
 {
     const T real_abs = ::asc::std::fabs(value.real());
     const T imag_abs = ::asc::std::fabs(value.imag());
@@ -280,7 +280,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> log(const complex<T>
 // log10
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> log10(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> log10(const complex<T>& value) noexcept
 {
     // log10(e) spelled directly: the mathematical-constant accessor family is
     // float-specialized in this tree.
@@ -288,6 +288,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> log10(const complex<
     return ::asc::std::log(value) * log10e;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_complex_logarithms_h

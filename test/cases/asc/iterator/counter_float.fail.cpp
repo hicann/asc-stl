@@ -15,7 +15,7 @@
  */
 
 #include <asc/iterator>
-CANN_ASC_STL_API void rejected()
+asc_stl_lib_api void rejected()
 {
     (void)asc::make_counting_iterator(1.5f);
 }

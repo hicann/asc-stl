@@ -35,17 +35,9 @@ struct atomic_storage {
     alignas(ast::latch) unsigned char latch[sizeof(ast::latch)];
 };
 
-CANN_ASC_STL_HOST_SIMT_API int evaluate_rmw(atomic_storage& storage, unsigned seed)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int evaluate_exchange(ast::atomic<unsigned>* word)
 {
-    auto* word = ::new (static_cast<void*>(storage.word)) ast::atomic<unsigned>(seed);
-    const auto relaxed = ast::memory_order_relaxed;
     const auto acquire = ast::memory_order_acquire;
-    const auto release = ast::memory_order_release;
-    if (!word->is_lock_free() || !ast::atomic_is_lock_free(word) || ast::atomic_load(word) != seed)
-        return 1;
-    ast::atomic_store(word, 12u);
-    if (word->load(acquire) != 12 || ast::atomic_exchange_explicit(word, 7u, release) != 12)
-        return 2;
     unsigned expected = 5;
     if (word->compare_exchange_weak(expected, 11u, ast::memory_order_acq_rel, acquire) || expected != 7)
         return 3;
@@ -60,7 +52,12 @@ CANN_ASC_STL_HOST_SIMT_API int evaluate_rmw(atomic_storage& storage, unsigned se
     if (ast::atomic_compare_exchange_weak_explicit(word, &expected, 5u, ast::memory_order_acq_rel, acquire) ||
         expected != 12)
         return 7;
+    return 0;
+}
 
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int evaluate_fetch(ast::atomic<unsigned>* word)
+{
+    const auto relaxed = ast::memory_order_relaxed;
     if (word->fetch_add(3u, relaxed) != 12 || word->fetch_sub(2u, relaxed) != 15 ||
         word->fetch_and(6u, relaxed) != 13 || word->fetch_or(8u, relaxed) != 4 || word->fetch_xor(2u, relaxed) != 12 ||
         word->load() != 14)
@@ -71,7 +68,24 @@ CANN_ASC_STL_HOST_SIMT_API int evaluate_rmw(atomic_storage& storage, unsigned se
         ast::atomic_fetch_or_explicit(word, 1u, relaxed) != 6 || ast::atomic_fetch_xor(word, 2u) != 7 ||
         ast::atomic_fetch_xor_explicit(word, 1u, relaxed) != 5 || word->load() != 4)
         return 9;
+    return 0;
+}
 
+asc_stl_lib_host_simt_api int evaluate_rmw(atomic_storage& storage, unsigned seed)
+{
+    auto* word = ::new (static_cast<void*>(storage.word)) ast::atomic<unsigned>(seed);
+    const auto relaxed = ast::memory_order_relaxed;
+    const auto acquire = ast::memory_order_acquire;
+    const auto release = ast::memory_order_release;
+    if (!word->is_lock_free() || !ast::atomic_is_lock_free(word) || ast::atomic_load(word) != seed)
+        return 1;
+    ast::atomic_store(word, 12u);
+    if (word->load(acquire) != 12 || ast::atomic_exchange_explicit(word, 7u, release) != 12)
+        return 2;
+    if (const int failure = evaluate_exchange(word))
+        return failure;
+    if (const int failure = evaluate_fetch(word))
+        return failure;
     ast::atomic_store_explicit(word, seed, release);
     if (word->exchange(2u) != seed)
         return 10;
@@ -84,7 +98,7 @@ CANN_ASC_STL_HOST_SIMT_API int evaluate_rmw(atomic_storage& storage, unsigned se
     return 0;
 }
 
-CANN_ASC_STL_HOST_SIMT_API int evaluate_phases(atomic_storage& storage)
+asc_stl_lib_host_simt_api int evaluate_phases(atomic_storage& storage)
 {
     auto& permits = *::new (static_cast<void*>(storage.permits)) ast::counting_semaphore<2>(0);
     if (permits.try_acquire())

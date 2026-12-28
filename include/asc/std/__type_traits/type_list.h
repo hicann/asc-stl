@@ -36,7 +36,7 @@
 #include <asc/std/__utility/integer_sequence.h>
 #include <asc/std/__utility/undefined.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! \file type_list.h
 //! This file defines a type-list type and some fundamental algorithms on type
@@ -340,9 +340,9 @@ using __type_apply_q = __type_call<__as_type_list<List>, __type_quote<Fn>>;
 namespace __detail {
 // Only the following precise formulation works with older compilers.
 template <class Fn, class... Ts, template <class...> class Fn2 = Fn::template __call, class = Fn2<Ts...>>
-CANN_ASC_STL_API auto __type_callable_fn(__type_list<Fn, Ts...>*) -> true_type;
+asc_stl_lib_api auto __type_callable_fn(__type_list<Fn, Ts...>*) -> true_type;
 
-CANN_ASC_STL_API auto __type_callable_fn(void*) -> false_type;
+asc_stl_lib_api auto __type_callable_fn(void*) -> false_type;
 }  // namespace __detail
 
 //! \brief Test whether a meta-callable is callable with a given set of
@@ -439,7 +439,7 @@ template <class... Ts>
 using __type_tuple = __type_tupl<make_index_sequence<sizeof...(Ts)>, Ts...>;
 
 template <size_t Ip, class Ty>
-CANN_ASC_STL_API __type_tuple_elem<Ip, Ty> __type_tuple_get(__type_tuple_elem<Ip, Ty>);
+asc_stl_lib_api __type_tuple_elem<Ip, Ty> __type_tuple_get(__type_tuple_elem<Ip, Ty>);
 
 template <size_t Ip, class... Ts>
 using __type_tuple_element_t = __type<decltype(__detail::__type_tuple_get<Ip>(__type_tuple<Ts...>{}))>;
@@ -639,10 +639,10 @@ using __type_case = __type_case_<integral_constant<decltype(Label), Label>, Valu
 
 namespace __detail {
 template <auto Label, class Value>
-CANN_ASC_STL_API auto __type_switch_fn(__type_case<Label, Value>*, int) -> __type_case<Label, Value>;
+asc_stl_lib_api auto __type_switch_fn(__type_case<Label, Value>*, int) -> __type_case<Label, Value>;
 
 template <auto Label, class Value>
-CANN_ASC_STL_API auto __type_switch_fn(__type_default<Value>*, long) -> __type_default<Value>;
+asc_stl_lib_api auto __type_switch_fn(__type_default<Value>*, long) -> __type_default<Value>;
 }  // namespace __detail
 
 //! \see __type_switch
@@ -904,7 +904,7 @@ struct __type_value_list : __type_list<integral_constant<Ty, Values>...> {
 
 namespace __detail {
 template <class Ty, Ty Start, Ty Stride, Ty... Is>
-CANN_ASC_STL_API auto __type_iota_fn(
+asc_stl_lib_api auto __type_iota_fn(
     integer_sequence<Ty, Is...>*) -> __type_value_list<Ty, Ty(Start + (Is * Stride))...>;
 }  // namespace __detail
 
@@ -914,6 +914,6 @@ template <class Ty, Ty Start, Ty Size, Ty Stride = Ty(1)>
 using __type_iota =
     decltype(__detail::__type_iota_fn<Ty, Start, Stride>(static_cast<make_integer_sequence<Ty, Size>*>(nullptr)));
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_type_list_h

@@ -36,7 +36,7 @@
 #include <asc/std/cfloat>
 #include <asc/std/climits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 enum float_round_style {
     round_indeterminate = -1,
@@ -61,7 +61,7 @@ enum class __numeric_limits_type {
 };
 
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr __numeric_limits_type __make_numeric_limits_type() noexcept
+[[nodiscard]] asc_stl_lib_api constexpr __numeric_limits_type __make_numeric_limits_type() noexcept
 {
     if constexpr (is_same_v<_Tp, bool>) {
         return __numeric_limits_type::__bool;
@@ -80,15 +80,15 @@ public:
     using type = _Tp;
 
     static constexpr bool is_specialized = false;
-    CANN_ASC_STL_API static constexpr type min() noexcept
+    asc_stl_lib_api static constexpr type min() noexcept
     {
         return type();
     }
-    CANN_ASC_STL_API static constexpr type max() noexcept
+    asc_stl_lib_api static constexpr type max() noexcept
     {
         return type();
     }
-    CANN_ASC_STL_API static constexpr type lowest() noexcept
+    asc_stl_lib_api static constexpr type lowest() noexcept
     {
         return type();
     }
@@ -100,11 +100,11 @@ public:
     static constexpr bool is_integer = false;
     static constexpr bool is_exact = false;
     static constexpr int radix = 0;
-    CANN_ASC_STL_API static constexpr type epsilon() noexcept
+    asc_stl_lib_api static constexpr type epsilon() noexcept
     {
         return type();
     }
-    CANN_ASC_STL_API static constexpr type round_error() noexcept
+    asc_stl_lib_api static constexpr type round_error() noexcept
     {
         return type();
     }
@@ -119,19 +119,19 @@ public:
     static constexpr bool has_signaling_NaN = false;
     static constexpr float_denorm_style has_denorm = denorm_absent;
     static constexpr bool has_denorm_loss = false;
-    CANN_ASC_STL_API static constexpr type infinity() noexcept
+    asc_stl_lib_api static constexpr type infinity() noexcept
     {
         return type();
     }
-    CANN_ASC_STL_API static constexpr type quiet_NaN() noexcept
+    asc_stl_lib_api static constexpr type quiet_NaN() noexcept
     {
         return type();
     }
-    CANN_ASC_STL_API static constexpr type signaling_NaN() noexcept
+    asc_stl_lib_api static constexpr type signaling_NaN() noexcept
     {
         return type();
     }
-    CANN_ASC_STL_API static constexpr type denorm_min() noexcept
+    asc_stl_lib_api static constexpr type denorm_min() noexcept
     {
         return type();
     }
@@ -157,16 +157,16 @@ public:
     static constexpr int digits = static_cast<int>(sizeof(type) * CHAR_BIT - is_signed);
     static constexpr int digits10 = digits * 3 / 10;
     static constexpr int max_digits10 = 0;
-    CANN_ASC_STL_API static constexpr type min() noexcept
+    asc_stl_lib_api static constexpr type min() noexcept
     {
         return static_cast<_Tp>(~max());
     }
-    CANN_ASC_STL_API static constexpr type max() noexcept
+    asc_stl_lib_api static constexpr type max() noexcept
     {
         using _Unsigned = make_unsigned_t<_Tp>;
         return static_cast<_Tp>(static_cast<_Unsigned>(~_Unsigned{0}) >> static_cast<int>(is_signed));
     }
-    CANN_ASC_STL_API static constexpr type lowest() noexcept
+    asc_stl_lib_api static constexpr type lowest() noexcept
     {
         return min();
     }
@@ -174,11 +174,11 @@ public:
     static constexpr bool is_integer = true;
     static constexpr bool is_exact = true;
     static constexpr int radix = 2;
-    CANN_ASC_STL_API static constexpr type epsilon() noexcept
+    asc_stl_lib_api static constexpr type epsilon() noexcept
     {
         return type(0);
     }
-    CANN_ASC_STL_API static constexpr type round_error() noexcept
+    asc_stl_lib_api static constexpr type round_error() noexcept
     {
         return type(0);
     }
@@ -192,19 +192,19 @@ public:
     static constexpr bool has_signaling_NaN = false;
     static constexpr float_denorm_style has_denorm = denorm_absent;
     static constexpr bool has_denorm_loss = false;
-    CANN_ASC_STL_API static constexpr type infinity() noexcept
+    asc_stl_lib_api static constexpr type infinity() noexcept
     {
         return type(0);
     }
-    CANN_ASC_STL_API static constexpr type quiet_NaN() noexcept
+    asc_stl_lib_api static constexpr type quiet_NaN() noexcept
     {
         return type(0);
     }
-    CANN_ASC_STL_API static constexpr type signaling_NaN() noexcept
+    asc_stl_lib_api static constexpr type signaling_NaN() noexcept
     {
         return type(0);
     }
-    CANN_ASC_STL_API static constexpr type denorm_min() noexcept
+    asc_stl_lib_api static constexpr type denorm_min() noexcept
     {
         return type(0);
     }
@@ -233,26 +233,26 @@ public:
     static constexpr int digits = 1;
     static constexpr int digits10 = 0;
     static constexpr int max_digits10 = 0;
-    CANN_ASC_STL_API static constexpr type min() noexcept
+    asc_stl_lib_api static constexpr type min() noexcept
     {
         return false;
     }
-    CANN_ASC_STL_API static constexpr type max() noexcept
+    asc_stl_lib_api static constexpr type max() noexcept
     {
         return true;
     }
-    CANN_ASC_STL_API static constexpr type lowest() noexcept
+    asc_stl_lib_api static constexpr type lowest() noexcept
     {
         return false;
     }
     static constexpr bool is_integer = true;
     static constexpr bool is_exact = true;
     static constexpr int radix = 2;
-    CANN_ASC_STL_API static constexpr type epsilon() noexcept
+    asc_stl_lib_api static constexpr type epsilon() noexcept
     {
         return false;
     }
-    CANN_ASC_STL_API static constexpr type round_error() noexcept
+    asc_stl_lib_api static constexpr type round_error() noexcept
     {
         return false;
     }
@@ -265,19 +265,19 @@ public:
     static constexpr bool has_signaling_NaN = false;
     static constexpr float_denorm_style has_denorm = denorm_absent;
     static constexpr bool has_denorm_loss = false;
-    CANN_ASC_STL_API static constexpr type infinity() noexcept
+    asc_stl_lib_api static constexpr type infinity() noexcept
     {
         return false;
     }
-    CANN_ASC_STL_API static constexpr type quiet_NaN() noexcept
+    asc_stl_lib_api static constexpr type quiet_NaN() noexcept
     {
         return false;
     }
-    CANN_ASC_STL_API static constexpr type signaling_NaN() noexcept
+    asc_stl_lib_api static constexpr type signaling_NaN() noexcept
     {
         return false;
     }
-    CANN_ASC_STL_API static constexpr type denorm_min() noexcept
+    asc_stl_lib_api static constexpr type denorm_min() noexcept
     {
         return false;
     }
@@ -298,26 +298,26 @@ public:
     static constexpr int digits = FLT_MANT_DIG;
     static constexpr int digits10 = FLT_DIG;
     static constexpr int max_digits10 = 2 + (digits * 30103l) / 100000l;
-    CANN_ASC_STL_API static constexpr type min() noexcept
+    asc_stl_lib_api static constexpr type min() noexcept
     {
         return FLT_MIN;
     }
-    CANN_ASC_STL_API static constexpr type max() noexcept
+    asc_stl_lib_api static constexpr type max() noexcept
     {
         return FLT_MAX;
     }
-    CANN_ASC_STL_API static constexpr type lowest() noexcept
+    asc_stl_lib_api static constexpr type lowest() noexcept
     {
         return -max();
     }
     static constexpr bool is_integer = false;
     static constexpr bool is_exact = false;
     static constexpr int radix = FLT_RADIX;
-    CANN_ASC_STL_API static constexpr type epsilon() noexcept
+    asc_stl_lib_api static constexpr type epsilon() noexcept
     {
         return FLT_EPSILON;
     }
-    CANN_ASC_STL_API static constexpr type round_error() noexcept
+    asc_stl_lib_api static constexpr type round_error() noexcept
     {
         return 0.5F;
     }
@@ -330,19 +330,19 @@ public:
     static constexpr bool has_signaling_NaN = true;
     static constexpr float_denorm_style has_denorm = denorm_present;
     static constexpr bool has_denorm_loss = false;
-    CANN_ASC_STL_API static constexpr type infinity() noexcept
+    asc_stl_lib_api static constexpr type infinity() noexcept
     {
         return __builtin_huge_valf();
     }
-    CANN_ASC_STL_API static constexpr type quiet_NaN() noexcept
+    asc_stl_lib_api static constexpr type quiet_NaN() noexcept
     {
         return __builtin_nanf("");
     }
-    CANN_ASC_STL_API static constexpr type signaling_NaN() noexcept
+    asc_stl_lib_api static constexpr type signaling_NaN() noexcept
     {
         return __builtin_nansf("");
     }
-    CANN_ASC_STL_API static constexpr type denorm_min() noexcept
+    asc_stl_lib_api static constexpr type denorm_min() noexcept
     {
         return FLT_TRUE_MIN;
     }
@@ -505,6 +505,6 @@ class numeric_limits<const volatile _Tp>  // NOLINT(build/include_what_you_use)
     : public numeric_limits<_Tp> {        // NOLINT(build/include_what_you_use)
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_limits_numeric_limits_h

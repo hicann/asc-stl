@@ -25,7 +25,7 @@ namespace asc_stl_test_variant {
 
 struct sum {
     template <class... T>
-    CANN_ASC_STL_API int operator()(T... value) const
+    asc_stl_lib_api int operator()(T... value) const
     {
         return (static_cast<int>(value) + ...);
     }
@@ -33,9 +33,9 @@ struct sum {
 
 struct tracked {
     int* destructions;
-    CANN_ASC_STL_API explicit tracked(int* count) : destructions(count)
+    asc_stl_lib_api explicit tracked(int* count) : destructions(count)
     {}
-    CANN_ASC_STL_API ~tracked()
+    asc_stl_lib_api ~tracked()
     {
         ++*destructions;
     }
@@ -45,30 +45,30 @@ template <class T>
 using single_variant = asc::std::variant<T>;
 
 struct qualified_visitor {
-    CANN_ASC_STL_API int operator()(int x) & noexcept
+    asc_stl_lib_api int operator()(int x) & noexcept
     {
         return x;
     }
-    CANN_ASC_STL_API unsigned char operator()(int value) && noexcept
+    asc_stl_lib_api unsigned char operator()(int value) && noexcept
     {
         return static_cast<unsigned char>(value);
     }
-    CANN_ASC_STL_API int operator()(int x, int y) & noexcept
+    asc_stl_lib_api int operator()(int x, int y) & noexcept
     {
         return x + y;
     }
-    CANN_ASC_STL_API int operator()(const int& x, const int& y, const int& z) && noexcept
+    asc_stl_lib_api int operator()(const int& x, const int& y, const int& z) && noexcept
     {
         return x + y + z;
     }
 };
 
 struct conversion {
-    CANN_ASC_STL_API operator int() & noexcept
+    asc_stl_lib_api operator int() & noexcept
     {
         return 7;
     }
-    CANN_ASC_STL_API operator long() && noexcept
+    asc_stl_lib_api operator long() && noexcept
     {
         return 17;
     }
@@ -76,15 +76,15 @@ struct conversion {
 
 struct borrowed {
     int& value;
-    CANN_ASC_STL_API explicit borrowed(int& source) noexcept : value(source)
+    asc_stl_lib_api explicit borrowed(int& source) noexcept : value(source)
     {}
-    CANN_ASC_STL_API borrowed(const borrowed&) = default;
-    CANN_ASC_STL_API borrowed& operator=(const borrowed& source) noexcept
+    asc_stl_lib_api borrowed(const borrowed&) = default;
+    asc_stl_lib_api borrowed& operator=(const borrowed& source) noexcept
     {
         value = source.value;
         return *this;
     }
-    friend CANN_ASC_STL_API void swap(borrowed& a, borrowed& b) noexcept
+    friend asc_stl_lib_api void swap(borrowed& a, borrowed& b) noexcept
     {
         asc::std::swap(a.value, b.value);
     }
@@ -93,11 +93,11 @@ struct borrowed {
 struct point {
     int x;
     int y;
-    friend CANN_ASC_STL_API bool operator<=(point a, point b) noexcept
+    friend asc_stl_lib_api bool operator<=(point a, point b) noexcept
     {
         return a.x <= b.x && a.y <= b.y;
     }
-    friend CANN_ASC_STL_API bool operator>=(point a, point b) noexcept
+    friend asc_stl_lib_api bool operator>=(point a, point b) noexcept
     {
         return b <= a;
     }
@@ -105,18 +105,18 @@ struct point {
 
 struct nullary_visitor {
     int& target;
-    CANN_ASC_STL_API constexpr int& operator()() & noexcept
+    asc_stl_lib_api constexpr int& operator()() & noexcept
     {
         return target;
     }
-    CANN_ASC_STL_API constexpr int operator()() && noexcept
+    asc_stl_lib_api constexpr int operator()() && noexcept
     {
         return ++target;
     }
     friend void invoke(nullary_visitor&) = delete;
 };
 
-CANN_ASC_STL_API constexpr bool check_nullary(int seed)
+asc_stl_lib_api constexpr bool check_nullary(int seed)
 {
     namespace s = asc::std;
     int value = 0;
@@ -136,7 +136,7 @@ CANN_ASC_STL_API constexpr bool check_nullary(int seed)
 
 static_assert(check_nullary(7));
 
-CANN_ASC_STL_API bool check_dispatch(int seed)
+asc_stl_lib_api bool check_dispatch(int seed)
 {
     namespace s = asc::std;
     if (!check_nullary(seed))
@@ -165,7 +165,67 @@ CANN_ASC_STL_API bool check_dispatch(int seed)
     return left == 3 && right == seed && !(x <= y) && !(x >= y);
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check_variant_assignment(int seed)
+{
+    using choice = asc::std::variant<int, short>;
+    choice left(seed), right(seed - 1);
+    if (left == right || !(left != right) || left < right || left <= right || !(left > right && left >= right))
+        return 10;
+    left = right;
+    if (!(left == right && left <= right && left >= right) || left < right || left > right ||
+        asc::std::holds_alternative<short>(left) || left.index() == asc::std::variant_npos)
+        return 11;
+    left = static_cast<short>(seed);
+    const auto* assigned = asc::std::get_if<short>(&left);
+    if (left.index() != 1 || left.valueless_by_exception() || assigned == nullptr || *assigned != seed)
+        return 12;
+    return 0;
+}
+
+asc_stl_lib_api int check_variant_destruction(int seed)
+{
+    int destroyed = 0;
+    {
+        using lifetime = asc::std::variant<int, tracked>;
+        lifetime value(asc::std::in_place_index<1>, &destroyed);
+        value.emplace<0>(seed);
+        if (destroyed != 1 || value.valueless_by_exception())
+            return 13;
+        value.emplace<1>(&destroyed);
+    }
+    if (destroyed != 2)
+        return 14;
+    return 0;
+}
+
+template <class FirstType, class SecondType, class NoValueType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_variant_visitors(
+    FirstType& first, SecondType& second, NoValueType& no_value)
+{
+    if (asc::std::get_if<int>(no_value) || asc::std::get_if<1>(&first) || !asc::std::holds_alternative<short>(second) ||
+        first.index() != 0 || second.valueless_by_exception() || asc::std::get<0>(first) != 4 ||
+        asc::std::get<short>(second) != -2)
+        return 1;
+    if (asc::std::visit(sum{}, first) != 4 || asc::std::visit(sum{}, first, second) != 2 ||
+        asc::std::visit(sum{}, second, first, second) != 0 || asc::std::visit<long>(sum{}, second, first) != 2)
+        return 2;
+    return 0;
+}
+
+asc_stl_lib_api int check_null_variants(int seed)
+{
+    using nullable = asc::std::variant<asc::std::monostate, int>;
+    nullable empty, other_empty, set(seed);
+    if (empty.index() != 0 || !(empty == other_empty) || empty == set)
+        return 7;
+    empty.swap(set);
+    if (!(set == other_empty) || empty.index() != 1 || asc::std::get<int>(empty) != seed)
+        return 8;
+    empty.swap(other_empty);
+    return empty == set && asc::std::get<1>(other_empty) == seed ? 0 : 9;
+}
+
+asc_stl_lib_api int check(int seed = 7)
 {
     if (!check_dispatch(seed))
         return 10;
@@ -180,37 +240,14 @@ CANN_ASC_STL_API int check(int seed = 7)
     static_assert(asc::std::variant_size<const volatile one>::value == 1 && asc::std::variant_size_v<const one> == 1);
     static_assert(asc::std::is_same_v<typename asc::std::variant_alternative<0, const one>::type, const short>);
     static_assert(asc::std::is_same_v<asc::std::variant_alternative_t<1, volatile choice>, volatile short>);
-    choice left(seed), right(seed - 1);
-    if (left == right || !(left != right) || left < right || left <= right || !(left > right && left >= right))
-        return 10;
-    left = right;
-    if (!(left == right && left <= right && left >= right) || left < right || left > right ||
-        asc::std::holds_alternative<short>(left) || left.index() == asc::std::variant_npos)
-        return 11;
-    left = static_cast<short>(seed);
-    const auto* assigned = asc::std::get_if<short>(&left);
-    if (left.index() != 1 || left.valueless_by_exception() || assigned == nullptr || *assigned != seed)
-        return 12;
-    int destroyed = 0;
-    {
-        using lifetime = asc::std::variant<int, tracked>;
-        lifetime value(asc::std::in_place_index<1>, &destroyed);
-        value.emplace<0>(seed);
-        if (destroyed != 1 || value.valueless_by_exception())
-            return 13;
-        value.emplace<1>(&destroyed);
-    }
-    if (destroyed != 2)
-        return 14;
+    if (const int failure = check_variant_assignment(seed))
+        return failure;
+    if (const int failure = check_variant_destruction(seed))
+        return failure;
     choice first(seed - 3), second(asc::std::in_place_index<1>, static_cast<short>(-2));
     choice* no_value = nullptr;
-    if (asc::std::get_if<int>(no_value) || asc::std::get_if<1>(&first) || !asc::std::holds_alternative<short>(second) ||
-        first.index() != 0 || second.valueless_by_exception() || asc::std::get<0>(first) != 4 ||
-        asc::std::get<short>(second) != -2)
-        return 1;
-    if (asc::std::visit(sum{}, first) != 4 || asc::std::visit(sum{}, first, second) != 2 ||
-        asc::std::visit(sum{}, second, first, second) != 0 || asc::std::visit<long>(sum{}, second, first) != 2)
-        return 2;
+    if (const int failure = check_variant_visitors(first, second, no_value))
+        return failure;
     if (!(first < second && first <= second && second > first && second >= first && first != second))
         return 3;
     swap(first, second);
@@ -225,15 +262,7 @@ CANN_ASC_STL_API int check(int seed = 7)
     first.emplace<1>(static_cast<short>(3));
     if (asc::std::get<1>(asc::std::move(first)) != 3)  // NOLINT(build/include_what_you_use)
         return 6;
-    using nullable = asc::std::variant<asc::std::monostate, int>;
-    nullable empty, other_empty, set(seed);
-    if (empty.index() != 0 || !(empty == other_empty) || empty == set)
-        return 7;
-    empty.swap(set);
-    if (!(set == other_empty) || empty.index() != 1 || asc::std::get<int>(empty) != seed)
-        return 8;
-    empty.swap(other_empty);
-    return empty == set && asc::std::get<1>(other_empty) == seed ? 0 : 9;
+    return check_null_variants(seed);
 }
 
 }  // namespace asc_stl_test_variant

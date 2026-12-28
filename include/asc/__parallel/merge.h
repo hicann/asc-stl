@@ -46,7 +46,7 @@ struct merge_operation {
     Input2 last2;
     Output result;
     Compare compare;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         while (first1 != last1 && first2 != last2) {
             if (compare(*first2, *first1)) {

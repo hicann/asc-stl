@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/is_member_function_pointer.h>
 #include <asc/std/__type_traits/remove_cv.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Tp>
 struct is_member_object_pointer : bool_constant<__asc_is_member_pointer<remove_cv_t<_Tp>>::__is_obj> {};
@@ -41,6 +41,6 @@ struct is_member_object_pointer : bool_constant<__asc_is_member_pointer<remove_c
 template <class _Tp>
 inline constexpr bool is_member_object_pointer_v = is_member_object_pointer<_Tp>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_member_object_pointer_h

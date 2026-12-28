@@ -55,7 +55,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 
 namespace traits_decay_t {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Sample = asc::std::decay_t<const T&>;
     Sample baseline = y;

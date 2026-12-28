@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__type_traits/remove_cvref.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Tp>
 inline constexpr bool is_void_v = is_same_v<remove_cv_t<_Tp>, void>;
@@ -41,6 +41,6 @@ inline constexpr bool is_void_v = is_same_v<remove_cv_t<_Tp>, void>;
 template <class _Tp>
 struct is_void : bool_constant<is_void_v<_Tp>> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_void_h

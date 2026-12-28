@@ -31,7 +31,7 @@
 #include <asc/std/__type_traits/add_lvalue_reference.h>
 #include <asc/std/__type_traits/is_assignable.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Tp>
 struct is_copy_assignable
@@ -40,6 +40,6 @@ struct is_copy_assignable
 template <class Tp>
 inline constexpr bool is_copy_assignable_v = is_copy_assignable<Tp>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_copy_assignable_h

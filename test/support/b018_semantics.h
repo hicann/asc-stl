@@ -43,36 +43,36 @@ struct clock {
 struct generator {
     using result_type = unsigned int;
     unsigned int value = 0;
-    CANN_ASC_STL_API static constexpr result_type min() noexcept
+    asc_stl_lib_api static constexpr result_type min() noexcept
     {
         return 0;
     }
-    CANN_ASC_STL_API static constexpr result_type max() noexcept
+    asc_stl_lib_api static constexpr result_type max() noexcept
     {
         return 15;
     }
-    CANN_ASC_STL_API result_type operator()() noexcept
+    asc_stl_lib_api result_type operator()() noexcept
     {
         return value++ & 15U;
     }
 };
 struct maximum_generator {
     using result_type = unsigned int;
-    CANN_ASC_STL_API static constexpr result_type min() noexcept
+    asc_stl_lib_api static constexpr result_type min() noexcept
     {
         return 0;
     }
-    CANN_ASC_STL_API static constexpr result_type max() noexcept
+    asc_stl_lib_api static constexpr result_type max() noexcept
     {
         return ~result_type{};
     }
-    CANN_ASC_STL_API result_type operator()() noexcept
+    asc_stl_lib_api result_type operator()() noexcept
     {
         return max();
     }
 };
 struct plus_one {
-    CANN_ASC_STL_API constexpr int operator()(int value) const noexcept
+    asc_stl_lib_api constexpr int operator()(int value) const noexcept
     {
         return value + 1;
     }
@@ -80,14 +80,14 @@ struct plus_one {
 struct tiny_view : asc::std::ranges::view_interface<tiny_view> {
     int* first{};
     int* last{};
-    CANN_ASC_STL_API constexpr tiny_view(int* first_value, int* last_value) noexcept
+    asc_stl_lib_api constexpr tiny_view(int* first_value, int* last_value) noexcept
         : first(first_value), last(last_value)
     {}
-    CANN_ASC_STL_API constexpr int* begin() const noexcept
+    asc_stl_lib_api constexpr int* begin() const noexcept
     {
         return first;
     }
-    CANN_ASC_STL_API constexpr int* end() const noexcept
+    asc_stl_lib_api constexpr int* end() const noexcept
     {
         return last;
     }
@@ -97,11 +97,11 @@ struct tiny_container {
     using iterator = int*;
     int values[6]{};
     unsigned int used{};
-    CANN_ASC_STL_API void push_back(int value) noexcept
+    asc_stl_lib_api void push_back(int value) noexcept
     {
         values[used++] = value;
     }
-    CANN_ASC_STL_API void push_front(int value) noexcept
+    asc_stl_lib_api void push_front(int value) noexcept
     {
         for (unsigned int index = used; index != 0; --index) {
             values[index] = values[index - 1];
@@ -109,7 +109,7 @@ struct tiny_container {
         values[0] = value;
         ++used;
     }
-    CANN_ASC_STL_API iterator insert(iterator position, int value) noexcept
+    asc_stl_lib_api iterator insert(iterator position, int value) noexcept
     {
         const auto offset = static_cast<unsigned int>(position - values);
         for (unsigned int index = used; index != offset; --index) {
@@ -129,29 +129,20 @@ struct tiny_allocator {
         using other = tiny_allocator<U>;
     };
     T* storage{};
-    CANN_ASC_STL_API T* allocate(unsigned long) noexcept
+    asc_stl_lib_api T* allocate(unsigned long) noexcept
     {
         return storage;
     }
-    CANN_ASC_STL_API T* allocate(unsigned long, const void*) noexcept
+    asc_stl_lib_api T* allocate(unsigned long, const void*) noexcept
     {
         return storage;
     }
-    CANN_ASC_STL_API void deallocate(T*, unsigned long) noexcept
+    asc_stl_lib_api void deallocate(T*, unsigned long) noexcept
     {}
 };
-CANN_ASC_STL_API int evaluate_common() noexcept
+asc_stl_lib_api int check_time_and_errors() noexcept
 {
     int failures = 0;
-    asc::std::array<int, 4> values{{1, 2, 2, 4}};
-    failures += values.size() != 4 || asc::std::get<1>(values) != 2;
-    failures += asc::std::adjacent_find(values.begin(), values.end()) != values.begin() + 1;
-    failures += asc::std::__half_positive(7) != 3;
-    asc::std::span<int, 4> fixed(values);
-    asc::std::span<int> dynamic(values.data(), values.size());
-    failures += fixed.size_bytes() != 4 * sizeof(int) || dynamic.last(1)[0] != 4;
-    failures += asc::std::as_bytes(fixed).size() != 4 * sizeof(int);
-
     asc::std::chrono::day day(31);
     asc::std::chrono::month month(12);
     asc::std::chrono::year year(2024);
@@ -164,6 +155,22 @@ CANN_ASC_STL_API int evaluate_common() noexcept
     failures += error.error() != 5;
     asc::std::variant<int, unsigned int> variant(3);
     failures += asc::std::visit(plus_one{}, variant) != 4;
+    return failures;
+}
+
+asc_stl_lib_api int evaluate_common() noexcept
+{
+    int failures = 0;
+    asc::std::array<int, 4> values{{1, 2, 2, 4}};
+    failures += values.size() != 4 || asc::std::get<1>(values) != 2;
+    failures += asc::std::adjacent_find(values.begin(), values.end()) != values.begin() + 1;
+    failures += asc::std::__half_positive(7) != 3;
+    asc::std::span<int, 4> fixed(values);
+    asc::std::span<int> dynamic(values.data(), values.size());
+    failures += fixed.size_bytes() != 4 * sizeof(int) || dynamic.last(1)[0] != 4;
+    failures += asc::std::as_bytes(fixed).size() != 4 * sizeof(int);
+
+    failures += check_time_and_errors();
     asc::std::move_sentinel<int*> sentinel(values.end());
     failures += sentinel.base() != values.end();
 

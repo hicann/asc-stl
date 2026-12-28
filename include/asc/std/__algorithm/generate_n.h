@@ -30,10 +30,10 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__utility/convert_to_integral.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _OutputIterator, class _Size, class _Generator>
-CANN_ASC_STL_API constexpr _OutputIterator generate_n(_OutputIterator __first, _Size __orig_n, _Generator __gen)
+asc_stl_lib_api constexpr _OutputIterator generate_n(_OutputIterator __first, _Size __orig_n, _Generator __gen)
 {
     using _IntegralSize = decltype(::asc::std::__convert_to_integral(__orig_n));
     _IntegralSize __n = static_cast<_IntegralSize>(__orig_n);
@@ -43,6 +43,6 @@ CANN_ASC_STL_API constexpr _OutputIterator generate_n(_OutputIterator __first, _
     return __first;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_generate_n_h

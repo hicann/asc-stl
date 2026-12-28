@@ -59,7 +59,7 @@ inline constexpr bool is_object_v = is_object<T>::value;
 namespace traits_is_object_v {
 struct Channel final { int bias; };
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_object_v<Channel>);
     const Channel channel{y};

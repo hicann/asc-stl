@@ -32,7 +32,40 @@ static_assert(can_bit_cast<unsigned, float>::value && !can_bit_cast<unsigned cha
 static_assert(::asc::std::endian::little != ::asc::std::endian::big);
 static_assert(::asc::std::endian::native == ::asc::std::endian::little);
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_bit_counts(unsigned x, unsigned char byte, int& leading)
+{
+    int population = 0, trailing = 0, leading_ones = 0, trailing_ones = 0;
+    for (unsigned bit = 0; bit < 8; ++bit)
+        population += (x >> bit) & 1u;
+    while (leading < 8 && !(x & (128u >> leading)))
+        ++leading;
+    while (trailing < 8 && !(x & (1u << trailing)))
+        ++trailing;
+    while (leading_ones < 8 && (x & (128u >> leading_ones)))
+        ++leading_ones;
+    while (trailing_ones < 8 && (x & (1u << trailing_ones)))
+        ++trailing_ones;
+    if (::asc::std::countl_zero(byte) != leading || ::asc::std::countr_zero(byte) != trailing ||
+        ::asc::std::countl_one(byte) != leading_ones || ::asc::std::countr_one(byte) != trailing_ones ||
+        ::asc::std::popcount(byte) != population || ::asc::std::has_single_bit(byte) != (population == 1) ||
+        ::asc::std::bit_width(byte) != 8 - leading)
+        return 1;
+    return 0;
+}
+
+asc_stl_lib_api int check_byte_rotations(unsigned x, unsigned char byte)
+{
+    for (int n = -8; n <= 8; ++n) {
+        const unsigned s = static_cast<unsigned>(n) & 7;
+        const unsigned left = ((x << s) | (x >> (8 - s))) & 255u;
+        const unsigned right = ((x >> s) | (x << (8 - s))) & 255u;
+        if (::asc::std::rotl(byte, n) != left || ::asc::std::rotr(byte, n) != right)
+            return 3;
+    }
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed = 7)
 {
 #if asc_stl_lib_detail_device_compilation()
     // Include empty, full, alternating, and runs at either end of a byte.
@@ -44,33 +77,15 @@ CANN_ASC_STL_API int check(int seed = 7)
         const unsigned x = (offset + static_cast<unsigned>(seed)) & 255u;
 #endif
         const auto byte = static_cast<unsigned char>(x);
-        int population = 0, leading = 0, trailing = 0, leading_ones = 0, trailing_ones = 0;
-        for (unsigned bit = 0; bit < 8; ++bit)
-            population += (x >> bit) & 1u;
-        while (leading < 8 && !(x & (128u >> leading)))
-            ++leading;
-        while (trailing < 8 && !(x & (1u << trailing)))
-            ++trailing;
-        while (leading_ones < 8 && (x & (128u >> leading_ones)))
-            ++leading_ones;
-        while (trailing_ones < 8 && (x & (1u << trailing_ones)))
-            ++trailing_ones;
-        if (::asc::std::countl_zero(byte) != leading || ::asc::std::countr_zero(byte) != trailing ||
-            ::asc::std::countl_one(byte) != leading_ones || ::asc::std::countr_one(byte) != trailing_ones ||
-            ::asc::std::popcount(byte) != population || ::asc::std::has_single_bit(byte) != (population == 1) ||
-            ::asc::std::bit_width(byte) != 8 - leading)
-            return 1;
+        int leading = 0;
+        if (const int failure = check_bit_counts(x, byte, leading))
+            return failure;
         unsigned floor = x ? 1u << (7 - leading) : 0;
         unsigned ceil = x < 2 ? 1 : floor << (floor != x);
         if (::asc::std::bit_floor(byte) != floor || (ceil <= 255 && ::asc::std::bit_ceil(byte) != ceil))
             return 2;
-        for (int n = -8; n <= 8; ++n) {
-            const unsigned s = static_cast<unsigned>(n) & 7;
-            const unsigned left = ((x << s) | (x >> (8 - s))) & 255u;
-            const unsigned right = ((x >> s) | (x << (8 - s))) & 255u;
-            if (::asc::std::rotl(byte, n) != left || ::asc::std::rotr(byte, n) != right)
-                return 3;
-        }
+        if (const int failure = check_byte_rotations(x, byte))
+            return failure;
     }
     if (::asc::std::byteswap(0x01020304U) != 0x04030201U ||
         ::asc::std::byteswap(0xff007f0123456789ULL) != 0x89674523017f00ffULL ||

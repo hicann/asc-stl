@@ -59,13 +59,13 @@ class range_adaptor_closure;
 namespace row_range_adaptor_closure {
 struct FirstTwo : asc::std::ranges::range_adaptor_closure<FirstTwo> {
     template<class R>
-    CANN_ASC_STL_API auto operator()(R&& range) const
+    asc_stl_lib_api auto operator()(R&& range) const
     {
         return asc::std::ranges::views::take(asc::std::forward<R>(range), 2);
     }
 };
 
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     auto row = asc::std::ranges::subrange<int*>(data, data + length);
     auto view = row | asc::std::ranges::views::drop(1) | FirstTwo{};

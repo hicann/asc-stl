@@ -34,14 +34,14 @@
 #define asc_stl_lib_detail_unreachable() __builtin_unreachable()
 #endif  // asc_stl_lib_detail_unreachable
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
-asc_stl_lib_noreturn CANN_ASC_STL_API void unreachable() noexcept
+asc_stl_lib_noreturn asc_stl_lib_api void unreachable() noexcept
 {
     asc_stl_lib_detail_assert(false, "unreachable");
     asc_stl_lib_detail_unreachable();
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_unreachable_h

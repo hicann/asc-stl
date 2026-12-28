@@ -15,7 +15,7 @@
  */
 
 #include <asc/random>
-CANN_ASC_STL_API void rejected_random_interface()
+asc_stl_lib_api void rejected_random_interface()
 {
     asc::random_bijection<> removed;
 }

@@ -78,10 +78,10 @@ struct RowAllocator {
     struct rebind { using other = RowAllocator<U>; };
 
     RowArena* row;
-    CANN_ASC_STL_API explicit RowAllocator(RowArena* r) : row(r) {}
+    asc_stl_lib_api explicit RowAllocator(RowArena* r) : row(r) {}
     template <class U>
-    CANN_ASC_STL_API RowAllocator(const RowAllocator<U>& other) : row(other.row) {}
-    CANN_ASC_STL_API T* allocate(size_type n) noexcept
+    asc_stl_lib_api RowAllocator(const RowAllocator<U>& other) : row(other.row) {}
+    asc_stl_lib_api T* allocate(size_type n) noexcept
     {
         static_assert(alignof(T) <= alignof(RowArena));
         const auto start = (row->next + alignof(T) - 1) & ~(alignof(T) - 1);
@@ -92,7 +92,7 @@ struct RowAllocator {
         ++row->live;
         return reinterpret_cast<T*>(row->bytes + start);
     }
-    CANN_ASC_STL_API void deallocate(T*, size_type) noexcept { --row->live; }
+    asc_stl_lib_api void deallocate(T*, size_type) noexcept { --row->live; }
 };
 using Queue = asc::std::deque<int, RowAllocator<int>>;
 

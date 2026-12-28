@@ -31,13 +31,13 @@ struct base {};
 struct derived : base {};
 struct unrelated {};
 struct predicate {
-    CANN_ASC_STL_API constexpr bool operator()(int value) const
+    asc_stl_lib_api constexpr bool operator()(int value) const
     {
         return value > 0;
     }
 };
 struct relation {
-    CANN_ASC_STL_API constexpr bool operator()(int left, int right) const
+    asc_stl_lib_api constexpr bool operator()(int left, int right) const
     {
         return left < right;
     }
@@ -49,23 +49,23 @@ struct immobile {
 };
 
 struct throwing_destructor {
-    CANN_ASC_STL_API ~throwing_destructor() noexcept(false)
+    asc_stl_lib_api ~throwing_destructor() noexcept(false)
     {}
 };
 struct deleted_explicit_bool {
-    CANN_ASC_STL_API operator int() const;
-    CANN_ASC_STL_API explicit operator bool() const = delete;
-    CANN_ASC_STL_API bool operator!() const
+    asc_stl_lib_api operator int() const;
+    asc_stl_lib_api explicit operator bool() const = delete;
+    asc_stl_lib_api bool operator!() const
     {
         return false;
     }
 };
 struct deleted_explicit_long {
-    CANN_ASC_STL_API operator int() const;
-    CANN_ASC_STL_API explicit operator long() const = delete;
+    asc_stl_lib_api operator int() const;
+    asc_stl_lib_api explicit operator long() const = delete;
 };
 struct invalid_predicate_result {
-    CANN_ASC_STL_API deleted_explicit_bool operator()(int) const;
+    asc_stl_lib_api deleted_explicit_bool operator()(int) const;
 };
 static_assert(s::is_move_constructible_v<throwing_destructor>);
 static_assert(!s::swappable<throwing_destructor>);
@@ -149,11 +149,11 @@ namespace r = ::asc::std::ranges;
 struct simple_view : r::view_base {
     int* first = nullptr;
     int* last = nullptr;
-    CANN_ASC_STL_API constexpr int* begin() const
+    asc_stl_lib_api constexpr int* begin() const
     {
         return first;
     }
-    CANN_ASC_STL_API constexpr int* end() const
+    asc_stl_lib_api constexpr int* end() const
     {
         return last;
     }
@@ -161,11 +161,11 @@ struct simple_view : r::view_base {
 struct non_const_view : r::view_base {
     int* first = nullptr;
     int* last = nullptr;
-    CANN_ASC_STL_API constexpr int* begin()
+    asc_stl_lib_api constexpr int* begin()
     {
         return first;
     }
-    CANN_ASC_STL_API constexpr int* end()
+    asc_stl_lib_api constexpr int* end()
     {
         return last;
     }
@@ -189,7 +189,7 @@ static_assert(s::is_same_v<r::subrange<int*>, r::subrange<int*, int*, r::subrang
 
 asc_stl_lib_detail_template(class T)
 asc_stl_lib_detail_requires(s::integral<T>)
-CANN_ASC_STL_API constexpr T constrained_identity(T value)
+asc_stl_lib_api constexpr T constrained_identity(T value)
 {
     return value;
 }
@@ -203,13 +203,13 @@ static_assert(can_constrain<int>::value && !can_constrain<float>::value);
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <class T>
     requires s::integral<T>
-CANN_ASC_STL_API constexpr int subsumption(T)
+asc_stl_lib_api constexpr int subsumption(T)
 {
     return 1;
 }
 template <class T>
     requires s::signed_integral<T>
-CANN_ASC_STL_API constexpr int subsumption(T)
+asc_stl_lib_api constexpr int subsumption(T)
 {
     return 2;
 }
@@ -219,19 +219,19 @@ static_assert(subsumption(1) == 2 && subsumption(1U) == 1);
 // A distinct sentinel exercises the non-sized navigation path.
 struct sentinel {
     int* last = nullptr;
-    friend CANN_ASC_STL_API constexpr bool operator==(int* it, sentinel end)
+    friend asc_stl_lib_api constexpr bool operator==(int* it, sentinel end)
     {
         return it == end.last;
     }
-    friend CANN_ASC_STL_API constexpr bool operator==(sentinel end, int* it)
+    friend asc_stl_lib_api constexpr bool operator==(sentinel end, int* it)
     {
         return it == end.last;
     }
-    friend CANN_ASC_STL_API constexpr bool operator!=(int* it, sentinel end)
+    friend asc_stl_lib_api constexpr bool operator!=(int* it, sentinel end)
     {
         return it != end.last;
     }
-    friend CANN_ASC_STL_API constexpr bool operator!=(sentinel end, int* it)
+    friend asc_stl_lib_api constexpr bool operator!=(sentinel end, int* it)
     {
         return it != end.last;
     }
@@ -248,7 +248,7 @@ struct has_member_assignment<T, U,
     s::void_t<decltype(s::declval<T&>().template operator= <int*>(s::declval<const U&>()))>> : s::true_type {};
 static_assert(has_member_assignment<s::move_sentinel<const int*>, s::move_sentinel<int*>>::value);
 
-CANN_ASC_STL_API constexpr int navigation()
+asc_stl_lib_api constexpr int navigation()
 {
     int values[5] = {1, 2, 3, 4, 5};
     auto iter = values;
@@ -293,41 +293,41 @@ struct iterator {
     using iterator_category = s::bidirectional_iterator_tag;
     int* storage = nullptr;
     int* calls = nullptr;
-    CANN_ASC_STL_API constexpr const int& operator*() const
+    asc_stl_lib_api constexpr const int& operator*() const
     {
         return *storage;
     }
-    CANN_ASC_STL_API constexpr iterator& operator++()
+    asc_stl_lib_api constexpr iterator& operator++()
     {
         ++storage;
         return *this;
     }
-    CANN_ASC_STL_API constexpr iterator operator++(int)
+    asc_stl_lib_api constexpr iterator operator++(int)
     {
         auto old = *this;
         ++*this;
         return old;
     }
-    CANN_ASC_STL_API constexpr iterator& operator--()
+    asc_stl_lib_api constexpr iterator& operator--()
     {
         --storage;
         return *this;
     }
-    CANN_ASC_STL_API constexpr iterator operator--(int)
+    asc_stl_lib_api constexpr iterator operator--(int)
     {
         auto old = *this;
         --*this;
         return old;
     }
-    friend CANN_ASC_STL_API constexpr bool operator==(const iterator& left, const iterator& right)
+    friend asc_stl_lib_api constexpr bool operator==(const iterator& left, const iterator& right)
     {
         return left.storage == right.storage;
     }
-    friend CANN_ASC_STL_API constexpr bool operator!=(const iterator& left, const iterator& right)
+    friend asc_stl_lib_api constexpr bool operator!=(const iterator& left, const iterator& right)
     {
         return left.storage != right.storage;
     }
-    friend CANN_ASC_STL_API constexpr void iter_swap(const iterator& left, const iterator& right) noexcept
+    friend asc_stl_lib_api constexpr void iter_swap(const iterator& left, const iterator& right) noexcept
     {
         int old = *left.storage;
         *left.storage = *right.storage;
@@ -338,19 +338,19 @@ struct iterator {
 };
 struct sentinel {
     int* last = nullptr;
-    friend CANN_ASC_STL_API constexpr bool operator==(const iterator& iter, sentinel end)
+    friend asc_stl_lib_api constexpr bool operator==(const iterator& iter, sentinel end)
     {
         return iter.storage == end.last;
     }
-    friend CANN_ASC_STL_API constexpr bool operator==(sentinel end, const iterator& iter)
+    friend asc_stl_lib_api constexpr bool operator==(sentinel end, const iterator& iter)
     {
         return iter.storage == end.last;
     }
-    friend CANN_ASC_STL_API constexpr bool operator!=(const iterator& iter, sentinel end)
+    friend asc_stl_lib_api constexpr bool operator!=(const iterator& iter, sentinel end)
     {
         return iter.storage != end.last;
     }
-    friend CANN_ASC_STL_API constexpr bool operator!=(sentinel end, const iterator& iter)
+    friend asc_stl_lib_api constexpr bool operator!=(sentinel end, const iterator& iter)
     {
         return iter.storage != end.last;
     }
@@ -362,7 +362,7 @@ struct read_only {
     using reference = const int&;
     using iterator_category = s::input_iterator_tag;
     const int* storage = nullptr;
-    CANN_ASC_STL_API constexpr const int& operator*() const
+    asc_stl_lib_api constexpr const int& operator*() const
     {
         return *storage;
     }
@@ -394,7 +394,7 @@ static_assert(!can_call<r::__min_fn, void, int, int, unrelated>::value);
 struct record {
     int value;
     bool keep;
-    CANN_ASC_STL_API constexpr bool selected() const
+    asc_stl_lib_api constexpr bool selected() const
     {
         return keep;
     }
@@ -413,13 +413,13 @@ static_assert(s::indirect_unary_predicate<selected_member, record*>);
 static_assert(s::indirect_unary_predicate<keep_member, record*>);
 
 struct above_two {
-    CANN_ASC_STL_API constexpr bool operator()(int value) const
+    asc_stl_lib_api constexpr bool operator()(int value) const
     {
         return value > 2;
     }
 };
 struct add_ten {
-    CANN_ASC_STL_API constexpr void operator()(int& value) const
+    asc_stl_lib_api constexpr void operator()(int& value) const
     {
         value += 10;
     }
@@ -427,11 +427,11 @@ struct add_ten {
 struct bare_iterator {
     using difference_type = long;
     record* value;
-    CANN_ASC_STL_API constexpr record& operator*() const
+    asc_stl_lib_api constexpr record& operator*() const
     {
         return *value;
     }
-    CANN_ASC_STL_API constexpr bare_iterator& operator++()
+    asc_stl_lib_api constexpr bare_iterator& operator++()
     {
         ++value;
         return *this;
@@ -440,7 +440,7 @@ struct bare_iterator {
 static_assert(!s::input_iterator<bare_iterator>);
 static_assert(can_call<r::__for_each_n::__fn, void, bare_iterator, long, add_ten, int record::*>::value);
 
-CANN_ASC_STL_API constexpr int algorithm_constraints()
+asc_stl_lib_api constexpr int algorithm_constraints()
 {
     int left = 1;
     int right = 2;
@@ -481,7 +481,7 @@ static_assert(s::indirectly_swappable<adl_move_iterator>);
 static_assert(s::indirectly_swappable<adl_counted_iterator>);
 static_assert(s::indirectly_swappable<adl_common_iterator>);
 
-CANN_ASC_STL_API int wrapper_swaps()
+asc_stl_lib_api int wrapper_swaps()
 {
     int left = 1;
     int right = 2;
@@ -505,8 +505,8 @@ struct move_only {
     move_only& operator=(move_only&&) = default;
 };
 struct equal_only {
-    friend CANN_ASC_STL_API bool operator==(equal_only, equal_only);
-    friend CANN_ASC_STL_API bool operator!=(equal_only, equal_only);
+    friend asc_stl_lib_api bool operator==(equal_only, equal_only);
+    friend asc_stl_lib_api bool operator!=(equal_only, equal_only);
 };
 using nullary_function = int (*)();
 using unary_function = void (*)(int);
@@ -545,7 +545,7 @@ static_assert(s::totally_ordered<int> && !s::totally_ordered<equal_only>);
 static_assert(s::totally_ordered_with<int, short> && !s::totally_ordered_with<equal_only, int>);
 static_assert(s::unsigned_integral<bool> && !s::unsigned_integral<signed char>);
 
-CANN_ASC_STL_API int evaluate()
+asc_stl_lib_api int evaluate()
 {
     return navigation() + algorithm_constraints() + wrapper_swaps() + constrained_identity(0);
 }

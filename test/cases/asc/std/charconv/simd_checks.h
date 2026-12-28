@@ -20,7 +20,26 @@
 #include <asc/std/charconv>
 
 namespace asc_stl_test_charconv {
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check_charconv_round_trip(int seed)
+{
+    namespace s = ::asc::std;
+    char buffer[] = {'L', '?', '?', '?', '?', 'R'};
+    const auto written = s::to_chars(buffer + 1, buffer + 5, -seed, 2);
+    if (written.ec != s::errc{} || written.ptr != buffer + 5 || buffer[0] != 'L' || buffer[5] != 'R' ||
+        buffer[1] != '-' || buffer[2] != '1' || buffer[3] != '1' || buffer[4] != '1')
+        return 1;
+    int recovered = 0;
+    const auto parsed = s::from_chars(buffer + 1, buffer + 6, recovered, 2);
+    if (parsed.ec != s::errc{} || parsed.ptr != written.ptr || recovered != -seed)
+        return 2;
+    const auto overflow = s::to_chars(buffer + 1, buffer + 2, -seed, 2);
+    return overflow.ec == s::errc::value_too_large && overflow.ptr == buffer + 2 && buffer[0] == 'L' &&
+            buffer[5] == 'R' ?
+        0 :
+        3;
+}
+
+asc_stl_lib_api int check(int seed)
 {
     namespace s = ::asc::std;
     using fmt = s::chars_format;
@@ -41,20 +60,7 @@ CANN_ASC_STL_API int check(int seed)
     if (static_cast<bool>(rejected) || rejected.ptr != guard + 1 || unchanged != seed ||
         !static_cast<bool>(s::from_chars(guard, guard + 1, unchanged)) || unchanged != 0)
         return 7;
-    char buffer[] = {'L', '?', '?', '?', '?', 'R'};
-    const auto written = s::to_chars(buffer + 1, buffer + 5, -seed, 2);
-    if (written.ec != s::errc{} || written.ptr != buffer + 5 || buffer[0] != 'L' || buffer[5] != 'R' ||
-        buffer[1] != '-' || buffer[2] != '1' || buffer[3] != '1' || buffer[4] != '1')
-        return 1;
-    int recovered = 0;
-    const auto parsed = s::from_chars(buffer + 1, buffer + 6, recovered, 2);
-    if (parsed.ec != s::errc{} || parsed.ptr != written.ptr || recovered != -seed)
-        return 2;
-    const auto overflow = s::to_chars(buffer + 1, buffer + 2, -seed, 2);
-    return overflow.ec == s::errc::value_too_large && overflow.ptr == buffer + 2 && buffer[0] == 'L' &&
-            buffer[5] == 'R' ?
-        0 :
-        3;
+    return check_charconv_round_trip(seed);
 }
 }  // namespace asc_stl_test_charconv
 

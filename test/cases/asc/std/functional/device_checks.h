@@ -29,7 +29,7 @@ struct has_transparency<T, asc::std::void_t<typename T::is_transparent>>
     : asc::std::is_same<typename T::is_transparent, void> {};
 
 template <class T>
-CANN_ASC_STL_API constexpr bool check_operators(int a, int b)
+asc_stl_lib_api constexpr bool check_operators(int a, int b)
 {
     return asc::std::plus<T>{}(a, b) == (a + b) && asc::std::minus<T>{}(a, b) == (a - b) &&
         asc::std::multiplies<T>{}(a, b) == (a * b) && asc::std::divides<T>{}(a, b) == (a / b) &&
@@ -43,14 +43,14 @@ CANN_ASC_STL_API constexpr bool check_operators(int a, int b)
 }
 
 struct add_into {
-    CANN_ASC_STL_API int operator()(int& target, int value) const
+    asc_stl_lib_api int operator()(int& target, int value) const
     {
         target += value;
         return target;
     }
 };
 
-CANN_ASC_STL_API int call_adapters(int seed)
+asc_stl_lib_api int call_adapters(int seed)
 {
     namespace s = ::asc::std;
     static_assert(!s::is_constructible_v<s::reference_wrapper<int>, int>);
@@ -76,7 +76,7 @@ CANN_ASC_STL_API int call_adapters(int seed)
     return 0;
 }
 
-CANN_ASC_STL_API int bind_and_mask_boundaries(int seed)
+asc_stl_lib_api int bind_and_mask_boundaries(int seed)
 {
     namespace s = ::asc::std;
     const auto reversed = s::bind<long>(s::minus<int>{}, s::placeholders::_2, s::placeholders::_1);
@@ -105,13 +105,13 @@ CANN_ASC_STL_API int bind_and_mask_boundaries(int seed)
 
 struct member_value {
     int current;
-    CANN_ASC_STL_API constexpr int add(int delta)
+    asc_stl_lib_api constexpr int add(int delta)
     {
         return current += delta;
     }
 };
 
-CANN_ASC_STL_API int operator_boundaries(int seed)
+asc_stl_lib_api int check_bitwise_operators()
 {
     namespace s = ::asc::std;
     const unsigned high = 1u << (sizeof(unsigned) * __CHAR_BIT__ - 1);
@@ -120,7 +120,12 @@ CANN_ASC_STL_API int operator_boundaries(int seed)
         return 1;
     if (s::bit_xor<unsigned>{}(high, high) != 0 || s::bit_xor<>{}(high, rest) != ~0u)
         return 2;
-    const int zero = seed - 7;
+    return 0;
+}
+
+asc_stl_lib_api int check_comparison_operators(int seed, int zero)
+{
+    namespace s = ::asc::std;
     if (s::divides<int>{}(-seed, 2) != -3 || s::divides<>{}(zero, -seed) != 0)
         return 3;
     if (!s::equal_to<int>{}(zero, 0) || s::equal_to<>{}(-seed, seed))
@@ -133,6 +138,36 @@ CANN_ASC_STL_API int operator_boundaries(int seed)
         return 7;
     if (!s::less_equal<int>{}(-seed, -seed) || s::less_equal<>{}(zero, -seed))
         return 8;
+    return 0;
+}
+
+asc_stl_lib_api int check_member_invocation(int seed)
+{
+    namespace s = ::asc::std;
+    member_value value{-seed};
+    if (&s::invoke(&member_value::current, &value) != &value.current)
+        return 16;
+    s::invoke_r<void>(&member_value::add, value, seed);
+    if (value.current != 0)
+        return 17;
+    const auto member = s::mem_fn(&member_value::current);
+    member(&value) = -seed;
+    if (&member(value) != &value.current || member(value) != -seed)
+        return 18;
+    const auto bound = s::bind(s::minus<int>{}, s::placeholders::_1, seed);
+    static_assert(s::is_bind_expression<decltype(bound)&>::value && !s::is_bind_expression<int>::value);
+    static_assert(s::is_bind_expression_v<decltype(bound)> && !s::is_bind_expression_v<decltype(member)>);
+    return 0;
+}
+
+asc_stl_lib_api int operator_boundaries(int seed)
+{
+    namespace s = ::asc::std;
+    if (const int failure = check_bitwise_operators())
+        return failure;
+    const int zero = seed - 7;
+    if (const int failure = check_comparison_operators(seed, zero))
+        return failure;
     if (s::logical_and<int>{}(-seed, zero) || !s::logical_and<>{}(-seed, seed))
         return 9;
     if (!s::logical_not<int>{}(zero) || s::logical_not<>{}(-seed))
@@ -156,24 +191,11 @@ CANN_ASC_STL_API int operator_boundaries(int seed)
         return 14;
     if (&s::identity{}(read_only) != values || &s::identity{}(values[1]) != values + 1)
         return 15;
-    member_value value{-seed};
-    if (&s::invoke(&member_value::current, &value) != &value.current)
-        return 16;
-    s::invoke_r<void>(&member_value::add, value, seed);
-    if (value.current != 0)
-        return 17;
-    const auto member = s::mem_fn(&member_value::current);
-    member(&value) = -seed;
-    if (&member(value) != &value.current || member(value) != -seed)
-        return 18;
-    const auto bound = s::bind(s::minus<int>{}, s::placeholders::_1, seed);
-    static_assert(s::is_bind_expression<decltype(bound)&>::value && !s::is_bind_expression<int>::value);
-    static_assert(s::is_bind_expression_v<decltype(bound)> && !s::is_bind_expression_v<decltype(member)>);
-    return 0;
+    return check_member_invocation(seed);
 }
 
 template <class Placeholder>
-CANN_ASC_STL_API int selected_argument(Placeholder position, int last)
+asc_stl_lib_api int selected_argument(Placeholder position, int last)
 {
     auto select = asc::std::bind(asc::std::identity{}, position);
     return select(1, -2, 3, -4, 5, -6, 7, -8, 9, last);
@@ -181,44 +203,33 @@ CANN_ASC_STL_API int selected_argument(Placeholder position, int last)
 
 struct stateful_predicate {
     bool answer;
-    CANN_ASC_STL_API stateful_predicate() noexcept : answer(false)
+    asc_stl_lib_api stateful_predicate() noexcept : answer(false)
     {}
-    CANN_ASC_STL_API stateful_predicate(stateful_predicate&) = default;
-    CANN_ASC_STL_API stateful_predicate(const stateful_predicate&) = default;
-    CANN_ASC_STL_API stateful_predicate(stateful_predicate&&) = default;
+    asc_stl_lib_api stateful_predicate(stateful_predicate&) = default;
+    asc_stl_lib_api stateful_predicate(const stateful_predicate&) = default;
+    asc_stl_lib_api stateful_predicate(stateful_predicate&&) = default;
     template <class T>
-    CANN_ASC_STL_API explicit stateful_predicate(T&&) noexcept : answer(true)
+    asc_stl_lib_api explicit stateful_predicate(T&&) noexcept : answer(true)
     {}
-    CANN_ASC_STL_API bool operator()() const noexcept
+    asc_stl_lib_api bool operator()() const noexcept
     {
         return answer;
     }
 };
 
 struct callable_with_throwing_copy {
-    CANN_ASC_STL_API callable_with_throwing_copy() = default;
-    CANN_ASC_STL_API callable_with_throwing_copy(const callable_with_throwing_copy&) noexcept(false)
+    asc_stl_lib_api callable_with_throwing_copy() = default;
+    asc_stl_lib_api callable_with_throwing_copy(const callable_with_throwing_copy&) noexcept(false)
     {}
-    CANN_ASC_STL_API int operator()() const noexcept
+    asc_stl_lib_api int operator()() const noexcept
     {
         return 1;
     }
 };
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api void check_callable_traits()
 {
     namespace s = asc::std;
-    callable_with_throwing_copy source;
-    static_assert(!noexcept(s::bind_front(source)) && !noexcept(s::bind_front(s::move(source))));
-    auto original = s::not_fn(stateful_predicate{});
-    const auto& constant = original;
-    auto copied = original;
-    decltype(original) direct(original);
-    decltype(original) from_const(constant);
-    if (!original() || !copied() || !direct() || !from_const())
-        return 81;
-    if (&s::invoke_r<const int&>(s::identity{}, seed) != &seed)
-        return 82;
     static_assert(has_transparency<s::bit_and<>>::value && !has_transparency<s::bit_and<int>>::value);
     static_assert(has_transparency<s::bit_not<>>::value && !has_transparency<s::bit_not<int>>::value);
     static_assert(has_transparency<s::bit_or<>>::value && !has_transparency<s::bit_or<int>>::value);
@@ -249,6 +260,11 @@ CANN_ASC_STL_API int check(int seed = 7)
     static_assert(s::is_placeholder_v<decltype(s::placeholders::_10)> == 10 && s::is_placeholder_v<const int&> == 0);
     static_assert(s::is_same_v<s::reference_wrapper<const int>::type, const int> &&
         s::is_same_v<s::reference_wrapper<int>::type, int>);
+}
+
+asc_stl_lib_api int check_placeholder_selection(int seed)
+{
+    namespace s = asc::std;
     if (selected_argument(s::placeholders::_3, -seed) != 3)
         return 73;
     if (selected_argument(s::placeholders::_4, -seed) != -4)
@@ -265,15 +281,11 @@ CANN_ASC_STL_API int check(int seed = 7)
         return 79;
     if (selected_argument(s::placeholders::_10, -seed) != -seed)
         return 80;
-    if (int status = operator_boundaries(seed))
-        return 30 + status;
-    if (int status = check_callable_boundaries(seed))
-        return 50 + status;
-    if (int status = bind_and_mask_boundaries(seed))
-        return 20 + status;
-    if (int status = call_adapters(seed))
-        return 10 + status;
-    // Equal signed zeros must remain interchangeable as hash keys.
+    return 0;
+}
+
+asc_stl_lib_api int check_hash_and_operators(int seed)
+{
     const auto sign = static_cast<__UINT64_TYPE__>(seed & 1) << 63;
     if (asc::std::hash<double>{}(asc::std::bit_cast<double>(sign)) != asc::std::hash<double>{}(0.0))
         return 4;
@@ -289,6 +301,37 @@ CANN_ASC_STL_API int check(int seed = 7)
                 return 1;
         }
     }
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed = 7)
+{
+    namespace s = asc::std;
+    callable_with_throwing_copy source;
+    static_assert(!noexcept(s::bind_front(source)) && !noexcept(s::bind_front(s::move(source))));
+    auto original = s::not_fn(stateful_predicate{});
+    const auto& constant = original;
+    auto copied = original;
+    decltype(original) direct(original);
+    decltype(original) from_const(constant);
+    if (!original() || !copied() || !direct() || !from_const())
+        return 81;
+    if (&s::invoke_r<const int&>(s::identity{}, seed) != &seed)
+        return 82;
+    check_callable_traits();
+    if (const int failure = check_placeholder_selection(seed))
+        return failure;
+    if (int status = operator_boundaries(seed))
+        return 30 + status;
+    if (int status = check_callable_boundaries(seed))
+        return 50 + status;
+    if (int status = bind_and_mask_boundaries(seed))
+        return 20 + status;
+    if (int status = call_adapters(seed))
+        return 10 + status;
+    // Equal signed zeros must remain interchangeable as hash keys.
+    if (const int failure = check_hash_and_operators(seed))
+        return failure;
     int data[] = {1, 2, 1, 2, 3};
     asc::std::default_searcher search(data + 2, data + 5);
     const auto match = search(data, data + 5);

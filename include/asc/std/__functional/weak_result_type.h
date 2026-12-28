@@ -35,7 +35,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Functor type adaptation: expose T's own result_type member to the host
 // class when present.
@@ -79,6 +79,6 @@ struct __weak_result_type<R (C::*)(Args...) volatile> : __weak_result_type<R(Arg
 template <class R, class C, class... Args>
 struct __weak_result_type<R (C::*)(Args...) const volatile> : __weak_result_type<R(Args...)> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_weak_result_type_h

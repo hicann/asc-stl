@@ -100,7 +100,7 @@ Apply the function object independently to each sample. Emit the reserved invali
 #include <asc/std/functional>
 
 namespace functional_divides_operator_call {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     return y == 0 ? 0 : asc::std::divides<int>{}(x, y);
 }

@@ -23,7 +23,7 @@
 
 namespace asc_stl_test_cstdint {
 template <class Signed, class Unsigned, unsigned Bits>
-CANN_ASC_STL_API constexpr bool exact_width()
+asc_stl_lib_api constexpr bool exact_width()
 {
     static_assert(asc::std::numeric_limits<Signed>::digits == Bits - 1);
     static_assert(asc::std::numeric_limits<Unsigned>::digits == Bits);
@@ -32,7 +32,7 @@ CANN_ASC_STL_API constexpr bool exact_width()
         asc::std::numeric_limits<Signed>::min() == -asc::std::numeric_limits<Signed>::max() - 1;
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     namespace s = asc::std;
     static_assert(exact_width<s::int8_t, s::uint8_t, 8>());

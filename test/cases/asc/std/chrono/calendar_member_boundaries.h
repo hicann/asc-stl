@@ -35,7 +35,7 @@ template <class Clock>
 struct has_now<Clock, s::void_t<decltype(Clock::now())>> : s::true_type {};
 
 template <class T>
-CANN_ASC_STL_API bool destroy_calendar(const T& source, bool valid)
+asc_stl_lib_api bool destroy_calendar(const T& source, bool valid)
 {
     static_assert(s::is_trivially_destructible_v<T> && s::is_nothrow_destructible_v<T>);
     union {
@@ -48,7 +48,7 @@ CANN_ASC_STL_API bool destroy_calendar(const T& source, bool valid)
 
 constexpr unsigned case_count = 100;
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool check(unsigned which, int d)
+asc_stl_lib_api asc_stl_lib_detail_no_inline bool check(unsigned which, int d)
 {
     const unsigned u = static_cast<unsigned>(d);
     switch (which) {

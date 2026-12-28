@@ -56,9 +56,9 @@ template<class T> struct is_void;
 #include <asc/std/type_traits>
 
 namespace traits_is_void {
-struct WriteMask { CANN_ASC_STL_API void operator()(int x, int& out) const { out = x > 0; } };
+struct WriteMask { asc_stl_lib_api void operator()(int x, int& out) const { out = x > 0; } };
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_void<decltype(WriteMask{}(x, y))>::value);
     WriteMask{}(x, y);

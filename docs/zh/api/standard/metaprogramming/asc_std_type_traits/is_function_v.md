@@ -57,9 +57,9 @@ inline constexpr bool is_function_v = is_function<T>::value;
 #include <asc/std/type_traits>
 
 namespace traits_is_function_v {
-CANN_ASC_STL_API int subtract(int a, int b) { return a - b; }
+asc_stl_lib_api int subtract(int a, int b) { return a - b; }
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_function_v<decltype(subtract)>);
     return subtract(x, y);

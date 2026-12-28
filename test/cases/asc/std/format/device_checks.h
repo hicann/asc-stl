@@ -22,7 +22,7 @@
 namespace asc_stl_test_format {
 
 #if asc_stl_lib_has_format
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check_mixed()
+asc_stl_lib_api asc_stl_lib_detail_no_inline int check_mixed()
 {
     namespace s = asc::std;
     char mixed[] = "{-80:377:false:Q}";
@@ -40,11 +40,10 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check_mixed()
 }
 #endif
 
-CANN_ASC_STL_API int check(int seed = 7)
+#if asc_stl_lib_has_format
+asc_stl_lib_api int check_format_strings(int seed)
 {
     namespace s = asc::std;
-    char output[12] = {'!', '!', '!', '!', '!', '!', '!', '!', '!', '!', '!', '!'};
-#if asc_stl_lib_has_format
     if (const int status = check_mixed())
         return status;
     const s::basic_format_string<char, int> pattern("{:x}");
@@ -59,6 +58,18 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (blank.size() != 0 || s::formatted_size(blank) != 0 || s::format_to(exact + 1, blank) != exact + 1 ||
         exact[1] != '7')
         return 8;
+    return 0;
+}
+
+#endif
+
+asc_stl_lib_api int check(int seed = 7)
+{
+    namespace s = asc::std;
+    char output[12] = {'!', '!', '!', '!', '!', '!', '!', '!', '!', '!', '!', '!'};
+#if asc_stl_lib_has_format
+    if (const int failure = check_format_strings(seed))
+        return failure;
     const char expected[] = {'{', '-', '7', ':', 'F', 'F', '}'};
     char* end = s::format_to(output + 1, "{{{}:{:X}}}", -seed, 255);
     if (end != output + 8 || output[0] != '!' || *end != '!' || s::formatted_size("{{{}:{:X}}}", -seed, 255) != 7)

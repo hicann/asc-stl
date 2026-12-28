@@ -54,16 +54,16 @@ struct runtime_payload {
     int second;
 };
 struct nontrivial_copy_construct {
-    CANN_ASC_STL_API nontrivial_copy_construct() : value(0)
+    asc_stl_lib_api nontrivial_copy_construct() : value(0)
     {}
-    CANN_ASC_STL_API nontrivial_copy_construct(const nontrivial_copy_construct& other) : value(other.value)
+    asc_stl_lib_api nontrivial_copy_construct(const nontrivial_copy_construct& other) : value(other.value)
     {}
     int value;
 };
 struct nontrivial_copy_assign {
-    CANN_ASC_STL_API nontrivial_copy_assign() : value(0)
+    asc_stl_lib_api nontrivial_copy_assign() : value(0)
     {}
-    CANN_ASC_STL_API nontrivial_copy_assign& operator=(const nontrivial_copy_assign& other)
+    asc_stl_lib_api nontrivial_copy_assign& operator=(const nontrivial_copy_assign& other)
     {
         value = other.value + 1;
         return *this;
@@ -71,16 +71,16 @@ struct nontrivial_copy_assign {
     int value;
 };
 struct nontrivial_move_construct {
-    CANN_ASC_STL_API nontrivial_move_construct() : value(0)
+    asc_stl_lib_api nontrivial_move_construct() : value(0)
     {}
-    CANN_ASC_STL_API nontrivial_move_construct(nontrivial_move_construct&& other) : value(other.value)
+    asc_stl_lib_api nontrivial_move_construct(nontrivial_move_construct&& other) : value(other.value)
     {}
     int value;
 };
 struct nontrivial_move_assign {
-    CANN_ASC_STL_API nontrivial_move_assign() : value(0)
+    asc_stl_lib_api nontrivial_move_assign() : value(0)
     {}
-    CANN_ASC_STL_API nontrivial_move_assign& operator=(nontrivial_move_assign&& other)
+    asc_stl_lib_api nontrivial_move_assign& operator=(nontrivial_move_assign&& other)
     {
         value = other.value + 1;
         return *this;
@@ -212,7 +212,7 @@ static_assert(__variant_npos<unsigned int> == 4294967295u);
 static_assert(__variant_npos<unsigned char> == 255);
 
 // __fwd/hash.h, __fwd/iterator.h, and __fwd/fp.h: forward declarations stay usable.
-CANN_ASC_STL_API constexpr int forward_declarations_usable() noexcept
+asc_stl_lib_api constexpr int forward_declarations_usable() noexcept
 {
     asc::std::hash<int>* hash_ptr = nullptr;
     asc::std::__back_insert_iterator<int>* back_ptr = nullptr;
@@ -383,7 +383,7 @@ static_assert(sizeof(__fp_format) == sizeof(int));
 static_assert(static_cast<int>(__fp_format::__binary32) != static_cast<int>(__fp_format::__binary64));
 static_assert(static_cast<int>(__fp_format::__fp80_x86) != static_cast<int>(__fp_format::__binary128));
 static_assert(static_cast<int>(__fp_format::__invalid) != static_cast<int>(__fp_format::__binary64));
-CANN_ASC_STL_API constexpr int evaluate() noexcept
+asc_stl_lib_api constexpr int evaluate() noexcept
 {
     // Runtime independent goldens: language arithmetic mirrors the trait outcomes.
     const int negative_value = -7;

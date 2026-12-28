@@ -61,7 +61,7 @@
 #if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
 #define asc_stl_lib_detail_hierarchy_value_api __host__ __aicore__ asc_stl_lib_detail_visibility_hidden inline
 #else
-#define asc_stl_lib_detail_hierarchy_value_api CANN_ASC_STL_API
+#define asc_stl_lib_detail_hierarchy_value_api asc_stl_lib_api
 #endif
 
     struct thread_level {};
@@ -162,7 +162,7 @@
     }
 
 #if asc_stl_lib_detail_device_compilation()
-    CANN_ASC_STL_DEVICE_API unsigned long long block_index() noexcept
+    asc_stl_lib_device_api unsigned long long block_index() noexcept
     {
 #if asc_stl_lib_detail_simt_compilation()
         return static_cast<unsigned long long>(blockIdx.x);
@@ -171,7 +171,7 @@
 #endif
     }
 
-    CANN_ASC_STL_DEVICE_API unsigned long long block_count() noexcept
+    asc_stl_lib_device_api unsigned long long block_count() noexcept
     {
 #if asc_stl_lib_detail_simt_compilation()
         // Same hardware launch-limit precondition as extent3d::count: the three
@@ -183,47 +183,47 @@
     }
 
 #if asc_stl_lib_detail_simt_compilation()
-    CANN_ASC_STL_DEVICE_API extent3d thread_index_3d() noexcept
+    asc_stl_lib_device_api extent3d thread_index_3d() noexcept
     {
         return {threadIdx.x, threadIdx.y, threadIdx.z};
     }
-    CANN_ASC_STL_DEVICE_API extent3d thread_extents_3d() noexcept
+    asc_stl_lib_device_api extent3d thread_extents_3d() noexcept
     {
         return {blockDim.x, blockDim.y, blockDim.z};
     }
-    CANN_ASC_STL_DEVICE_API extent3d block_index_3d() noexcept
+    asc_stl_lib_device_api extent3d block_index_3d() noexcept
     {
         return {blockIdx.x, blockIdx.y, blockIdx.z};
     }
-    CANN_ASC_STL_DEVICE_API extent3d block_extents_3d() noexcept
+    asc_stl_lib_device_api extent3d block_extents_3d() noexcept
     {
         return {gridDim.x, gridDim.y, gridDim.z};
     }
-    CANN_ASC_STL_DEVICE_API unsigned long long thread_index() noexcept
+    asc_stl_lib_device_api unsigned long long thread_index() noexcept
     {
         return threadIdx.x +
             static_cast<unsigned long long>(blockDim.x) *
             (threadIdx.y + static_cast<unsigned long long>(blockDim.y) * threadIdx.z);
     }
-    CANN_ASC_STL_DEVICE_API unsigned long long thread_count() noexcept
+    asc_stl_lib_device_api unsigned long long thread_count() noexcept
     {
         // Same hardware launch-limit precondition as extent3d::count.
         return static_cast<unsigned long long>(blockDim.x) * blockDim.y * blockDim.z;
     }
-    CANN_ASC_STL_DEVICE_API unsigned int lane_id() noexcept
+    asc_stl_lib_device_api unsigned int lane_id() noexcept
     {
         return static_cast<unsigned int>(laneid());
     }
-    CANN_ASC_STL_DEVICE_API unsigned int warp_index() noexcept
+    asc_stl_lib_device_api unsigned int warp_index() noexcept
     {
         return static_cast<unsigned int>(thread_index() / warp_size);
     }
-    CANN_ASC_STL_DEVICE_API unsigned int warp_count() noexcept
+    asc_stl_lib_device_api unsigned int warp_count() noexcept
     {
         return static_cast<unsigned int>((thread_count() + warp_size - 1) / warp_size);
     }
 #else
-    CANN_ASC_STL_DEVICE_API unsigned int sub_block_index() noexcept
+    asc_stl_lib_device_api unsigned int sub_block_index() noexcept
     {
 #if defined(__has_include) && __has_include(<c_api/utils/sys_var.h>)
         return static_cast<unsigned int>(asc_get_sub_block_id());
@@ -233,7 +233,7 @@
         return static_cast<unsigned int>(get_subblockid());
 #endif
     }
-    CANN_ASC_STL_DEVICE_API unsigned int sub_block_count() noexcept
+    asc_stl_lib_device_api unsigned int sub_block_count() noexcept
     {
 #if defined(__has_include) && __has_include(<c_api/utils/sys_var.h>)
         return static_cast<unsigned int>(asc_get_sub_block_num());
@@ -247,7 +247,7 @@
 #endif
 
     namespace detail {
-    CANN_ASC_STL_API constexpr unsigned int hierarchy_zero() noexcept
+    asc_stl_lib_api constexpr unsigned int hierarchy_zero() noexcept
     {
         return 0;
     }

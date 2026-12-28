@@ -23,7 +23,7 @@
 namespace numeric_types_runtime {
 
 template <class T, numeric_types_test::R Round, numeric_types_test::S Sat>
-CANN_ASC_STL_API unsigned conversion(unsigned direction, unsigned input)
+asc_stl_lib_api unsigned conversion(unsigned direction, unsigned input)
 {
     if (direction == 0) {
         return asc::to_bits(asc::numeric_convert<T, Round, Sat>(asc::std::bit_cast<float>(input)));
@@ -34,7 +34,7 @@ CANN_ASC_STL_API unsigned conversion(unsigned direction, unsigned input)
 }
 
 template <class T>
-CANN_ASC_STL_API unsigned option(unsigned selected, unsigned direction, unsigned input)
+asc_stl_lib_api unsigned option(unsigned selected, unsigned direction, unsigned input)
 {
     using R = numeric_types_test::R;
     using S = numeric_types_test::S;
@@ -60,7 +60,7 @@ CANN_ASC_STL_API unsigned option(unsigned selected, unsigned direction, unsigned
     }
 }
 
-CANN_ASC_STL_API unsigned evaluate(unsigned format, unsigned selected, unsigned direction, unsigned input)
+asc_stl_lib_api unsigned evaluate(unsigned format, unsigned selected, unsigned direction, unsigned input)
 {
     switch (format) {
         case 0:
@@ -76,7 +76,7 @@ CANN_ASC_STL_API unsigned evaluate(unsigned format, unsigned selected, unsigned 
     }
 }
 
-CANN_ASC_STL_API unsigned parameters(numeric_parameters p)
+asc_stl_lib_api unsigned parameters(numeric_parameters p)
 {
     return (asc::to_bits(p.fp16) != 0x7e15) + (asc::to_bits(p.bf16) != 0xffc1) + (asc::to_bits(p.e4m3) != 0xff) +
         (asc::to_bits(p.e5m2) != 0x7d) + (asc::to_bits(p.scale) != 0) + (asc::to_bits(p.hif8) != 0xa5) +
@@ -84,7 +84,7 @@ CANN_ASC_STL_API unsigned parameters(numeric_parameters p)
         (asc::to_bits(p.scalar) != 0x0e);
 }
 
-CANN_ASC_STL_API unsigned invariants(numeric_parameters p, unsigned lane)
+asc_stl_lib_api unsigned invariants(numeric_parameters p, unsigned lane)
 {
     using R = numeric_types_test::R;
     unsigned failures = parameters(p) + numeric_types_test::representations(lane, numeric_lanes) +

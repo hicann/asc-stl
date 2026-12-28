@@ -46,7 +46,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Gamma-function family, three-layer dispatch: the primary float name and
 // the suffix aliases route through the backend — pure SIMT TUs go to the
@@ -59,13 +59,13 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 //! @brief Γ(@p value). The non-positive-integer poles produce a domain error
 //! (±0 and negative integers -> ±inf/NaN per the libm contract).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float tgamma(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float tgamma(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(tgammaf, __builtin_tgammaf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float tgammaf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float tgammaf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(tgammaf, __builtin_tgammaf, (value));
@@ -74,27 +74,27 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! @brief Extended floating point (half/bfloat16/fp8 family) tgamma:
 //! transits through float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp tgamma(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp tgamma(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::tgamma(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief ln|Γ(@p value)|. The sign of the gamma is obtained separately
 //! through the signgam global (libm contract).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float lgamma(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float lgamma(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(lgammaf, __builtin_lgammaf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float lgammaf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float lgammaf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(lgammaf, __builtin_lgammaf, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp lgamma(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp lgamma(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::lgamma(::asc::std::__fp_cast<float>(value)));
 }
@@ -105,54 +105,54 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 // standard: integral arguments are promoted to double, computed and returned
 // as double.
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double tgamma(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double tgamma(double value) noexcept
 {
     return __builtin_tgamma(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double tgamma(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double tgamma(long double value) noexcept
 {
     return __builtin_tgammal(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double tgammal(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double tgammal(long double value) noexcept
 {
     return __builtin_tgammal(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double tgamma(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double tgamma(Tp value) noexcept
 {
     return ::asc::std::tgamma(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double lgamma(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double lgamma(double value) noexcept
 {
     return __builtin_lgamma(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double lgamma(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double lgamma(long double value) noexcept
 {
     return __builtin_lgammal(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double lgammal(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double lgammal(long double value) noexcept
 {
     return __builtin_lgammal(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double lgamma(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double lgamma(Tp value) noexcept
 {
     return ::asc::std::lgamma(static_cast<double>(value));
 }
 
 #endif  // !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_gamma_h

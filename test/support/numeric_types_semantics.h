@@ -86,7 +86,7 @@ inline constexpr bool scalar_float = asc::std::is_same_v<T, asc::float16> || asc
     asc::std::is_same_v<T, asc::float8_e4m3fn> || asc::std::is_same_v<T, asc::float8_e5m2>;
 
 template <class To, class From, R Round, S Sat>
-CANN_ASC_STL_API constexpr bool query_pair()
+asc_stl_lib_api constexpr bool query_pair()
 {
     constexpr bool expected = (asc::std::is_same_v<From, float> && scalar_float<To>) ||
         (asc::std::is_same_v<To, float> && scalar_float<From>) ||
@@ -98,7 +98,7 @@ CANN_ASC_STL_API constexpr bool query_pair()
 }
 
 template <class To, class From>
-CANN_ASC_STL_API constexpr bool query_options()
+asc_stl_lib_api constexpr bool query_options()
 {
     return query_pair<To, From, R::nearest_even, S::none>() && query_pair<To, From, R::nearest_even, S::finite>() &&
         query_pair<To, From, R::toward_zero, S::none>() && query_pair<To, From, R::toward_zero, S::finite>() &&
@@ -107,7 +107,7 @@ CANN_ASC_STL_API constexpr bool query_options()
 }
 
 template <class To, class... From>
-CANN_ASC_STL_API constexpr bool query_row()
+asc_stl_lib_api constexpr bool query_row()
 {
     return (query_options<To, From>() && ...);
 }
@@ -115,7 +115,7 @@ CANN_ASC_STL_API constexpr bool query_row()
 template <class... T>
 struct query_matrix {
     template <class To>
-    CANN_ASC_STL_API static constexpr bool row()
+    asc_stl_lib_api static constexpr bool row()
     {
         return query_row<To, T...>();
     }
@@ -133,7 +133,7 @@ static_assert(!asc::is_numeric_conversion_supported_v<asc::float16, float, R::ne
 // Host and hardware exhaust the word encodings. The simulator uses a bounded
 // word sample plus explicit special encodings; byte formats remain exhaustive.
 template <class T>
-CANN_ASC_STL_API constexpr unsigned representation_count()
+asc_stl_lib_api constexpr unsigned representation_count()
 {
     if constexpr (asc::std::is_same_v<T, asc::int4>)
         return 16;
@@ -145,7 +145,7 @@ CANN_ASC_STL_API constexpr unsigned representation_count()
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr unsigned representation_encoding(unsigned index)
+asc_stl_lib_api constexpr unsigned representation_encoding(unsigned index)
 {
 #if defined(asc_stl_lib_test_numeric_types_simulation)
     if constexpr (sizeof(T) == 2) {
@@ -193,7 +193,7 @@ CANN_ASC_STL_API constexpr unsigned representation_encoding(unsigned index)
 }
 
 template <class T>
-CANN_ASC_STL_API unsigned bits(unsigned first = 0, unsigned stride = 1, unsigned limit = 65536)
+asc_stl_lib_api unsigned bits(unsigned first = 0, unsigned stride = 1, unsigned limit = 65536)
 {
     using Storage = typename asc::numeric_format_traits<T>::storage_type;
     const unsigned count = representation_count<T>();
@@ -211,7 +211,7 @@ CANN_ASC_STL_API unsigned bits(unsigned first = 0, unsigned stride = 1, unsigned
 }
 
 template <class T>
-CANN_ASC_STL_API unsigned packed(unsigned first = 0, unsigned stride = 1, unsigned limit = 65536)
+asc_stl_lib_api unsigned packed(unsigned first = 0, unsigned stride = 1, unsigned limit = 65536)
 {
     unsigned failures = 0;
     for (unsigned raw = first; raw < 256 && raw < limit; raw += stride) {
@@ -223,7 +223,7 @@ CANN_ASC_STL_API unsigned packed(unsigned first = 0, unsigned stride = 1, unsign
     return failures;
 }
 
-CANN_ASC_STL_API unsigned representations(unsigned first = 0, unsigned stride = 1, unsigned limit = 65536)
+asc_stl_lib_api unsigned representations(unsigned first = 0, unsigned stride = 1, unsigned limit = 65536)
 {
     return bits<asc::float16>(first, stride, limit) + bits<asc::bfloat16>(first, stride, limit) +
         bits<asc::float8_e4m3fn>(first, stride, limit) + bits<asc::float8_e5m2>(first, stride, limit) +
@@ -235,7 +235,7 @@ CANN_ASC_STL_API unsigned representations(unsigned first = 0, unsigned stride = 
 }
 
 template <R Round>
-CANN_ASC_STL_API unsigned integers()
+asc_stl_lib_api unsigned integers()
 {
     unsigned failures = 0;
     for (int input = -100; input <= 100; ++input) {
@@ -256,7 +256,7 @@ CANN_ASC_STL_API unsigned integers()
 }
 
 template <class T>
-CANN_ASC_STL_API unsigned native_bits(unsigned first = 0, unsigned stride = 1, unsigned limit = 65536)
+asc_stl_lib_api unsigned native_bits(unsigned first = 0, unsigned stride = 1, unsigned limit = 65536)
 {
     if constexpr (!asc::numeric_format_traits<T>::has_native_type) {
         return 0;
@@ -282,7 +282,7 @@ CANN_ASC_STL_API unsigned native_bits(unsigned first = 0, unsigned stride = 1, u
     }
 }
 
-CANN_ASC_STL_API unsigned native_representations(unsigned first = 0, unsigned stride = 1, unsigned limit = 65536)
+asc_stl_lib_api unsigned native_representations(unsigned first = 0, unsigned stride = 1, unsigned limit = 65536)
 {
     return native_bits<asc::float16>(first, stride, limit) + native_bits<asc::bfloat16>(first, stride, limit) +
         native_bits<asc::float8_e4m3fn>(first, stride, limit) + native_bits<asc::float8_e5m2>(first, stride, limit) +

@@ -63,7 +63,7 @@
 #endif
 #endif  // asc_stl_lib_detail_constexpr_cxx20
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // A type swapped through its own (hidden-friend or namespace-scope) swap
 // instead of the generic move-exchange opts out of the trivial swap path.
@@ -91,21 +91,21 @@ struct __vl_destruct_base {
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class T2 = T>
         requires default_initializable<T2>
-    CANN_ASC_STL_API constexpr __vl_destruct_base() noexcept(is_nothrow_default_constructible_v<T2>)
+    asc_stl_lib_api constexpr __vl_destruct_base() noexcept(is_nothrow_default_constructible_v<T2>)
         : __first_(), __contains_{__variant_like_state::__holds_first}
     {}
 #else
     template <class T2 = T, enable_if_t<is_default_constructible_v<T2>, int> = 0>
-    CANN_ASC_STL_API constexpr __vl_destruct_base() noexcept(is_nothrow_default_constructible_v<T2>)
+    asc_stl_lib_api constexpr __vl_destruct_base() noexcept(is_nothrow_default_constructible_v<T2>)
         : __first_(), __contains_{__variant_like_state::__holds_first}
     {}
 #endif
 
-    CANN_ASC_STL_API constexpr explicit __vl_destruct_base(__variant_like_state state) noexcept : __contains_{state}
+    asc_stl_lib_api constexpr explicit __vl_destruct_base(__variant_like_state state) noexcept : __contains_{state}
     {}
 
     template <class... Types>
-    CANN_ASC_STL_API constexpr explicit __vl_destruct_base(__construct_first, Types&&... args) noexcept(
+    asc_stl_lib_api constexpr explicit __vl_destruct_base(__construct_first, Types&&... args) noexcept(
         is_nothrow_constructible_v<T, Types...>)
         : __first_{::asc::std::forward<Types>(args)...}, __contains_{__variant_like_state::__holds_first}
     {}
@@ -113,25 +113,25 @@ struct __vl_destruct_base {
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class... Types>
         requires(!same_as<T, U>)
-    CANN_ASC_STL_API constexpr explicit __vl_destruct_base(__construct_second, Types&&... args) noexcept(
+    asc_stl_lib_api constexpr explicit __vl_destruct_base(__construct_second, Types&&... args) noexcept(
         is_nothrow_constructible_v<U, Types...>)
         : __second_{::asc::std::forward<Types>(args)...}, __contains_{__variant_like_state::__holds_second}
     {}
 #else
     template <class... Types, bool Tv = true, enable_if_t<!is_same_v<T, U> && Tv, int> = 0>
-    CANN_ASC_STL_API constexpr explicit __vl_destruct_base(__construct_second, Types&&... args) noexcept(
+    asc_stl_lib_api constexpr explicit __vl_destruct_base(__construct_second, Types&&... args) noexcept(
         is_nothrow_constructible_v<U, Types...>)
         : __second_{::asc::std::forward<Types>(args)...}, __contains_{__variant_like_state::__holds_second}
     {}
 #endif
 
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 ~__vl_destruct_base() noexcept
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 ~__vl_destruct_base() noexcept
     {
         __clear();
     }
 
 protected:
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 void __clear() noexcept
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 void __clear() noexcept
     {
         switch (__contains_) {
             case __variant_like_state::__holds_first:
@@ -158,21 +158,21 @@ struct __vl_destruct_base<T, U, true> {
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class T2 = T>
         requires default_initializable<T2>
-    CANN_ASC_STL_API constexpr __vl_destruct_base() noexcept(is_nothrow_default_constructible_v<T2>)
+    asc_stl_lib_api constexpr __vl_destruct_base() noexcept(is_nothrow_default_constructible_v<T2>)
         : __first_(), __contains_{__variant_like_state::__holds_first}
     {}
 #else
     template <class T2 = T, enable_if_t<is_default_constructible_v<T2>, int> = 0>
-    CANN_ASC_STL_API constexpr __vl_destruct_base() noexcept(is_nothrow_default_constructible_v<T2>)
+    asc_stl_lib_api constexpr __vl_destruct_base() noexcept(is_nothrow_default_constructible_v<T2>)
         : __first_(), __contains_{__variant_like_state::__holds_first}
     {}
 #endif
 
-    CANN_ASC_STL_API constexpr explicit __vl_destruct_base(__variant_like_state state) noexcept : __contains_{state}
+    asc_stl_lib_api constexpr explicit __vl_destruct_base(__variant_like_state state) noexcept : __contains_{state}
     {}
 
     template <class... Types>
-    CANN_ASC_STL_API constexpr explicit __vl_destruct_base(__construct_first, Types&&... args) noexcept(
+    asc_stl_lib_api constexpr explicit __vl_destruct_base(__construct_first, Types&&... args) noexcept(
         is_nothrow_constructible_v<T, Types...>)
         : __first_{::asc::std::forward<Types>(args)...}, __contains_{__variant_like_state::__holds_first}
     {}
@@ -180,20 +180,20 @@ struct __vl_destruct_base<T, U, true> {
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class... Types>
         requires(!same_as<T, U>)
-    CANN_ASC_STL_API constexpr explicit __vl_destruct_base(__construct_second, Types&&... args) noexcept(
+    asc_stl_lib_api constexpr explicit __vl_destruct_base(__construct_second, Types&&... args) noexcept(
         is_nothrow_constructible_v<U, Types...>)
         : __second_{::asc::std::forward<Types>(args)...}, __contains_{__variant_like_state::__holds_second}
     {}
 #else
     template <class... Types, bool Tv = true, enable_if_t<!is_same_v<T, U> && Tv, int> = 0>
-    CANN_ASC_STL_API constexpr explicit __vl_destruct_base(__construct_second, Types&&... args) noexcept(
+    asc_stl_lib_api constexpr explicit __vl_destruct_base(__construct_second, Types&&... args) noexcept(
         is_nothrow_constructible_v<U, Types...>)
         : __second_{::asc::std::forward<Types>(args)...}, __contains_{__variant_like_state::__holds_second}
     {}
 #endif
 
 protected:
-    CANN_ASC_STL_API constexpr void __clear() noexcept
+    asc_stl_lib_api constexpr void __clear() noexcept
     {
         __contains_ = __variant_like_state::__nothing;
     }
@@ -204,7 +204,7 @@ class __variant_like : public __vl_destruct_base<T, U> {
 public:
     using __base = __vl_destruct_base<T, U>;
     using __base::__base;
-    CANN_ASC_STL_API constexpr __variant_like() noexcept(is_nothrow_default_constructible_v<__base>) = default;
+    asc_stl_lib_api constexpr __variant_like() noexcept(is_nothrow_default_constructible_v<__base>) = default;
 
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     constexpr __variant_like(const __variant_like&)
@@ -212,7 +212,7 @@ public:
     = default;
 #endif  // asc_stl_lib_detail_has_concepts()
 
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 __variant_like(const __variant_like& other) noexcept(
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 __variant_like(const __variant_like& other) noexcept(
         is_nothrow_copy_constructible_v<T> && is_nothrow_copy_constructible_v<U>)
         : __base{__variant_like_state::__nothing}
     {
@@ -232,7 +232,7 @@ public:
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class OT, class OU>
         requires(!same_as<__variant_like<OT, OU>, __variant_like>)
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 __variant_like(const __variant_like<OT, OU>& other) noexcept(
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 __variant_like(const __variant_like<OT, OU>& other) noexcept(
         is_nothrow_constructible_v<T, const OT&> && is_nothrow_constructible_v<U, const OU&>)
         : __base{__variant_like_state::__nothing}
     {
@@ -251,7 +251,7 @@ public:
 #else
     template <class OT, class OU, bool Tv = true,
         enable_if_t<!is_same_v<__variant_like<OT, OU>, __variant_like> && Tv, int> = 0>
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 __variant_like(const __variant_like<OT, OU>& other) noexcept(
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 __variant_like(const __variant_like<OT, OU>& other) noexcept(
         is_nothrow_constructible_v<T, const OT&> && is_nothrow_constructible_v<U, const OU&>)
         : __base{__variant_like_state::__nothing}
     {
@@ -275,7 +275,7 @@ public:
     = default;
 #endif  // asc_stl_lib_detail_has_concepts()
 
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 __variant_like(__variant_like&& other) noexcept(
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 __variant_like(__variant_like&& other) noexcept(
         is_nothrow_move_constructible_v<T> && is_nothrow_move_constructible_v<U>)
         : __base{__variant_like_state::__nothing}
     {
@@ -300,7 +300,7 @@ public:
     = default;
 #endif  // asc_stl_lib_detail_has_concepts()
 
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 __variant_like& operator=(const __variant_like& other) noexcept(
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 __variant_like& operator=(const __variant_like& other) noexcept(
         is_nothrow_copy_constructible_v<T> && is_nothrow_copy_constructible_v<U> && is_nothrow_copy_assignable_v<T> &&
         is_nothrow_copy_assignable_v<U>)
     {
@@ -345,7 +345,7 @@ public:
     = default;
 #endif  // asc_stl_lib_detail_has_concepts()
 
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 __variant_like& operator=(__variant_like&& other) noexcept(
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 __variant_like& operator=(__variant_like&& other) noexcept(
         is_nothrow_move_constructible_v<T> && is_nothrow_move_constructible_v<U> && is_nothrow_move_assignable_v<T> &&
         is_nothrow_move_assignable_v<U>)
     {
@@ -385,7 +385,7 @@ public:
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class OT, class OU>
         requires(!same_as<__variant_like<OT, OU>, __variant_like>)
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 __variant_like& operator=(
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 __variant_like& operator=(
         const __variant_like<OT, OU>& other) noexcept(is_nothrow_constructible_v<T, const OT&> &&
         is_nothrow_constructible_v<U, const OU&> && is_nothrow_assignable_v<T&, const OT&> &&
         is_nothrow_assignable_v<U&, const OU&>)
@@ -423,7 +423,7 @@ public:
 #else
     template <class OT, class OU, bool Tv = true,
         enable_if_t<!is_same_v<__variant_like<OT, OU>, __variant_like> && Tv, int> = 0>
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 __variant_like& operator=(
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 __variant_like& operator=(
         const __variant_like<OT, OU>& other) noexcept(is_nothrow_constructible_v<T, const OT&> &&
         is_nothrow_constructible_v<U, const OU&> && is_nothrow_assignable_v<T&, const OT&> &&
         is_nothrow_assignable_v<U&, const OU&>)
@@ -463,7 +463,7 @@ public:
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class T2 = T>
         requires(!__vl_is_trivially_swappable<T2> || !__vl_is_trivially_swappable<U>)
-    friend CANN_ASC_STL_API constexpr void swap(__variant_like& x, __variant_like& y) noexcept(
+    friend asc_stl_lib_api constexpr void swap(__variant_like& x, __variant_like& y) noexcept(
         is_nothrow_move_constructible_v<T2> && is_nothrow_move_constructible_v<U> && is_nothrow_swappable_v<T2> &&
         is_nothrow_swappable_v<U>)
     {
@@ -491,7 +491,7 @@ public:
 #else
     template <class T2 = T, bool Tv = true,
         enable_if_t<(!__vl_is_trivially_swappable<T2> || !__vl_is_trivially_swappable<U>) && Tv, int> = 0>
-    friend CANN_ASC_STL_API constexpr void swap(__variant_like& x, __variant_like& y) noexcept(
+    friend asc_stl_lib_api constexpr void swap(__variant_like& x, __variant_like& y) noexcept(
         is_nothrow_move_constructible_v<T2> && is_nothrow_move_constructible_v<U> && is_nothrow_swappable_v<T2> &&
         is_nothrow_swappable_v<U>)
     {
@@ -519,7 +519,7 @@ public:
 #endif  // asc_stl_lib_detail_has_concepts()
 
     template <class... Types>
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 void __emplace_first(Types&&... args) noexcept(
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 void __emplace_first(Types&&... args) noexcept(
         is_nothrow_constructible_v<T, Types...>)
     {
         this->__clear();
@@ -528,7 +528,7 @@ public:
     }
 
     template <class... Types>
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 void __emplace_second(Types&&... args) noexcept(
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 void __emplace_second(Types&&... args) noexcept(
         is_nothrow_constructible_v<U, Types...>)
     {
         this->__clear();
@@ -537,20 +537,20 @@ public:
         this->__contains_ = __variant_like_state::__holds_second;
     }
 
-    CANN_ASC_STL_API constexpr bool __valueless_by_exception() const noexcept
+    asc_stl_lib_api constexpr bool __valueless_by_exception() const noexcept
     {
         return this->__contains_ == __variant_like_state::__nothing;
     }
-    CANN_ASC_STL_API constexpr bool __holds_first() const noexcept
+    asc_stl_lib_api constexpr bool __holds_first() const noexcept
     {
         return this->__contains_ == __variant_like_state::__holds_first;
     }
-    CANN_ASC_STL_API constexpr bool __holds_second() const noexcept
+    asc_stl_lib_api constexpr bool __holds_second() const noexcept
     {
         return this->__contains_ == __variant_like_state::__holds_second;
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_variant_like_h

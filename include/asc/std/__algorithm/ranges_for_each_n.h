@@ -40,7 +40,7 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__type_traits/void_t.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -65,7 +65,7 @@ struct __fn {
     // would reject.
     asc_stl_lib_detail_template(class _Iter, class _Func, class _Proj = identity)
     asc_stl_lib_detail_requires(__can_for_each_n<_Iter, _Func, _Proj>)
-    CANN_ASC_STL_API constexpr for_each_n_result<_Iter, _Func> operator()(
+    asc_stl_lib_api constexpr for_each_n_result<_Iter, _Func> operator()(
         _Iter __first, iter_difference_t<_Iter> __count, _Func __func, _Proj __proj = {}) const
     {
         asc_stl_lib_detail_assert(__count >= 0, "ranges::for_each_n: count must be nonnegative");
@@ -85,6 +85,6 @@ inline constexpr auto for_each_n = __for_each_n::__fn{};
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_for_each_n_h

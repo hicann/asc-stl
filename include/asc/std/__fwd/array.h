@@ -51,7 +51,7 @@ struct array;
 
 // asc::std:: forward declarations
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, size_t Size>
 struct array;
@@ -70,6 +70,6 @@ template <class T, ::size_t Size>
 inline constexpr bool __is_std_array_v<::std::array<T, Size>> = true;
 #endif  // asc_stl_lib_detail_has_host_std_lib()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_array_h

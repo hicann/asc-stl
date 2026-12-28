@@ -86,7 +86,7 @@ __vector__ __global__ __aicore__ void parallel_elementwise_kernel(Operation oper
 // geometries (see elementwise_launch_state) whose grid-stride loops absorb
 // any excess, so a device-side cap rejection can never lose coverage.
 template <class Operation>
-CANN_ASC_STL_HOST_API execution_status submit_parallel_operation(
+asc_stl_lib_host_api execution_status submit_parallel_operation(
     stream_ref stream, launch_state state, Operation operation) noexcept
 {
     static_assert(__is_trivially_copyable(Operation), "ASC-STL parallel operation state must be trivially copyable");

@@ -59,7 +59,7 @@ inline constexpr bool is_member_object_pointer_v = is_member_object_pointer<T>::
 namespace traits_is_member_object_pointer_v {
 struct Channel { int bias; };
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     constexpr auto field = &Channel::bias;
     static_assert(asc::std::is_member_object_pointer_v<decltype(field)>);

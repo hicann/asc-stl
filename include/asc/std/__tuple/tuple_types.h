@@ -35,7 +35,7 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/__type_traits/type_list.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class... T>
 struct __tuple_types {};
@@ -44,6 +44,6 @@ struct tuple_size<__tuple_types<T...>> : integral_constant<size_t, sizeof...(T)>
 template <size_t I, class... T>
 struct tuple_element<I, __tuple_types<T...>> : enable_if<(I < sizeof...(T)), __type_index_c<I, T...>> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_tuple_types_h

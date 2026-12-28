@@ -121,7 +121,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_float128
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 inline constexpr bool __is_extended_floating_point_v = false;
@@ -162,6 +162,6 @@ inline constexpr bool __is_extended_floating_point_v<__float128> = true;
 template <class T>
 inline constexpr bool __is_cv_extended_floating_point_v = __is_extended_floating_point_v<asc::std::remove_cv_t<T>>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_extended_floating_point_h

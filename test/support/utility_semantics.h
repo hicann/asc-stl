@@ -30,7 +30,7 @@ struct recorder {
     unsigned count = 0;
 
     template <class Tag>
-    CANN_ASC_STL_API constexpr void operator()(Tag) & noexcept
+    asc_stl_lib_api constexpr void operator()(Tag) & noexcept
     {
         static_assert(asc::std::is_same_v<Tag, asc::std::integral_constant<I, Tag::value>>);
         values[count++] = Tag::value;
@@ -38,7 +38,7 @@ struct recorder {
 };
 
 template <class I, asc::std::size_t N>
-CANN_ASC_STL_API constexpr bool matches(const recorder<I>& actual, const I (&expected)[N]) noexcept
+asc_stl_lib_api constexpr bool matches(const recorder<I>& actual, const I (&expected)[N]) noexcept
 {
     if (actual.count != N) {
         return false;
@@ -52,7 +52,7 @@ CANN_ASC_STL_API constexpr bool matches(const recorder<I>& actual, const I (&exp
 }
 
 template <class I>
-CANN_ASC_STL_API constexpr unsigned integer_sequences()
+asc_stl_lib_api constexpr unsigned integer_sequences()
 {
     recorder<I> count;
     asc::static_for<I, 4>(count);
@@ -68,7 +68,7 @@ CANN_ASC_STL_API constexpr unsigned integer_sequences()
 }
 
 template <class I>
-CANN_ASC_STL_API constexpr unsigned signed_sequences()
+asc_stl_lib_api constexpr unsigned signed_sequences()
 {
     recorder<I> descending;
     asc::static_for<I, 5, 0, -2>(descending);
@@ -93,12 +93,12 @@ CANN_ASC_STL_API constexpr unsigned signed_sequences()
 
 struct noncopyable_operation {
     int calls = 0;
-    CANN_ASC_STL_API constexpr noncopyable_operation() noexcept = default;
+    asc_stl_lib_api constexpr noncopyable_operation() noexcept = default;
     noncopyable_operation(const noncopyable_operation&) = delete;
     noncopyable_operation(noncopyable_operation&&) = delete;
 
     template <class Tag>
-    CANN_ASC_STL_API constexpr void operator()(Tag) & noexcept
+    asc_stl_lib_api constexpr void operator()(Tag) & noexcept
     {
         ++calls;
     }
@@ -106,7 +106,7 @@ struct noncopyable_operation {
 
 struct poison {
     template <class Tag>
-    CANN_ASC_STL_API void operator()(Tag) noexcept
+    asc_stl_lib_api void operator()(Tag) noexcept
     {
         static_assert(sizeof(Tag) == 0, "an empty sequence instantiated its callback");
     }
@@ -114,7 +114,7 @@ struct poison {
 
 struct conditional_operation {
     template <class Tag>
-    CANN_ASC_STL_API void operator()(Tag) noexcept(Tag::value != 2)
+    asc_stl_lib_api void operator()(Tag) noexcept(Tag::value != 2)
     {}
 };
 
@@ -143,16 +143,16 @@ static_assert(!supports_count<excluded_index>::value && !supports_range<excluded
 
 struct move_value {
     int value;
-    CANN_ASC_STL_API explicit constexpr move_value(int n) noexcept : value(n)
+    asc_stl_lib_api explicit constexpr move_value(int n) noexcept : value(n)
     {}
     move_value(const move_value&) = delete;
-    CANN_ASC_STL_API constexpr move_value(move_value&& other) noexcept : value(other.value)
+    asc_stl_lib_api constexpr move_value(move_value&& other) noexcept : value(other.value)
     {
         other.value = -1;
     }
 };
 
-CANN_ASC_STL_API constexpr unsigned argument_categories()
+asc_stl_lib_api constexpr unsigned argument_categories()
 {
     int lvalue = 0;
     asc::static_for<3>([](auto, int& value) noexcept { ++value; }, lvalue);
@@ -163,7 +163,7 @@ CANN_ASC_STL_API constexpr unsigned argument_categories()
     return lvalue != 3 || observed[0] != 9 || observed[1] != -1 || input.value != -1;
 }
 
-CANN_ASC_STL_API constexpr unsigned auto_and_empty()
+asc_stl_lib_api constexpr unsigned auto_and_empty()
 {
     recorder<int> count;
     asc::static_for<4>(count);
@@ -190,7 +190,7 @@ CANN_ASC_STL_API constexpr unsigned auto_and_empty()
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr unsigned numeric_ranges()
+asc_stl_lib_api constexpr unsigned numeric_ranges()
 {
     unsigned failures = 0;
     failures += !asc::in_range(T{3}, T{3}, T{7});
@@ -205,7 +205,7 @@ CANN_ASC_STL_API constexpr unsigned numeric_ranges()
     return failures;
 }
 
-CANN_ASC_STL_API constexpr unsigned evaluate()
+asc_stl_lib_api constexpr unsigned evaluate()
 {
     unsigned failures = auto_and_empty() + argument_categories();
     failures += integer_sequences<signed char>() + integer_sequences<unsigned char>();

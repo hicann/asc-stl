@@ -110,7 +110,7 @@ struct static_for_shape {
 };
 
 template <class Index, class Callable, class... Args>
-CANN_ASC_STL_API constexpr void static_for_one(Callable& callable, Args&&... args) noexcept(
+asc_stl_lib_api constexpr void static_for_one(Callable& callable, Args&&... args) noexcept(
     noexcept(static_cast<void>(callable(Index{}, static_cast<Args&&>(args)...))))
 {
     // A separate full-expression destroys each result before the next call.
@@ -118,7 +118,7 @@ CANN_ASC_STL_API constexpr void static_for_one(Callable& callable, Args&&... arg
 }
 
 template <class Shape, class Callable, asc::std::size_t... Positions, class... Args>
-CANN_ASC_STL_API constexpr void static_for_expand(
+asc_stl_lib_api constexpr void static_for_expand(
     Callable& callable, asc::std::index_sequence<Positions...>, Args&&... args) noexcept((true && ... &&
     noexcept(static_for_one<typename Shape::template index<Positions>>(callable, static_cast<Args&&>(args)...))))
 {
@@ -126,7 +126,7 @@ CANN_ASC_STL_API constexpr void static_for_expand(
 }
 
 template <class IndexType, IndexType Start, IndexType End, IndexType Step, class Callable, class... Args>
-CANN_ASC_STL_API constexpr void static_for_range(Callable&& callable, Args&&... args) noexcept(
+asc_stl_lib_api constexpr void static_for_range(Callable&& callable, Args&&... args) noexcept(
     noexcept(static_for_expand<static_for_shape<IndexType, Start, End, Step>>(callable,
         asc::std::make_index_sequence<static_for_shape<IndexType, Start, End, Step>::size>{},
         static_cast<Args&&>(args)...)))
@@ -136,14 +136,14 @@ CANN_ASC_STL_API constexpr void static_for_range(Callable&& callable, Args&&... 
 }
 
 template <class IndexType, IndexType Size, class Callable, class... Args>
-CANN_ASC_STL_API constexpr void static_for_count(Callable&& callable, Args&&... args) noexcept(
+asc_stl_lib_api constexpr void static_for_count(Callable&& callable, Args&&... args) noexcept(
     noexcept(static_for_range<IndexType, IndexType{0}, Size, IndexType{1}>(callable, static_cast<Args&&>(args)...)))
 {
     static_for_range<IndexType, IndexType{0}, Size, IndexType{1}>(callable, static_cast<Args&&>(args)...);
 }
 
 template <auto Start, auto End, auto Step, class Callable>
-CANN_ASC_STL_API constexpr void static_for_auto(Callable&& callable) noexcept(noexcept(
+asc_stl_lib_api constexpr void static_for_auto(Callable&& callable) noexcept(noexcept(
     static_for_range<decltype(Start), Start, static_cast<decltype(Start)>(End), static_cast<decltype(Start)>(Step)>(
         callable)))
 {

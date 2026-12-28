@@ -30,7 +30,7 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/__type_traits/is_destructible.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_builtin(__is_trivially_destructible)
 
@@ -51,6 +51,6 @@ inline constexpr bool is_trivially_destructible_v = is_destructible_v<T> && __ha
 template <class T>
 struct is_trivially_destructible : bool_constant<is_trivially_destructible_v<T>> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_trivially_destructible_h

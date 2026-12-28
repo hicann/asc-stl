@@ -42,51 +42,51 @@
 #endif
 #endif  // asc_stl_lib_detail_has_int128
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
-CANN_ASC_STL_API constexpr int __convert_to_integral(int value)
+asc_stl_lib_api constexpr int __convert_to_integral(int value)
 {
     return value;
 }
 
-CANN_ASC_STL_API constexpr unsigned __convert_to_integral(unsigned value)
+asc_stl_lib_api constexpr unsigned __convert_to_integral(unsigned value)
 {
     return value;
 }
 
-CANN_ASC_STL_API constexpr long __convert_to_integral(long value)
+asc_stl_lib_api constexpr long __convert_to_integral(long value)
 {
     return value;
 }
 
-CANN_ASC_STL_API constexpr unsigned long __convert_to_integral(unsigned long value)
+asc_stl_lib_api constexpr unsigned long __convert_to_integral(unsigned long value)
 {
     return value;
 }
 
-CANN_ASC_STL_API constexpr long long __convert_to_integral(long long value)
+asc_stl_lib_api constexpr long long __convert_to_integral(long long value)
 {
     return value;
 }
 
-CANN_ASC_STL_API constexpr unsigned long long __convert_to_integral(unsigned long long value)
+asc_stl_lib_api constexpr unsigned long long __convert_to_integral(unsigned long long value)
 {
     return value;
 }
 
 template <class Fp>
-CANN_ASC_STL_API constexpr enable_if_t<is_floating_point_v<Fp>, long long> __convert_to_integral(Fp value)
+asc_stl_lib_api constexpr enable_if_t<is_floating_point_v<Fp>, long long> __convert_to_integral(Fp value)
 {
     return value;
 }
 
 #if asc_stl_lib_detail_has_int128()
-CANN_ASC_STL_API constexpr __int128_t __convert_to_integral(__int128_t value)
+asc_stl_lib_api constexpr __int128_t __convert_to_integral(__int128_t value)
 {
     return value;
 }
 
-CANN_ASC_STL_API constexpr __uint128_t __convert_to_integral(__uint128_t value)
+asc_stl_lib_api constexpr __uint128_t __convert_to_integral(__uint128_t value)
 {
     return value;
 }
@@ -102,11 +102,11 @@ template <class T>
 struct __sfinae_underlying_type<T, false> {};
 
 template <class T>
-CANN_ASC_STL_API constexpr typename __sfinae_underlying_type<T>::__promoted_type __convert_to_integral(T value)
+asc_stl_lib_api constexpr typename __sfinae_underlying_type<T>::__promoted_type __convert_to_integral(T value)
 {
     return value;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_convert_to_integral_h

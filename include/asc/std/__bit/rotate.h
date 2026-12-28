@@ -33,10 +33,10 @@
 #include <asc/std/__type_traits/is_unsigned_integer.h>
 #include <asc/std/cstdint>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Tp>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<_Tp, _Tp> rotl(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr __unsigned_integer_result_t<_Tp, _Tp> rotl(
     const _Tp value, const int count) noexcept
 {
     // NOLINTNEXTLINE(build/include_what_you_use)
@@ -52,7 +52,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<_Tp
 }
 
 template <class _Tp>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<_Tp, _Tp> rotr(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr __unsigned_integer_result_t<_Tp, _Tp> rotr(
     const _Tp value, const int count) noexcept
 {
     // NOLINTNEXTLINE(build/include_what_you_use)
@@ -67,6 +67,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<_Tp
     return static_cast<_Tp>((value >> effective) | (value << (digits - effective)));
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_bit_rotate_h

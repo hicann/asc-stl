@@ -36,7 +36,7 @@ namespace asc::detail {
 // of the given width from source into destination through merge_operation; a
 // run without a right partner is copied across unchanged.
 template <class Source, class Destination, class Compare>
-CANN_ASC_STL_DEVICE_API void merge_sort_pass(
+asc_stl_lib_device_api void merge_sort_pass(
     Source source, __SIZE_TYPE__ count, __SIZE_TYPE__ width, Destination destination, Compare compare)
 {
     for (__SIZE_TYPE__ index = 0; index < count; index += width * 2) {
@@ -72,7 +72,7 @@ struct merge_sort_operation {
     Random last;
     Compare compare;
     element* buffer;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
         if (count < 2) {

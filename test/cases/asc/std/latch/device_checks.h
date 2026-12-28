@@ -21,7 +21,7 @@
 #include <asc/std/new>
 
 namespace asc_stl_test_latch {
-CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+asc_stl_lib_host_simt_api int check(int seed, void* workspace)
 {
     using gate = asc::std::latch;
     static_assert(gate::max() >= 7);

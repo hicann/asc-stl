@@ -35,7 +35,7 @@ struct copy_preferred {
     copy_preferred(copy_preferred&&) noexcept(false);
 };
 
-CANN_ASC_STL_API int select_sign(int value)
+asc_stl_lib_api int select_sign(int value)
 {
     if (value < 0)
         return -1;
@@ -46,20 +46,20 @@ CANN_ASC_STL_API int select_sign(int value)
 
 struct move_probe {
     int value;
-    CANN_ASC_STL_API explicit move_probe(int x) noexcept : value(x)
+    asc_stl_lib_api explicit move_probe(int x) noexcept : value(x)
     {}
-    CANN_ASC_STL_API move_probe(const move_probe&) = default;
-    CANN_ASC_STL_API move_probe(move_probe&& source) noexcept : value(source.value)
+    asc_stl_lib_api move_probe(const move_probe&) = default;
+    asc_stl_lib_api move_probe(move_probe&& source) noexcept : value(source.value)
     {
         source.value = -1;
     }
-    friend CANN_ASC_STL_API void swap(move_probe& left, move_probe& right) noexcept
+    friend asc_stl_lib_api void swap(move_probe& left, move_probe& right) noexcept
     {
         asc::std::swap(left.value, right.value);
     }
 };
 
-CANN_ASC_STL_API bool check_pair_references(int seed)
+asc_stl_lib_api bool check_pair_references(int seed)
 {
     namespace s = asc::std;
     move_probe x(seed), y(3);
@@ -78,21 +78,9 @@ CANN_ASC_STL_API bool check_pair_references(int seed)
     return a == 3 && b == seed && &s::get<0>(s::move(dest)) == &a && &s::get<1>(s::move(src)) == &y.value;
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check_unsigned_and_swap()
 {
     using asc::std::swap;
-    static_assert(
-        asc::std::make_index_sequence<0>::size() == 0 && asc::std::make_integer_sequence<int, 5>::size() == 5);
-    static_assert(
-        asc::std::is_same_v<decltype(asc::std::forward_like<const int&>(asc::std::declval<int&>())), const int&>);
-    static_assert(asc::std::is_same_v<decltype(asc::std::forward_like<int>(asc::std::declval<int&>())), int&&>);
-    static_assert(asc::std::is_same_v<decltype(asc::std::move_if_noexcept(asc::std::declval<int&>())), int&&>);
-    int value = seed;
-    const int& alias = asc::std::as_const(value);
-    int& forwarded = asc::std::forward<int&>(value);
-    if (&alias != &value || &forwarded != &value || asc::std::exchange(value, -2) != 7 || value != -2)
-        return 1;
-
     const unsigned large = ~0U;
     if (asc::std::cmp_equal(-1, large) || !asc::std::cmp_not_equal(large, -1) || !asc::std::cmp_less(-1, large) ||
         asc::std::cmp_less(large, -1) || !asc::std::cmp_greater(large, -1) || !asc::std::cmp_greater_equal(0U, 0) ||
@@ -106,6 +94,11 @@ CANN_ASC_STL_API int check(int seed = 7)
     swap(left, right);
     if (left[0] != 4 || left[1] != 7 || right[0] != 1 || right[1] != 3)
         return 3;
+    return 0;
+}
+
+asc_stl_lib_api int check_pair_assignment(int seed)
+{
     auto pair1 = asc::std::make_pair(-3, 8U);  // NOLINT(build/include_what_you_use)
     asc::std::pair<int, unsigned> pair2(4, 6);
     pair1.swap(pair2);
@@ -119,6 +112,11 @@ CANN_ASC_STL_API int check(int seed = 7)
     pair2 = pair_type(seed - 1, 9);
     if (!(pair2 < pair1) || pair2.first != seed - 1 || pair2.second != 9)
         return 6;
+    return 0;
+}
+
+asc_stl_lib_api void check_pair_traits()
+{
     namespace s = asc::std;
     static_assert(
         s::is_empty_v<s::in_place_index_t<0>> && !s::is_same_v<s::in_place_index_t<0>, s::in_place_index_t<1>>);
@@ -154,11 +152,41 @@ CANN_ASC_STL_API int check(int seed = 7)
     static_assert(s::is_same_v<s::make_integer_sequence<int, 3>, s::integer_sequence<int, 0, 1, 2>>);
     static_assert(s::is_same_v<decltype(s::to_underlying(signed_code::negative)), short>);
     static_assert(noexcept(s::unreachable()) && s::is_same_v<decltype(s::unreachable()), void>);
+}
+
+asc_stl_lib_api int check_sign_and_comparison(int seed)
+{
+    namespace s = asc::std;
     if (select_sign(-seed) != -1 || select_sign(0) != 0 || select_sign(seed) != 1)
         return 7;
     if (!s::cmp_equal(0, 0U) || s::cmp_not_equal(0U, 0) || s::cmp_greater(-1, 0U) || s::cmp_greater_equal(-1, 0U) ||
         s::cmp_less_equal(0U, -1) || s::cmp_less(0U, 0))
         return 8;
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed = 7)
+{
+    namespace s = asc::std;
+    static_assert(
+        asc::std::make_index_sequence<0>::size() == 0 && asc::std::make_integer_sequence<int, 5>::size() == 5);
+    static_assert(
+        asc::std::is_same_v<decltype(asc::std::forward_like<const int&>(asc::std::declval<int&>())), const int&>);
+    static_assert(asc::std::is_same_v<decltype(asc::std::forward_like<int>(asc::std::declval<int&>())), int&&>);
+    static_assert(asc::std::is_same_v<decltype(asc::std::move_if_noexcept(asc::std::declval<int&>())), int&&>);
+    int value = seed;
+    const int& alias = asc::std::as_const(value);
+    int& forwarded = s::forward<int&>(value);
+    if (&alias != &value || &forwarded != &value || asc::std::exchange(value, -2) != 7 || value != -2)
+        return 1;
+
+    if (const int failure = check_unsigned_and_swap())
+        return failure;
+    if (const int failure = check_pair_assignment(seed))
+        return failure;
+    check_pair_traits();
+    if (const int failure = check_sign_and_comparison(seed))
+        return failure;
     int& old_value = value;
     if (s::exchange(value, old_value) != -2 || value != -2)
         return 9;

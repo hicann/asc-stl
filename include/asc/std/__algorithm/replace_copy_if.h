@@ -29,10 +29,10 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _InputIterator, class _OutputIterator, class _Predicate, class _Tp>
-CANN_ASC_STL_API constexpr _OutputIterator replace_copy_if(
+asc_stl_lib_api constexpr _OutputIterator replace_copy_if(
     _InputIterator __first, _InputIterator __last, _OutputIterator __result, _Predicate __pred, const _Tp& __new_value)
 {
     for (; __first != __last; ++__first, (void)++__result) {
@@ -45,6 +45,6 @@ CANN_ASC_STL_API constexpr _OutputIterator replace_copy_if(
     return __result;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_replace_copy_if_h

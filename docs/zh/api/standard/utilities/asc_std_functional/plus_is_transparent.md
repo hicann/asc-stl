@@ -56,12 +56,12 @@ using is_transparent = void;
 
 namespace functional_plus_is_transparent {
 template<class Op, class = typename Op::is_transparent>
-CANN_ASC_STL_API int apply_mixed(Op op, int value, short parameter)
+asc_stl_lib_api int apply_mixed(Op op, int value, short parameter)
 {
     return static_cast<int>(op(value, parameter));
 }
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     return apply_mixed(asc::std::plus<void>{}, x, static_cast<short>(y));
 }

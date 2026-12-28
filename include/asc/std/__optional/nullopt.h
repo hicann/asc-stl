@@ -29,7 +29,7 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct nullopt_t {
     struct __secret_tag {};
@@ -38,6 +38,6 @@ struct nullopt_t {
 };
 inline constexpr nullopt_t nullopt{nullopt_t::__secret_tag{}, nullopt_t::__secret_tag{}};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_optional_nullopt_h

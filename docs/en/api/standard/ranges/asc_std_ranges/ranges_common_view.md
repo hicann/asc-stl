@@ -55,7 +55,7 @@ Each thread reads one record with four initialized physical slots. Clamp the uns
 #include <asc/std/iterator>
 
 namespace row_common_view {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Counted = asc::std::counted_iterator<int*>;
     using CountedRow = asc::std::ranges::subrange<Counted, asc::std::default_sentinel_t>;

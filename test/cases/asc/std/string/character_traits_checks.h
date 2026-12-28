@@ -21,7 +21,7 @@
 
 namespace asc_stl_test_string {
 template <class Char>
-CANN_ASC_STL_API bool check_code_units(int seed)
+asc_stl_lib_api bool check_code_units(int seed)
 {
     using tr = asc::std::char_traits<Char>;
     const Char n = static_cast<Char>(seed);
@@ -39,7 +39,7 @@ CANN_ASC_STL_API bool check_code_units(int seed)
         return false;
     return tr::eq_int_type(tr::to_int_type(n), tr::to_int_type(tr::to_char_type(tr::to_int_type(n))));
 }
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check_character_traits(int seed)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int check_character_traits(int seed)
 {
     if (!check_code_units<char>(seed) || !check_code_units<char16_t>(seed) || !check_code_units<char32_t>(seed) ||
         !check_code_units<wchar_t>(seed))

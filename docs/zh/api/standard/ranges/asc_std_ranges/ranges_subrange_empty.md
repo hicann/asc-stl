@@ -65,7 +65,7 @@
 #include <asc/std/ranges>
 
 namespace row_subrange_empty {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     asc::std::ranges::subrange<int*> view(data, data + length);
     return view.empty() ? 0 : *view.begin();

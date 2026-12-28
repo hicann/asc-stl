@@ -33,7 +33,7 @@
 #if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
 #define asc_stl_lib_detail_numeric_api __host__ __aicore__ asc_stl_lib_detail_visibility_hidden inline
 #else
-#define asc_stl_lib_detail_numeric_api CANN_ASC_STL_API
+#define asc_stl_lib_detail_numeric_api asc_stl_lib_api
 #endif
 
 namespace asc {

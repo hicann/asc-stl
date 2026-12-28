@@ -179,7 +179,7 @@ asc_stl_lib_simt_api void asc_stl_b022_visibility_semantics(__INT32_TYPE__* outp
 #endif
 
 template <class OutputPointer>
-CANN_ASC_STL_API int evaluate_reordering(OutputPointer output, int seed)
+asc_stl_lib_api int evaluate_reordering(OutputPointer output, int seed)
 {
     int failures = 0;
 
@@ -215,7 +215,7 @@ CANN_ASC_STL_API int evaluate_reordering(OutputPointer output, int seed)
 }
 
 template <class OutputPointer>
-CANN_ASC_STL_API int evaluate_heap_transform(OutputPointer output, int seed)
+asc_stl_lib_api int evaluate_heap_transform(OutputPointer output, int seed)
 {
     int failures = 0;
 #if asc_stl_lib_detail_simt_compilation()
@@ -244,7 +244,7 @@ CANN_ASC_STL_API int evaluate_heap_transform(OutputPointer output, int seed)
 }
 
 template <class OutputPointer>
-CANN_ASC_STL_API void evaluate(OutputPointer output)
+asc_stl_lib_api void evaluate(OutputPointer output)
 {
 #if asc_stl_lib_detail_simt_compilation()
     namespace inputs = asc_stl_b022_runtime_inputs;

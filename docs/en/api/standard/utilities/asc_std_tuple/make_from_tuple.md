@@ -84,7 +84,7 @@ __global__ void tile_tuple_make_from_tuple(const int* input, int* output, unsign
     const int* row = input + 2 * i;
     struct Point {
         int y, x;
-        CANN_ASC_STL_API Point(int row, int column) : y(row), x(column) {}
+        asc_stl_lib_api Point(int row, int column) : y(row), x(column) {}
     };
     const auto args = asc::std::make_tuple(row[0], row[1]);
     const auto point = asc::std::make_from_tuple<Point>(args);

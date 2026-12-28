@@ -54,7 +54,7 @@ template<class T = void> struct less;
 #include <asc/std/functional>
 
 namespace functional_less {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::less<int> operation{};
     return operation(x, y);

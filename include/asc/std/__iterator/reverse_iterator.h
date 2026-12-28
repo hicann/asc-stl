@@ -56,7 +56,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __reverse_iterator_detail {
 
@@ -111,7 +111,7 @@ inline constexpr bool __has_member_iterator_concept<Iter, void_t<typename Iter::
 // deduce the effective category from the maximum of iterator_concept and
 // iterator_category, mirroring __iterator_traits_category_or_concept.
 template <class Iter>
-CANN_ASC_STL_API constexpr auto __iterator_traits_category_or_concept() noexcept
+asc_stl_lib_api constexpr auto __iterator_traits_category_or_concept() noexcept
 {
     if constexpr (!__has_member_iterator_concept<Iter>) {
         return typename iterator_traits<Iter>::iterator_category{};
@@ -175,14 +175,14 @@ public:
     using reference = iter_reference_t<Iter>;
 
     template <class It = Iter, enable_if_t<is_default_constructible_v<It>, int> = 0>
-    CANN_ASC_STL_API constexpr reverse_iterator() noexcept(is_nothrow_default_constructible_v<It>) : current()
+    asc_stl_lib_api constexpr reverse_iterator() noexcept(is_nothrow_default_constructible_v<It>) : current()
     {}
 
-    CANN_ASC_STL_API constexpr explicit reverse_iterator(Iter value) noexcept(is_nothrow_copy_constructible_v<Iter>)
+    asc_stl_lib_api constexpr explicit reverse_iterator(Iter value) noexcept(is_nothrow_copy_constructible_v<Iter>)
         : current(value)
     {}
     template <class Other, enable_if_t<!is_same_v<Other, Iter> && is_convertible_v<const Other&, Iter>, int> = 0>
-    CANN_ASC_STL_API constexpr reverse_iterator(const reverse_iterator<Other>& other) noexcept(
+    asc_stl_lib_api constexpr reverse_iterator(const reverse_iterator<Other>& other) noexcept(
         __noexcept_rev_iter_convertible<Other, Iter>)
         : current(other.base())
     {}
@@ -190,22 +190,22 @@ public:
         enable_if_t<!is_same_v<Other, Iter> && is_convertible_v<const Other&, Iter> &&
                 is_assignable_v<Iter&, const Other&>,
             int> = 0>
-    CANN_ASC_STL_API constexpr reverse_iterator& operator=(const reverse_iterator<Other>& other) noexcept(
+    asc_stl_lib_api constexpr reverse_iterator& operator=(const reverse_iterator<Other>& other) noexcept(
         is_nothrow_assignable_v<Iter&, const Other&>)
     {
         current = other.base();
         return *this;
     }
-    CANN_ASC_STL_API constexpr Iter base() const noexcept(is_nothrow_copy_constructible_v<Iter>)
+    asc_stl_lib_api constexpr Iter base() const noexcept(is_nothrow_copy_constructible_v<Iter>)
     {
         return current;
     }
-    CANN_ASC_STL_API constexpr reference operator*() const
+    asc_stl_lib_api constexpr reference operator*() const
     {
         return *::asc::std::prev(current);
     }
     template <class It = Iter, enable_if_t<__reverse_iterator_detail::__has_const_arrow<It>, int> = 0>
-    CANN_ASC_STL_API constexpr pointer operator->() const
+    asc_stl_lib_api constexpr pointer operator->() const
     {
         if constexpr (is_pointer_v<It>) {
             return ::asc::std::prev(current);
@@ -213,63 +213,63 @@ public:
             return ::asc::std::prev(current).operator->();
         }
     }
-    CANN_ASC_STL_API constexpr reverse_iterator& operator++()
+    asc_stl_lib_api constexpr reverse_iterator& operator++()
     {
         --current;
         return *this;
     }
-    CANN_ASC_STL_API constexpr reverse_iterator operator++(int)
+    asc_stl_lib_api constexpr reverse_iterator operator++(int)
     {
         reverse_iterator old(*this);
         --current;
         return old;
     }
-    CANN_ASC_STL_API constexpr reverse_iterator& operator--()
+    asc_stl_lib_api constexpr reverse_iterator& operator--()
     {
         ++current;
         return *this;
     }
-    CANN_ASC_STL_API constexpr reverse_iterator operator--(int)
+    asc_stl_lib_api constexpr reverse_iterator operator--(int)
     {
         reverse_iterator old(*this);
         ++current;
         return old;
     }
-    CANN_ASC_STL_API constexpr reverse_iterator operator+(difference_type count) const
+    asc_stl_lib_api constexpr reverse_iterator operator+(difference_type count) const
     {
         return reverse_iterator(current - count);
     }
-    CANN_ASC_STL_API friend constexpr reverse_iterator operator+(difference_type count, const reverse_iterator& value)
+    asc_stl_lib_api friend constexpr reverse_iterator operator+(difference_type count, const reverse_iterator& value)
     {
         return reverse_iterator(value.base() - count);
     }
-    CANN_ASC_STL_API constexpr reverse_iterator& operator+=(difference_type count)
+    asc_stl_lib_api constexpr reverse_iterator& operator+=(difference_type count)
     {
         current -= count;
         return *this;
     }
-    CANN_ASC_STL_API constexpr reverse_iterator operator-(difference_type count) const
+    asc_stl_lib_api constexpr reverse_iterator operator-(difference_type count) const
     {
         return reverse_iterator(current + count);
     }
     template <class Iter2>
-    CANN_ASC_STL_API friend constexpr auto operator-(const reverse_iterator& left,
+    asc_stl_lib_api friend constexpr auto operator-(const reverse_iterator& left,
         const reverse_iterator<Iter2>& right) -> decltype(::asc::std::declval<const Iter2&>() -
                                                   ::asc::std::declval<const Iter&>())
     {
         return right.base() - left.base();
     }
-    CANN_ASC_STL_API constexpr reverse_iterator& operator-=(difference_type count)
+    asc_stl_lib_api constexpr reverse_iterator& operator-=(difference_type count)
     {
         current += count;
         return *this;
     }
-    CANN_ASC_STL_API constexpr reference operator[](difference_type count) const
+    asc_stl_lib_api constexpr reference operator[](difference_type count) const
     {
         return *(*this + count);
     }
     template <class Iter2>
-    CANN_ASC_STL_API friend constexpr auto operator==(const reverse_iterator& left,
+    asc_stl_lib_api friend constexpr auto operator==(const reverse_iterator& left,
         const reverse_iterator<Iter2>& right) noexcept(noexcept(static_cast<bool>(::asc::std::declval<const Iter&>() ==
         ::asc::std::declval<const Iter2&>()))) -> decltype(static_cast<bool>(::asc::std::declval<const Iter&>() ==
                                                    ::asc::std::declval<const Iter2&>()))
@@ -277,7 +277,7 @@ public:
         return left.base() == right.base();
     }
     template <class Iter2>
-    CANN_ASC_STL_API friend constexpr auto operator!=(const reverse_iterator& left,
+    asc_stl_lib_api friend constexpr auto operator!=(const reverse_iterator& left,
         const reverse_iterator<Iter2>& right) noexcept(noexcept(static_cast<bool>(::asc::std::declval<const Iter&>() !=
         ::asc::std::declval<const Iter2&>()))) -> decltype(static_cast<bool>(::asc::std::declval<const Iter&>() !=
                                                    ::asc::std::declval<const Iter2&>()))
@@ -287,28 +287,26 @@ public:
     // Relational comparisons expose the reversed ordering: the exposed < compares
     // the underlying iterators via >.
     template <class Iter2>
-    CANN_ASC_STL_API friend constexpr auto operator<(const reverse_iterator& left, const reverse_iterator<Iter2>& right)
+    asc_stl_lib_api friend constexpr auto operator<(const reverse_iterator& left, const reverse_iterator<Iter2>& right)
         -> decltype(static_cast<bool>(::asc::std::declval<const Iter&>() > ::asc::std::declval<const Iter2&>()))
     {
         return left.base() > right.base();
     }
     template <class Iter2>
-    CANN_ASC_STL_API friend constexpr auto operator>(const reverse_iterator& left, const reverse_iterator<Iter2>& right)
+    asc_stl_lib_api friend constexpr auto operator>(const reverse_iterator& left, const reverse_iterator<Iter2>& right)
         -> decltype(static_cast<bool>(::asc::std::declval<const Iter&>() < ::asc::std::declval<const Iter2&>()))
     {
         return left.base() < right.base();
     }
     template <class Iter2>
-    CANN_ASC_STL_API friend constexpr auto operator>=(const reverse_iterator& left,
-        const reverse_iterator<Iter2>& right) -> decltype(static_cast<bool>(::asc::std::declval<const Iter&>() <=
-                                                  ::asc::std::declval<const Iter2&>()))
+    asc_stl_lib_api friend constexpr auto operator>=(const reverse_iterator& left, const reverse_iterator<Iter2>& right)
+        -> decltype(static_cast<bool>(::asc::std::declval<const Iter&>() <= ::asc::std::declval<const Iter2&>()))
     {
         return left.base() <= right.base();
     }
     template <class Iter2>
-    CANN_ASC_STL_API friend constexpr auto operator<=(const reverse_iterator& left,
-        const reverse_iterator<Iter2>& right) -> decltype(static_cast<bool>(::asc::std::declval<const Iter&>() >=
-                                                  ::asc::std::declval<const Iter2&>()))
+    asc_stl_lib_api friend constexpr auto operator<=(const reverse_iterator& left, const reverse_iterator<Iter2>& right)
+        -> decltype(static_cast<bool>(::asc::std::declval<const Iter&>() >= ::asc::std::declval<const Iter2&>()))
     {
         return left.base() >= right.base();
     }
@@ -319,7 +317,7 @@ private:
 
 template <class T, class Iter>
 struct __iter_move_detail::__fallback_move<T, reverse_iterator<Iter>> {
-    CANN_ASC_STL_API static constexpr decltype(auto) call(const reverse_iterator<Iter>& it) noexcept(
+    asc_stl_lib_api static constexpr decltype(auto) call(const reverse_iterator<Iter>& it) noexcept(
         is_nothrow_copy_constructible_v<Iter> && noexcept(::asc::std::iter_move(--::asc::std::declval<Iter&>())))
     {
         auto base = it.base();
@@ -343,7 +341,7 @@ inline constexpr bool __can_iter_swap<Iter1, Iter2,
 
 asc_stl_lib_detail_template(class Iter1, class Iter2)
 asc_stl_lib_detail_requires(__reverse_iterator_detail::__can_iter_swap<Iter1, Iter2>)
-CANN_ASC_STL_API constexpr void iter_swap(const reverse_iterator<Iter1>& left,
+asc_stl_lib_api constexpr void iter_swap(const reverse_iterator<Iter1>& left,
     const reverse_iterator<Iter2>& right) noexcept(is_nothrow_copy_constructible_v<Iter1> &&
     is_nothrow_copy_constructible_v<Iter2> &&
     noexcept(::asc::std::ranges::__iter_swap::__iter_swap_fn{}(
@@ -355,12 +353,12 @@ CANN_ASC_STL_API constexpr void iter_swap(const reverse_iterator<Iter1>& left,
 }
 
 template <class Iter>
-CANN_ASC_STL_API constexpr reverse_iterator<Iter> make_reverse_iterator(Iter value) noexcept(
+asc_stl_lib_api constexpr reverse_iterator<Iter> make_reverse_iterator(Iter value) noexcept(
     is_nothrow_copy_constructible_v<Iter>)
 {
     return reverse_iterator<Iter>(value);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_reverse_iterator_h

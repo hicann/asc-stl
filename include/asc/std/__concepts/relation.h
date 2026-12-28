@@ -31,7 +31,7 @@
 #include <asc/std/__concepts/concept_macros.h>
 #include <asc/std/__concepts/predicate.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class R, class T, class U>
 asc_stl_lib_detail_concept relation =
@@ -41,6 +41,6 @@ asc_stl_lib_detail_concept equivalence_relation = relation<R, T, U>;
 template <class R, class T, class U>
 asc_stl_lib_detail_concept strict_weak_order = relation<R, T, U>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_concepts_relation_h

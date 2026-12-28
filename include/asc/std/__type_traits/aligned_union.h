@@ -32,7 +32,7 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <size_t _I0, size_t... _In>
 struct __static_max;
@@ -57,6 +57,6 @@ struct aligned_union {
 template <size_t _Len, class... _Types>
 using aligned_union_t = typename aligned_union<_Len, _Types...>::type;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_aligned_union_h

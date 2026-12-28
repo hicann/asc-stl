@@ -59,8 +59,8 @@ template<class T, class Container, class Compare> class priority_queue;
 #include <asc/std/inplace_vector>
 
 struct TileBuffer : asc::std::inplace_vector<int, 4> {
-    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
-    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+    asc_stl_lib_api void push_back(int tile) { unchecked_push_back(tile); }
+    asc_stl_lib_api int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
 };
 using Tasks = asc::std::priority_queue<int, TileBuffer>;
 
@@ -94,8 +94,8 @@ __global__ void dispatch_priority_queue(const int* input, int* output, unsigned 
 #include "c_api/asc_simd.h"
 
 struct TileBuffer : asc::std::inplace_vector<int, 4> {
-    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
-    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+    asc_stl_lib_api void push_back(int tile) { unchecked_push_back(tile); }
+    asc_stl_lib_api int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
 };
 using Tasks = asc::std::priority_queue<int, TileBuffer>;
 

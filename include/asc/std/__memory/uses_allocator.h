@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, class = void>
 inline constexpr bool __has_allocator_type_v = false;
@@ -50,6 +50,6 @@ inline constexpr bool uses_allocator_v = uses_allocator<T, Alloc>::value;
 template <class... T, class Alloc>
 struct uses_allocator<tuple<T...>, Alloc> : true_type {};  // NOLINT(build/include_what_you_use)
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_uses_allocator_h

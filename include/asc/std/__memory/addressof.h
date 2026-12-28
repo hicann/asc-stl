@@ -29,10 +29,10 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T* addressof(T& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr T* addressof(T& value) noexcept
 {
 #if asc_stl_lib_detail_has_builtin(__builtin_addressof) || defined(__GNUC__)
     return __builtin_addressof(value);
@@ -44,6 +44,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T* addressof(T& value) noexcept
 template <class T>
 const T* addressof(const T&&) = delete;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_addressof_h

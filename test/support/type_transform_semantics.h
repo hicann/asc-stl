@@ -52,12 +52,12 @@ struct runtime_payload {
     int second;
 };
 struct nontrivial_destruct {
-    CANN_ASC_STL_API ~nontrivial_destruct()
+    asc_stl_lib_api ~nontrivial_destruct()
     {}
 };
 struct deleted_destruct {
-    CANN_ASC_STL_API deleted_destruct() = default;
-    CANN_ASC_STL_API ~deleted_destruct() = delete;
+    asc_stl_lib_api deleted_destruct() = default;
+    asc_stl_lib_api ~deleted_destruct() = delete;
 };
 struct host_struct {};
 enum class enumeration { value };
@@ -413,28 +413,28 @@ static_assert(asc::std::__fp_is_subset_of_v<float, double>);
 static_assert(!asc::std::__fp_is_subset_of_v<double, float>);
 
 // __utility/forward.h: value-category preservation through reference identity.
-CANN_ASC_STL_API constexpr int forward_golden(int& value) noexcept  // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr int forward_golden(int& value) noexcept  // NOLINT(build/include_what_you_use)
 {
     return forward<int&>(value);
 }
-CANN_ASC_STL_API constexpr int forward_golden(int&& value) noexcept  // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr int forward_golden(int&& value) noexcept  // NOLINT(build/include_what_you_use)
 {
     return forward<int>(value);
 }
 
 // __utility/forward_like.h: const and value-category borrowing.
-CANN_ASC_STL_API constexpr int forward_like_golden(int& value) noexcept
+asc_stl_lib_api constexpr int forward_like_golden(int& value) noexcept
 {
     const int& borrowed = forward_like<const long&>(value);
     return borrowed;
 }
-CANN_ASC_STL_API constexpr int forward_like_move_golden(int& value) noexcept
+asc_stl_lib_api constexpr int forward_like_move_golden(int& value) noexcept
 {
     int&& borrowed = forward_like<long&&>(value);
     return borrowed;
 }
 
-CANN_ASC_STL_API constexpr int evaluate() noexcept
+asc_stl_lib_api constexpr int evaluate() noexcept
 {
     // Runtime independent goldens: address identity and value preservation
     // are language properties, not outputs of the API under test.

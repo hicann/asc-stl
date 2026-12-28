@@ -96,7 +96,7 @@ constexpr auto operator()(T1&& x) const noexcept(noexcept(!::asc::std::forward<T
 #include <asc/std/functional>
 
 namespace functional_logical_not_operator_call {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     return asc::std::logical_not<int>{}(x);
 }

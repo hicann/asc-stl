@@ -30,16 +30,16 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/add_const.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr add_const_t<T>& as_const(T& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr add_const_t<T>& as_const(T& value) noexcept
 {
     return value;
 }
 template <class T>
 void as_const(const T&&) = delete;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_as_const_h

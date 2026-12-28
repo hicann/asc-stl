@@ -71,11 +71,11 @@ R 是二元判定函数的类型，T、U 是元素类型。检查使用 (T,T)、
 
 namespace concept_relation {
 struct Less {
-    CANN_ASC_STL_API bool operator()(int a, int b) const noexcept { return a < b; }
+    asc_stl_lib_api bool operator()(int a, int b) const noexcept { return a < b; }
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::relation<Less, T, T>);
     return Less{}(x, y) ? 1 : 0;

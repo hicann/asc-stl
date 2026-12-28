@@ -52,14 +52,14 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__variant/sfinae_helpers.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <__SIZE_TYPE__ Index, class T>
 struct __variant_alt {
     T value;
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr explicit __variant_alt(in_place_index_t<Index>, Args&&... args)
+    asc_stl_lib_api constexpr explicit __variant_alt(in_place_index_t<Index>, Args&&... args)
         : value(::asc::std::forward<Args>(args)...)
     {}
 };
@@ -73,23 +73,23 @@ using __variant_storage = __variant_union<(is_trivially_destructible_v<Types> &&
 template <__SIZE_TYPE__ Index>
 union __variant_union<true, Index> {
     unsigned char empty_;
-    CANN_ASC_STL_API constexpr __variant_union() noexcept : empty_{}
+    asc_stl_lib_api constexpr __variant_union() noexcept : empty_{}
     {}
 };
 
 // C++17 requires separate union definitions to keep the trivial destructor.
-#define asc_stl_lib_detail_variant_union_members                                                      \
-    __variant_alt<Index, Head> head;                                                                  \
-    __variant_storage<Index + 1, Tail...> tail;                                                       \
-    CANN_ASC_STL_API constexpr __variant_union() noexcept : tail()                                    \
-    {}                                                                                                \
-    template <__SIZE_TYPE__ Target, class... Args>                                                    \
-    CANN_ASC_STL_API constexpr explicit __variant_union(in_place_index_t<Target> tag, Args&&... args) \
-        : tail(tag, ::asc::std::forward<Args>(args)...)                                               \
-    {}                                                                                                \
-    template <class... Args>                                                                          \
-    CANN_ASC_STL_API constexpr explicit __variant_union(in_place_index_t<Index> tag, Args&&... args)  \
-        : head(tag, ::asc::std::forward<Args>(args)...)                                               \
+#define asc_stl_lib_detail_variant_union_members                                                     \
+    __variant_alt<Index, Head> head;                                                                 \
+    __variant_storage<Index + 1, Tail...> tail;                                                      \
+    asc_stl_lib_api constexpr __variant_union() noexcept : tail()                                    \
+    {}                                                                                               \
+    template <__SIZE_TYPE__ Target, class... Args>                                                   \
+    asc_stl_lib_api constexpr explicit __variant_union(in_place_index_t<Target> tag, Args&&... args) \
+        : tail(tag, ::asc::std::forward<Args>(args)...)                                              \
+    {}                                                                                               \
+    template <class... Args>                                                                         \
+    asc_stl_lib_api constexpr explicit __variant_union(in_place_index_t<Index> tag, Args&&... args)  \
+        : head(tag, ::asc::std::forward<Args>(args)...)                                              \
     {}
 
 template <__SIZE_TYPE__ Index, class Head, class... Tail>
@@ -98,14 +98,14 @@ union __variant_union<true, Index, Head, Tail...> {
 };
 template <__SIZE_TYPE__ Index, class Head, class... Tail>
 union __variant_union<false, Index, Head, Tail...> {
-    asc_stl_lib_detail_variant_union_members CANN_ASC_STL_API ~__variant_union()
+    asc_stl_lib_detail_variant_union_members asc_stl_lib_api ~__variant_union()
     {}
 };
 #undef asc_stl_lib_detail_variant_union_members
 
 // Keep the enclosing storage object alive if construction of the selected member throws.
 template <__SIZE_TYPE__ Target, __SIZE_TYPE__ Index, class Head, class... Tail, class... Args>
-CANN_ASC_STL_API constexpr void __variant_storage_construct(
+asc_stl_lib_api constexpr void __variant_storage_construct(
     __variant_storage<Index, Head, Tail...>& storage, Args&&... args)
 {
     if constexpr (Target == Index) {
@@ -118,7 +118,7 @@ CANN_ASC_STL_API constexpr void __variant_storage_construct(
 }
 
 template <__SIZE_TYPE__ Target, __SIZE_TYPE__ Index, class Head, class... Tail>
-CANN_ASC_STL_API constexpr decltype(auto) __variant_storage_get(__variant_storage<Index, Head, Tail...>& storage)
+asc_stl_lib_api constexpr decltype(auto) __variant_storage_get(__variant_storage<Index, Head, Tail...>& storage)
 {
     if constexpr (Target == Index) {
         return (storage.head.value);
@@ -127,7 +127,7 @@ CANN_ASC_STL_API constexpr decltype(auto) __variant_storage_get(__variant_storag
     }
 }
 template <__SIZE_TYPE__ Target, __SIZE_TYPE__ Index, class Head, class... Tail>
-CANN_ASC_STL_API constexpr decltype(auto) __variant_storage_get(const __variant_storage<Index, Head, Tail...>& storage)
+asc_stl_lib_api constexpr decltype(auto) __variant_storage_get(const __variant_storage<Index, Head, Tail...>& storage)
 {
     if constexpr (Target == Index) {
         return (storage.head.value);
@@ -136,16 +136,16 @@ CANN_ASC_STL_API constexpr decltype(auto) __variant_storage_get(const __variant_
     }
 }
 template <__SIZE_TYPE__ Target, __SIZE_TYPE__ Index, class Head, class... Tail>
-CANN_ASC_STL_API constexpr decltype(auto) __variant_storage_get(__variant_storage<Index, Head, Tail...>&& storage)
+asc_stl_lib_api constexpr decltype(auto) __variant_storage_get(__variant_storage<Index, Head, Tail...>&& storage)
 {
     return ::asc::std::move(__variant_storage_get<Target>(storage));
 }
 
 template <__SIZE_TYPE__ Index>
-CANN_ASC_STL_API constexpr void __variant_storage_destroy(__SIZE_TYPE__, __variant_storage<Index>&) noexcept
+asc_stl_lib_api constexpr void __variant_storage_destroy(__SIZE_TYPE__, __variant_storage<Index>&) noexcept
 {}
 template <__SIZE_TYPE__ Index, class Head, class... Tail>
-CANN_ASC_STL_API constexpr void __variant_storage_destroy(
+asc_stl_lib_api constexpr void __variant_storage_destroy(
     __SIZE_TYPE__ active, __variant_storage<Index, Head, Tail...>& storage) noexcept
 {
     if (active == variant_npos) {
@@ -167,20 +167,20 @@ struct __variant_state : __variant_sfinae_helper<__variant_state<Types...>,
     __variant_storage<0, Types...> storage_{};
     __SIZE_TYPE__ index_ = variant_npos;
 
-    CANN_ASC_STL_API constexpr __variant_state() = default;
+    asc_stl_lib_api constexpr __variant_state() = default;
     template <__SIZE_TYPE__ Index, class... Args>
-    CANN_ASC_STL_API constexpr explicit __variant_state(in_place_index_t<Index> tag, Args&&... args)
+    asc_stl_lib_api constexpr explicit __variant_state(in_place_index_t<Index> tag, Args&&... args)
         : storage_(tag, ::asc::std::forward<Args>(args)...), index_(Index)
     {}
 
-    CANN_ASC_STL_API constexpr void __reset() noexcept
+    asc_stl_lib_api constexpr void __reset() noexcept
     {
         __variant_storage_destroy(index_, storage_);
         index_ = variant_npos;
     }
 
     template <__SIZE_TYPE__ Index, class... Args>
-    CANN_ASC_STL_API constexpr auto& __emplace(Args&&... args)
+    asc_stl_lib_api constexpr auto& __emplace(Args&&... args)
     {
         __reset();
         __variant_storage_construct<Index>(storage_, ::asc::std::forward<Args>(args)...);
@@ -189,7 +189,7 @@ struct __variant_state : __variant_sfinae_helper<__variant_state<Types...>,
     }
 
     template <__SIZE_TYPE__ Index = 0, class Visitor>
-    static CANN_ASC_STL_API constexpr void __visit_index(__SIZE_TYPE__ active, const Visitor& visit)
+    static asc_stl_lib_api constexpr void __visit_index(__SIZE_TYPE__ active, const Visitor& visit)
     {
         if constexpr (Index < sizeof...(Types)) {
             if (active == Index) {
@@ -201,7 +201,7 @@ struct __variant_state : __variant_sfinae_helper<__variant_state<Types...>,
     }
 
     template <class Other>
-    CANN_ASC_STL_API constexpr void __construct_from(Other&& other)
+    asc_stl_lib_api constexpr void __construct_from(Other&& other)
     {
         __visit_index(other.index_, [&](auto index) {
             __variant_storage_construct<index.value>(
@@ -211,7 +211,7 @@ struct __variant_state : __variant_sfinae_helper<__variant_state<Types...>,
     }
 
     template <class Other>
-    CANN_ASC_STL_API constexpr void __assign_from(Other&& other)
+    asc_stl_lib_api constexpr void __assign_from(Other&& other)
     {
         if (other.index_ == variant_npos) {
             __reset();
@@ -238,7 +238,7 @@ struct __variant_state : __variant_sfinae_helper<__variant_state<Types...>,
 template <class Base>
 struct __variant_destructor : Base {
     using Base::Base;
-    CANN_ASC_STL_API ~__variant_destructor()
+    asc_stl_lib_api ~__variant_destructor()
     {
         __variant_storage_destroy(this->index_, this->storage_);
     }
@@ -247,53 +247,53 @@ struct __variant_destructor : Base {
 template <class Base>
 struct __variant_copy_constructor : Base {
     using Base::Base;
-    CANN_ASC_STL_API constexpr __variant_copy_constructor() = default;
-    CANN_ASC_STL_API constexpr __variant_copy_constructor(const __variant_copy_constructor& other) : Base()
+    asc_stl_lib_api constexpr __variant_copy_constructor() = default;
+    asc_stl_lib_api constexpr __variant_copy_constructor(const __variant_copy_constructor& other) : Base()
     {
         this->__construct_from(other);
     }
-    CANN_ASC_STL_API __variant_copy_constructor(__variant_copy_constructor&&) = default;
-    CANN_ASC_STL_API __variant_copy_constructor& operator=(const __variant_copy_constructor&) = default;
-    CANN_ASC_STL_API __variant_copy_constructor& operator=(__variant_copy_constructor&&) = default;
+    asc_stl_lib_api __variant_copy_constructor(__variant_copy_constructor&&) = default;
+    asc_stl_lib_api __variant_copy_constructor& operator=(const __variant_copy_constructor&) = default;
+    asc_stl_lib_api __variant_copy_constructor& operator=(__variant_copy_constructor&&) = default;
 };
 
 template <class Base>
 struct __variant_move_constructor : Base {
     using Base::Base;
-    CANN_ASC_STL_API constexpr __variant_move_constructor() = default;
-    CANN_ASC_STL_API __variant_move_constructor(const __variant_move_constructor&) = default;
-    CANN_ASC_STL_API constexpr __variant_move_constructor(__variant_move_constructor&& other) noexcept(
+    asc_stl_lib_api constexpr __variant_move_constructor() = default;
+    asc_stl_lib_api __variant_move_constructor(const __variant_move_constructor&) = default;
+    asc_stl_lib_api constexpr __variant_move_constructor(__variant_move_constructor&& other) noexcept(
         Base::__nothrow_move_construct)
         : Base()
     {
         this->__construct_from(::asc::std::move(other));
     }
-    CANN_ASC_STL_API __variant_move_constructor& operator=(const __variant_move_constructor&) = default;
-    CANN_ASC_STL_API __variant_move_constructor& operator=(__variant_move_constructor&&) = default;
+    asc_stl_lib_api __variant_move_constructor& operator=(const __variant_move_constructor&) = default;
+    asc_stl_lib_api __variant_move_constructor& operator=(__variant_move_constructor&&) = default;
 };
 
 template <class Base>
 struct __variant_copy_assignment : Base {
     using Base::Base;
-    CANN_ASC_STL_API constexpr __variant_copy_assignment() = default;
-    CANN_ASC_STL_API __variant_copy_assignment(const __variant_copy_assignment&) = default;
-    CANN_ASC_STL_API __variant_copy_assignment(__variant_copy_assignment&&) = default;
-    CANN_ASC_STL_API constexpr __variant_copy_assignment& operator=(const __variant_copy_assignment& other)
+    asc_stl_lib_api constexpr __variant_copy_assignment() = default;
+    asc_stl_lib_api __variant_copy_assignment(const __variant_copy_assignment&) = default;
+    asc_stl_lib_api __variant_copy_assignment(__variant_copy_assignment&&) = default;
+    asc_stl_lib_api constexpr __variant_copy_assignment& operator=(const __variant_copy_assignment& other)
     {
         this->__assign_from(other);
         return *this;
     }
-    CANN_ASC_STL_API __variant_copy_assignment& operator=(__variant_copy_assignment&&) = default;
+    asc_stl_lib_api __variant_copy_assignment& operator=(__variant_copy_assignment&&) = default;
 };
 
 template <class Base>
 struct __variant_move_assignment : Base {
     using Base::Base;
-    CANN_ASC_STL_API constexpr __variant_move_assignment() = default;
-    CANN_ASC_STL_API __variant_move_assignment(const __variant_move_assignment&) = default;
-    CANN_ASC_STL_API __variant_move_assignment(__variant_move_assignment&&) = default;
-    CANN_ASC_STL_API __variant_move_assignment& operator=(const __variant_move_assignment&) = default;
-    CANN_ASC_STL_API constexpr __variant_move_assignment& operator=(__variant_move_assignment&& other) noexcept(
+    asc_stl_lib_api constexpr __variant_move_assignment() = default;
+    asc_stl_lib_api __variant_move_assignment(const __variant_move_assignment&) = default;
+    asc_stl_lib_api __variant_move_assignment(__variant_move_assignment&&) = default;
+    asc_stl_lib_api __variant_move_assignment& operator=(const __variant_move_assignment&) = default;
+    asc_stl_lib_api constexpr __variant_move_assignment& operator=(__variant_move_assignment&& other) noexcept(
         Base::__nothrow_move_assign)
     {
         if (this != ::asc::std::addressof(other)) {
@@ -325,6 +325,6 @@ struct __variant_base {
         __variant_move_assignment<copy_assign>, copy_assign>;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_variant_variant_base_h

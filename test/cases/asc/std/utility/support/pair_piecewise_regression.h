@@ -25,13 +25,13 @@ namespace asc_stl_pair_piecewise_test {
 struct value_pair {
     int first;
     int second;
-    CANN_ASC_STL_API value_pair(int left, int right) noexcept : first(left), second(right)
+    asc_stl_lib_api value_pair(int left, int right) noexcept : first(left), second(right)
     {}
     value_pair(const value_pair&) = delete;
     value_pair(value_pair&&) = delete;
 };
 
-CANN_ASC_STL_API bool evaluate(int input)
+asc_stl_lib_api bool evaluate(int input)
 {
     asc::std::pair<int, int> empty(asc::std::piecewise_construct, asc::std::tuple<>{}, asc::std::tuple<>{});
     asc::std::pair<value_pair, int&> values(

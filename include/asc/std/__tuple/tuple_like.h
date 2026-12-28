@@ -38,7 +38,7 @@
 #include <asc/std/cstddef>
 #include <asc/std/__type_traits/remove_cvref.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Extended tuple-like detection: true for every type that participates in
 // the tuple protocol (tuple_size / tuple_element / get). This variable
@@ -69,6 +69,6 @@ inline constexpr bool __tuple_like_ext<__tuple_types<Types...>> = true;
 template <class T>
 inline constexpr bool __pair_like = __tuple_like_ext<remove_cvref_t<T>> && tuple_size<remove_cvref_t<T>>::value == 2;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_tuple_like_h

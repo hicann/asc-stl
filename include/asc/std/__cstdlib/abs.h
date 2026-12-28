@@ -30,36 +30,36 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
-CANN_ASC_STL_API constexpr int abs(int value) noexcept
+asc_stl_lib_api constexpr int abs(int value) noexcept
 {
     asc_stl_lib_detail_assert(value >= -__INT_MAX__, "absolute value is not representable");
     return (value < 0) ? -value : value;
 }
 
-CANN_ASC_STL_API constexpr long labs(long value) noexcept
+asc_stl_lib_api constexpr long labs(long value) noexcept
 {
     asc_stl_lib_detail_assert(value >= -__LONG_MAX__, "absolute value is not representable");
     return (value < 0l) ? -value : value;
 }
 
-CANN_ASC_STL_API constexpr long abs(long value) noexcept
+asc_stl_lib_api constexpr long abs(long value) noexcept
 {
     return ::asc::std::labs(value);
 }
 
-CANN_ASC_STL_API constexpr long long llabs(long long value) noexcept
+asc_stl_lib_api constexpr long long llabs(long long value) noexcept
 {
     asc_stl_lib_detail_assert(value >= -__LONG_LONG_MAX__, "absolute value is not representable");
     return (value < 0ll) ? -value : value;
 }
 
-CANN_ASC_STL_API constexpr long long abs(long long value) noexcept
+asc_stl_lib_api constexpr long long abs(long long value) noexcept
 {
     return ::asc::std::llabs(value);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cstdlib_abs_h

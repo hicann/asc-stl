@@ -26,13 +26,40 @@ namespace s = ::asc::std;
 namespace r = ::asc::std::ranges;
 
 struct decreasing {
-    CANN_ASC_STL_API constexpr bool operator()(int a, int b) const
+    asc_stl_lib_api constexpr bool operator()(int a, int b) const
     {
         return a > b;
     }
 };
 
-CANN_ASC_STL_API int heaps_and_permutations(int value)
+asc_stl_lib_api int check_heap_duplicates(int value)
+{
+    int heap[] = {-201, value, value + 1, value + 1, -202};
+    int* first = heap + 1;
+    s::make_heap(first, first + 2);
+    s::push_heap(first, first + 3);
+    if (!s::is_heap(first, first + 3) || first[0] != value + 1 || s::count(first, first + 3, value + 1) != 2)
+        return 60;
+    s::pop_heap(first, first + 3);
+    if (first[2] != value + 1 || first[0] != value + 1 || first[1] != value || heap[0] != -201 || heap[4] != -202)
+        return 58;
+    return 0;
+}
+
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_permutation_edges(int value, int* one, int (&guards)[3])
+{
+    int equal[] = {value, value, value};
+    if (s::next_permutation(one, one) || s::next_permutation(one, one + 1, decreasing{}) ||
+        s::next_permutation(equal, equal + 3) || guards[0] != -201 || guards[2] != -202 || one[0] != value)
+        return 50;
+    if (s::prev_permutation(one, one) || s::prev_permutation(one, one + 1, decreasing{}) ||
+        s::prev_permutation(equal, equal + 3) || guards[0] != -201 || guards[2] != -202 || one[0] != value ||
+        equal[0] != value || equal[1] != value || equal[2] != value)
+        return 59;
+    return 0;
+}
+
+asc_stl_lib_api int heaps_and_permutations(int value)
 {
     int guards[] = {-201, value, -202};
     int* one = guards + 1;
@@ -48,27 +75,12 @@ CANN_ASC_STL_API int heaps_and_permutations(int value)
     if (one[0] != value || guards[0] != -201 || guards[2] != -202)
         return 58;
 
-    int heap[] = {-201, value, value + 1, value + 1, -202};
-    int* first = heap + 1;
-    s::make_heap(first, first + 2);
-    s::push_heap(first, first + 3);
-    if (!s::is_heap(first, first + 3) || first[0] != value + 1 || s::count(first, first + 3, value + 1) != 2)
-        return 60;
-    s::pop_heap(first, first + 3);
-    if (first[2] != value + 1 || first[0] != value + 1 || first[1] != value || heap[0] != -201 || heap[4] != -202)
-        return 58;
-    int equal[] = {value, value, value};
-    if (s::next_permutation(one, one) || s::next_permutation(one, one + 1, decreasing{}) ||
-        s::next_permutation(equal, equal + 3) || guards[0] != -201 || guards[2] != -202 || one[0] != value)
-        return 50;
-    if (s::prev_permutation(one, one) || s::prev_permutation(one, one + 1, decreasing{}) ||
-        s::prev_permutation(equal, equal + 3) || guards[0] != -201 || guards[2] != -202 || one[0] != value ||
-        equal[0] != value || equal[1] != value || equal[2] != value)
-        return 59;
-    return 0;
+    if (const int failure = check_heap_duplicates(value))
+        return failure;
+    return check_permutation_edges(value, one, guards);
 }
 
-CANN_ASC_STL_API int extrema(int value)
+asc_stl_lib_api int extrema(int value)
 {
     const int a[] = {value + 5, value, value + 5, value};
     if (&s::max(a[0], a[1], decreasing{}) != a + 1 || &s::max(a[0], a[2], decreasing{}) != a)
@@ -91,10 +103,28 @@ CANN_ASC_STL_API int extrema(int value)
     return 0;
 }
 
-CANN_ASC_STL_API int merging_and_moving(int value)
+asc_stl_lib_api int check_move_overlap(int value)
+{
+    int moved[] = {-201, value, value + 1, value + 2, -202};
+    if (s::move(moved + 2, moved + 2, moved + 1) != moved + 1 || moved[1] != value ||
+        s::move(moved + 2, moved + 4, moved + 1) != moved + 3 || moved[1] != value + 1 || moved[2] != value + 2 ||
+        moved[0] != -201 || moved[4] != -202)
+        return 48;
+    if (s::move_backward(moved + 1, moved + 1, moved + 3) != moved + 3 || moved[2] != value + 2 ||
+        s::move_backward(moved + 1, moved + 2, moved + 3) != moved + 2 || moved[2] != value + 1 || moved[0] != -201 ||
+        moved[4] != -202)
+        return 49;
+    return 0;
+}
+
+asc_stl_lib_api int merging_and_moving(int value)
 {
     const int a[] = {value, value + 1};
-    int merged[] = {-201, -202, -203, -204};
+    // Initialize lane-private sentinels directly. Copying a constant block can
+    // generate an unaligned UB access on the SIMT path.
+    int merged[4];
+    for (int i = 0; i != 4; ++i)
+        merged[i] = -201 - i;
     if (s::merge(a, a, a, a, merged + 1) != merged + 1 || merged[1] != -202 ||
         s::merge(a, a, a, a + 2, merged + 1) != merged + 3 || merged[1] != value || merged[2] != value + 1)
         return 42;
@@ -112,21 +142,11 @@ CANN_ASC_STL_API int merging_and_moving(int value)
         empty_right.first != a || empty_right.second != b || different.first != a || different.second != b + 1)
         return 47;
 
-    int moved[] = {-201, value, value + 1, value + 2, -202};
-    if (s::move(moved + 2, moved + 2, moved + 1) != moved + 1 || moved[1] != value ||
-        s::move(moved + 2, moved + 4, moved + 1) != moved + 3 || moved[1] != value + 1 || moved[2] != value + 2 ||
-        moved[0] != -201 || moved[4] != -202)
-        return 48;
-    if (s::move_backward(moved + 1, moved + 1, moved + 3) != moved + 3 || moved[2] != value + 2 ||
-        s::move_backward(moved + 1, moved + 2, moved + 3) != moved + 2 || moved[2] != value + 1 || moved[0] != -201 ||
-        moved[4] != -202)
-        return 49;
-    return 0;
+    return check_move_overlap(value);
 }
 
-CANN_ASC_STL_API int partial_order(int value)
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_partial_order(int (&slots)[5], int value)
 {
-    int slots[] = {-201, value + 2, value, value + 1, -202};
     int* a = slots + 1;
     s::nth_element(a, a + 3, a + 3);
     s::nth_element(a, a, a + 3, decreasing{});
@@ -142,24 +162,32 @@ CANN_ASC_STL_API int partial_order(int value)
     s::partial_sort(a, a + 3, a + 3);
     if (a[0] != value || a[1] != value + 1 || a[2] != value + 2 || slots[0] != -201 || slots[4] != -202)
         return 53;
-    int out[] = {-201, -202, -203, -204, -205};
-    if (s::partial_sort_copy(a, a + 3, out + 1, out + 1) != out + 1 || out[1] != -202 ||
-        s::partial_sort_copy(a, a + 2, out + 1, out + 4, decreasing{}) != out + 3 || out[1] != value + 1 ||
+    return 0;
+}
+
+asc_stl_lib_api int partial_order(int value)
+{
+    int slots[] = {-201, value + 2, value, value + 1, -202};
+    if (const int failure = check_partial_order(slots, value))
+        return failure;
+
+    // Keep both ranges in the same SIMT frame and initialize the output sentinels per lane.
+    int* a = slots + 1;
+    int out[5];
+    for (int i = 0; i != 5; ++i)
+        out[i] = -201 - i;
+    if (s::partial_sort_copy(a, a + 3, out + 1, out + 1) != out + 1 || out[1] != -202)
+        return 54;
+    if (s::partial_sort_copy(a, a + 2, out + 1, out + 4, decreasing{}) != out + 3 || out[1] != value + 1 ||
         out[2] != value || out[0] != -201 || out[3] != -204 || out[4] != -205)
         return 54;
     return 0;
 }
 
-CANN_ASC_STL_API int partitions_and_removal(int value)
+template <class YesType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_left_partition(
+    int value, int (&a)[2], int (&left)[3], int (&right)[3], const YesType& yes)
 {
-    int a[] = {value, value};
-    const auto yes = [value](int x) { return x == value; };
-    const auto no = [value](int x) { return x != value; };
-    if (s::partition(a, a, yes) != a || s::partition(a, a + 2, yes) != a + 2 || s::partition(a, a + 2, no) != a)
-        return 55;
-    if (s::partition_point(a, a + 2, yes) != a + 2 || s::partition_point(a, a + 2, no) != a)
-        return 57;
-    int left[] = {-201, -202, -203}, right[] = {-204, -205, -206};
     const auto empty = s::partition_copy(a, a, left, right, yes);
     if (empty.first != left || empty.second != right || left[0] != -201 || right[0] != -204)
         return 56;
@@ -167,15 +195,26 @@ CANN_ASC_STL_API int partitions_and_removal(int value)
     if (all_left.first != left + 2 || all_left.second != right || left[0] != value || left[1] != value ||
         right[0] != -204 || right[1] != -205 || left[2] != -203)
         return 56;
+    return 0;
+}
+
+template <class NoType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_right_partition(
+    int value, int (&a)[2], int (&left)[3], int (&right)[3], const NoType& no)
+{
     left[0] = -201;
     left[1] = -202;
     const auto all_right = s::partition_copy(a, a + 2, left, right, no);
     if (all_right.first != left || all_right.second != right + 2 || left[0] != -201 || left[1] != -202 ||
         right[0] != value || right[1] != value || right[2] != -206)
         return 56;
-    if (s::remove(a, a, value) != a || s::remove(a, a + 2, value + 1) != a + 2 || a[0] != value || a[1] != value ||
-        s::remove(a, a + 2, value) != a)
-        return 70;
+    return 0;
+}
+
+template <class NoType, class YesType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_removal_outputs(
+    int value, int (&left)[3], int (&right)[3], const NoType& no, const YesType& yes)
+{
     const int src[] = {value, value};
     if (s::remove_copy(src, src, left, value + 1) != left || s::remove_copy(src, src + 2, left, value) != left ||
         left[0] != -201 || left[1] != -202 || s::remove_copy(src, src + 2, left, value + 1) != left + 2 ||
@@ -190,12 +229,36 @@ CANN_ASC_STL_API int partitions_and_removal(int value)
     return 0;
 }
 
+asc_stl_lib_api int partitions_and_removal(int value)
+{
+    int a[] = {value, value};
+    const auto yes = [value](int x) { return x == value; };
+    const auto no = [value](int x) { return x != value; };
+    if (s::partition(a, a, yes) != a || s::partition(a, a + 2, yes) != a + 2 || s::partition(a, a + 2, no) != a)
+        return 55;
+    if (s::partition_point(a, a + 2, yes) != a + 2 || s::partition_point(a, a + 2, no) != a)
+        return 57;
+    int left[3], right[3];
+    for (int i = 0; i != 3; ++i) {
+        left[i] = -201 - i;
+        right[i] = -204 - i;
+    }
+    if (const int failure = check_left_partition(value, a, left, right, yes))
+        return failure;
+    if (const int failure = check_right_partition(value, a, left, right, no))
+        return failure;
+    if (s::remove(a, a, value) != a || s::remove(a, a + 2, value + 1) != a + 2 || a[0] != value || a[1] != value ||
+        s::remove(a, a + 2, value) != a)
+        return 70;
+    return check_removal_outputs(value, left, right, no, yes);
+}
+
 struct record {
     int key;
     int payload;
 };
 struct key_of {
-    CANN_ASC_STL_API constexpr int operator()(record item) const
+    asc_stl_lib_api constexpr int operator()(record item) const
     {
         return item.key;
     }
@@ -203,24 +266,15 @@ struct key_of {
 struct counter {
     int calls;
     int sum;
-    CANN_ASC_STL_API void operator()(int key)
+    asc_stl_lib_api void operator()(int key)
     {
         ++calls;
         sum += key;
     }
 };
 
-CANN_ASC_STL_API int range_algorithms(int value)
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_range_visits(int value, record (&data)[3])
 {
-    record data[] = {{value, 1}, {value, 2}, {value + 1, 3}};
-    const auto present = [value](int k) { return k == value; };
-    const auto missing = [value](int k) { return k < value; };
-    const auto all = [value](int k) { return k >= value; };
-    if (r::find_if(data, data, present, key_of{}) != data || r::find_if(data, missing, key_of{}) != data + 3)
-        return 61;
-    if (r::find_if_not(data, data, present, key_of{}) != data || r::find_if_not(data, all, key_of{}) != data + 3 ||
-        r::find_if_not(data, present, key_of{}) != data + 2)
-        return 62;
     const auto empty_each = r::for_each(data, data, counter{0, 5}, key_of{});
     s::array<record, 0> empty_range{};
     const auto empty_object = r::for_each(empty_range, counter{0, 5}, key_of{});
@@ -232,6 +286,22 @@ CANN_ASC_STL_API int range_algorithms(int value)
     if (zero.in != data || zero.fun.calls != 0 || zero.fun.sum != 5 || one.in != data + 1 || one.fun.calls != 1 ||
         one.fun.sum != 5 + value)
         return 64;
+    return 0;
+}
+
+asc_stl_lib_api int range_algorithms(int value)
+{
+    record data[] = {{value, 1}, {value, 2}, {value + 1, 3}};
+    const auto present = [value](int k) { return k == value; };
+    const auto missing = [value](int k) { return k < value; };
+    const auto all = [value](int k) { return k >= value; };
+    if (r::find_if(data, data, present, key_of{}) != data || r::find_if(data, missing, key_of{}) != data + 3)
+        return 61;
+    if (r::find_if_not(data, data, present, key_of{}) != data || r::find_if_not(data, all, key_of{}) != data + 3 ||
+        r::find_if_not(data, present, key_of{}) != data + 2)
+        return 62;
+    if (const int failure = check_range_visits(value, data))
+        return failure;
     const record& tie = r::min(data[0], data[1], r::less{}, key_of{});
     record single[] = {{value + 1, 7}};
     const record lowest = r::min(single, r::less{}, key_of{});
@@ -244,18 +314,18 @@ CANN_ASC_STL_API int range_algorithms(int value)
 
 struct conversion {
     int value;
-    CANN_ASC_STL_API constexpr operator int() const&
+    asc_stl_lib_api constexpr operator int() const&
     {
         return value;
     }
-    CANN_ASC_STL_API constexpr operator int() &&
+    asc_stl_lib_api constexpr operator int() &&
     {
         return -value;
     }
 };
 struct unavailable {};
 struct movable_only {
-    CANN_ASC_STL_API constexpr operator int() &&
+    asc_stl_lib_api constexpr operator int() &&
     {
         return 1;
     }
@@ -266,7 +336,7 @@ static_assert(!s::is_convertible_v<r::for_each_result<unavailable, int>, convert
 static_assert(!s::is_convertible_v<const r::in_fun_result<movable_only, int>&, converted>);
 static_assert(s::is_convertible_v<r::in_fun_result<movable_only, int>&&, converted>);
 
-CANN_ASC_STL_API int result_conversions(int value)
+asc_stl_lib_api int result_conversions(int value)
 {
     const r::in_fun_result<conversion, conversion> src{{value}, {value + 1}};
     const r::for_each_n_result<int, int> copied = src;
@@ -278,7 +348,7 @@ CANN_ASC_STL_API int result_conversions(int value)
     return 0;
 }
 
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check(int seed)
 {
     const int value = seed % 64;
     const int results[] = {heaps_and_permutations(value), extrema(value), merging_and_moving(value),

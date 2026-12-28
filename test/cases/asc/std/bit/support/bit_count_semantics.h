@@ -28,7 +28,7 @@ inline constexpr unsigned int output_start = 160;
 inline constexpr unsigned int runtime_checks = 4 * runtime_cases;
 
 template <class T>
-CANN_ASC_STL_API constexpr unsigned int observe(T value) noexcept
+asc_stl_lib_api constexpr unsigned int observe(T value) noexcept
 {
     return static_cast<unsigned int>(asc::std::countl_zero(value)) |
         (static_cast<unsigned int>(asc::std::countl_one(value)) << 7) |
@@ -37,7 +37,7 @@ CANN_ASC_STL_API constexpr unsigned int observe(T value) noexcept
 }
 
 template <class T, class Pointer>
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline void evaluate_width(Pointer words, unsigned int first) noexcept
+asc_stl_lib_api asc_stl_lib_detail_no_inline void evaluate_width(Pointer words, unsigned int first) noexcept
 {
     for (unsigned int index = 0; index < cases_per_width; ++index) {
         const unsigned int position = first + index;
@@ -49,7 +49,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline void evaluate_width(Pointer words,
 }
 
 template <class Pointer>
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_runtime(Pointer words) noexcept
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_runtime(Pointer words) noexcept
 {
     // Only a few scalar locals live on Device; all varying inputs come from GM.
     evaluate_width<__UINT8_TYPE__>(words, 0);

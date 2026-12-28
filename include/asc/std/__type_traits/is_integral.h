@@ -42,7 +42,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_int128
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_builtin(__is_integral)
 
@@ -125,6 +125,6 @@ struct is_integral : bool_constant<is_integral_v<T> > {};
 
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_integral_h

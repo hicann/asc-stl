@@ -54,7 +54,7 @@ struct identity;
 #include <asc/std/functional>
 
 namespace functional_identity {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::identity operation{};
     return operation(x);

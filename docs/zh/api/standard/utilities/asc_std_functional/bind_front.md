@@ -77,7 +77,7 @@ template<class Fn, class ...Args> constexpr auto bind_front(Fn&& function, Args&
 #include <asc/std/functional>
 
 namespace functional_bind_front {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto add_bias = asc::std::bind_front(asc::std::plus<int>{}, y);
     return add_bias(x);
@@ -101,7 +101,7 @@ __global__ void apply_bind_front(const int* input, const int* parameter, int* ou
 #include <asc/std/functional>
 
 namespace functional_bind_front {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto add_bias = asc::std::bind_front(asc::std::plus<int>{}, y);
     return add_bias(x);

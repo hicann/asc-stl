@@ -50,7 +50,7 @@ using pipeline_event_id = unsigned int;
 // protocol belong to the caller.
 class pipeline_ref {
 public:
-    CANN_ASC_STL_DEVICE_API explicit pipeline_ref(pipeline_event_id load_event, pipeline_event_id store_event) noexcept
+    asc_stl_lib_device_api explicit pipeline_ref(pipeline_event_id load_event, pipeline_event_id store_event) noexcept
     {
         asc_stl_lib_detail_precondition(load_event < 4 && store_event < 4, "pipeline event out of range");
         state_.stages = 1;
@@ -64,7 +64,7 @@ public:
             state_.stages, state_.load_events, state_.store_events, state_.drain_event, state_.war_event);
     }
 
-    CANN_ASC_STL_DEVICE_API pipeline_ref(pipeline_event_id load_event0, pipeline_event_id store_event0,
+    asc_stl_lib_device_api pipeline_ref(pipeline_event_id load_event0, pipeline_event_id store_event0,
         pipeline_event_id load_event1, pipeline_event_id store_event1) noexcept
     {
         asc_stl_lib_detail_precondition(load_event0 < 4 && store_event0 < 4 && load_event1 < 4 && store_event1 < 4 &&
@@ -80,21 +80,21 @@ public:
             state_.stages, state_.load_events, state_.store_events, state_.drain_event, state_.war_event);
     }
 
-    CANN_ASC_STL_DEVICE_API pipeline_ref(const pipeline_ref&) noexcept = default;
-    CANN_ASC_STL_DEVICE_API pipeline_ref& operator=(const pipeline_ref&) noexcept = default;
+    asc_stl_lib_device_api pipeline_ref(const pipeline_ref&) noexcept = default;
+    asc_stl_lib_device_api pipeline_ref& operator=(const pipeline_ref&) noexcept = default;
 
-    CANN_ASC_STL_DEVICE_API unsigned int stages() const noexcept
+    asc_stl_lib_device_api unsigned int stages() const noexcept
     {
         return state_.stages;
     }
 
-    CANN_ASC_STL_DEVICE_API pipeline_event_id load_event(unsigned int stage) const noexcept
+    asc_stl_lib_device_api pipeline_event_id load_event(unsigned int stage) const noexcept
     {
         require_valid_stage(stage);
         return state_.load_events[stage];
     }
 
-    CANN_ASC_STL_DEVICE_API pipeline_event_id store_event(unsigned int stage) const noexcept
+    asc_stl_lib_device_api pipeline_event_id store_event(unsigned int stage) const noexcept
     {
         require_valid_stage(stage);
         return state_.store_events[stage];
@@ -102,13 +102,13 @@ public:
 
     // Producer side: wait until the stage's store buffer was drained, then
     // publish that the stage's store slot may be refilled.
-    CANN_ASC_STL_DEVICE_API void producer_acquire(unsigned int stage) const noexcept
+    asc_stl_lib_device_api void producer_acquire(unsigned int stage) const noexcept
     {
         require_valid_stage(stage);
         detail::pipeline_producer_acquire(state_.drain_event, state_.war_event);
     }
 
-    CANN_ASC_STL_DEVICE_API void producer_commit(unsigned int stage) const noexcept
+    asc_stl_lib_device_api void producer_commit(unsigned int stage) const noexcept
     {
         require_valid_stage(stage);
         detail::pipeline_load_commit(state_.load_events[stage]);
@@ -116,20 +116,20 @@ public:
 
     // Consumer side: wait until the stage's load is available, then publish
     // that the stage's store buffer was drained.
-    CANN_ASC_STL_DEVICE_API void consumer_wait(unsigned int stage) const noexcept
+    asc_stl_lib_device_api void consumer_wait(unsigned int stage) const noexcept
     {
         require_valid_stage(stage);
         detail::pipeline_load_wait(state_.load_events[stage]);
     }
 
-    CANN_ASC_STL_DEVICE_API void consumer_release(unsigned int stage) const noexcept
+    asc_stl_lib_device_api void consumer_release(unsigned int stage) const noexcept
     {
         require_valid_stage(stage);
         detail::pipeline_store_release(state_.store_events[stage]);
     }
 
     // Drain every pipeline after the last asynchronous transfer.
-    CANN_ASC_STL_DEVICE_API void wait() const noexcept
+    asc_stl_lib_device_api void wait() const noexcept
     {
         detail::pipeline_drain();
     }
@@ -141,7 +141,7 @@ private:
     // of bounds or silently synchronizing on the wrong (or the unused zero)
     // event slot - a one-stage pipeline asked for stage 1 must not quietly
     // fall back to event 0.
-    CANN_ASC_STL_DEVICE_API void require_valid_stage(unsigned int stage) const noexcept
+    asc_stl_lib_device_api void require_valid_stage(unsigned int stage) const noexcept
     {
         if (stage >= state_.stages) {
             // The cce back end lowers builtin traps to an uncallable abort symbol; an
@@ -155,12 +155,12 @@ private:
     detail::pipeline_state state_;
 };
 
-CANN_ASC_STL_DEVICE_API pipeline_ref make_pipeline(pipeline_event_id load_event, pipeline_event_id store_event) noexcept
+asc_stl_lib_device_api pipeline_ref make_pipeline(pipeline_event_id load_event, pipeline_event_id store_event) noexcept
 {
     return pipeline_ref(load_event, store_event);
 }
 
-CANN_ASC_STL_DEVICE_API pipeline_ref make_pipeline(pipeline_event_id load_event0, pipeline_event_id store_event0,
+asc_stl_lib_device_api pipeline_ref make_pipeline(pipeline_event_id load_event0, pipeline_event_id store_event0,
     pipeline_event_id load_event1, pipeline_event_id store_event1) noexcept
 {
     return pipeline_ref(load_event0, store_event0, load_event1, store_event1);
@@ -191,7 +191,7 @@ CANN_ASC_STL_DEVICE_API pipeline_ref make_pipeline(pipeline_event_id load_event0
 // race the engines, and duplicating them into the load direction would
 // double-synchronize on events the canonical sequence already pairs.
 template <class T>
-CANN_ASC_STL_DEVICE_API void copy_async(
+asc_stl_lib_device_api void copy_async(
     const pipeline_ref& pipeline, unsigned int stage, ub_span<T> destination, gm_span<const T> source) noexcept
 {
     static_assert(detail::is_pipeline_copy_element<T>::value,
@@ -208,7 +208,7 @@ CANN_ASC_STL_DEVICE_API void copy_async(
 }
 
 template <class T>
-CANN_ASC_STL_DEVICE_API void copy_async(
+asc_stl_lib_device_api void copy_async(
     const pipeline_ref& pipeline, unsigned int stage, gm_span<T> destination, ub_span<const T> source) noexcept
 {
     static_assert(detail::is_pipeline_copy_element<T>::value,

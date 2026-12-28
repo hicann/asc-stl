@@ -31,10 +31,10 @@
 #include <asc/std/__iterator/iterator_traits.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _InputIterator, class _OutputIterator1, class _OutputIterator2, class _Predicate>
-CANN_ASC_STL_API constexpr pair<_OutputIterator1, _OutputIterator2> partition_copy(_InputIterator __first,
+asc_stl_lib_api constexpr pair<_OutputIterator1, _OutputIterator2> partition_copy(_InputIterator __first,
     _InputIterator __last, _OutputIterator1 __out_true, _OutputIterator2 __out_false, _Predicate __pred)
 {
     for (; __first != __last; ++__first) {
@@ -49,6 +49,6 @@ CANN_ASC_STL_API constexpr pair<_OutputIterator1, _OutputIterator2> partition_co
     return pair<_OutputIterator1, _OutputIterator2>(__out_true, __out_false);  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_partition_copy_h

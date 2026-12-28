@@ -56,7 +56,7 @@ using type = add_rvalue_reference_t<T>;
 
 namespace traits_add_rvalue_reference_type {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using View = typename asc::std::add_rvalue_reference<T>::type;
     View value = static_cast<T&&>(x);

@@ -25,9 +25,9 @@ template <class T>
 union object_slot {
     unsigned char inactive;
     T object;
-    CANN_ASC_STL_API object_slot() noexcept : inactive(0)
+    asc_stl_lib_api object_slot() noexcept : inactive(0)
     {}
-    CANN_ASC_STL_API ~object_slot() noexcept
+    asc_stl_lib_api ~object_slot() noexcept
     {}
 };
 
@@ -36,16 +36,16 @@ struct tracked_value {
     CounterPointer destroyed = nullptr;
     CounterPointer checksum = nullptr;
     int value;
-    CANN_ASC_STL_API tracked_value() noexcept : value(11)
+    asc_stl_lib_api tracked_value() noexcept : value(11)
     {}
-    CANN_ASC_STL_API explicit tracked_value(int input) noexcept : value(input)
+    asc_stl_lib_api explicit tracked_value(int input) noexcept : value(input)
     {}
-    CANN_ASC_STL_API tracked_value(int first, int second, int third) noexcept : value(first * 100 + second * 10 + third)
+    asc_stl_lib_api tracked_value(int first, int second, int third) noexcept : value(first * 100 + second * 10 + third)
     {}
-    CANN_ASC_STL_API tracked_value(int first, int second, int third, int fourth) noexcept
+    asc_stl_lib_api tracked_value(int first, int second, int third, int fourth) noexcept
         : value(first * 1000 + second * 100 + third * 10 + fourth)
     {}
-    CANN_ASC_STL_API ~tracked_value() noexcept
+    asc_stl_lib_api ~tracked_value() noexcept
     {
         if (destroyed != nullptr)
             ++*destroyed;
@@ -54,7 +54,7 @@ struct tracked_value {
     }
 };
 
-CANN_ASC_STL_API int evaluate_lifetime() noexcept
+asc_stl_lib_api int evaluate_lifetime() noexcept
 {
     int destroyed = 0;
     int checksum = 0;
@@ -93,7 +93,7 @@ static_assert(asc::std::__detail::__can_optimize_construct_at<int, int>);
 static_assert(!asc::std::__detail::__can_optimize_construct_at<int>);
 static_assert(!asc::std::__detail::__can_optimize_construct_at<int, float>);
 
-CANN_ASC_STL_API int evaluate_scalar() noexcept
+asc_stl_lib_api int evaluate_scalar() noexcept
 {
     object_slot<int> slot;
     auto* zero = asc::std::construct_at(&slot.object);
@@ -115,7 +115,7 @@ struct aggregate_value {
 };
 static_assert(!asc::std::__detail::__can_optimize_construct_at<aggregate_value, float, float>);
 
-CANN_ASC_STL_API int evaluate_aggregate() noexcept
+asc_stl_lib_api int evaluate_aggregate() noexcept
 {
     object_slot<aggregate_value> slot;
     auto* value = asc::std::construct_at(&slot.object, 1.75F, 2.75F);
@@ -125,7 +125,7 @@ CANN_ASC_STL_API int evaluate_aggregate() noexcept
 }
 #endif
 
-CANN_ASC_STL_API int evaluate() noexcept
+asc_stl_lib_api int evaluate() noexcept
 {
     const int lifetime_result = evaluate_lifetime();
     if (lifetime_result != 0)

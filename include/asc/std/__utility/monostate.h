@@ -31,36 +31,36 @@
 #include <asc/std/__functional/hash.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct monostate {};
 
-CANN_ASC_STL_API constexpr bool operator==(monostate, monostate) noexcept
+asc_stl_lib_api constexpr bool operator==(monostate, monostate) noexcept
 {
     return true;
 }
 
-CANN_ASC_STL_API constexpr bool operator!=(monostate, monostate) noexcept
+asc_stl_lib_api constexpr bool operator!=(monostate, monostate) noexcept
 {
     return false;
 }
 
-CANN_ASC_STL_API constexpr bool operator<(monostate, monostate) noexcept
+asc_stl_lib_api constexpr bool operator<(monostate, monostate) noexcept
 {
     return false;
 }
 
-CANN_ASC_STL_API constexpr bool operator>(monostate, monostate) noexcept
+asc_stl_lib_api constexpr bool operator>(monostate, monostate) noexcept
 {
     return false;
 }
 
-CANN_ASC_STL_API constexpr bool operator<=(monostate, monostate) noexcept
+asc_stl_lib_api constexpr bool operator<=(monostate, monostate) noexcept
 {
     return true;
 }
 
-CANN_ASC_STL_API constexpr bool operator>=(monostate, monostate) noexcept
+asc_stl_lib_api constexpr bool operator>=(monostate, monostate) noexcept
 {
     return true;
 }
@@ -70,12 +70,12 @@ struct hash<monostate> {
     using argument_type = monostate;
     using result_type = ::asc::std::size_t;
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API result_type operator()(const argument_type&) const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api result_type operator()(const argument_type&) const noexcept
     {
         return 66740831;
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_monostate_h

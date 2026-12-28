@@ -65,7 +65,7 @@
 #endif
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 using size_t = __SIZE_TYPE__;
 
@@ -75,6 +75,6 @@ using wint_t = unsigned int;
 using wint_t = ::std::wint_t;
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cwchar_types_h

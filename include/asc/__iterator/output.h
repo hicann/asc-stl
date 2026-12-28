@@ -42,7 +42,7 @@ struct can_write<I, F, U,
                                     ::asc::std::declval<F&>(), ::asc::std::declval<U>()))>> : ::asc::std::true_type {};
 
 template <class I, class In, class Out>
-CANN_ASC_STL_API constexpr bool io_copy_nothrow() noexcept
+asc_stl_lib_api constexpr bool io_copy_nothrow() noexcept
 {
     using R = ::asc::std::invoke_result_t<const In&, ::asc::std::iter_reference_t<I>>;
     if constexpr (can_write<I, Out, R>::value) {
@@ -56,20 +56,20 @@ CANN_ASC_STL_API constexpr bool io_copy_nothrow() noexcept
 template <class I, class F>
 class output_proxy {
 public:
-    CANN_ASC_STL_API constexpr output_proxy(I position, const F& function) noexcept(
+    asc_stl_lib_api constexpr output_proxy(I position, const F& function) noexcept(
         ::asc::std::is_nothrow_move_constructible_v<I> && ::asc::std::is_nothrow_copy_constructible_v<F>)
         : position_(::asc::std::move(position)), function_(function)
     {}
-    CANN_ASC_STL_API constexpr output_proxy(const output_proxy&) = default;
-    CANN_ASC_STL_API constexpr output_proxy(output_proxy&&) = default;
+    asc_stl_lib_api constexpr output_proxy(const output_proxy&) = default;
+    asc_stl_lib_api constexpr output_proxy(output_proxy&&) = default;
     template <class U, ::asc::std::enable_if_t<can_write<I, F, U>::value, int> = 0>
-    CANN_ASC_STL_API constexpr const output_proxy& operator=(U&& value) const
+    asc_stl_lib_api constexpr const output_proxy& operator=(U&& value) const
         noexcept(noexcept(*position_ = ::asc::std::invoke(function_, ::asc::std::forward<U>(value))))
     {
         *position_ = ::asc::std::invoke(function_, ::asc::std::forward<U>(value));
         return *this;
     }
-    CANN_ASC_STL_API constexpr output_proxy operator*() && noexcept(
+    asc_stl_lib_api constexpr output_proxy operator*() && noexcept(
         ::asc::std::is_nothrow_move_constructible_v<output_proxy>)
     {
         return ::asc::std::move(*this);
@@ -83,14 +83,14 @@ private:
 template <class I>
 class output_target {
 public:
-    CANN_ASC_STL_API constexpr explicit output_target(I position) noexcept(
+    asc_stl_lib_api constexpr explicit output_target(I position) noexcept(
         ::asc::std::is_nothrow_move_constructible_v<I>)
         : position_(::asc::std::move(position))
     {}
-    CANN_ASC_STL_API constexpr output_target(const output_target&) = default;
-    CANN_ASC_STL_API constexpr output_target(output_target&&) = default;
+    asc_stl_lib_api constexpr output_target(const output_target&) = default;
+    asc_stl_lib_api constexpr output_target(output_target&&) = default;
     template <class U, class = decltype(*::asc::std::declval<I&>() = ::asc::std::declval<U>())>
-    CANN_ASC_STL_API constexpr const output_target& operator=(U&& value) const
+    asc_stl_lib_api constexpr const output_target& operator=(U&& value) const
         noexcept(noexcept(*position_ = ::asc::std::forward<U>(value)))
     {
         *position_ = ::asc::std::forward<U>(value);
@@ -104,14 +104,14 @@ private:
 template <class F, class Index>
 class tabulate_proxy {
 public:
-    CANN_ASC_STL_API constexpr tabulate_proxy(const F& function, Index index) noexcept(
+    asc_stl_lib_api constexpr tabulate_proxy(const F& function, Index index) noexcept(
         ::asc::std::is_nothrow_copy_constructible_v<F>)
         : function_(function), index_(index)
     {}
-    CANN_ASC_STL_API constexpr tabulate_proxy(const tabulate_proxy&) = default;
-    CANN_ASC_STL_API constexpr tabulate_proxy(tabulate_proxy&&) = default;
+    asc_stl_lib_api constexpr tabulate_proxy(const tabulate_proxy&) = default;
+    asc_stl_lib_api constexpr tabulate_proxy(tabulate_proxy&&) = default;
     template <class U, ::asc::std::enable_if_t<::asc::std::is_invocable_v<F&, Index, U>, int> = 0>
-    CANN_ASC_STL_API constexpr const tabulate_proxy& operator=(U&& value) const
+    asc_stl_lib_api constexpr const tabulate_proxy& operator=(U&& value) const
         noexcept(noexcept(static_cast<void>(::asc::std::invoke(function_, index_, ::asc::std::forward<U>(value)))))
     {
         (void)::asc::std::invoke(function_, index_, ::asc::std::forward<U>(value));
@@ -128,26 +128,25 @@ class io_proxy {
 public:
     using read_type = ::asc::std::invoke_result_t<const In&, ::asc::std::iter_reference_t<I>>;
     using value_type = ::asc::std::remove_cvref_t<read_type>;
-    CANN_ASC_STL_API constexpr io_proxy(I current, const In& input, const Out& output) noexcept(
+    asc_stl_lib_api constexpr io_proxy(I current, const In& input, const Out& output) noexcept(
         ::asc::std::is_nothrow_move_constructible_v<I> && ::asc::std::is_nothrow_copy_constructible_v<In> &&
         ::asc::std::is_nothrow_copy_constructible_v<Out>)
         : current_(::asc::std::move(current)), input_(input), output_(output)
     {}
-    CANN_ASC_STL_API constexpr io_proxy(const io_proxy&) = default;
-    CANN_ASC_STL_API constexpr io_proxy(io_proxy&&) = default;
-    CANN_ASC_STL_API constexpr read_type read() const noexcept(noexcept(::asc::std::invoke(input_, *current_)))
+    asc_stl_lib_api constexpr io_proxy(const io_proxy&) = default;
+    asc_stl_lib_api constexpr io_proxy(io_proxy&&) = default;
+    asc_stl_lib_api constexpr read_type read() const noexcept(noexcept(::asc::std::invoke(input_, *current_)))
     {
         return ::asc::std::invoke(input_, *current_);
     }
-    CANN_ASC_STL_API constexpr operator read_type() const noexcept(noexcept(read()))
+    asc_stl_lib_api constexpr operator read_type() const noexcept(noexcept(read()))
     {
         return read();
     }
 
     using copy_source =
         ::asc::std::conditional_t<can_write<I, Out, read_type>::value, const io_proxy&, disabled_assignment>;
-    CANN_ASC_STL_API constexpr const io_proxy& operator=(copy_source other) const
-        noexcept(io_copy_nothrow<I, In, Out>())
+    asc_stl_lib_api constexpr const io_proxy& operator=(copy_source other) const noexcept(io_copy_nothrow<I, In, Out>())
     {
         if constexpr (can_write<I, Out, read_type>::value) {
             __assign(other.read());
@@ -157,7 +156,7 @@ public:
     template <class U,
         ::asc::std::enable_if_t<
             !::asc::std::is_same_v<::asc::std::remove_cvref_t<U>, io_proxy> && can_write<I, Out, U>::value, int> = 0>
-    CANN_ASC_STL_API constexpr const io_proxy& operator=(U&& value) const
+    asc_stl_lib_api constexpr const io_proxy& operator=(U&& value) const
         noexcept(noexcept(__assign(::asc::std::forward<U>(value))))
     {
         __assign(::asc::std::forward<U>(value));
@@ -166,7 +165,7 @@ public:
 
 private:
     template <class U>
-    CANN_ASC_STL_API constexpr void __assign(U&& value) const
+    asc_stl_lib_api constexpr void __assign(U&& value) const
         noexcept(noexcept(*current_ = ::asc::std::invoke(output_, ::asc::std::forward<U>(value))))
     {
         *current_ = ::asc::std::invoke(output_, ::asc::std::forward<U>(value));
@@ -177,7 +176,7 @@ private:
 };
 
 template <class I, class In, class Out>
-CANN_ASC_STL_API constexpr moved_reference<typename io_proxy<I, In, Out>::read_type> proxy_move(
+asc_stl_lib_api constexpr moved_reference<typename io_proxy<I, In, Out>::read_type> proxy_move(
     const io_proxy<I, In, Out>& value) noexcept(noexcept(value.read()))
 {
     if constexpr (::asc::std::is_lvalue_reference_v<typename io_proxy<I, In, Out>::read_type>) {
@@ -191,7 +190,7 @@ template <class I, class In, class Out, class V = typename io_proxy<I, In, Out>:
     class M = moved_reference<typename io_proxy<I, In, Out>::read_type>,
     ::asc::std::enable_if_t<
         ::asc::std::is_constructible_v<V, M> && can_write<I, Out, M>::value && can_write<I, Out, V&&>::value, int> = 0>
-CANN_ASC_STL_API constexpr void swap(const io_proxy<I, In, Out>& left, const io_proxy<I, In, Out>& right) noexcept(
+asc_stl_lib_api constexpr void swap(const io_proxy<I, In, Out>& left, const io_proxy<I, In, Out>& right) noexcept(
     noexcept(V(proxy_move(left))) && noexcept(left = proxy_move(right)) && noexcept(right = ::asc::std::declval<V&&>()))
 {
     V saved(proxy_move(left));
@@ -219,9 +218,9 @@ public:
     using pointer = void;
     using iterator_category = ::asc::std::output_iterator_tag;
     using iterator_concept = ::asc::std::output_iterator_tag;
-    CANN_ASC_STL_API constexpr transform_output_iterator() noexcept = default;
+    asc_stl_lib_api constexpr transform_output_iterator() noexcept = default;
     template <class F, ::asc::std::enable_if_t<::asc::std::is_constructible_v<Function, F>, int> = 0>
-    CANN_ASC_STL_API constexpr transform_output_iterator(Iterator current, F&& function) noexcept(
+    asc_stl_lib_api constexpr transform_output_iterator(Iterator current, F&& function) noexcept(
         ::asc::std::is_nothrow_move_constructible_v<Iterator> && ::asc::std::is_nothrow_constructible_v<Function, F>)
         : base_type(::asc::std::move(current)), function_(::asc::std::in_place, ::asc::std::forward<F>(function))
     {}
@@ -229,28 +228,28 @@ public:
         ::asc::std::enable_if_t<::asc::std::is_convertible_v<const I&, Iterator>&& ::asc::std::is_same_v<
                                     difference_type, ::asc::std::iter_difference_t<I>>,
             int> = 0>
-    CANN_ASC_STL_API constexpr transform_output_iterator(const transform_output_iterator<Function, I>& other) noexcept(
+    asc_stl_lib_api constexpr transform_output_iterator(const transform_output_iterator<Function, I>& other) noexcept(
         ::asc::std::is_nothrow_constructible_v<Iterator, const I&> &&
         ::asc::std::is_nothrow_copy_constructible_v<Function>)
         : base_type(other.current_), function_(other.function_)
     {}
-    CANN_ASC_STL_API constexpr bool __is_bound() const noexcept
+    asc_stl_lib_api constexpr bool __is_bound() const noexcept
     {
         return this->current_.bound() && function_.bound();
     }
-    CANN_ASC_STL_API constexpr reference operator*() const noexcept(
+    asc_stl_lib_api constexpr reference operator*() const noexcept(
         ::asc::std::is_nothrow_copy_constructible_v<Iterator> &&
         ::asc::std::is_nothrow_move_constructible_v<Iterator> && ::asc::std::is_nothrow_copy_constructible_v<Function>)
     {
         detail::iterator_detail::require(__is_bound());
         return reference(this->current_.get(), function_.get());
     }
-    CANN_ASC_STL_API constexpr reference __at(difference_type n) const
+    asc_stl_lib_api constexpr reference __at(difference_type n) const
         noexcept(noexcept(reference(this->current_.get() + n, function_.get())))
     {
         return reference(this->current_.get() + n, function_.get());
     }
-    CANN_ASC_STL_API constexpr auto __postfix() noexcept(base_type::__iterator_rank >= 1 ?
+    asc_stl_lib_api constexpr auto __postfix() noexcept(base_type::__iterator_rank >= 1 ?
             noexcept(detail::iterator_detail::old_position(*this)) :
             noexcept(detail::iterator_detail::output_proxy<decltype(this->current_.get()++), Function>(
                 this->current_.get()++, function_.get())))
@@ -283,22 +282,22 @@ public:
     using pointer = void;
     using iterator_category = ::asc::std::output_iterator_tag;
     using iterator_concept = ::asc::std::output_iterator_tag;
-    CANN_ASC_STL_API constexpr tabulate_output_iterator() noexcept = default;
+    asc_stl_lib_api constexpr tabulate_output_iterator() noexcept = default;
     template <class F, ::asc::std::enable_if_t<::asc::std::is_constructible_v<Function, F>, int> = 0>
-    CANN_ASC_STL_API constexpr explicit tabulate_output_iterator(F&& function, Index first = 0,
+    asc_stl_lib_api constexpr explicit tabulate_output_iterator(F&& function, Index first = 0,
         Difference position = 0) noexcept(::asc::std::is_nothrow_constructible_v<Function, F>)
         : base_type(true, position), function_(::asc::std::in_place, ::asc::std::forward<F>(function)), first_(first)
     {}
-    CANN_ASC_STL_API constexpr bool __is_bound() const noexcept
+    asc_stl_lib_api constexpr bool __is_bound() const noexcept
     {
         return function_.bound();
     }
-    CANN_ASC_STL_API constexpr reference operator*() const
+    asc_stl_lib_api constexpr reference operator*() const
         noexcept(::asc::std::is_nothrow_copy_constructible_v<Function>)
     {
         return __at(0);
     }
-    CANN_ASC_STL_API constexpr reference __at(Difference n) const
+    asc_stl_lib_api constexpr reference __at(Difference n) const
         noexcept(::asc::std::is_nothrow_copy_constructible_v<Function>)
     {
         detail::iterator_detail::require(__is_bound());
@@ -330,12 +329,12 @@ public:
     using pointer = void;
     using iterator_category = ::asc::std::input_iterator_tag;
     using iterator_concept = detail::iterator_detail::navigation_tag<base_type::__iterator_rank>;
-    CANN_ASC_STL_API constexpr transform_input_output_iterator() noexcept = default;
+    asc_stl_lib_api constexpr transform_input_output_iterator() noexcept = default;
     template <class In, class Out,
         ::asc::std::enable_if_t<
             ::asc::std::is_constructible_v<InputFunction, In>&& ::asc::std::is_constructible_v<OutputFunction, Out>,
             int> = 0>
-    CANN_ASC_STL_API constexpr transform_input_output_iterator(Iterator current, In&& input, Out&& output) noexcept(
+    asc_stl_lib_api constexpr transform_input_output_iterator(Iterator current, In&& input, Out&& output) noexcept(
         ::asc::std::is_nothrow_move_constructible_v<Iterator> &&
         ::asc::std::is_nothrow_constructible_v<InputFunction, In> &&
         ::asc::std::is_nothrow_constructible_v<OutputFunction, Out>)
@@ -347,34 +346,34 @@ public:
         ::asc::std::enable_if_t<::asc::std::is_convertible_v<const I&, Iterator>&& ::asc::std::is_same_v<
                                     difference_type, ::asc::std::iter_difference_t<I>>,
             int> = 0>
-    CANN_ASC_STL_API constexpr transform_input_output_iterator(
+    asc_stl_lib_api constexpr transform_input_output_iterator(
         const transform_input_output_iterator<InputFunction, OutputFunction, I>&
             other) noexcept(::asc::std::is_nothrow_constructible_v<Iterator, const I&> &&
         ::asc::std::is_nothrow_copy_constructible_v<InputFunction> &&
         ::asc::std::is_nothrow_copy_constructible_v<OutputFunction>)
         : base_type(other.current_), input_(other.input_), output_(other.output_)
     {}
-    CANN_ASC_STL_API constexpr bool __is_bound() const noexcept
+    asc_stl_lib_api constexpr bool __is_bound() const noexcept
     {
         return this->current_.bound() && input_.bound() && output_.bound();
     }
-    CANN_ASC_STL_API constexpr reference operator*() const
+    asc_stl_lib_api constexpr reference operator*() const
         noexcept(noexcept(reference(this->current_.get(), input_.get(), output_.get())))
     {
         detail::iterator_detail::require(__is_bound());
         return reference(this->current_.get(), input_.get(), output_.get());
     }
-    CANN_ASC_STL_API constexpr reference __at(difference_type n) const
+    asc_stl_lib_api constexpr reference __at(difference_type n) const
         noexcept(noexcept(reference(this->current_.get() + n, input_.get(), output_.get())))
     {
         return reference(this->current_.get() + n, input_.get(), output_.get());
     }
-    CANN_ASC_STL_API constexpr auto __read() const
+    asc_stl_lib_api constexpr auto __read() const
         noexcept(noexcept(::asc::std::invoke(input_.get(), *this->current_.get()))) -> typename reference::read_type
     {
         return ::asc::std::invoke(input_.get(), *this->current_.get());
     }
-    CANN_ASC_STL_API constexpr transform_input_output_iterator __postfix() noexcept(
+    asc_stl_lib_api constexpr transform_input_output_iterator __postfix() noexcept(
         noexcept(detail::iterator_detail::old_position(*this)))
     {
         return detail::iterator_detail::old_position(*this);
@@ -386,7 +385,7 @@ private:
 };
 
 template <class I, class F, ::asc::std::enable_if_t<detail::iterator_detail::stored_callable_v<F>, int> = 0>
-CANN_ASC_STL_API constexpr transform_output_iterator<::asc::std::decay_t<F>, I> make_transform_output_iterator(
+asc_stl_lib_api constexpr transform_output_iterator<::asc::std::decay_t<F>, I> make_transform_output_iterator(
     I current, F&& function) noexcept(::asc::std::is_nothrow_move_constructible_v<I> &&
     ::asc::std::is_nothrow_constructible_v<::asc::std::decay_t<F>, F>)
 {
@@ -397,7 +396,7 @@ CANN_ASC_STL_API constexpr transform_output_iterator<::asc::std::decay_t<F>, I> 
 template <class D = ::asc::std::ptrdiff_t, class F, class Index = D,
     ::asc::std::enable_if_t<detail::iterator_detail::integer_v<Index> && detail::iterator_detail::stored_callable_v<F>,
         int> = 0>
-CANN_ASC_STL_API constexpr tabulate_output_iterator<::asc::std::decay_t<F>, Index, D> make_tabulate_output_iterator(
+asc_stl_lib_api constexpr tabulate_output_iterator<::asc::std::decay_t<F>, Index, D> make_tabulate_output_iterator(
     F&& function, Index first = 0,
     D position = 0) noexcept(::asc::std::is_nothrow_constructible_v<::asc::std::decay_t<F>, F>)
 {
@@ -410,7 +409,7 @@ template <class I, class In, class Out,
             (detail::iterator_detail::navigation<I>::value >= 1) && detail::iterator_detail::stored_callable_v<In> &&
             detail::iterator_detail::stored_callable_v<Out>,
         int> = 0>
-CANN_ASC_STL_API constexpr transform_input_output_iterator<::asc::std::decay_t<In>, ::asc::std::decay_t<Out>, I>
+asc_stl_lib_api constexpr transform_input_output_iterator<::asc::std::decay_t<In>, ::asc::std::decay_t<Out>, I>
 make_transform_input_output_iterator(I current, In&& input, Out&& output) noexcept(
     ::asc::std::is_nothrow_move_constructible_v<I> &&
     ::asc::std::is_nothrow_constructible_v<::asc::std::decay_t<In>, In> &&
@@ -421,7 +420,7 @@ make_transform_input_output_iterator(I current, In&& input, Out&& output) noexce
 }
 
 template <class In, class Out, class I>
-CANN_ASC_STL_API constexpr detail::iterator_detail::moved_reference<
+asc_stl_lib_api constexpr detail::iterator_detail::moved_reference<
     typename transform_input_output_iterator<In, Out, I>::reference::read_type>
 iter_move(const transform_input_output_iterator<In, Out, I>& it) noexcept(noexcept(it.__read()))
 {
@@ -434,7 +433,7 @@ iter_move(const transform_input_output_iterator<In, Out, I>& it) noexcept(noexce
     }
 }
 template <class In, class Out, class I>
-CANN_ASC_STL_API constexpr auto iter_swap(const transform_input_output_iterator<In, Out, I>& left,
+asc_stl_lib_api constexpr auto iter_swap(const transform_input_output_iterator<In, Out, I>& left,
     const transform_input_output_iterator<In, Out, I>& right) noexcept(noexcept(detail::iterator_detail::swap(*left,
     *right))) -> decltype(detail::iterator_detail::swap(*left, *right))
 {

@@ -37,19 +37,19 @@ namespace asc_stl_b016_test {
 struct sentinel {
     int* end;
 };
-CANN_ASC_STL_API bool operator==(int* value, sentinel other)
+asc_stl_lib_api bool operator==(int* value, sentinel other)
 {
     return value == other.end;
 }
-CANN_ASC_STL_API bool operator==(sentinel other, int* value)
+asc_stl_lib_api bool operator==(sentinel other, int* value)
 {
     return value == other.end;
 }
-CANN_ASC_STL_API bool operator!=(int* value, sentinel other)
+asc_stl_lib_api bool operator!=(int* value, sentinel other)
 {
     return value != other.end;
 }
-CANN_ASC_STL_API bool operator!=(sentinel other, int* value)
+asc_stl_lib_api bool operator!=(sentinel other, int* value)
 {
     return value != other.end;
 }
@@ -57,15 +57,15 @@ static_assert(asc::std::sentinel_for<sentinel, int*>, "B016 sentinel must model 
 struct generator {
     using result_type = unsigned int;
     unsigned int state = 7;
-    CANN_ASC_STL_API static constexpr result_type min() noexcept
+    asc_stl_lib_api static constexpr result_type min() noexcept
     {
         return 0;
     }
-    CANN_ASC_STL_API static constexpr result_type max() noexcept
+    asc_stl_lib_api static constexpr result_type max() noexcept
     {
         return 15;
     }
-    CANN_ASC_STL_API result_type operator()() noexcept
+    asc_stl_lib_api result_type operator()() noexcept
     {
         const result_type result = state;
         state = (state + 1) & 15U;
@@ -75,15 +75,15 @@ struct generator {
 struct narrow_generator {
     using result_type = unsigned int;
     unsigned int state = 0;
-    CANN_ASC_STL_API static constexpr result_type min() noexcept
+    asc_stl_lib_api static constexpr result_type min() noexcept
     {
         return 0;
     }
-    CANN_ASC_STL_API static constexpr result_type max() noexcept
+    asc_stl_lib_api static constexpr result_type max() noexcept
     {
         return 3;
     }
-    CANN_ASC_STL_API result_type operator()() noexcept
+    asc_stl_lib_api result_type operator()() noexcept
     {
         const result_type result = state;
         state = (state + 1) & 3U;
@@ -91,37 +91,37 @@ struct narrow_generator {
     }
 };
 struct add {
-    CANN_ASC_STL_API int operator()(int left, int right) const noexcept
+    asc_stl_lib_api int operator()(int left, int right) const noexcept
     {
         return left + right;
     }
 };
 struct wrapped_iterator {
     int* current;
-    CANN_ASC_STL_API constexpr int* operator->() const noexcept
+    asc_stl_lib_api constexpr int* operator->() const noexcept
     {
         return current;
     }
 };
 struct wrapped_range {
     int* values;
-    CANN_ASC_STL_API constexpr wrapped_iterator begin() const noexcept
+    asc_stl_lib_api constexpr wrapped_iterator begin() const noexcept
     {
         return {values};
     }
 };
 struct nonpointer_data_range {
     int* values;
-    CANN_ASC_STL_API constexpr int data() const noexcept
+    asc_stl_lib_api constexpr int data() const noexcept
     {
         return 0;
     }
-    CANN_ASC_STL_API constexpr int* begin() const noexcept
+    asc_stl_lib_api constexpr int* begin() const noexcept
     {
         return values;
     }
 };
-CANN_ASC_STL_API constexpr int evaluate_hierarchy() noexcept
+asc_stl_lib_api constexpr int evaluate_hierarchy() noexcept
 {
     constexpr auto hierarchy = asc::make_hierarchy(asc::grid_dims<3, 2>(), asc::block_dims<32, 2>());
     static_assert(hierarchy.count(asc::grid) == 6, "grid count");
@@ -131,7 +131,7 @@ CANN_ASC_STL_API constexpr int evaluate_hierarchy() noexcept
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_iterators_and_charconv() noexcept
+asc_stl_lib_api int evaluate_iterators_and_charconv() noexcept
 {
     int failures = 0;
     int values[] = {1, 2, 3, 4};
@@ -151,7 +151,7 @@ CANN_ASC_STL_API int evaluate_iterators_and_charconv() noexcept
     return failures;
 }
 
-CANN_ASC_STL_API constexpr int evaluate_chrono() noexcept
+asc_stl_lib_api constexpr int evaluate_chrono() noexcept
 {
     constexpr asc::std::chrono::seconds two_seconds(2);
     constexpr asc::std::chrono::milliseconds half_second(500);
@@ -182,7 +182,7 @@ CANN_ASC_STL_API constexpr int evaluate_chrono() noexcept
     return value != asc::std::chrono::year(2023);
 }
 
-CANN_ASC_STL_API int evaluate_random_and_tuple() noexcept
+asc_stl_lib_api int evaluate_random_and_tuple() noexcept
 {
     int failures = 0;
     generator random{};
@@ -198,7 +198,7 @@ CANN_ASC_STL_API int evaluate_random_and_tuple() noexcept
     return failures;
 }
 
-CANN_ASC_STL_API int evaluate_range_data() noexcept
+asc_stl_lib_api int evaluate_range_data() noexcept
 {
     int values[] = {1, 2, 3, 4};
     static_assert(!asc::std::is_invocable_v<decltype(asc::std::ranges::data), wrapped_range&>,
@@ -208,7 +208,7 @@ CANN_ASC_STL_API int evaluate_range_data() noexcept
     return (fallback_data != values) + (asc::std::ranges::data(values) != values);
 }
 
-CANN_ASC_STL_API int evaluate_device_hierarchy() noexcept
+asc_stl_lib_api int evaluate_device_hierarchy() noexcept
 {
     int failures = 0;
 #if asc_stl_lib_detail_device_compilation()
@@ -226,7 +226,7 @@ CANN_ASC_STL_API int evaluate_device_hierarchy() noexcept
     return failures;
 }
 
-CANN_ASC_STL_API int evaluate_common() noexcept
+asc_stl_lib_api int evaluate_common() noexcept
 {
     return evaluate_hierarchy() + evaluate_iterators_and_charconv() + evaluate_chrono() + evaluate_random_and_tuple() +
         evaluate_range_data() + evaluate_device_hierarchy();

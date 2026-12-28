@@ -32,7 +32,7 @@ namespace asc {
 #if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
 #define asc_stl_lib_detail_temporary_storage_api __host__ __aicore__ asc_stl_lib_detail_visibility_hidden inline
 #else
-#define asc_stl_lib_detail_temporary_storage_api CANN_ASC_STL_API
+#define asc_stl_lib_detail_temporary_storage_api asc_stl_lib_api
 #endif
 
 enum class memory_space { host, global, unified_buffer, local };

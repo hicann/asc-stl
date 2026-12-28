@@ -23,7 +23,7 @@
 namespace asc_stl_floating_storage_test {
 
 template <class T>
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned check_format(
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned check_format(
     unsigned one, unsigned two, unsigned low_pattern, unsigned other_pattern)
 {
     using storage = asc::std::__fp_storage_of_t<T>;
@@ -49,7 +49,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned check_format(
 }
 
 template <class T>
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned signed_bits(unsigned one, unsigned sign, unsigned nan)
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned signed_bits(unsigned one, unsigned sign, unsigned nan)
 {
     using storage = asc::std::__fp_storage_of_t<T>;
     const T positive = asc::std::__fp_from_storage<T>(static_cast<storage>(one));
@@ -71,7 +71,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned signed_bits(unsigned one,
 }
 
 template <class T>
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned format_constants(
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned format_constants(
     unsigned minimum, unsigned maximum, unsigned lowest, unsigned one)
 {
     unsigned failures = asc::std::__fp_get_storage(asc::std::__fp_min<T>()) != minimum;
@@ -81,7 +81,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned format_constants(
     return failures;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned e8m0_codec_boundaries()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned e8m0_codec_boundaries()
 {
     using asc::std::__fp_get_storage;
     using asc::std::__detail::__e8m0_decode;
@@ -101,7 +101,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned e8m0_codec_boundaries()
 }
 
 #if asc_stl_lib_detail_has_fp8_e8m0()
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned e8m0_storage_boundaries()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned e8m0_storage_boundaries()
 {
     using T = float8_e8m0_t;
     const T minimum = asc::std::__fp_from_storage<T>(asc::std::uint8_t{0x00u});
@@ -123,7 +123,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned e8m0_storage_boundaries()
 }
 #endif
 
-CANN_ASC_STL_DEVICE_API asc_stl_lib_detail_no_inline unsigned evaluate()
+asc_stl_lib_device_api asc_stl_lib_detail_no_inline unsigned evaluate()
 {
     static_assert(asc::std::__fp_has_nan_v<asc::std::__fp_format::__fp8_e4m3>);
     static_assert(asc::std::__fp_has_nan_v<asc::std::__fp_format::__fp8_e8m0>);

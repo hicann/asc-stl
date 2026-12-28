@@ -31,10 +31,10 @@
 #include <asc/std/__functional/operations.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class InputIterator, class OutputIterator, class T, class BinaryOperation>
-CANN_ASC_STL_API constexpr OutputIterator exclusive_scan(
+asc_stl_lib_api constexpr OutputIterator exclusive_scan(
     InputIterator first, InputIterator last, OutputIterator result, T init, BinaryOperation binary_op)
 {
     if (first != last) {
@@ -54,12 +54,12 @@ CANN_ASC_STL_API constexpr OutputIterator exclusive_scan(
 }
 
 template <class InputIterator, class OutputIterator, class T>
-CANN_ASC_STL_API constexpr OutputIterator exclusive_scan(
+asc_stl_lib_api constexpr OutputIterator exclusive_scan(
     InputIterator first, InputIterator last, OutputIterator result, T init)
 {
     return ::asc::std::exclusive_scan(first, last, result, init, ::asc::std::plus<>());
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_exclusive_scan_h

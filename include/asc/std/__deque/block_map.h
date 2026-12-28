@@ -27,7 +27,7 @@
 #pragma system_header
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace detail {
 
@@ -40,24 +40,24 @@ class deque_block_map {
     using block_allocator = typename Allocator::template rebind<Block>::other;
 
 public:
-    CANN_ASC_STL_API explicit deque_block_map(const Allocator& allocator) noexcept : allocator_(allocator)
+    asc_stl_lib_api explicit deque_block_map(const Allocator& allocator) noexcept : allocator_(allocator)
     {}
     deque_block_map(const deque_block_map&) = delete;
     deque_block_map& operator=(const deque_block_map&) = delete;
-    CANN_ASC_STL_API ~deque_block_map()
+    asc_stl_lib_api ~deque_block_map()
     {
         release();
     }
 
     // Returns the block stored at index without allocating; nullptr when the
     // slot has not been populated yet.
-    CANN_ASC_STL_API Block* at(__SIZE_TYPE__ index) const noexcept
+    asc_stl_lib_api Block* at(__SIZE_TYPE__ index) const noexcept
     {
         return blocks_[index];
     }
     // Returns the block stored at index, allocating it on first use.  A
     // nullptr result reports allocator failure; the caller diagnoses it.
-    CANN_ASC_STL_API Block* ensure_allocated(__SIZE_TYPE__ index)
+    asc_stl_lib_api Block* ensure_allocated(__SIZE_TYPE__ index)
     {
         if (blocks_[index] == nullptr) {
             block_allocator blocks(allocator_);
@@ -65,7 +65,7 @@ public:
         }
         return blocks_[index];
     }
-    CANN_ASC_STL_API void release() noexcept
+    asc_stl_lib_api void release() noexcept
     {
         block_allocator blocks(allocator_);
         for (__SIZE_TYPE__ index = 0; index < BlockCount; ++index) {
@@ -83,6 +83,6 @@ private:
 
 }  // namespace detail
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_deque_block_map_h

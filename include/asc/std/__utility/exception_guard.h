@@ -56,15 +56,15 @@
 #endif
 #endif  // asc_stl_lib_detail_has_exceptions
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Rollback>
 struct __exception_guard_exceptions {
     __exception_guard_exceptions() = delete;
-    CANN_ASC_STL_API explicit constexpr __exception_guard_exceptions(Rollback rollback)
+    asc_stl_lib_api explicit constexpr __exception_guard_exceptions(Rollback rollback)
         : rollback_(::asc::std::move(rollback)), completed_(false)
     {}
-    CANN_ASC_STL_API constexpr __exception_guard_exceptions(__exception_guard_exceptions&& other) noexcept(
+    asc_stl_lib_api constexpr __exception_guard_exceptions(__exception_guard_exceptions&& other) noexcept(
         is_nothrow_move_constructible_v<Rollback>)
         : rollback_(::asc::std::move(other.rollback_)), completed_(other.completed_)
     {
@@ -73,11 +73,11 @@ struct __exception_guard_exceptions {
     __exception_guard_exceptions(const __exception_guard_exceptions&) = delete;
     __exception_guard_exceptions& operator=(const __exception_guard_exceptions&) = delete;
     __exception_guard_exceptions& operator=(__exception_guard_exceptions&&) = delete;
-    CANN_ASC_STL_API constexpr void __complete() noexcept
+    asc_stl_lib_api constexpr void __complete() noexcept
     {
         completed_ = true;
     }
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 ~__exception_guard_exceptions()
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 ~__exception_guard_exceptions()
     {
         if (!completed_) {
             rollback_();
@@ -95,9 +95,9 @@ __exception_guard_exceptions(Rollback) -> __exception_guard_exceptions<Rollback>
 template <class Rollback>
 struct __exception_guard_noexceptions {
     __exception_guard_noexceptions() = delete;
-    CANN_ASC_STL_API explicit constexpr __exception_guard_noexceptions(Rollback)
+    asc_stl_lib_api explicit constexpr __exception_guard_noexceptions(Rollback)
     {}
-    CANN_ASC_STL_API constexpr __exception_guard_noexceptions(__exception_guard_noexceptions&& other) noexcept(
+    asc_stl_lib_api constexpr __exception_guard_noexceptions(__exception_guard_noexceptions&& other) noexcept(
         is_nothrow_move_constructible_v<Rollback>)
         : completed_(other.completed_)
     {
@@ -106,11 +106,11 @@ struct __exception_guard_noexceptions {
     __exception_guard_noexceptions(const __exception_guard_noexceptions&) = delete;
     __exception_guard_noexceptions& operator=(const __exception_guard_noexceptions&) = delete;
     __exception_guard_noexceptions& operator=(__exception_guard_noexceptions&&) = delete;
-    CANN_ASC_STL_API constexpr void __complete() noexcept
+    asc_stl_lib_api constexpr void __complete() noexcept
     {
         completed_ = true;
     }
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 ~__exception_guard_noexceptions()
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 ~__exception_guard_noexceptions()
     {
         asc_stl_lib_detail_assert(completed_, "__exception_guard not completed with exceptions disabled");
     }
@@ -131,11 +131,11 @@ using __exception_guard = __exception_guard_exceptions<Rollback>;
 #endif
 
 template <class Rollback>
-CANN_ASC_STL_API constexpr __exception_guard<Rollback> __make_exception_guard(Rollback rollback)
+asc_stl_lib_api constexpr __exception_guard<Rollback> __make_exception_guard(Rollback rollback)
 {
     return __exception_guard<Rollback>(::asc::std::move(rollback));  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_exception_guard_h

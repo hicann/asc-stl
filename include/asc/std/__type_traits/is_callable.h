@@ -31,7 +31,7 @@
 #include <asc/std/__type_traits/is_valid_expansion.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Func, class... Args>
 using __call_result_t = decltype(asc::std::declval<Func>()(asc::std::declval<Args>()...));
@@ -55,6 +55,6 @@ template <class Func, class... Args>
 inline constexpr bool __is_nothrow_callable_v =
     _IsValidExpansion<detail::__if_nothrow_callable_t, Func, Args...>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_callable_h

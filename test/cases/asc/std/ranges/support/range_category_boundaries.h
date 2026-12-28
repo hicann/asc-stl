@@ -52,9 +52,9 @@ static_assert(
     s::is_same_v<r::borrowed_iterator_t<items&>, int*> && s::is_same_v<r::borrowed_iterator_t<owned>, r::dangling>);
 static_assert(s::is_nothrow_constructible_v<r::dangling, int*, int> && !s::is_convertible_v<r::dangling, int*>);
 
-CANN_ASC_STL_API int check(int seed)
+template <class DataType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_constant_ranges(DataType& data, int seed)
 {
-    items data{{seed, -seed}};
     const items& read = data;
     s::array<int, 0> zero{};
     if (r::cbegin(zero) != r::cend(zero) || !r::empty(zero) || r::empty(data) || r::cbegin(read) != data.data() ||
@@ -69,18 +69,11 @@ CANN_ASC_STL_API int check(int seed)
     if (common.begin() != common.end() || common.size() || common.base().begin().base() != data.data() + 2 ||
         static_cast<decltype(common)&&>(common).base().begin().count() != 0)
         return 3;
+    return 0;
+}
 
-    r::ref_view<items> ref(data);
-    r::drop_view<decltype(ref)> unchanged(ref, 0), beyond(ref, 3);
-    if (unchanged.begin() != data.data() || unchanged.size() != 2 || beyond.begin() != beyond.end() ||
-        beyond.end() != data.data() + 2 || beyond.size() != 0)
-        return 4;
-    const auto always = [](int) { return true; };
-    const auto never = [](int) { return false; };
-    r::drop_while_view<decltype(ref), decltype(always)> all_skipped(ref, always);
-    r::filter_view<decltype(ref), decltype(never)> all_rejected(ref, never);
-    if (all_skipped.begin() != all_skipped.end() || all_rejected.begin() != all_rejected.end())
-        return 5;
+asc_stl_lib_api int check_generated_ranges(int seed)
+{
     const r::iota_view<int, int> empty_iota(-seed, -seed), crossing(-1, 2);
     const auto first = crossing.begin();
     const r::iota_view<int, int> rebuilt(first + 1, crossing.end());
@@ -94,6 +87,27 @@ CANN_ASC_STL_API int check(int seed)
     const r::single_view<int> single(s::in_place, 0);
     if (single.size() != 1 || *single.begin() != 0 || single.begin() + 1 != single.end())
         return 8;
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed)
+{
+    items data{{seed, -seed}};
+    if (const int failure = check_constant_ranges(data, seed))
+        return failure;
+    r::ref_view<items> ref(data);
+    r::drop_view<decltype(ref)> unchanged(ref, 0), beyond(ref, 3);
+    if (unchanged.begin() != data.data() || unchanged.size() != 2 || beyond.begin() != beyond.end() ||
+        beyond.end() != data.data() + 2 || beyond.size() != 0)
+        return 4;
+    const auto always = [](int) { return true; };
+    const auto never = [](int) { return false; };
+    r::drop_while_view<decltype(ref), decltype(always)> all_skipped(ref, always);
+    r::filter_view<decltype(ref), decltype(never)> all_rejected(ref, never);
+    if (all_skipped.begin() != all_skipped.end() || all_rejected.begin() != all_rejected.end())
+        return 5;
+    if (const int failure = check_generated_ranges(seed))
+        return failure;
     owned a(items{{seed, 0}}), b(items{{-seed, seed}});
     static_assert(!s::is_copy_constructible_v<owned> && !s::is_copy_assignable_v<owned>);
     static_assert(s::is_move_constructible_v<owned> && s::is_move_assignable_v<owned>);

@@ -68,8 +68,8 @@ constexpr void swap(stack<T, Container>& other) noexcept(noexcept(this->c.swap(o
 #include <asc/std/inplace_vector>
 
 struct TileBuffer : asc::std::inplace_vector<int, 4> {
-    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
-    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+    asc_stl_lib_api void push_back(int tile) { unchecked_push_back(tile); }
+    asc_stl_lib_api int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
 };
 using Tasks = asc::std::stack<int, TileBuffer>;
 

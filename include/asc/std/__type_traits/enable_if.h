@@ -29,7 +29,7 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <bool, class T = void>
 struct enable_if {};
@@ -40,6 +40,6 @@ struct enable_if<true, T> {
 template <bool Value, class T = void>
 using enable_if_t = typename enable_if<Value, T>::type;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_enable_if_h

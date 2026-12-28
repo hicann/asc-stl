@@ -57,7 +57,7 @@
 #include <complex>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct __get_complex_impl;
@@ -67,13 +67,13 @@ struct __get_complex_impl;
 // math surface is float precision), so complex<double> instantiations keep a
 // clear "no matching function" diagnostic in device TUs.
 #if !asc_stl_lib_detail_device_compilation()
-CANN_ASC_STL_HOST_API __sincos_result<double> __sincos(double value) noexcept
+asc_stl_lib_host_api __sincos_result<double> __sincos(double value) noexcept
 {
     __sincos_result<double> result{};
     __builtin_sincos(value, &result.sin, &result.cos);
     return result;
 }
-CANN_ASC_STL_HOST_API __sincos_result<long double> __sincos(long double value) noexcept
+asc_stl_lib_host_api __sincos_result<long double> __sincos(long double value) noexcept
 {
     __sincos_result<long double> result{};
     __builtin_sincosl(value, &result.sin, &result.cos);
@@ -89,21 +89,21 @@ class alignas(__complex_alignment_v<T>) complex {
 
 public:
     using value_type = T;
-    CANN_ASC_STL_API constexpr complex(const T& real = T(), const T& imag = T()) noexcept : real_(real), imag_(imag)
+    asc_stl_lib_api constexpr complex(const T& real = T(), const T& imag = T()) noexcept : real_(real), imag_(imag)
     {}
-    CANN_ASC_STL_API constexpr complex(const complex&) noexcept = default;
-    CANN_ASC_STL_API constexpr complex(complex&&) noexcept = default;
-    CANN_ASC_STL_API constexpr complex& operator=(const complex&) noexcept = default;
-    CANN_ASC_STL_API constexpr complex& operator=(complex&&) noexcept = default;
+    asc_stl_lib_api constexpr complex(const complex&) noexcept = default;
+    asc_stl_lib_api constexpr complex(complex&&) noexcept = default;
+    asc_stl_lib_api constexpr complex& operator=(const complex&) noexcept = default;
+    asc_stl_lib_api constexpr complex& operator=(complex&&) noexcept = default;
 
     // Cross-type construction: implicit while the component conversion does
     // not narrow (widening stays lossless), explicit otherwise.
     template <class U, enable_if_t<__asc_internal::__is_non_narrowing_convertible<T, U>::value, int> = 0>
-    CANN_ASC_STL_API constexpr complex(const complex<U>& other) noexcept : real_(other.real()), imag_(other.imag())
+    asc_stl_lib_api constexpr complex(const complex<U>& other) noexcept : real_(other.real()), imag_(other.imag())
     {}
     template <class U,
         enable_if_t<is_constructible_v<T, U> && !__asc_internal::__is_non_narrowing_convertible<T, U>::value, int> = 0>
-    CANN_ASC_STL_API explicit constexpr complex(const complex<U>& other) noexcept
+    asc_stl_lib_api explicit constexpr complex(const complex<U>& other) noexcept
         : real_(static_cast<T>(other.real())), imag_(static_cast<T>(other.imag()))
     {}
 
@@ -111,68 +111,68 @@ public:
     // Read through the public C++ API. Reinterpreting std::complex as an
     // array would violate its aliasing.
     template <class U>
-    CANN_ASC_STL_HOST_API complex(const ::std::complex<U>& other) noexcept
+    asc_stl_lib_host_api complex(const ::std::complex<U>& other) noexcept
         : real_(static_cast<T>(other.real())), imag_(static_cast<T>(other.imag()))
     {}
     template <class U>
-    CANN_ASC_STL_HOST_API complex& operator=(const ::std::complex<U>& other) noexcept
+    asc_stl_lib_host_api complex& operator=(const ::std::complex<U>& other) noexcept
     {
         real_ = static_cast<T>(other.real());
         imag_ = static_cast<T>(other.imag());
         return *this;
     }
-    CANN_ASC_STL_HOST_API operator ::std::complex<T>() const noexcept
+    asc_stl_lib_host_api operator ::std::complex<T>() const noexcept
     {
         return {real_, imag_};
     }
 #endif  // asc_stl_lib_detail_hosted()
 
-    CANN_ASC_STL_API constexpr T real() const noexcept
+    asc_stl_lib_api constexpr T real() const noexcept
     {
         return real_;
     }
-    CANN_ASC_STL_API constexpr T imag() const noexcept
+    asc_stl_lib_api constexpr T imag() const noexcept
     {
         return imag_;
     }
-    CANN_ASC_STL_API constexpr void real(T value) noexcept
+    asc_stl_lib_api constexpr void real(T value) noexcept
     {
         real_ = value;
     }
-    CANN_ASC_STL_API constexpr void imag(T value) noexcept
+    asc_stl_lib_api constexpr void imag(T value) noexcept
     {
         imag_ = value;
     }
-    CANN_ASC_STL_API T real() const volatile noexcept
+    asc_stl_lib_api T real() const volatile noexcept
     {
         return real_;
     }
-    CANN_ASC_STL_API T imag() const volatile noexcept
+    asc_stl_lib_api T imag() const volatile noexcept
     {
         return imag_;
     }
-    CANN_ASC_STL_API void real(T value) volatile noexcept
+    asc_stl_lib_api void real(T value) volatile noexcept
     {
         real_ = value;
     }
-    CANN_ASC_STL_API void imag(T value) volatile noexcept
+    asc_stl_lib_api void imag(T value) volatile noexcept
     {
         imag_ = value;
     }
 
-    CANN_ASC_STL_API constexpr complex& operator=(const T& value) noexcept
+    asc_stl_lib_api constexpr complex& operator=(const T& value) noexcept
     {
         real_ = value;
         imag_ = T();
         return *this;
     }
-    CANN_ASC_STL_API constexpr complex& operator+=(complex rhs) noexcept
+    asc_stl_lib_api constexpr complex& operator+=(complex rhs) noexcept
     {
         real_ += rhs.real_;
         imag_ += rhs.imag_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr complex& operator-=(complex rhs) noexcept
+    asc_stl_lib_api constexpr complex& operator-=(complex rhs) noexcept
     {
         real_ -= rhs.real_;
         imag_ -= rhs.imag_;
@@ -180,19 +180,19 @@ public:
     }
     // Defined after the binary operators below so that the compound forms
     // share the NaN-recovering multiply and the ratio-scaled divide.
-    CANN_ASC_STL_API constexpr complex& operator*=(complex rhs) noexcept;
-    CANN_ASC_STL_API constexpr complex& operator/=(complex rhs) noexcept;
-    CANN_ASC_STL_API constexpr complex& operator+=(const T& value) noexcept
+    asc_stl_lib_api constexpr complex& operator*=(complex rhs) noexcept;
+    asc_stl_lib_api constexpr complex& operator/=(complex rhs) noexcept;
+    asc_stl_lib_api constexpr complex& operator+=(const T& value) noexcept
     {
         real_ += value;
         return *this;
     }
-    CANN_ASC_STL_API constexpr complex& operator-=(const T& value) noexcept
+    asc_stl_lib_api constexpr complex& operator-=(const T& value) noexcept
     {
         real_ -= value;
         return *this;
     }
-    CANN_ASC_STL_API constexpr complex& operator*=(const T& value) noexcept
+    asc_stl_lib_api constexpr complex& operator*=(const T& value) noexcept
     {
         // A reference obtained through get<0> may alias real_.
         const T factor = value;
@@ -200,16 +200,16 @@ public:
         imag_ *= factor;
         return *this;
     }
-    CANN_ASC_STL_API constexpr complex& operator/=(const T& value) noexcept;
+    asc_stl_lib_api constexpr complex& operator/=(const T& value) noexcept;
     template <class U>
-    CANN_ASC_STL_API constexpr complex& operator+=(const complex<U>& other) noexcept
+    asc_stl_lib_api constexpr complex& operator+=(const complex<U>& other) noexcept
     {
         real_ += other.real();
         imag_ += other.imag();
         return *this;
     }
     template <class U>
-    CANN_ASC_STL_API constexpr complex& operator-=(const complex<U>& other) noexcept
+    asc_stl_lib_api constexpr complex& operator-=(const complex<U>& other) noexcept
     {
         real_ -= other.real();
         imag_ -= other.imag();
@@ -228,25 +228,25 @@ private:
 // Mixed-type compound assignment converts the right operand through the
 // value type and reuses the robust same-type operators.
 template <class T, class U>
-CANN_ASC_STL_API constexpr complex<T>& operator*=(complex<T>& left, const complex<U>& right) noexcept
+asc_stl_lib_api constexpr complex<T>& operator*=(complex<T>& left, const complex<U>& right) noexcept
 {
     left = left * complex<T>(static_cast<T>(right.real()), static_cast<T>(right.imag()));
     return left;
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr complex<T>& operator/=(complex<T>& left, const complex<U>& right) noexcept
+asc_stl_lib_api constexpr complex<T>& operator/=(complex<T>& left, const complex<U>& right) noexcept
 {
     left = left / complex<T>(static_cast<T>(right.real()), static_cast<T>(right.imag()));
     return left;
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr complex<T> operator+(const complex<T>& left, const complex<T>& right) noexcept
+asc_stl_lib_api constexpr complex<T> operator+(const complex<T>& left, const complex<T>& right) noexcept
 {
     return {left.real() + right.real(), left.imag() + right.imag()};
 }
 template <class T>
-CANN_ASC_STL_API constexpr complex<T> operator-(const complex<T>& left, const complex<T>& right) noexcept
+asc_stl_lib_api constexpr complex<T> operator-(const complex<T>& left, const complex<T>& right) noexcept
 {
     return {left.real() - right.real(), left.imag() - right.imag()};
 }
@@ -259,7 +259,7 @@ template <class T>
 #if asc_stl_lib_detail_simt_compilation()
 asc_stl_lib_detail_force_inline
 #endif
-    CANN_ASC_STL_API constexpr complex<T>
+    asc_stl_lib_api constexpr complex<T>
     operator*(const complex<T>& left, const complex<T>& right) noexcept
 {
     T a = left.real(), b = left.imag(), c = right.real(), d = right.imag();
@@ -323,7 +323,7 @@ asc_stl_lib_detail_force_inline
 // 2 / denominator is in [1, 2] and is applied only after the division. Keep
 // ordinary results unchanged, including their existing rounding behavior.
 template <class T>
-CANN_ASC_STL_API constexpr T __complex_divide_component(
+asc_stl_lib_api constexpr T __complex_divide_component(
     T value, T first, T second, T ratio, T divisor, T denominator) noexcept
 {
     if ((!::asc::std::isinf(value) && !::asc::std::isnan(value)) || ::asc::std::isinf(first) ||
@@ -342,7 +342,7 @@ CANN_ASC_STL_API constexpr T __complex_divide_component(
 // is normal. For |major| >= 1 the intermediate product is at least as
 // large as the result and bounded by max() * min() for a subnormal ratio.
 template <class T>
-CANN_ASC_STL_API constexpr T __complex_ratio_product(T scaled, T ratio, T minor, T major) noexcept
+asc_stl_lib_api constexpr T __complex_ratio_product(T scaled, T ratio, T minor, T major) noexcept
 {
     if (minor != T(0) && ::asc::std::fabs(major) >= T(1) &&
         ::asc::std::fabs(ratio) < numeric_limits<T>::min()) {  // NOLINT(build/include_what_you_use)
@@ -359,7 +359,7 @@ template <class T>
 #if asc_stl_lib_detail_simt_compilation()
 asc_stl_lib_detail_force_inline
 #endif
-    CANN_ASC_STL_API constexpr complex<T>
+    asc_stl_lib_api constexpr complex<T>
     operator/(const complex<T>& left, const complex<T>& right) noexcept
 {
     const T a = left.real(), b = left.imag(), c = right.real(), d = right.imag();
@@ -392,7 +392,7 @@ template <class T>
 #if asc_stl_lib_detail_simt_compilation()
 asc_stl_lib_detail_force_inline
 #endif
-    CANN_ASC_STL_API constexpr complex<T>&
+    asc_stl_lib_api constexpr complex<T>&
     complex<T>::operator*=(complex rhs) noexcept
 {
     *this = *this * rhs;
@@ -403,7 +403,7 @@ template <class T>
 // BiSheng cannot lower the out-of-line compound division call on local complex values.
 asc_stl_lib_detail_force_inline
 #endif
-    CANN_ASC_STL_API constexpr complex<T>&
+    asc_stl_lib_api constexpr complex<T>&
     complex<T>::operator/=(complex rhs) noexcept
 {
     *this = *this / rhs;
@@ -412,42 +412,42 @@ asc_stl_lib_detail_force_inline
 
 // Scalar mixed arithmetic.
 template <class T>
-CANN_ASC_STL_API constexpr complex<T> operator+(const complex<T>& left, const T& right) noexcept
+asc_stl_lib_api constexpr complex<T> operator+(const complex<T>& left, const T& right) noexcept
 {
     return {left.real() + right, left.imag()};
 }
 template <class T>
-CANN_ASC_STL_API constexpr complex<T> operator+(const T& left, const complex<T>& right) noexcept
+asc_stl_lib_api constexpr complex<T> operator+(const T& left, const complex<T>& right) noexcept
 {
     return right + left;
 }
 template <class T>
-CANN_ASC_STL_API constexpr complex<T> operator-(const complex<T>& left, const T& right) noexcept
+asc_stl_lib_api constexpr complex<T> operator-(const complex<T>& left, const T& right) noexcept
 {
     return {left.real() - right, left.imag()};
 }
 template <class T>
-CANN_ASC_STL_API constexpr complex<T> operator-(const T& left, const complex<T>& right) noexcept
+asc_stl_lib_api constexpr complex<T> operator-(const T& left, const complex<T>& right) noexcept
 {
     return {left - right.real(), -right.imag()};
 }
 template <class T>
-CANN_ASC_STL_API constexpr complex<T> operator*(const complex<T>& left, const T& right) noexcept
+asc_stl_lib_api constexpr complex<T> operator*(const complex<T>& left, const T& right) noexcept
 {
     return {left.real() * right, left.imag() * right};
 }
 template <class T>
-CANN_ASC_STL_API constexpr complex<T> operator*(const T& left, const complex<T>& right) noexcept
+asc_stl_lib_api constexpr complex<T> operator*(const T& left, const complex<T>& right) noexcept
 {
     return right * left;
 }
 template <class T>
-CANN_ASC_STL_API constexpr complex<T> operator/(const complex<T>& left, const T& right) noexcept
+asc_stl_lib_api constexpr complex<T> operator/(const complex<T>& left, const T& right) noexcept
 {
     return {left.real() / right, left.imag() / right};
 }
 template <class T>
-CANN_ASC_STL_API constexpr complex<T>& complex<T>::operator/=(const T& value) noexcept
+asc_stl_lib_api constexpr complex<T>& complex<T>::operator/=(const T& value) noexcept
 {
     *this = *this / value;
     return *this;
@@ -457,99 +457,99 @@ template <class T>
 #if asc_stl_lib_detail_simt_compilation()
 asc_stl_lib_detail_force_inline
 #endif
-    CANN_ASC_STL_API constexpr complex<T>
+    asc_stl_lib_api constexpr complex<T>
     operator/(const T& left, const complex<T>& right) noexcept
 {
     return complex<T>(left) / right;
 }
 template <class T>
-CANN_ASC_STL_API constexpr complex<T> operator+(const complex<T>& value) noexcept
+asc_stl_lib_api constexpr complex<T> operator+(const complex<T>& value) noexcept
 {
     return value;
 }
 template <class T>
-CANN_ASC_STL_API constexpr complex<T> operator-(const complex<T>& value) noexcept
+asc_stl_lib_api constexpr complex<T> operator-(const complex<T>& value) noexcept
 {
     return {-value.real(), -value.imag()};
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool operator==(const complex<T>& left, const complex<T>& right) noexcept
+asc_stl_lib_api constexpr bool operator==(const complex<T>& left, const complex<T>& right) noexcept
 {
     return left.real() == right.real() && left.imag() == right.imag();
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator==(const complex<T>& left, const T& right) noexcept
+asc_stl_lib_api constexpr bool operator==(const complex<T>& left, const T& right) noexcept
 {
     return left.real() == right && left.imag() == T(0);
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator!=(const complex<T>& left, const complex<T>& right) noexcept
+asc_stl_lib_api constexpr bool operator!=(const complex<T>& left, const complex<T>& right) noexcept
 {
     return !(left == right);
 }
 #if __cplusplus <= 201703L
 template <class T>
-CANN_ASC_STL_API constexpr bool operator==(const T& left, const complex<T>& right) noexcept
+asc_stl_lib_api constexpr bool operator==(const T& left, const complex<T>& right) noexcept
 {
     return right == left;
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator!=(const complex<T>& left, const T& right) noexcept
+asc_stl_lib_api constexpr bool operator!=(const complex<T>& left, const T& right) noexcept
 {
     return !(left == right);
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator!=(const T& left, const complex<T>& right) noexcept
+asc_stl_lib_api constexpr bool operator!=(const T& left, const complex<T>& right) noexcept
 {
     return !(right == left);
 }
 #endif
 
 template <class T>
-CANN_ASC_STL_API constexpr T real(const complex<T>& value) noexcept
+asc_stl_lib_api constexpr T real(const complex<T>& value) noexcept
 {
     return value.real();
 }
 template <class T>
-CANN_ASC_STL_API constexpr T imag(const complex<T>& value) noexcept
+asc_stl_lib_api constexpr T imag(const complex<T>& value) noexcept
 {
     return value.imag();
 }
 // Scalar overloads keep the C++ interface shape: integral arguments promote
 // to double, floating-point arguments keep their own type.
 template <class T, enable_if_t<is_integral_v<T>, int> = 0>
-CANN_ASC_STL_API constexpr double real(T value) noexcept
+asc_stl_lib_api constexpr double real(T value) noexcept
 {
     return static_cast<double>(value);
 }
 template <class T, enable_if_t<is_floating_point_v<T>, int> = 0>
-CANN_ASC_STL_API constexpr T real(T value) noexcept
+asc_stl_lib_api constexpr T real(T value) noexcept
 {
     return value;
 }
 template <class T, enable_if_t<is_integral_v<T>, int> = 0>
-CANN_ASC_STL_API constexpr double imag(T) noexcept
+asc_stl_lib_api constexpr double imag(T) noexcept
 {
     return 0;
 }
 template <class T, enable_if_t<is_floating_point_v<T>, int> = 0>
-CANN_ASC_STL_API constexpr T imag(T) noexcept
+asc_stl_lib_api constexpr T imag(T) noexcept
 {
     return T(0);
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr T norm(const complex<T>& value) noexcept
+asc_stl_lib_api constexpr T norm(const complex<T>& value) noexcept
 {
     return value.real() * value.real() + value.imag() * value.imag();
 }
 template <class T>
-CANN_ASC_STL_API constexpr complex<T> conj(const complex<T>& value) noexcept
+asc_stl_lib_api constexpr complex<T> conj(const complex<T>& value) noexcept
 {
     return complex<T>(value.real(), -value.imag());
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_complex_complex_h

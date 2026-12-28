@@ -40,10 +40,10 @@
 #include <asc/std/limits>
 #include <asc/std/numbers>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> asin(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> asin(const complex<T>& value) noexcept
 {
     const complex<T> result = ::asc::std::asinh(complex<T>(-value.imag(), value.real()));
     return {result.imag(), -result.real()};
@@ -54,7 +54,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> asin(const complex<T
 // fma-friendly factors, so the real part keeps full precision instead of
 // subtracting a pre-rounded pi/2 from asin's result.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> acos(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> acos(const complex<T>& value) noexcept
 {
     // Get both real and imag parts >= +0.0
     const bool real_neg = ::asc::std::signbit(value.real());
@@ -82,12 +82,12 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> acos(const complex<T
 }
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> atan(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> atan(const complex<T>& value) noexcept
 {
     const complex<T> result = ::asc::std::atanh(complex<T>(-value.imag(), value.real()));
     return {result.imag(), -result.real()};
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_complex_inverse_trigonometric_functions_h

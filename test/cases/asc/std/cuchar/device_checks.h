@@ -21,12 +21,11 @@
 namespace asc_stl_test_cuchar {
 
 #if asc_stl_lib_detail_device_compilation()
-CANN_ASC_STL_API int ascii_edges()
+template <class StateType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int encode_ascii_edges(StateType& state)
 {
     namespace s = asc::std;
     const auto error = static_cast<s::size_t>(-1);
-    const auto incomplete = static_cast<s::size_t>(-2);
-    s::mbstate_t state{};
     char bytes[] = {'?', '!'};
     if (s::c16rtomb(bytes, 0x7f, &state) != 1 || bytes[0] != 0x7f || s::c16rtomb(bytes, 0x80, &state) != error ||
         bytes[0] != 0x7f || bytes[1] != '!')
@@ -39,6 +38,36 @@ CANN_ASC_STL_API int ascii_edges()
         s::c8rtomb(bytes, static_cast<char8_t>(0x80), nullptr) != error || bytes[0] != 0x7f)
         return 6;
 #endif
+    return 0;
+}
+
+template <class StateType, class HighType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int decode_utf8_edges(StateType& state, HighType& high)
+{
+    namespace s = asc::std;
+    const auto error = static_cast<s::size_t>(-1);
+    const auto incomplete = static_cast<s::size_t>(-2);
+#if asc_stl_lib_detail_has_char8_t()
+    char8_t u8 = u8'Q';
+    if (s::mbrtoc8(&u8, high, 0, &state) != incomplete || u8 != u8'Q' || s::mbrtoc8(&u8, high, 1, &state) != error ||
+        u8 != u8'Q')
+        return 9;
+    const char edge[] = {0x7f, 0};
+    if (s::mbrtoc8(&u8, edge, 1, nullptr) != 1 || u8 != static_cast<char8_t>(0x7f) ||
+        s::mbrtoc8(&u8, edge + 1, 1, nullptr) != 0 || u8 != 0)
+        return 10;
+#endif
+    return 0;
+}
+
+asc_stl_lib_api int ascii_edges()
+{
+    namespace s = asc::std;
+    const auto error = static_cast<s::size_t>(-1);
+    const auto incomplete = static_cast<s::size_t>(-2);
+    s::mbstate_t state{};
+    if (const int failure = encode_ascii_edges(state))
+        return failure;
     const char high[] = {static_cast<char>(0x80)};
     char16_t u16 = u'X';
     char32_t u32 = U'Y';
@@ -50,22 +79,14 @@ CANN_ASC_STL_API int ascii_edges()
     if (s::mbrtoc32(&u32, high, 0, &state) != incomplete || state.state != 7 ||
         s::mbrtoc32(&u32, nullptr, 1, &state) != 0 || state.state != 0 || u32 != 0)
         return 8;
-#if asc_stl_lib_detail_has_char8_t()
-    char8_t u8 = u8'Q';
-    if (s::mbrtoc8(&u8, high, 0, &state) != incomplete || u8 != u8'Q' || s::mbrtoc8(&u8, high, 1, &state) != error ||
-        u8 != u8'Q')
-        return 9;
-    const char edge[] = {0x7f, 0};
-    if (s::mbrtoc8(&u8, edge, 1, nullptr) != 1 || u8 != static_cast<char8_t>(0x7f) ||
-        s::mbrtoc8(&u8, edge + 1, 1, nullptr) != 0 || u8 != 0)
-        return 10;
-#endif
+    if (const int failure = decode_utf8_edges(state, high))
+        return failure;
     const char nul[] = {0};
     return s::mbrtoc16(&u16, nul, 1, nullptr) != 0 || u16 != 0 || s::mbrtoc32(nullptr, nul, 1, nullptr) != 0;
 }
 #endif
 
-CANN_ASC_STL_API int check()
+asc_stl_lib_api int check()
 {
     asc::std::mbstate_t state{};
     char bytes[] = {'?', '!'};

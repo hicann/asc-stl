@@ -34,7 +34,7 @@
 #include <asc/std/climits>
 #include <asc/std/cstdint>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace detail {
 
@@ -72,31 +72,31 @@ public:
     static constexpr result_type modulus = __M;
     static constexpr result_type default_seed = 1u;
 
-    CANN_ASC_STL_API constexpr linear_congruential_engine() noexcept
+    asc_stl_lib_api constexpr linear_congruential_engine() noexcept
     {
         seed(default_seed);
     }
-    CANN_ASC_STL_API explicit constexpr linear_congruential_engine(result_type seed_value) noexcept
+    asc_stl_lib_api explicit constexpr linear_congruential_engine(result_type seed_value) noexcept
     {
         seed(seed_value);
     }
     template <class _Sseq, enable_if_t<detail::__is_seed_sequence<_Sseq, linear_congruential_engine>::value, int> = 0>
-    CANN_ASC_STL_API explicit constexpr linear_congruential_engine(_Sseq& sequence) noexcept
+    asc_stl_lib_api explicit constexpr linear_congruential_engine(_Sseq& sequence) noexcept
     {
         seed(sequence);
     }
 
-    CANN_ASC_STL_API constexpr void seed(result_type seed_value) noexcept
+    asc_stl_lib_api constexpr void seed(result_type seed_value) noexcept
     {
         seed_from_value(seed_value);
     }
     template <class _Sseq, enable_if_t<detail::__is_seed_sequence<_Sseq, linear_congruential_engine>::value, int> = 0>
-    CANN_ASC_STL_API constexpr void seed(_Sseq& sequence) noexcept
+    asc_stl_lib_api constexpr void seed(_Sseq& sequence) noexcept
     {
         seed_from_value(sequence());
     }
 
-    CANN_ASC_STL_API constexpr result_type operator()() noexcept
+    asc_stl_lib_api constexpr result_type operator()() noexcept
     {
         // Keep arithmetic unsigned even when a narrow result_type promotes to int.
         using wide_type = decltype(result_type{} + uint64_t{});
@@ -121,15 +121,15 @@ public:
         return value_;
     }
 
-    CANN_ASC_STL_API static constexpr result_type min() noexcept
+    asc_stl_lib_api static constexpr result_type min() noexcept
     {
         return __C == 0 ? 1u : 0u;
     }
-    CANN_ASC_STL_API static constexpr result_type max() noexcept
+    asc_stl_lib_api static constexpr result_type max() noexcept
     {
         return __M == 0 ? static_cast<result_type>(~static_cast<result_type>(0)) : static_cast<result_type>(__M - 1u);
     }
-    CANN_ASC_STL_API constexpr void discard(unsigned long long count) noexcept
+    asc_stl_lib_api constexpr void discard(unsigned long long count) noexcept
     {
         for (unsigned long long index = 0; index < count; ++index) {
             (*this)();
@@ -139,14 +139,14 @@ public:
     // CCE cannot friend-match operator templates whose parameters carry
     // non-type template arguments, so the free comparisons read the state
     // through this detail observer instead.
-    CANN_ASC_STL_API constexpr result_type __state() const noexcept
+    asc_stl_lib_api constexpr result_type __state() const noexcept
     {
         return value_;
     }
 
 private:
     template <class Seed>
-    CANN_ASC_STL_API constexpr void seed_from_value(Seed value) noexcept
+    asc_stl_lib_api constexpr void seed_from_value(Seed value) noexcept
     {
         if constexpr (__M == 0) {
             value_ = static_cast<result_type>(value);
@@ -158,7 +158,7 @@ private:
         }
     }
 
-    CANN_ASC_STL_API static constexpr result_type add_mod(result_type left, result_type right) noexcept
+    asc_stl_lib_api static constexpr result_type add_mod(result_type left, result_type right) noexcept
     {
         // Both operands are below M. Subtract the distance to M when the sum would reach it.
         const result_type gap = __M - right;
@@ -169,14 +169,14 @@ private:
 };
 
 template <class _UIntType, _UIntType __A, _UIntType __C, _UIntType __M>
-CANN_ASC_STL_API constexpr bool operator==(const linear_congruential_engine<_UIntType, __A, __C, __M>& left,
+asc_stl_lib_api constexpr bool operator==(const linear_congruential_engine<_UIntType, __A, __C, __M>& left,
     const linear_congruential_engine<_UIntType, __A, __C, __M>& right) noexcept
 {
     return left.__state() == right.__state();
 }
 
 template <class _UIntType, _UIntType __A, _UIntType __C, _UIntType __M>
-CANN_ASC_STL_API constexpr bool operator!=(const linear_congruential_engine<_UIntType, __A, __C, __M>& left,
+asc_stl_lib_api constexpr bool operator!=(const linear_congruential_engine<_UIntType, __A, __C, __M>& left,
     const linear_congruential_engine<_UIntType, __A, __C, __M>& right) noexcept
 {
     return !(left == right);
@@ -185,6 +185,6 @@ CANN_ASC_STL_API constexpr bool operator!=(const linear_congruential_engine<_UIn
 using minstd_rand0 = linear_congruential_engine<uint_fast32_t, 16807, 0, 2147483647>;
 using minstd_rand = linear_congruential_engine<uint_fast32_t, 48271, 0, 2147483647>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_random_linear_congruential_engine_h

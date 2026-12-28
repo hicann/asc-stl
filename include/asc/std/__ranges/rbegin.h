@@ -47,7 +47,7 @@
 #include <asc/std/__utility/auto_cast.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -61,7 +61,7 @@ template <class T>
 void rbegin(const T&) = delete;
 
 template <class T>
-CANN_ASC_STL_API constexpr auto __adl_rbegin(T&& value) noexcept(noexcept(rbegin(value))) -> decltype(rbegin(value))
+asc_stl_lib_api constexpr auto __adl_rbegin(T&& value) noexcept(noexcept(rbegin(value))) -> decltype(rbegin(value))
 {
     return rbegin(value);
 }
@@ -94,13 +94,13 @@ struct __same_begin_end<T, void_t<iterator_t<T>, decltype(__end_cpo{}(::asc::std
 
 struct __fn {
     template <class T, enable_if_t<__has_member_rbegin<T>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const noexcept(
+    asc_stl_lib_api constexpr auto operator()(T&& value) const noexcept(
         noexcept(static_cast<decay_t<decltype(value.rbegin())>>(value.rbegin()))) -> decay_t<decltype(value.rbegin())>
     {
         return static_cast<decay_t<decltype(value.rbegin())>>(value.rbegin());
     }
     template <class T, enable_if_t<!__has_member_rbegin<T>::value && __has_adl_rbegin<T>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const
+    asc_stl_lib_api constexpr auto operator()(T&& value) const
         noexcept(noexcept(static_cast<decay_t<decltype(__adl_rbegin(value))>>(
             __adl_rbegin(value)))) -> decay_t<decltype(__adl_rbegin(value))>
     {
@@ -109,7 +109,7 @@ struct __fn {
     template <class T,
         enable_if_t<!__has_member_rbegin<T>::value && !__has_adl_rbegin<T>::value && __same_begin_end<T>::value, int> =
             0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const noexcept(noexcept(::asc::std::make_reverse_iterator(
+    asc_stl_lib_api constexpr auto operator()(T&& value) const noexcept(noexcept(::asc::std::make_reverse_iterator(
         __end_cpo{}(value)))) -> decltype(::asc::std::make_reverse_iterator(__end_cpo{}(value)))
     {
         return ::asc::std::make_reverse_iterator(__end_cpo{}(value));
@@ -130,7 +130,7 @@ namespace __crbegin_detail {
 
 struct __fn {
     template <class T, enable_if_t<is_lvalue_reference_v<T&&>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& __t) const
+    asc_stl_lib_api constexpr auto operator()(T&& __t) const
         noexcept(noexcept(::asc::std::ranges::__rbegin_cpo{}(static_cast<const remove_reference_t<T>&>(
             __t)))) -> decltype(::asc::std::ranges::__rbegin_cpo{}(static_cast<const remove_reference_t<T>&>(__t)))
     {
@@ -138,7 +138,7 @@ struct __fn {
     }
 
     template <class T, enable_if_t<is_rvalue_reference_v<T&&>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& __t) const noexcept(noexcept(::asc::std::ranges::__rbegin_cpo{}(
+    asc_stl_lib_api constexpr auto operator()(T&& __t) const noexcept(noexcept(::asc::std::ranges::__rbegin_cpo{}(
         static_cast<const T&&>(__t)))) -> decltype(::asc::std::ranges::__rbegin_cpo{}(static_cast<const T&&>(__t)))
     {
         return ::asc::std::ranges::__rbegin_cpo{}(static_cast<const T&&>(__t));
@@ -155,6 +155,6 @@ using __crbegin_cpo = __crbegin_detail::__fn;
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_rbegin_h

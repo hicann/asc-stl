@@ -57,7 +57,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 namespace traits_underlying_type {
 enum class Blend : unsigned { add, subtract };
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Code = typename asc::std::underlying_type<Blend>::type;
     const Code code = static_cast<Code>(x < 0 ? Blend::subtract : Blend::add);

@@ -32,7 +32,7 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__type_traits/remove_cvref.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __format_detail {
 template <class T>
@@ -57,6 +57,6 @@ struct is_format_integer
           !is_same_v<remove_cvref_t<T>, char32_t> && sizeof(remove_cvref_t<T>) <= 8> {};
 }  // namespace __format_detail
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_format_validation_h

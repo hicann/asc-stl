@@ -61,23 +61,23 @@ struct memory_resource_state {
     void* handle{};
 };
 
-CANN_ASC_STL_HOST_API int memory_current_device(int* device) noexcept
+asc_stl_lib_host_api int memory_current_device(int* device) noexcept
 {
     return ::aclrtGetDevice(device);
 }
-CANN_ASC_STL_HOST_API int memory_allocate_device(void** output, __SIZE_TYPE__ bytes) noexcept
+asc_stl_lib_host_api int memory_allocate_device(void** output, __SIZE_TYPE__ bytes) noexcept
 {
     return ::aclrtMalloc(output, bytes, asc_stl_lib_detail_acl_malloc_huge_first);
 }
-CANN_ASC_STL_HOST_API int memory_deallocate_device(void* pointer) noexcept
+asc_stl_lib_host_api int memory_deallocate_device(void* pointer) noexcept
 {
     return ::aclrtFree(pointer);
 }
-CANN_ASC_STL_HOST_API int memory_allocate_pinned(void** output, __SIZE_TYPE__ bytes) noexcept
+asc_stl_lib_host_api int memory_allocate_pinned(void** output, __SIZE_TYPE__ bytes) noexcept
 {
     return ::aclrtMallocHost(output, bytes);
 }
-CANN_ASC_STL_HOST_API int memory_deallocate_pinned(void* pointer) noexcept
+asc_stl_lib_host_api int memory_deallocate_pinned(void* pointer) noexcept
 {
     return ::aclrtFreeHost(pointer);
 }

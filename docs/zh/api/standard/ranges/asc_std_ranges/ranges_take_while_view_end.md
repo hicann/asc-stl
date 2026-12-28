@@ -99,10 +99,10 @@ constexpr auto end() const;
 
 namespace row_take_while_view_end {
 struct Operation {
-    CANN_ASC_STL_API bool operator()(int value) const { return value != 0; }
+    asc_stl_lib_api bool operator()(int value) const { return value != 0; }
 };
 
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Row = asc::std::ranges::subrange<int*>;
     Row row(data, data + length);

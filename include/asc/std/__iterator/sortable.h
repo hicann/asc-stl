@@ -34,7 +34,7 @@
 #include <asc/std/__iterator/permutable.h>
 #include <asc/std/__iterator/projected.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_concepts()
 
@@ -52,6 +52,6 @@ inline constexpr bool sortable = __sortable_impl<Iter, Comp, Proj>;
 
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_sortable_h

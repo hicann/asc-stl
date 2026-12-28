@@ -41,10 +41,10 @@
 #include <asc/std/__variant/variant_constraints.h>
 #include <asc/std/__variant/variant_match.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr decltype(auto) get(variant<Types...>& value)
+asc_stl_lib_api constexpr decltype(auto) get(variant<Types...>& value)
 {
     static_assert(Index < sizeof...(Types), "variant index out of range");
     static_assert(!is_void_v<variant_alternative_t<Index, variant<Types...>>>, "variant alternative must not be void");
@@ -55,7 +55,7 @@ CANN_ASC_STL_API constexpr decltype(auto) get(variant<Types...>& value)
 }
 
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr decltype(auto) get(const variant<Types...>& value)
+asc_stl_lib_api constexpr decltype(auto) get(const variant<Types...>& value)
 {
     static_assert(Index < sizeof...(Types), "variant index out of range");
     static_assert(!is_void_v<variant_alternative_t<Index, variant<Types...>>>, "variant alternative must not be void");
@@ -66,7 +66,7 @@ CANN_ASC_STL_API constexpr decltype(auto) get(const variant<Types...>& value)
 }
 
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr decltype(auto) get(variant<Types...>&& value)
+asc_stl_lib_api constexpr decltype(auto) get(variant<Types...>&& value)
 {
     static_assert(Index < sizeof...(Types), "variant index out of range");
     static_assert(!is_void_v<variant_alternative_t<Index, variant<Types...>>>, "variant alternative must not be void");
@@ -77,7 +77,7 @@ CANN_ASC_STL_API constexpr decltype(auto) get(variant<Types...>&& value)
 }
 
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr decltype(auto) get(const variant<Types...>&& value)
+asc_stl_lib_api constexpr decltype(auto) get(const variant<Types...>&& value)
 {
     static_assert(Index < sizeof...(Types), "variant index out of range");
     static_assert(!is_void_v<variant_alternative_t<Index, variant<Types...>>>, "variant alternative must not be void");
@@ -88,7 +88,7 @@ CANN_ASC_STL_API constexpr decltype(auto) get(const variant<Types...>&& value)
 }
 
 template <class T, class... Types>
-CANN_ASC_STL_API constexpr decltype(auto) get(variant<Types...>& value)
+asc_stl_lib_api constexpr decltype(auto) get(variant<Types...>& value)
 {
     constexpr size_t index = __variant_find_exact<T, Types...>::value;
     static_assert(index != variant_npos, "type is not a unique variant alternative");
@@ -97,7 +97,7 @@ CANN_ASC_STL_API constexpr decltype(auto) get(variant<Types...>& value)
 }
 
 template <class T, class... Types>
-CANN_ASC_STL_API constexpr decltype(auto) get(const variant<Types...>& value)
+asc_stl_lib_api constexpr decltype(auto) get(const variant<Types...>& value)
 {
     constexpr size_t index = __variant_find_exact<T, Types...>::value;
     static_assert(index != variant_npos, "type is not a unique variant alternative");
@@ -106,7 +106,7 @@ CANN_ASC_STL_API constexpr decltype(auto) get(const variant<Types...>& value)
 }
 
 template <class T, class... Types>
-CANN_ASC_STL_API constexpr decltype(auto) get(variant<Types...>&& value)
+asc_stl_lib_api constexpr decltype(auto) get(variant<Types...>&& value)
 {
     constexpr size_t index = __variant_find_exact<T, Types...>::value;
     static_assert(index != variant_npos, "type is not a unique variant alternative");
@@ -115,7 +115,7 @@ CANN_ASC_STL_API constexpr decltype(auto) get(variant<Types...>&& value)
 }
 
 template <class T, class... Types>
-CANN_ASC_STL_API constexpr decltype(auto) get(const variant<Types...>&& value)
+asc_stl_lib_api constexpr decltype(auto) get(const variant<Types...>&& value)
 {
     constexpr size_t index = __variant_find_exact<T, Types...>::value;
     static_assert(index != variant_npos, "type is not a unique variant alternative");
@@ -124,7 +124,7 @@ CANN_ASC_STL_API constexpr decltype(auto) get(const variant<Types...>&& value)
 }
 
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr add_pointer_t<variant_alternative_t<Index, variant<Types...>>> get_if(
+asc_stl_lib_api constexpr add_pointer_t<variant_alternative_t<Index, variant<Types...>>> get_if(
     variant<Types...>* value) noexcept
 {
     return value != nullptr && value->index() == Index ? ::asc::std::addressof(value->template __get<Index>()) :
@@ -132,7 +132,7 @@ CANN_ASC_STL_API constexpr add_pointer_t<variant_alternative_t<Index, variant<Ty
 }
 
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr add_pointer_t<const variant_alternative_t<Index, variant<Types...>>> get_if(
+asc_stl_lib_api constexpr add_pointer_t<const variant_alternative_t<Index, variant<Types...>>> get_if(
     const variant<Types...>* value) noexcept
 {
     return value != nullptr && value->index() == Index ? ::asc::std::addressof(value->template __get<Index>()) :
@@ -140,7 +140,7 @@ CANN_ASC_STL_API constexpr add_pointer_t<const variant_alternative_t<Index, vari
 }
 
 template <class T, class... Types>
-CANN_ASC_STL_API constexpr add_pointer_t<T> get_if(variant<Types...>* value) noexcept
+asc_stl_lib_api constexpr add_pointer_t<T> get_if(variant<Types...>* value) noexcept
 {
     constexpr size_t index = __variant_find_exact<T, Types...>::value;
     static_assert(index != variant_npos, "type is not a unique variant alternative");
@@ -149,7 +149,7 @@ CANN_ASC_STL_API constexpr add_pointer_t<T> get_if(variant<Types...>* value) noe
 }
 
 template <class T, class... Types>
-CANN_ASC_STL_API constexpr add_pointer_t<const T> get_if(const variant<Types...>* value) noexcept
+asc_stl_lib_api constexpr add_pointer_t<const T> get_if(const variant<Types...>* value) noexcept
 {
     constexpr size_t index = __variant_find_exact<T, Types...>::value;
     static_assert(index != variant_npos, "type is not a unique variant alternative");
@@ -158,7 +158,7 @@ CANN_ASC_STL_API constexpr add_pointer_t<const T> get_if(const variant<Types...>
 }
 
 template <class T, class... Types>
-CANN_ASC_STL_API constexpr bool holds_alternative(const variant<Types...>& value) noexcept
+asc_stl_lib_api constexpr bool holds_alternative(const variant<Types...>& value) noexcept
 {
     constexpr size_t index = __variant_find_exact<T, Types...>::value;
     static_assert(index != variant_npos, "type is not a unique variant alternative");
@@ -166,6 +166,6 @@ CANN_ASC_STL_API constexpr bool holds_alternative(const variant<Types...>& value
     return value.index() == index;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_variant_get_h

@@ -34,11 +34,11 @@
 #include <asc/std/atomic>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __barrier_detail {
 struct __empty_completion {
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept
+    asc_stl_lib_host_simt_api void operator()() noexcept
     {}
 };
 }  // namespace __barrier_detail
@@ -48,7 +48,7 @@ class barrier {
 public:
     class arrival_token {
         friend class barrier;
-        CANN_ASC_STL_API explicit arrival_token(__UINT64_TYPE__ phase) noexcept : phase_(phase)
+        asc_stl_lib_api explicit arrival_token(__UINT64_TYPE__ phase) noexcept : phase_(phase)
         {}
         __UINT64_TYPE__ phase_ = 0;
     };
@@ -155,6 +155,6 @@ private:
     CompletionFunction completion_;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_barrier_barrier_h

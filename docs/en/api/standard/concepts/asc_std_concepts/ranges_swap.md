@@ -61,7 +61,7 @@ A one-dimensional grid processes paired integer inputs. Swap two thread-local va
 
 namespace concept_ranges_swap {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     if (x > y) {
         asc::std::ranges::swap(x, y);

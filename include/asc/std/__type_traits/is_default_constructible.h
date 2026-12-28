@@ -29,7 +29,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/is_constructible.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Tp>
 struct is_default_constructible : public is_constructible<Tp> {};
@@ -37,6 +37,6 @@ struct is_default_constructible : public is_constructible<Tp> {};
 template <class Tp>
 inline constexpr bool is_default_constructible_v = is_constructible_v<Tp>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_default_constructible_h

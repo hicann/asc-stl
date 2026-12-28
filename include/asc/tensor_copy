@@ -39,7 +39,7 @@ namespace asc {
 namespace detail {
 
 template <class Descriptor>
-CANN_ASC_STL_DEVICE_API bool tensor_copy_required_extent(
+asc_stl_lib_device_api bool tensor_copy_required_extent(
     const Descriptor& descriptor, bool source_layout, bool padded, unsigned long long& result) noexcept
 {
     result = 1;
@@ -77,7 +77,7 @@ CANN_ASC_STL_DEVICE_API bool tensor_copy_required_extent(
 // before re-loading a stage whose buffer a previous round still owns; the
 // canonical round sequence is documented on asc::copy_async in <asc/pipeline>.
 template <class T, unsigned Rank>
-CANN_ASC_STL_DEVICE_API tensor_copy_status tensor_load_async(const pipeline_ref& pipeline, unsigned int stage,
+asc_stl_lib_device_api tensor_copy_status tensor_load_async(const pipeline_ref& pipeline, unsigned int stage,
     ub_span<T> destination, gm_span<const T> source, const tensor_copy_descriptor<Rank>& descriptor,
     T fill_value) noexcept
 {
@@ -135,7 +135,7 @@ CANN_ASC_STL_DEVICE_API tensor_copy_status tensor_load_async(const pipeline_ref&
 // consumer_release + copy_async(..., gm, ub) sequence. Callers must have
 // finished scalar accesses to the stage buffer before invoking it.
 template <class T, unsigned Rank>
-CANN_ASC_STL_DEVICE_API tensor_copy_status tensor_store_async(const pipeline_ref& pipeline, unsigned int stage,
+asc_stl_lib_device_api tensor_copy_status tensor_store_async(const pipeline_ref& pipeline, unsigned int stage,
     gm_span<T> destination, ub_span<const T> source, const tensor_copy_descriptor<Rank>& descriptor) noexcept
 {
     const tensor_copy_status descriptor_status = descriptor.validate();

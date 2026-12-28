@@ -31,7 +31,7 @@
 #include <asc/std/__type_traits/is_arithmetic.h>
 #include <asc/std/__type_traits/is_integral.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_builtin(__is_unsigned)
 
@@ -57,6 +57,6 @@ struct is_unsigned : bool_constant<is_unsigned_v<T> > {};
 
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_unsigned_h

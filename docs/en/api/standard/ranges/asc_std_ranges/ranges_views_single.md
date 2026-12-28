@@ -69,7 +69,7 @@ Each thread reads one record with four initialized physical slots. Clamp the uns
 #include <asc/std/ranges>
 
 namespace row_views_single {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     auto view = asc::std::ranges::views::single(data[0]);
     int result = 0;

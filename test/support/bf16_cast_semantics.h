@@ -32,7 +32,7 @@ struct decode_case {
 };
 
 template <class Operation>
-CANN_ASC_STL_API unsigned check_encoding(Operation operation)
+asc_stl_lib_api unsigned check_encoding(Operation operation)
 {
     // Independent IEEE bit goldens: ties alternate their retained low bit,
     // including the zero/subnormal, subnormal/normal and overflow boundaries.
@@ -53,7 +53,7 @@ CANN_ASC_STL_API unsigned check_encoding(Operation operation)
 }
 
 template <class Operation>
-CANN_ASC_STL_API unsigned check_decoding(Operation operation)
+asc_stl_lib_api unsigned check_decoding(Operation operation)
 {
     const decode_case cases[] = {{0x0000U, 0x00000000U}, {0x8000U, 0x80000000U}, {0x0001U, 0x00010000U},
         {0x8001U, 0x80010000U}, {0x007fU, 0x007f0000U}, {0x0080U, 0x00800000U}, {0x3f80U, 0x3f800000U},
@@ -69,14 +69,14 @@ CANN_ASC_STL_API unsigned check_decoding(Operation operation)
 }
 
 struct software_encode {
-    CANN_ASC_STL_API asc::std::uint16_t operator()(float input) const
+    asc_stl_lib_api asc::std::uint16_t operator()(float input) const
     {
         return asc::std::__detail::__bf16_encode(input);
     }
 };
 
 struct software_decode {
-    CANN_ASC_STL_API float operator()(asc::std::uint16_t input) const
+    asc_stl_lib_api float operator()(asc::std::uint16_t input) const
     {
         return asc::std::__detail::__bf16_decode(input);
     }
@@ -84,21 +84,21 @@ struct software_decode {
 
 #if asc_stl_lib_detail_simd_compilation() && asc_stl_lib_detail_has_bfloat16()
 struct simd_encode {
-    CANN_ASC_STL_DEVICE_API asc::std::uint16_t operator()(float input) const
+    asc_stl_lib_device_api asc::std::uint16_t operator()(float input) const
     {
         return asc::std::__fp_get_storage(asc::std::__fp_cast<bfloat16_t>(input));
     }
 };
 
 struct simd_decode {
-    CANN_ASC_STL_DEVICE_API float operator()(asc::std::uint16_t input) const
+    asc_stl_lib_device_api float operator()(asc::std::uint16_t input) const
     {
         return asc::std::__fp_cast<float>(asc::std::__fp_from_storage<bfloat16_t>(input));
     }
 };
 #endif
 
-CANN_ASC_STL_DEVICE_API unsigned evaluate()
+asc_stl_lib_device_api unsigned evaluate()
 {
     unsigned failures = check_encoding(software_encode{}) + check_decoding(software_decode{});
 #if asc_stl_lib_detail_simd_compilation() && asc_stl_lib_detail_has_bfloat16()

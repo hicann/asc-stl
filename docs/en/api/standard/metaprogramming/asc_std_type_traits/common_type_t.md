@@ -55,7 +55,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 
 namespace traits_common_type_t {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Acc = asc::std::common_type_t<short, T>;
     return static_cast<Acc>(static_cast<short>(x)) + y;

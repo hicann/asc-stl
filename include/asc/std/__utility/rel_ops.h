@@ -31,31 +31,31 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace rel_ops {
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API bool operator!=(const T& left, const T& right)
+asc_stl_lib_nodiscard asc_stl_lib_api bool operator!=(const T& left, const T& right)
 {
     return !(left == right);
 }
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API bool operator>(const T& left, const T& right)
+asc_stl_lib_nodiscard asc_stl_lib_api bool operator>(const T& left, const T& right)
 {
     return right < left;
 }
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API bool operator<=(const T& left, const T& right)
+asc_stl_lib_nodiscard asc_stl_lib_api bool operator<=(const T& left, const T& right)
 {
     return !(right < left);
 }
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API bool operator>=(const T& left, const T& right)
+asc_stl_lib_nodiscard asc_stl_lib_api bool operator>=(const T& left, const T& right)
 {
     return !(left < right);
 }
 }  // namespace rel_ops
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_rel_ops_h

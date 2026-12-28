@@ -37,7 +37,7 @@
 #include <asc/std/__variant/variant_access.h>
 #include <asc/std/cstdint>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Hash-combine input pair: processes both size_t values in one pass
 //! through the byte-level hash of the primary hash template (no
@@ -48,13 +48,13 @@ struct __variant_hash_pair {
     size_t second;
 };
 
-CANN_ASC_STL_API size_t __variant_hash_combine(size_t value_hash, size_t index_hash) noexcept
+asc_stl_lib_api size_t __variant_hash_combine(size_t value_hash, size_t index_hash) noexcept
 {
     return hash<__variant_hash_pair>{}(__variant_hash_pair{value_hash, index_hash});
 }
 
 template <size_t Index, class... Types>
-CANN_ASC_STL_API size_t __variant_hash_at(const variant<Types...>& value) noexcept
+asc_stl_lib_api size_t __variant_hash_at(const variant<Types...>& value) noexcept
 {
     if constexpr (Index == sizeof...(Types)) {
         // valueless sentinel: an arbitrary fixed constant
@@ -70,7 +70,7 @@ CANN_ASC_STL_API size_t __variant_hash_at(const variant<Types...>& value) noexce
 
 template <class... Types>
 struct hash<variant<Types...>> {
-    asc_stl_lib_nodiscard CANN_ASC_STL_API size_t operator()(const variant<Types...>& value) const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api size_t operator()(const variant<Types...>& value) const noexcept
     {
         // Combine the hash of the active alternative's value (the sentinel
         // when valueless) with the hash of the index, so equal values held
@@ -79,6 +79,6 @@ struct hash<variant<Types...>> {
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_variant_hash_h

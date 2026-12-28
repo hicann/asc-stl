@@ -104,12 +104,12 @@ A generic helper preserves the caller’s value category when retrieving a strid
 
 struct TileLayout {
     int stride;
-    CANN_ASC_STL_API int get_stride() const & { return stride; }
-    CANN_ASC_STL_API int get_stride() && { return stride; }
+    asc_stl_lib_api int get_stride() const & { return stride; }
+    asc_stl_lib_api int get_stride() && { return stride; }
 };
 
 template<class Layout>
-CANN_ASC_STL_API int read_stride(Layout&& layout)
+asc_stl_lib_api int read_stride(Layout&& layout)
 {
     return asc::std::forward<Layout>(layout).get_stride();
 }

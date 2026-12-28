@@ -54,9 +54,9 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 #include <asc/std/type_traits>
 
 namespace traits_invoke_result_t {
-struct Center { CANN_ASC_STL_API int operator()(int a, int b) const { return a - b; } };
+struct Center { asc_stl_lib_api int operator()(int a, int b) const { return a - b; } };
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Result = asc::std::invoke_result_t<Center, T, T>;
     Result residual = Center{}(x, y);

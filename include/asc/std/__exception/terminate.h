@@ -35,7 +35,7 @@
 #include <exception>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Host submission invokes the installed terminate handler. Device execution
 // uses the target's fail-fast instruction path without a debug-header dependency.
@@ -70,7 +70,7 @@ asc_stl_lib_noreturn __aicore__ asc_stl_lib_detail_visibility_hidden inline void
     }
 }
 #else
-asc_stl_lib_noreturn CANN_ASC_STL_API void terminate() noexcept
+asc_stl_lib_noreturn asc_stl_lib_api void terminate() noexcept
 {
     ::std::terminate();
 }
@@ -80,6 +80,6 @@ asc_stl_lib_noreturn CANN_ASC_STL_API void terminate() noexcept
 #pragma clang diagnostic pop
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_exception_terminate_h

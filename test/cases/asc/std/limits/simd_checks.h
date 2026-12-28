@@ -20,7 +20,7 @@
 #include <asc/std/limits>
 
 namespace asc_stl_test_limits {
-CANN_ASC_STL_API int check([[maybe_unused]] int seed)
+asc_stl_lib_api int check([[maybe_unused]] int seed)
 {
     namespace s = asc::std;
     static_assert(s::denorm_indeterminate == -1 && s::denorm_absent == 0 && s::denorm_present == 1);

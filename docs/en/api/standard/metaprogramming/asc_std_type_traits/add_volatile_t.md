@@ -55,7 +55,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 
 namespace traits_add_volatile_t {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using View = asc::std::add_volatile_t<T>;
     View value = x;

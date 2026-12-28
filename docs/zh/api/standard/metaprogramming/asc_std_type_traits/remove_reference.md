@@ -55,7 +55,7 @@ template<class T> struct remove_reference;
 
 namespace traits_remove_reference {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Sample = typename asc::std::remove_reference<T&>::type;
     Sample baseline = y;

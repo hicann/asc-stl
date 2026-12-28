@@ -78,7 +78,7 @@ constexpr make_unsigned_t<iter_difference_t<Iter>> size() const;
 #include <asc/std/ranges>
 
 namespace row_subrange_size {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     asc::std::ranges::subrange<int*> view(data, data + length);
     return view.size() == 0 ? 0 : *view.begin();

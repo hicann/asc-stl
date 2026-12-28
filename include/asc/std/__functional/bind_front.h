@@ -39,11 +39,11 @@
 #include <asc/std/__utility/delegate_constructors.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct __bind_front_op {
     template <class Fn, class... Args>
-    CANN_ASC_STL_API constexpr auto operator()(Fn&& function, Args&&... args) const
+    asc_stl_lib_api constexpr auto operator()(Fn&& function, Args&&... args) const
         noexcept(noexcept(::asc::std::invoke(::asc::std::forward<Fn>(function), ::asc::std::forward<Args>(args)...)))
             -> decltype(::asc::std::invoke(::asc::std::forward<Fn>(function), ::asc::std::forward<Args>(args)...))
     {
@@ -60,7 +60,7 @@ struct __bind_front_t : __perfect_forward<__bind_front_op, Fn, BoundArgs...> {
 template <class Fn, class... Args,
     class = enable_if_t<is_constructible_v<decay_t<Fn>, Fn> && is_move_constructible_v<decay_t<Fn>> &&
         (is_constructible_v<decay_t<Args>, Args> && ...) && (is_move_constructible_v<decay_t<Args>> && ...)>>
-CANN_ASC_STL_API constexpr auto bind_front(Fn&& function, Args&&... args) noexcept(
+asc_stl_lib_api constexpr auto bind_front(Fn&& function, Args&&... args) noexcept(
     is_nothrow_constructible_v<tuple<decay_t<Fn>, decay_t<Args>...>, Fn&&,  // NOLINT(build/include_what_you_use)
         Args&&...>)
 {
@@ -68,6 +68,6 @@ CANN_ASC_STL_API constexpr auto bind_front(Fn&& function, Args&&... args) noexce
         ::asc::std::forward<Fn>(function), ::asc::std::forward<Args>(args)...);  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_bind_front_h

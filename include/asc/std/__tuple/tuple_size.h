@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/is_const.h>
 #include <asc/std/__type_traits/is_volatile.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct tuple_size;
@@ -56,6 +56,6 @@ struct tuple_size<__enable_if_tuple_size_imp<const volatile T, integral_constant
 template <class T>
 inline constexpr size_t tuple_size_v = tuple_size<T>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_tuple_size_h

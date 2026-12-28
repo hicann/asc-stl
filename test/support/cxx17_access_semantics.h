@@ -27,28 +27,28 @@ struct move_cursor {
     using iterator_category = asc::std::input_iterator_tag;
     using iterator_concept = asc::std::input_iterator_tag;
     int* pointer = nullptr;
-    CANN_ASC_STL_API move_cursor() = default;
-    CANN_ASC_STL_API move_cursor(move_cursor&&) = default;
+    asc_stl_lib_api move_cursor() = default;
+    asc_stl_lib_api move_cursor(move_cursor&&) = default;
     move_cursor(const move_cursor&) = delete;
-    CANN_ASC_STL_API move_cursor& operator=(move_cursor&&) = default;
+    asc_stl_lib_api move_cursor& operator=(move_cursor&&) = default;
     move_cursor& operator=(const move_cursor&) = delete;
-    CANN_ASC_STL_API int& operator*() const
+    asc_stl_lib_api int& operator*() const
     {
         return *pointer;
     }
-    CANN_ASC_STL_API move_cursor& operator++()
+    asc_stl_lib_api move_cursor& operator++()
     {
         ++pointer;
         return *this;
     }
-    CANN_ASC_STL_API void operator++(int)
+    asc_stl_lib_api void operator++(int)
     {
         ++*this;
     }
 };
 struct member_range {
     move_cursor position;
-    CANN_ASC_STL_API move_cursor& rbegin()
+    asc_stl_lib_api move_cursor& rbegin()
     {
         return position;
     }
@@ -56,37 +56,37 @@ struct member_range {
 struct adl_range {
     move_cursor position;
 };
-CANN_ASC_STL_API move_cursor& rbegin(adl_range& range)
+asc_stl_lib_api move_cursor& rbegin(adl_range& range)
 {
     return range.position;
 }
 struct sized_range {
     int values[3] = {1, 2, 3};
-    CANN_ASC_STL_API bool size() const
+    asc_stl_lib_api bool size() const
     {
         return true;
     }
-    CANN_ASC_STL_API int* begin()
+    asc_stl_lib_api int* begin()
     {
         return values;
     }
-    CANN_ASC_STL_API int* end()
+    asc_stl_lib_api int* end()
     {
         return values + 3;
     }
 };
-CANN_ASC_STL_API unsigned int size(sized_range&)
+asc_stl_lib_api unsigned int size(sized_range&)
 {
     return 7;
 }
 struct bool_size_only {
-    CANN_ASC_STL_API bool size() const
+    asc_stl_lib_api bool size() const
     {
         return true;
     }
 };
 
-CANN_ASC_STL_API int evaluate()
+asc_stl_lib_api int evaluate()
 {
     namespace s = asc::std;
     namespace r = asc::std::ranges;

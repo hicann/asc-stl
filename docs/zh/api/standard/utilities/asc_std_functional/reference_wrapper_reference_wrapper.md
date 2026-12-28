@@ -79,7 +79,7 @@ constexpr reference_wrapper(U&& value) noexcept(is_nothrow_convertible_v<U, T&>)
 #include <asc/std/functional>
 
 namespace functional_reference_wrapper_reference_wrapper {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     int value = x;
     asc::std::reference_wrapper<int> state(value);

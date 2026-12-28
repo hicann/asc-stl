@@ -43,12 +43,12 @@
 #define asc_stl_lib_detail_cmath_runtime_constexpr constexpr
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __cmath_backend {
 inline constexpr bool simt_available = asc_stl_lib_detail_simt_compilation() != 0;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_backend_h

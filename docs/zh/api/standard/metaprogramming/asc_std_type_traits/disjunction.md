@@ -55,7 +55,7 @@ template<class ...Args> struct disjunction;
 
 namespace traits_disjunction {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::disjunction<asc::std::is_integral<T>, asc::std::is_floating_point<T>>::value);
     return x - y;

@@ -39,13 +39,13 @@
 #include <asc/std/__ranges/access.h>
 #include <asc/std/__ranges/concepts.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 struct __min_fn {
     asc_stl_lib_detail_template(class T, class Projection = identity, class Compare = ranges::less)
     asc_stl_lib_detail_requires(indirect_strict_weak_order<Compare, projected<const T*, Projection>>)
-    CANN_ASC_STL_API constexpr const T& operator()(
+    asc_stl_lib_api constexpr const T& operator()(
         const T& left, const T& right, Compare compare = {}, Projection projection = {}) const
     {
         return ::asc::std::invoke(
@@ -57,7 +57,7 @@ struct __min_fn {
     asc_stl_lib_detail_requires(
         input_range<Range>&& indirect_strict_weak_order<Compare, projected<iterator_t<Range>, Projection>>&&
             indirectly_copyable_storable<iterator_t<Range>, range_value_t<Range>*>)
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr range_value_t<Range> operator()(
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr range_value_t<Range> operator()(
         Range&& range, Compare compare = {}, Projection projection = {}) const
     {
         auto first = ranges::__begin_cpo{}(range);
@@ -76,6 +76,6 @@ struct __min_fn {
 inline constexpr __min_fn min{};
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_min_h

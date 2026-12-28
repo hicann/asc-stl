@@ -52,24 +52,24 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __uninitialized_detail {
 template <class Iterator>
 class rollback_guard {
 public:
-    CANN_ASC_STL_API constexpr explicit rollback_guard(Iterator first) : first_(first), current_(first), active_(true)
+    asc_stl_lib_api constexpr explicit rollback_guard(Iterator first) : first_(first), current_(first), active_(true)
     {}
-    CANN_ASC_STL_API ~rollback_guard()
+    asc_stl_lib_api ~rollback_guard()
     {
         if (active_)
             ::asc::std::__destroy(first_, current_);
     }
-    CANN_ASC_STL_API constexpr Iterator& current() noexcept
+    asc_stl_lib_api constexpr Iterator& current() noexcept
     {
         return current_;
     }
-    CANN_ASC_STL_API constexpr void release() noexcept
+    asc_stl_lib_api constexpr void release() noexcept
     {
         active_ = false;
     }
@@ -84,7 +84,7 @@ using value_type = typename iterator_traits<Iterator>::value_type;
 }  // namespace __uninitialized_detail
 
 template <class Input, class Forward>
-CANN_ASC_STL_API Forward uninitialized_copy(Input first, Input last, Forward output)
+asc_stl_lib_api Forward uninitialized_copy(Input first, Input last, Forward output)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(output);
     for (; first != last; ++guard.current(), ++first)
@@ -94,7 +94,7 @@ CANN_ASC_STL_API Forward uninitialized_copy(Input first, Input last, Forward out
     return result;
 }
 template <class Input, class Size, class Forward>
-CANN_ASC_STL_API Forward uninitialized_copy_n(Input first, Size count, Forward output)
+asc_stl_lib_api Forward uninitialized_copy_n(Input first, Size count, Forward output)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(output);
     for (; count > 0; --count, ++guard.current(), ++first)
@@ -104,7 +104,7 @@ CANN_ASC_STL_API Forward uninitialized_copy_n(Input first, Size count, Forward o
     return result;
 }
 template <class Forward, class T>
-CANN_ASC_STL_API void uninitialized_fill(Forward first, Forward last, const T& value)
+asc_stl_lib_api void uninitialized_fill(Forward first, Forward last, const T& value)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(first);
     for (; guard.current() != last; ++guard.current())
@@ -112,7 +112,7 @@ CANN_ASC_STL_API void uninitialized_fill(Forward first, Forward last, const T& v
     guard.release();
 }
 template <class Forward, class Size, class T>
-CANN_ASC_STL_API Forward uninitialized_fill_n(Forward first, Size count, const T& value)
+asc_stl_lib_api Forward uninitialized_fill_n(Forward first, Size count, const T& value)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(first);
     for (; count > 0; --count, ++guard.current())
@@ -122,7 +122,7 @@ CANN_ASC_STL_API Forward uninitialized_fill_n(Forward first, Size count, const T
     return result;
 }
 template <class Forward>
-CANN_ASC_STL_API void uninitialized_default_construct(Forward first, Forward last)
+asc_stl_lib_api void uninitialized_default_construct(Forward first, Forward last)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(first);
     for (; guard.current() != last; ++guard.current())
@@ -130,7 +130,7 @@ CANN_ASC_STL_API void uninitialized_default_construct(Forward first, Forward las
     guard.release();
 }
 template <class Forward, class Size>
-CANN_ASC_STL_API Forward uninitialized_default_construct_n(Forward first, Size count)
+asc_stl_lib_api Forward uninitialized_default_construct_n(Forward first, Size count)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(first);
     for (; count > 0; --count, ++guard.current())
@@ -140,7 +140,7 @@ CANN_ASC_STL_API Forward uninitialized_default_construct_n(Forward first, Size c
     return result;
 }
 template <class Forward>
-CANN_ASC_STL_API void uninitialized_value_construct(Forward first, Forward last)
+asc_stl_lib_api void uninitialized_value_construct(Forward first, Forward last)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(first);
     for (; guard.current() != last; ++guard.current())
@@ -148,7 +148,7 @@ CANN_ASC_STL_API void uninitialized_value_construct(Forward first, Forward last)
     guard.release();
 }
 template <class Forward, class Size>
-CANN_ASC_STL_API Forward uninitialized_value_construct_n(Forward first, Size count)
+asc_stl_lib_api Forward uninitialized_value_construct_n(Forward first, Size count)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(first);
     for (; count > 0; --count, ++guard.current())
@@ -158,7 +158,7 @@ CANN_ASC_STL_API Forward uninitialized_value_construct_n(Forward first, Size cou
     return result;
 }
 template <class Input, class Forward>
-CANN_ASC_STL_API Forward uninitialized_move(Input first, Input last, Forward output)
+asc_stl_lib_api Forward uninitialized_move(Input first, Input last, Forward output)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(output);
     for (; first != last; ++guard.current(), ++first)
@@ -168,7 +168,7 @@ CANN_ASC_STL_API Forward uninitialized_move(Input first, Input last, Forward out
     return result;
 }
 template <class Input, class Size, class Forward>
-CANN_ASC_STL_API pair<Input, Forward> uninitialized_move_n(Input first, Size count, Forward output)
+asc_stl_lib_api pair<Input, Forward> uninitialized_move_n(Input first, Size count, Forward output)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(output);
     for (; count > 0; --count, ++guard.current(), ++first)
@@ -189,6 +189,6 @@ CANN_ASC_STL_API pair<Input, Forward> uninitialized_move_n(Input first, Size cou
 #endif
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_uninitialized_algorithms_h

@@ -36,7 +36,7 @@ struct alignas(64) inline_arena {
 
 // SIMT passes this allocator between operations that may execute out of line.
 // Keep its metadata and payload in a single block of device global memory.
-CANN_ASC_STL_HOST_SIMT_API inline_arena& start_inline_arena(void* workspace)
+asc_stl_lib_host_simt_api inline_arena& start_inline_arena(void* workspace)
 {
     auto* arena = static_cast<inline_arena*>(workspace);
     ::new (static_cast<void*>(arena)) inline_arena;
@@ -58,12 +58,12 @@ struct inline_arena_allocator {
 
     inline_arena* state;
 
-    CANN_ASC_STL_HOST_SIMT_API explicit inline_arena_allocator(inline_arena* input) : state(input)
+    asc_stl_lib_host_simt_api explicit inline_arena_allocator(inline_arena* input) : state(input)
     {}
     template <class U>
-    CANN_ASC_STL_HOST_SIMT_API inline_arena_allocator(const inline_arena_allocator<U>& other) : state(other.state)
+    asc_stl_lib_host_simt_api inline_arena_allocator(const inline_arena_allocator<U>& other) : state(other.state)
     {}
-    CANN_ASC_STL_HOST_SIMT_API pointer allocate(size_type count)
+    asc_stl_lib_host_simt_api pointer allocate(size_type count)
     {
         static_assert(alignof(T) <= alignof(inline_arena));
         static_assert(sizeof(T) <= sizeof(state->bytes));
@@ -74,7 +74,7 @@ struct inline_arena_allocator {
         ++state->allocations;
         return reinterpret_cast<pointer>(state->bytes + start);
     }
-    CANN_ASC_STL_HOST_SIMT_API void deallocate(pointer, size_type) noexcept
+    asc_stl_lib_host_simt_api void deallocate(pointer, size_type) noexcept
     {
         ++state->deallocations;
     }

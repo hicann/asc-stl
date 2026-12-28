@@ -25,7 +25,7 @@ namespace asc_stl_test {
 // observations inline so BiSheng does not pass local table addresses out of line.
 
 template <class Table>
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_force_inline int check_empty_table(Table& a)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_empty_table(Table& a)
 {
     const Table& observed = a;
     if (observed.bucket_count() == 0 || observed.size() != 0)
@@ -36,7 +36,7 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_force_inline int check_empty_table
 }
 
 template <class Table, class Key>
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_force_inline int check_table_members(Table& a, Key key_of)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_table_members(Table& a, Key key_of)
 {
     if (a.bucket_count() < a.size())
         return 4;
@@ -55,7 +55,7 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_force_inline int check_table_membe
 }
 
 template <class Table>
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_force_inline int check_table_clear(Table& target, int seed)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_table_clear(Table& target, int seed)
 {
     const auto buckets = target.bucket_count();
     target.clear();
@@ -68,7 +68,7 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_force_inline int check_table_clear
 }
 
 template <class Table, class Inserted>
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_force_inline int check_reinserted(Table& target, Inserted& fresh)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_reinserted(Table& target, Inserted& fresh)
 {
     typename Table::iterator current = target.begin();
     if (!fresh.second || current != fresh.first || ++current != target.end() || target.size() != 1)

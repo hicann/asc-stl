@@ -51,7 +51,7 @@ class view_interface;
 #endif
 
 template <class Op, class Yp, enable_if_t<is_convertible_v<Op*, view_interface<Yp>*>, int> = 0>
-CANN_ASC_STL_API void __is_derived_from_view_interface(const Op*, const view_interface<Yp>*);
+asc_stl_lib_api void __is_derived_from_view_interface(const Op*, const view_interface<Yp>*);
 
 template <class T, class = void>
 struct __enable_view : false_type {};

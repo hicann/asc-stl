@@ -24,7 +24,7 @@
 namespace asc_stl_test_optional {
 
 template <class Left, class Right>
-CANN_ASC_STL_API bool ordered(const Left& left, const Right& right, int cmp)
+asc_stl_lib_api bool ordered(const Left& left, const Right& right, int cmp)
 {
     return (left == right) == (cmp == 0) && (left != right) == (cmp != 0) && (left < right) == (cmp < 0) &&
         (left <= right) == (cmp <= 0) && (left > right) == (cmp > 0) && (left >= right) == (cmp >= 0);
@@ -32,33 +32,33 @@ CANN_ASC_STL_API bool ordered(const Left& left, const Right& right, int cmp)
 
 struct comparison_value {
     int value;
-    friend CANN_ASC_STL_API bool operator!=(const comparison_value& x, const comparison_value& y) noexcept
+    friend asc_stl_lib_api bool operator!=(const comparison_value& x, const comparison_value& y) noexcept
     {
         return x.value != y.value;
     }
-    friend CANN_ASC_STL_API bool operator>(const comparison_value& x, const comparison_value& y) noexcept
+    friend asc_stl_lib_api bool operator>(const comparison_value& x, const comparison_value& y) noexcept
     {
         return x.value > y.value;
     }
-    friend CANN_ASC_STL_API bool operator>=(const comparison_value& x, const comparison_value& y) noexcept
+    friend asc_stl_lib_api bool operator>=(const comparison_value& x, const comparison_value& y) noexcept
     {
         return x.value >= y.value;
     }
-    friend CANN_ASC_STL_API void swap(comparison_value& x, comparison_value& y) noexcept
+    friend asc_stl_lib_api void swap(comparison_value& x, comparison_value& y) noexcept
     {
         const int saved = x.value;
         x.value = y.value;
         y.value = saved;
     }
 
-    CANN_ASC_STL_API explicit comparison_value(int n) noexcept : value(n)
+    asc_stl_lib_api explicit comparison_value(int n) noexcept : value(n)
     {}
     comparison_value(const comparison_value&) = delete;
     comparison_value& operator=(const comparison_value&) = delete;
-    CANN_ASC_STL_API comparison_value(comparison_value&&) = default;
+    asc_stl_lib_api comparison_value(comparison_value&&) = default;
 };
 
-CANN_ASC_STL_API int conversion_boundaries(int seed)
+asc_stl_lib_api int conversion_boundaries(int seed)
 {
     namespace s = ::asc::std;
     using source = s::optional<int>;
@@ -93,7 +93,7 @@ CANN_ASC_STL_API int conversion_boundaries(int seed)
     return &*lhs == &y && &*rhs == &x ? 0 : 7;
 }
 
-CANN_ASC_STL_API int state_boundaries(int seed)
+asc_stl_lib_api int check_state_combinations()
 {
     namespace s = ::asc::std;
     for (int i = 0; i != 3; ++i) {
@@ -108,6 +108,32 @@ CANN_ASC_STL_API int state_boundaries(int seed)
                 return 1;
         }
     }
+    return 0;
+}
+
+asc_stl_lib_api int check_borrowed_state(int seed)
+{
+    namespace s = ::asc::std;
+    using borrowed = s::optional<int&>;
+    static_assert(!s::is_constructible_v<borrowed, int&&> && !s::is_constructible_v<borrowed, const int&>);
+    static_assert(s::is_same_v<borrowed::value_type, int>);
+    int first = seed, second = 0;
+    borrowed x(first), y(second), none;
+    const borrowed saved(x);
+    if (&(x = y) != &x || x.operator->() != &second || &*saved != &first)
+        return 6;
+    *x = -seed;
+    if (!x.has_value() || !static_cast<bool>(saved) || second != -seed || first != seed)
+        return 7;
+    x = none;
+    return x || x.has_value() || !y ? 8 : 0;
+}
+
+asc_stl_lib_api int state_boundaries(int seed)
+{
+    namespace s = ::asc::std;
+    if (const int failure = check_state_combinations())
+        return failure;
 
     s::optional<int> a, b;
     a.swap(b);
@@ -128,27 +154,11 @@ CANN_ASC_STL_API int state_boundaries(int seed)
         s::move(b).value_or(short{-3}) != seed)
         return 5;
 
-    using borrowed = s::optional<int&>;
-    static_assert(!s::is_constructible_v<borrowed, int&&> && !s::is_constructible_v<borrowed, const int&>);
-    static_assert(s::is_same_v<borrowed::value_type, int>);
-    int first = seed, second = 0;
-    borrowed x(first), y(second), none;
-    const borrowed saved(x);
-    if (&(x = y) != &x || x.operator->() != &second || &*saved != &first)
-        return 6;
-    *x = -seed;
-    if (!x.has_value() || !static_cast<bool>(saved) || second != -seed || first != seed)
-        return 7;
-    x = none;
-    return x || x.has_value() || !y ? 8 : 0;
+    return check_borrowed_state(seed);
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check_reference_conversion(int seed)
 {
-    if (int status = conversion_boundaries(seed))
-        return 30 + status;
-    if (int status = state_boundaries(seed))
-        return 20 + status;
     const int zero = seed - 7;
     auto wrapped_zero = asc::std::make_optional(zero);
     static_assert(asc::std::is_same_v<decltype(wrapped_zero), asc::std::optional<int>>);
@@ -158,18 +168,70 @@ CANN_ASC_STL_API int check(int seed = 7)
     wrapped_zero = asc::std::nullopt;
     if (wrapped_zero || wrapped_zero != asc::std::nullopt)
         return 10;
+    return 0;
+}
+
+template <class EmptyType, class SomeType, class SameType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_optional_order(
+    EmptyType& empty, SomeType& some, SameType& same)
+{
+    if (!ordered(empty, asc::std::nullopt, 0) || !ordered(asc::std::nullopt, empty, 0) ||
+        !ordered(some, asc::std::nullopt, 1) || !ordered(asc::std::nullopt, some, -1) || !ordered(empty, some, -1) ||
+        !ordered(some, same, 0) || !ordered(some, 3, -1) || !ordered(3, some, 1) || !ordered(-4, same, 0) ||
+        !ordered(empty, -100, -1))
+        return 1;
+    return 0;
+}
+
+asc_stl_lib_api int check_optional_references()
+{
+    const asc::std::optional<short> small(static_cast<short>(-8));
+    asc::std::optional<int> converted(small);
+    converted = asc::std::nullopt;
+    converted = small;
+    if (converted.value_or(0) != -8 || &converted.emplace(6) != converted.operator->() || *converted != 6)
+        return 3;
+    int x = 11;
+    asc::std::optional<int&> ref(x);
+    *ref = -1;
+    if (x != -1 || !static_cast<bool>(ref) || &*ref != &x || ref.operator->() != &x)
+        return 4;
+    ref = asc::std::nullopt;
+    if (static_cast<bool>(ref) || ref.has_value())
+        return 5;
+    return 0;
+}
+
+asc_stl_lib_api int check_optional_lifetime(int seed)
+{
+    asc_stl_copy_test::counts calls;
+    asc::std::optional<asc_stl_copy_test::payload> tracked(asc::std::in_place, calls, seed);
+    if (!tracked || tracked->value != seed || calls.live != 1)
+        return 6;
+    tracked.reset();
+    tracked.reset();
+    if (tracked || calls.live != 0)
+        return 7;
+    tracked.emplace(calls, seed + 1);
+    return tracked->value == seed + 1 && calls.live == 1 ? 0 : 8;
+}
+
+asc_stl_lib_api int check(int seed = 7)
+{
+    if (int status = conversion_boundaries(seed))
+        return 30 + status;
+    if (int status = state_boundaries(seed))
+        return 20 + status;
+    if (const int failure = check_reference_conversion(seed))
+        return failure;
     using asc::std::swap;
     static_assert(asc::std::is_same_v<asc::std::optional<int>::value_type, int>);
     static_assert(asc_stl_copy_test::check_traits<asc::std::optional>());
     asc::std::optional<int> empty(asc::std::nullopt);
     auto some = asc::std::make_optional(3 - seed);
     const asc::std::optional<int> same(-4);
-    if (!ordered(empty, asc::std::nullopt, 0) || !ordered(asc::std::nullopt, empty, 0) ||
-        !ordered(some, asc::std::nullopt, 1) || !ordered(asc::std::nullopt, some, -1) || !ordered(empty, some, -1) ||
-        !ordered(some, same, 0) || !ordered(some, 3, -1) || !ordered(3, some, 1) || !ordered(-4, same, 0) ||
-        !ordered(empty, -100, -1))
-        return 1;
-
+    if (const int failure = check_optional_order(empty, some, same))
+        return failure;
     swap(empty, some);
     if (!empty || *empty != -4 || some.has_value() ||
         asc::std::move(some).value_or(17) != 17 ||  // NOLINT(build/include_what_you_use)
@@ -186,30 +248,9 @@ CANN_ASC_STL_API int check(int seed = 7)
     asc::std::swap(empty, empty);  // NOLINT(build/include_what_you_use)
     if (!empty || *empty != -4)
         return 20;
-    const asc::std::optional<short> small(static_cast<short>(-8));
-    asc::std::optional<int> converted(small);
-    converted = asc::std::nullopt;
-    converted = small;
-    if (converted.value_or(0) != -8 || &converted.emplace(6) != converted.operator->() || *converted != 6)
-        return 3;
-    int x = 11;
-    asc::std::optional<int&> ref(x);
-    *ref = -1;
-    if (x != -1 || !static_cast<bool>(ref) || &*ref != &x || ref.operator->() != &x)
-        return 4;
-    ref = asc::std::nullopt;
-    if (static_cast<bool>(ref) || ref.has_value())
-        return 5;
-    asc_stl_copy_test::counts calls;
-    asc::std::optional<asc_stl_copy_test::payload> tracked(asc::std::in_place, calls, seed);
-    if (!tracked || tracked->value != seed || calls.live != 1)
-        return 6;
-    tracked.reset();
-    tracked.reset();
-    if (tracked || calls.live != 0)
-        return 7;
-    tracked.emplace(calls, seed + 1);
-    return tracked->value == seed + 1 && calls.live == 1 ? 0 : 8;
+    if (const int failure = check_optional_references())
+        return failure;
+    return check_optional_lifetime(seed);
 }
 
 }  // namespace asc_stl_test_optional

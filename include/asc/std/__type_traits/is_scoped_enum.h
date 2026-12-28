@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/is_enum.h>
 #include <asc/std/__type_traits/underlying_type.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_builtin(__is_scoped_enum)
 
@@ -66,6 +66,6 @@ struct is_scoped_enum : bool_constant<is_scoped_enum_v<_Tp> > {};
 
 #endif  // asc_stl_lib_detail_has_builtin(__is_scoped_enum)
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_scoped_enum_h

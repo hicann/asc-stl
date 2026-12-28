@@ -31,7 +31,7 @@
 #include <asc/std/__cstddef/types.h>
 #include <asc/std/__format/format_to.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Aggregated result of format_to_n. Deliberately carries no deduction guide:
 // the frozen device contract keeps CTAD off the public face and callers spell
@@ -47,7 +47,7 @@ struct format_to_n_result {
 // Bounded form of format_to: writes at most count characters and reports the
 // untruncated size a full-capacity buffer would have received.
 template <class... Args>
-CANN_ASC_STL_API constexpr format_to_n_result<char*> format_to_n(
+asc_stl_lib_api constexpr format_to_n_result<char*> format_to_n(
     char* output, ptrdiff_t count, format_string<Args...> format, Args&&... args) noexcept
 {
     const __SIZE_TYPE__ capacity = count < 0 ? 0 : static_cast<__SIZE_TYPE__>(count);
@@ -58,6 +58,6 @@ CANN_ASC_STL_API constexpr format_to_n_result<char*> format_to_n(
 
 #endif  // asc_stl_lib_detail_has_consteval()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_format_format_to_n_h

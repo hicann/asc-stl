@@ -51,7 +51,7 @@
 #include <cuchar>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 using size_t = __SIZE_TYPE__;
 
@@ -79,7 +79,7 @@ struct mbstate_t {
 };
 #endif
 
-CANN_ASC_STL_API __SIZE_TYPE__ c32rtomb(char* output, char32_t value, mbstate_t*) noexcept
+asc_stl_lib_api __SIZE_TYPE__ c32rtomb(char* output, char32_t value, mbstate_t*) noexcept
 {
     if (value <= 0x7f) {
         if (output != nullptr) {
@@ -90,12 +90,12 @@ CANN_ASC_STL_API __SIZE_TYPE__ c32rtomb(char* output, char32_t value, mbstate_t*
     return static_cast<__SIZE_TYPE__>(-1);
 }
 
-CANN_ASC_STL_API __SIZE_TYPE__ c16rtomb(char* output, char16_t value, mbstate_t* state) noexcept
+asc_stl_lib_api __SIZE_TYPE__ c16rtomb(char* output, char16_t value, mbstate_t* state) noexcept
 {
     return ::asc::std::c32rtomb(output, static_cast<char32_t>(value), state);
 }
 
-CANN_ASC_STL_API __SIZE_TYPE__ mbrtoc32(
+asc_stl_lib_api __SIZE_TYPE__ mbrtoc32(
     char32_t* output, const char* input, __SIZE_TYPE__ count, mbstate_t* state) noexcept
 {
     if (input == nullptr) {
@@ -120,7 +120,7 @@ CANN_ASC_STL_API __SIZE_TYPE__ mbrtoc32(
     return first == 0 ? 0 : 1;
 }
 
-CANN_ASC_STL_API __SIZE_TYPE__ mbrtoc16(
+asc_stl_lib_api __SIZE_TYPE__ mbrtoc16(
     char16_t* output, const char* input, __SIZE_TYPE__ count, mbstate_t* state) noexcept
 {
     char32_t value = 0;
@@ -132,7 +132,7 @@ CANN_ASC_STL_API __SIZE_TYPE__ mbrtoc16(
 }
 
 #if asc_stl_lib_detail_has_char8_t()
-CANN_ASC_STL_API __SIZE_TYPE__ c8rtomb(char* output, char8_t value, mbstate_t*) noexcept
+asc_stl_lib_api __SIZE_TYPE__ c8rtomb(char* output, char8_t value, mbstate_t*) noexcept
 {
     if (value <= static_cast<char8_t>(0x7f)) {
         if (output != nullptr) {
@@ -143,7 +143,7 @@ CANN_ASC_STL_API __SIZE_TYPE__ c8rtomb(char* output, char8_t value, mbstate_t*) 
     return static_cast<__SIZE_TYPE__>(-1);
 }
 
-CANN_ASC_STL_API __SIZE_TYPE__ mbrtoc8(
+asc_stl_lib_api __SIZE_TYPE__ mbrtoc8(
     char8_t* output, const char* input, __SIZE_TYPE__ count, mbstate_t* state) noexcept
 {
     char32_t value = 0;
@@ -156,6 +156,6 @@ CANN_ASC_STL_API __SIZE_TYPE__ mbrtoc8(
 #endif
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cuchar_fixed_c_locale_h

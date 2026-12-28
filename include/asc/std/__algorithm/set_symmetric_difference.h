@@ -33,7 +33,7 @@
 #include <asc/std/__algorithm/iterator_operations.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Internal result structure: packs the three end iterators, for reuse by the
 // ranges entry.
@@ -43,7 +43,7 @@ struct __set_symmetric_difference_result {
     _InIter2 __in2_;
     _OutIter __out_;
 
-    CANN_ASC_STL_API constexpr __set_symmetric_difference_result(
+    asc_stl_lib_api constexpr __set_symmetric_difference_result(
         _InIter1&& __in_iter1, _InIter2&& __in_iter2, _OutIter&& __out_iter)
         : __in1_(::asc::std::move(__in_iter1)),
           __in2_(::asc::std::move(__in_iter2)),
@@ -55,7 +55,7 @@ struct __set_symmetric_difference_result {
 // the main loop + moving the tail as a whole. No policy-taking __copy variant is
 // available here, so the tail is an equivalent inline loop.
 template <class _AlgPolicy, class _Compare, class _InIter1, class _Sent1, class _InIter2, class _Sent2, class _OutIter>
-CANN_ASC_STL_API constexpr __set_symmetric_difference_result<_InIter1, _InIter2, _OutIter> __set_symmetric_difference(
+asc_stl_lib_api constexpr __set_symmetric_difference_result<_InIter1, _InIter2, _OutIter> __set_symmetric_difference(
     _InIter1 __first1, _Sent1 __last1, _InIter2 __first2, _Sent2 __last2, _OutIter __result, _Compare&& __comp)
 {
     bool __first_end_reached = true;
@@ -97,7 +97,7 @@ CANN_ASC_STL_API constexpr __set_symmetric_difference_result<_InIter1, _InIter2,
 }
 
 template <class InputIterator1, class InputIterator2, class OutputIterator, class Compare>
-CANN_ASC_STL_API constexpr OutputIterator set_symmetric_difference(InputIterator1 first1, InputIterator1 last1,
+asc_stl_lib_api constexpr OutputIterator set_symmetric_difference(InputIterator1 first1, InputIterator1 last1,
     InputIterator2 first2, InputIterator2 last2, OutputIterator result, Compare compare)
 {
 #if asc_stl_lib_detail_device_compilation()
@@ -130,12 +130,12 @@ CANN_ASC_STL_API constexpr OutputIterator set_symmetric_difference(InputIterator
 }
 
 template <class InputIterator1, class InputIterator2, class OutputIterator>
-CANN_ASC_STL_API constexpr OutputIterator set_symmetric_difference(
+asc_stl_lib_api constexpr OutputIterator set_symmetric_difference(
     InputIterator1 first1, InputIterator1 last1, InputIterator2 first2, InputIterator2 last2, OutputIterator result)
 {
     return ::asc::std::set_symmetric_difference(first1, last1, first2, last2, result, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_set_symmetric_difference_h

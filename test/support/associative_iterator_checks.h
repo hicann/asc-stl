@@ -29,7 +29,7 @@ inline constexpr bool exposes_element = asc::std::is_same_v<decltype(*asc::std::
     asc::std::is_same_v<decltype(asc::std::declval<Iterator&>().operator->()), Element*>;
 
 template <class Set, class Key>
-CANN_ASC_STL_HOST_SIMT_API bool check_key(Set& values, const Key& key)
+asc_stl_lib_host_simt_api bool check_key(Set& values, const Key& key)
 {
     auto inserted = values.insert(key);
     auto found = values.find(key);
@@ -44,7 +44,7 @@ CANN_ASC_STL_HOST_SIMT_API bool check_key(Set& values, const Key& key)
 }
 
 template <class Map, class Key, class Mapped>
-CANN_ASC_STL_HOST_SIMT_API bool update_mapped(Map& values, const Key& key, const Mapped& replacement)
+asc_stl_lib_host_simt_api bool update_mapped(Map& values, const Key& key, const Mapped& replacement)
 {
     auto found = values.find(key);
     static_assert(asc::std::is_same_v<decltype((found->first)), const Key&>);

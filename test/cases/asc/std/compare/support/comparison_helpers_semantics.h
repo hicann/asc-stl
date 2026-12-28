@@ -22,14 +22,14 @@
 namespace asc_stl_comparison_helpers_test {
 
 template <class Ordering>
-CANN_ASC_STL_API constexpr unsigned int predicate_mask(Ordering value) noexcept
+asc_stl_lib_api constexpr unsigned int predicate_mask(Ordering value) noexcept
 {
     return (asc::std::is_eq(value) ? 1U : 0U) | (asc::std::is_neq(value) ? 2U : 0U) |
         (asc::std::is_lt(value) ? 4U : 0U) | (asc::std::is_lteq(value) ? 8U : 0U) |
         (asc::std::is_gt(value) ? 16U : 0U) | (asc::std::is_gteq(value) ? 32U : 0U);
 }
 
-CANN_ASC_STL_API constexpr unsigned int observe_case(unsigned int index, signed char value) noexcept
+asc_stl_lib_api constexpr unsigned int observe_case(unsigned int index, signed char value) noexcept
 {
     if (index < 4) {
         return predicate_mask(asc::std::partial_ordering(value));
@@ -47,7 +47,7 @@ struct evaluation {
 };
 
 template <class InputPointer>
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline evaluation evaluate(InputPointer input) noexcept
+asc_stl_lib_api asc_stl_lib_detail_no_inline evaluation evaluate(InputPointer input) noexcept
 {
     // Bits name eq, neq, lt, lteq, gt, gteq. These are independent truth-table goldens.
     const unsigned int expected[11] = {14, 41, 50, 2, 14, 41, 50, 14, 41, 41, 50};

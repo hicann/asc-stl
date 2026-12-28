@@ -37,7 +37,7 @@ namespace asc::std {
 // Form a representable signed distance without overflowing either counter,
 // even when adjacent unsigned positions straddle the signed maximum.
 template <class Difference, class Left, class Right>
-CANN_ASC_STL_API constexpr Difference __counter_difference(Left left, Right right) noexcept
+asc_stl_lib_api constexpr Difference __counter_difference(Left left, Right right) noexcept
 {
     using Unsigned = make_unsigned_t<Difference>;
     if (::asc::std::cmp_less(+left, +right)) {
@@ -58,11 +58,11 @@ public:
     // weakly-incrementable values conservatively degrade to input iterators.
     using iterator_concept = conditional_t<is_integral_v<Value>, random_access_iterator_tag, input_iterator_tag>;
     using iterator_category = iterator_concept;
-    CANN_ASC_STL_API constexpr __iota_iterator() noexcept : value_{}
+    asc_stl_lib_api constexpr __iota_iterator() noexcept : value_{}
     {}
-    CANN_ASC_STL_API constexpr explicit __iota_iterator(Value value) noexcept : value_(value)
+    asc_stl_lib_api constexpr explicit __iota_iterator(Value value) noexcept : value_(value)
     {}
-    CANN_ASC_STL_API constexpr Value operator*() const noexcept
+    asc_stl_lib_api constexpr Value operator*() const noexcept
     {
         return value_;
     }
@@ -70,27 +70,27 @@ public:
     // of value_ + offset must be representable in Value. The addition itself
     // is computed in difference_type, so the operation never exhibits signed
     // overflow before the (implementation-defined) narrowing cast.
-    CANN_ASC_STL_API constexpr Value operator[](difference_type offset) const noexcept
+    asc_stl_lib_api constexpr Value operator[](difference_type offset) const noexcept
     {
         return static_cast<Value>(value_ + offset);
     }
-    CANN_ASC_STL_API constexpr __iota_iterator& operator++() noexcept
+    asc_stl_lib_api constexpr __iota_iterator& operator++() noexcept
     {
         ++value_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr __iota_iterator operator++(int) noexcept
+    asc_stl_lib_api constexpr __iota_iterator operator++(int) noexcept
     {
         auto copy = *this;
         ++*this;
         return copy;
     }
-    CANN_ASC_STL_API constexpr __iota_iterator& operator--() noexcept
+    asc_stl_lib_api constexpr __iota_iterator& operator--() noexcept
     {
         --value_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr __iota_iterator operator--(int) noexcept
+    asc_stl_lib_api constexpr __iota_iterator operator--(int) noexcept
     {
         auto copy = *this;
         --*this;
@@ -98,7 +98,7 @@ public:
     }
     // Precondition, matching std::counting_iterator: the mathematical result
     // of value_ + value must be representable in Value.
-    CANN_ASC_STL_API constexpr __iota_iterator& operator+=(difference_type value) noexcept
+    asc_stl_lib_api constexpr __iota_iterator& operator+=(difference_type value) noexcept
     {
         value_ = static_cast<Value>(value_ + value);
         return *this;
@@ -108,7 +108,7 @@ public:
     // before the addition even starts. Precondition, matching
     // std::counting_iterator: the mathematical result must be representable
     // in Value.
-    CANN_ASC_STL_API constexpr __iota_iterator& operator-=(difference_type value) noexcept
+    asc_stl_lib_api constexpr __iota_iterator& operator-=(difference_type value) noexcept
     {
         if constexpr (is_integral_v<Value>) {
             value_ = static_cast<Value>(value_ - value);
@@ -117,17 +117,17 @@ public:
         }
         return *this;
     }
-    friend CANN_ASC_STL_API constexpr __iota_iterator operator+(__iota_iterator value, difference_type offset) noexcept
+    friend asc_stl_lib_api constexpr __iota_iterator operator+(__iota_iterator value, difference_type offset) noexcept
     {
         value += offset;
         return value;
     }
-    friend CANN_ASC_STL_API constexpr __iota_iterator operator+(difference_type offset, __iota_iterator value) noexcept
+    friend asc_stl_lib_api constexpr __iota_iterator operator+(difference_type offset, __iota_iterator value) noexcept
     {
         value += offset;
         return value;
     }
-    friend CANN_ASC_STL_API constexpr __iota_iterator operator-(__iota_iterator value, difference_type offset) noexcept
+    friend asc_stl_lib_api constexpr __iota_iterator operator-(__iota_iterator value, difference_type offset) noexcept
     {
         value -= offset;
         return value;
@@ -135,7 +135,7 @@ public:
     // Widened before subtracting so the difference is computed in
     // difference_type; the Value-domain subtraction could overflow a narrow
     // integral counter even when the true distance is representable.
-    friend CANN_ASC_STL_API constexpr difference_type operator-(__iota_iterator left, __iota_iterator right) noexcept
+    friend asc_stl_lib_api constexpr difference_type operator-(__iota_iterator left, __iota_iterator right) noexcept
     {
         if constexpr (is_integral_v<Value>) {
             return ::asc::std::__counter_difference<difference_type>(left.value_, right.value_);
@@ -143,27 +143,27 @@ public:
             return static_cast<difference_type>(left.value_) - static_cast<difference_type>(right.value_);
         }
     }
-    friend CANN_ASC_STL_API constexpr bool operator==(__iota_iterator left, __iota_iterator right) noexcept
+    friend asc_stl_lib_api constexpr bool operator==(__iota_iterator left, __iota_iterator right) noexcept
     {
         return left.value_ == right.value_;
     }
-    friend CANN_ASC_STL_API constexpr bool operator!=(__iota_iterator left, __iota_iterator right) noexcept
+    friend asc_stl_lib_api constexpr bool operator!=(__iota_iterator left, __iota_iterator right) noexcept
     {
         return !(left == right);
     }
-    friend CANN_ASC_STL_API constexpr bool operator<(__iota_iterator left, __iota_iterator right) noexcept
+    friend asc_stl_lib_api constexpr bool operator<(__iota_iterator left, __iota_iterator right) noexcept
     {
         return left.value_ < right.value_;
     }
-    friend CANN_ASC_STL_API constexpr bool operator<=(__iota_iterator left, __iota_iterator right) noexcept
+    friend asc_stl_lib_api constexpr bool operator<=(__iota_iterator left, __iota_iterator right) noexcept
     {
         return !(right < left);
     }
-    friend CANN_ASC_STL_API constexpr bool operator>(__iota_iterator left, __iota_iterator right) noexcept
+    friend asc_stl_lib_api constexpr bool operator>(__iota_iterator left, __iota_iterator right) noexcept
     {
         return right < left;
     }
-    friend CANN_ASC_STL_API constexpr bool operator>=(__iota_iterator left, __iota_iterator right) noexcept
+    friend asc_stl_lib_api constexpr bool operator>=(__iota_iterator left, __iota_iterator right) noexcept
     {
         return !(left < right);
     }

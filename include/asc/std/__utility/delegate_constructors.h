@@ -36,6 +36,6 @@
 #define asc_stl_lib_detail_delegate_constructors(Class, BaseClass, ...) \
     using __base = BaseClass<__VA_ARGS__>;                              \
     using __base::__base;                                               \
-    CANN_ASC_STL_API constexpr Class() noexcept(::asc::std::is_nothrow_default_constructible_v<__base>) = default
+    asc_stl_lib_api constexpr Class() noexcept(::asc::std::is_nothrow_default_constructible_v<__base>) = default
 
 #endif  // asc_stl_lib_guard_std_detail_utility_delegate_constructors_h

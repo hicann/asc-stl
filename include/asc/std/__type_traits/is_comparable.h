@@ -30,7 +30,7 @@
 #include <asc/std/__concepts/boolean_testable.h>
 #include <asc/std/__type_traits/make_const_lvalue_ref.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Tp, class _Up, class = void>
 inline constexpr bool __is_cpp17_equality_comparable_v = false;
@@ -66,6 +66,6 @@ template <class _Tp, class _Up>
 inline constexpr bool __is_cpp17_nothrow_less_than_comparable_v<_Tp, _Up, true> =
     noexcept(::asc::std::declval<__make_const_lvalue_ref<_Tp>>() < ::asc::std::declval<__make_const_lvalue_ref<_Up>>());
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_comparable_h

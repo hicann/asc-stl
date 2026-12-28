@@ -27,7 +27,7 @@ using result = s::expected<int, short>;
 
 struct counted_value {
     int* calls;
-    CANN_ASC_STL_API int operator()(int input) const
+    asc_stl_lib_api int operator()(int input) const
     {
         ++*calls;
         return input - 1;
@@ -36,14 +36,28 @@ struct counted_value {
 
 struct counted_next {
     int* calls;
-    CANN_ASC_STL_API result operator()(int input) const
+    asc_stl_lib_api result operator()(int input) const
     {
         ++*calls;
         return result(s::unexpect, static_cast<short>(input - 1));
     }
 };
 
-CANN_ASC_STL_API int observers(short input)
+template <class ZeroType, class FixedErrorType, class WritableType, class FailedType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_fallback_values(
+    ZeroType& zero, FixedErrorType& fixed_error, WritableType& writable, FailedType& failed, short input)
+{
+    const short fallback = -8;
+    if (zero.value_or(fallback) != 0 || fixed_error.value_or(fallback) != -8 ||
+        s::move(writable).value_or(fallback) != 9 || s::move(failed).value_or(fallback) != -8)
+        return 5;
+    if (zero.error_or(fallback) != -8 || fixed_error.error_or(fallback) != input ||
+        s::move(writable).error_or(fallback) != -8 || s::move(failed).error_or(fallback) != 4)
+        return 6;
+    return 0;
+}
+
+asc_stl_lib_api int observers(short input)
 {
     static_assert(s::is_same_v<s::expected<const int, short>::value_type, const int>);
     static_assert(s::is_same_v<result::error_type, s::unexpected<short>::error_type>);
@@ -76,17 +90,10 @@ CANN_ASC_STL_API int observers(short input)
     if (s::move(copied).error() != -3 || s::move(original).error() != input || s::move(failed).error() != 4 ||
         s::move(fixed_error).error() != input)
         return 4;
-    const short fallback = -8;
-    if (zero.value_or(fallback) != 0 || fixed_error.value_or(fallback) != -8 ||
-        s::move(writable).value_or(fallback) != 9 || s::move(failed).value_or(fallback) != -8)
-        return 5;
-    if (zero.error_or(fallback) != -8 || fixed_error.error_or(fallback) != input ||
-        s::move(writable).error_or(fallback) != -8 || s::move(failed).error_or(fallback) != 4)
-        return 6;
-    return 0;
+    return check_fallback_values(zero, fixed_error, writable, failed, input);
 }
 
-CANN_ASC_STL_API int callbacks(short input)
+asc_stl_lib_api int callbacks(short input)
 {
     int calls = 0;
     const result zero(0), failed(s::unexpect, input);

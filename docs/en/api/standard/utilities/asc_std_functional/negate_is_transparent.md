@@ -56,12 +56,12 @@ Constrain the generic entry point with its transparency marker. Apply the functi
 
 namespace functional_negate_is_transparent {
 template<class Op, class = typename Op::is_transparent>
-CANN_ASC_STL_API int apply_mixed(Op op, int value)
+asc_stl_lib_api int apply_mixed(Op op, int value)
 {
     return static_cast<int>(op(value));
 }
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     return apply_mixed(asc::std::negate<void>{}, x);
 }

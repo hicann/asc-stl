@@ -33,10 +33,10 @@
 #include <asc/std/__iterator/distance.h>
 #include <asc/std/__iterator/iterator_traits.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _ForwardIterator, class _Predicate>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator partition_point(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _ForwardIterator partition_point(
     _ForwardIterator __first, _ForwardIterator __last, _Predicate __pred)
 {
     using difference_type = typename iterator_traits<_ForwardIterator>::difference_type;
@@ -55,6 +55,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator partition_poin
     return __first;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_partition_point_h

@@ -41,11 +41,11 @@
 #include <asc/std/__type_traits/is_callable.h>
 #include <asc/std/__type_traits/remove_reference.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Keep index arithmetic in 32 bits without backend-specific bit intrinsics.
 template <class _Iter, class _Type, class _Comp, class _Proj>
-CANN_ASC_STL_API constexpr _Iter __lower_bound_indexed(
+asc_stl_lib_api constexpr _Iter __lower_bound_indexed(
     _Iter __first, int32_t __length, const _Type& __value, _Comp& __comp, _Proj& __proj)
 {
     int32_t __left = 0;
@@ -60,7 +60,7 @@ CANN_ASC_STL_API constexpr _Iter __lower_bound_indexed(
 }
 
 template <class _AlgPolicy, class _Iter, class _Sent, class _Type, class _Proj, class _Comp>
-CANN_ASC_STL_API constexpr _Iter __lower_bound(
+asc_stl_lib_api constexpr _Iter __lower_bound(
     _Iter __first, _Sent __last, const _Type& __value, _Comp& __comp, _Proj& __proj)
 {
     auto __len = _AlgPolicy::distance(__first, __last);
@@ -89,7 +89,7 @@ CANN_ASC_STL_API constexpr _Iter __lower_bound(
 }
 
 template <class _ForwardIterator, class _Tp, class _Compare>
-[[nodiscard]] CANN_ASC_STL_API constexpr _ForwardIterator lower_bound(
+[[nodiscard]] asc_stl_lib_api constexpr _ForwardIterator lower_bound(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value, _Compare __comp)
 {
     static_assert(__is_callable<_Compare, decltype(*__first), const _Tp&>::value, "The comparator has to be callable");
@@ -98,12 +98,12 @@ template <class _ForwardIterator, class _Tp, class _Compare>
 }
 
 template <class _ForwardIterator, class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr _ForwardIterator lower_bound(
+[[nodiscard]] asc_stl_lib_api constexpr _ForwardIterator lower_bound(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value)
 {
     return ::asc::std::lower_bound(__first, __last, __value, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_lower_bound_h

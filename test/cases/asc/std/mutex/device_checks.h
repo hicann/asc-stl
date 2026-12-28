@@ -27,11 +27,11 @@ struct counter {
     bool held = false;
     int failures = 0;
     int releases = 0;
-    CANN_ASC_STL_API void lock() noexcept
+    asc_stl_lib_api void lock() noexcept
     {
         held = true;
     }
-    CANN_ASC_STL_API bool try_lock() noexcept
+    asc_stl_lib_api bool try_lock() noexcept
     {
         if (failures > 0) {
             --failures;
@@ -42,14 +42,69 @@ struct counter {
         held = true;
         return true;
     }
-    CANN_ASC_STL_API void unlock() noexcept
+    asc_stl_lib_api void unlock() noexcept
     {
         held = false;
         ++releases;
     }
 };
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check_partial_failure()
+{
+    for (int fail = 0; fail <= 4; ++fail) {
+        counter group[4]{};
+        if (fail < 4)
+            group[fail].failures = 1;
+        const int result = asc::std::try_lock(group[0], group[1], group[2], group[3]);
+        if (result != (fail == 4 ? -1 : fail))
+            return 8;
+        for (int i = 0; i < 4; ++i) {
+            if (group[i].held != (fail == 4) || group[i].releases != (i < fail && fail != 4 ? 1 : 0))
+                return 9;
+            if (group[i].held)
+                group[i].unlock();
+        }
+    }
+    return 0;
+}
+
+asc_stl_lib_api int check_retry_group(int seed)
+{
+    counter group[3]{};
+    group[2].failures = seed == 7 ? 1 : 2;
+    {
+        asc::std::scoped_lock<counter, counter, counter> guard(group[0], group[1], group[2]);
+        if (!group[0].held || !group[1].held || !group[2].held || group[0].releases != (seed == 7 ? 1 : 2) ||
+            group[1].releases != (seed == 7 ? 1 : 2))
+            return 10;
+    }
+    for (auto& m : group)
+        if (m.held)
+            return 11;
+    return 0;
+}
+
+template <class AType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_guard_adoption(AType& a)
+{
+    {
+        asc::std::lock_guard<counter> guard(a);
+        if (!a.held)
+            return 6;
+    }
+    const int before_adopt = a.releases;
+    a.lock();
+    {
+        asc::std::lock_guard<counter> adopted(a, asc::std::adopt_lock);
+        if (!a.held)
+            return 7;
+    }
+    if (a.held || a.releases != before_adopt + 1)
+        return 16;
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed = 7)
 {
     using lock = asc::std::unique_lock<counter>;
     if (const int status = asc_stl_lock_test::check_address<asc::std::unique_lock, counter>())
@@ -74,66 +129,15 @@ CANN_ASC_STL_API int check(int seed = 7)
     lock deferred(b, asc::std::defer_lock);
     if (empty.owns_lock() || empty.mutex() != nullptr || deferred || deferred.mutex() != &b)
         return 1;
-    {
-        lock attempted(a, asc::std::try_to_lock);
-        if (attempted || attempted.mutex() != &a || !attempted.try_lock())
-            return 2;
-        attempted.unlock();
-        attempted.lock();
-        deferred.lock();
-        deferred = static_cast<lock&&>(attempted);
-        if (b.held || b.releases != 1 || !a.held || !deferred || attempted.mutex() != nullptr)
-            return 3;
-        lock moved(static_cast<lock&&>(deferred));
-        asc::std::swap(empty, moved);  // NOLINT(build/include_what_you_use)
-        if (moved.owns_lock() || empty.release() != &a || !a.held || empty.mutex() != nullptr)
-            return 4;
-        lock adopted(a, asc::std::adopt_lock);
-        lock direct(b);
-        direct.swap(adopted);
-        if (direct.mutex() != &a || adopted.mutex() != &b)
-            return 5;
-    }
+    if (const int failure = asc_stl_lock_test::check_transfer(a, b, empty, deferred))
+        return failure;
 
-    {
-        asc::std::lock_guard<counter> guard(a);
-        if (!a.held)
-            return 6;
-    }
-    const int before_adopt = a.releases;
-    a.lock();
-    {
-        asc::std::lock_guard<counter> adopted(a, asc::std::adopt_lock);
-        if (!a.held)
-            return 7;
-    }
-    if (a.held || a.releases != before_adopt + 1)
-        return 16;
-    for (int fail = 0; fail <= 4; ++fail) {
-        counter group[4]{};
-        if (fail < 4)
-            group[fail].failures = 1;
-        const int result = asc::std::try_lock(group[0], group[1], group[2], group[3]);
-        if (result != (fail == 4 ? -1 : fail))
-            return 8;
-        for (int i = 0; i < 4; ++i) {
-            if (group[i].held != (fail == 4) || group[i].releases != (i < fail && fail != 4 ? 1 : 0))
-                return 9;
-            if (group[i].held)
-                group[i].unlock();
-        }
-    }
-    counter group[3]{};
-    group[2].failures = seed == 7 ? 1 : 2;
-    {
-        asc::std::scoped_lock<counter, counter, counter> guard(group[0], group[1], group[2]);
-        if (!group[0].held || !group[1].held || !group[2].held || group[0].releases != (seed == 7 ? 1 : 2) ||
-            group[1].releases != (seed == 7 ? 1 : 2))
-            return 10;
-    }
-    for (auto& m : group)
-        if (m.held)
-            return 11;
+    if (const int failure = check_guard_adoption(a))
+        return failure;
+    if (const int failure = check_partial_failure())
+        return failure;
+    if (const int failure = check_retry_group(seed))
+        return failure;
     {
         asc::std::scoped_lock<> empty;
         asc::std::scoped_lock<> adopt_empty(asc::std::adopt_lock);

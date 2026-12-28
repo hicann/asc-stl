@@ -54,9 +54,9 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 #include <asc/std/type_traits>
 
 namespace traits_is_empty {
-struct UnitGain { CANN_ASC_STL_API int operator()(int v) const { return v; } };
+struct UnitGain { asc_stl_lib_api int operator()(int v) const { return v; } };
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_empty<UnitGain>::value);
     return UnitGain{}(x);

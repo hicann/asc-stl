@@ -45,7 +45,7 @@
 #include <asc/std/__utility/auto_cast.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -76,13 +76,13 @@ struct __has_contiguous_begin<T, void_t<decltype(::asc::std::ranges::__begin_cpo
 
 struct __fn {
     template <class T, enable_if_t<__has_member_data<T>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const noexcept(noexcept(value.data()))
+    asc_stl_lib_api constexpr auto operator()(T&& value) const noexcept(noexcept(value.data()))
     {
         return value.data();
     }
 
     template <class T, enable_if_t<!__has_member_data<T>::value && __has_contiguous_begin<T&&>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const
+    asc_stl_lib_api constexpr auto operator()(T&& value) const
         noexcept(noexcept(::asc::std::to_address(::asc::std::ranges::__begin_cpo{}(value))))
     {
         return ::asc::std::to_address(::asc::std::ranges::__begin_cpo{}(value));
@@ -103,7 +103,7 @@ namespace __cdata_detail {
 
 struct __fn {
     template <class T, enable_if_t<is_lvalue_reference_v<T&&>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const
+    asc_stl_lib_api constexpr auto operator()(T&& value) const
         noexcept(noexcept(::asc::std::ranges::__data_cpo{}(static_cast<const remove_reference_t<T>&>(
             value)))) -> decltype(::asc::std::ranges::__data_cpo{}(static_cast<const remove_reference_t<T>&>(value)))
     {
@@ -111,7 +111,7 @@ struct __fn {
     }
 
     template <class T, enable_if_t<is_rvalue_reference_v<T&&>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const noexcept(noexcept(::asc::std::ranges::__data_cpo{}(
+    asc_stl_lib_api constexpr auto operator()(T&& value) const noexcept(noexcept(::asc::std::ranges::__data_cpo{}(
         static_cast<const T&&>(value)))) -> decltype(::asc::std::ranges::__data_cpo{}(static_cast<const T&&>(value)))
     {
         return ::asc::std::ranges::__data_cpo{}(static_cast<const T&&>(value));
@@ -128,6 +128,6 @@ using __cdata_cpo = __cdata_detail::__fn;
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_data_h

@@ -75,9 +75,9 @@ template<class Fn> [[nodiscard]] constexpr auto not_fn(Fn&& function);
 #include <asc/std/functional>
 
 namespace functional_not_fn {
-struct Negative { CANN_ASC_STL_API bool operator()(int x) const { return x < 0; } };
+struct Negative { asc_stl_lib_api bool operator()(int x) const { return x < 0; } };
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto accepted = asc::std::not_fn(Negative{});
     return accepted(x);
@@ -101,9 +101,9 @@ __global__ void apply_not_fn(const int* input, const int* parameter, int* output
 #include <asc/std/functional>
 
 namespace functional_not_fn {
-struct Negative { CANN_ASC_STL_API bool operator()(int x) const { return x < 0; } };
+struct Negative { asc_stl_lib_api bool operator()(int x) const { return x < 0; } };
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto accepted = asc::std::not_fn(Negative{});
     return accepted(x);

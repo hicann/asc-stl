@@ -54,7 +54,7 @@ template<class T = void> struct logical_and;
 #include <asc/std/functional>
 
 namespace functional_logical_and {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::logical_and<int> operation{};
     return operation(x, y);
@@ -78,7 +78,7 @@ __global__ void apply_logical_and(const int* input, const int* parameter, int* o
 #include <asc/std/functional>
 
 namespace functional_logical_and {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::logical_and<int> operation{};
     return operation(x, y);

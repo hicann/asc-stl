@@ -25,25 +25,25 @@
 namespace asc_stl_iterator_test {
 
 struct twice {
-    CANN_ASC_STL_API constexpr int operator()(int value) const noexcept
+    asc_stl_lib_api constexpr int operator()(int value) const noexcept
     {
         return value * 2;
     }
 };
 struct add_pair {
-    CANN_ASC_STL_API constexpr int operator()(int left, int right) const noexcept
+    asc_stl_lib_api constexpr int operator()(int left, int right) const noexcept
     {
         return left + right;
     }
 };
 struct reverse_four {
-    CANN_ASC_STL_API constexpr ::asc::std::size_t operator()(::asc::std::size_t value) const noexcept
+    asc_stl_lib_api constexpr ::asc::std::size_t operator()(::asc::std::size_t value) const noexcept
     {
         return 3 - value;
     }
 };
 struct flip {
-    CANN_ASC_STL_API constexpr unsigned operator()(unsigned value) const noexcept
+    asc_stl_lib_api constexpr unsigned operator()(unsigned value) const noexcept
     {
         return value ^ 0x80u;
     }
@@ -51,7 +51,7 @@ struct flip {
 struct tabulate {
     int* values;
     int* calls;
-    CANN_ASC_STL_API void operator()(::asc::std::ptrdiff_t index, int value)
+    asc_stl_lib_api void operator()(::asc::std::ptrdiff_t index, int value)
     {
         values[index] = value;
         ++*calls;
@@ -62,7 +62,7 @@ struct row {
     int other;
 };
 struct key_of {
-    CANN_ASC_STL_API constexpr int& operator()(row& value) const noexcept
+    asc_stl_lib_api constexpr int& operator()(row& value) const noexcept
     {
         return value.key;
     }
@@ -72,13 +72,13 @@ struct record {
 };
 struct identity {
     template <class T>
-    CANN_ASC_STL_API constexpr T&& operator()(T&& value) const noexcept
+    asc_stl_lib_api constexpr T&& operator()(T&& value) const noexcept
     {
         return ::asc::std::forward<T>(value);  // NOLINT(build/include_what_you_use)
     }
 };
 
-CANN_ASC_STL_API constexpr bool constexpr_positions()
+asc_stl_lib_api constexpr bool constexpr_positions()
 {
     auto count = asc::make_counting_iterator(5);
     auto old = count++;
@@ -121,7 +121,7 @@ static_assert(asc::std::indirectly_writable<read_write, unsigned>);
 static_assert(asc::std::permutable<read_write>);
 #endif
 
-CANN_ASC_STL_API int virtual_sequences()
+asc_stl_lib_api int virtual_sequences()
 {
     int output[6] = {};
     auto count = asc::make_counting_iterator(3);
@@ -159,7 +159,7 @@ CANN_ASC_STL_API int virtual_sequences()
     return 0;
 }
 
-CANN_ASC_STL_API int strided_sequences()
+asc_stl_lib_api int strided_sequences()
 {
     int data[7] = {9, 100, 5, 101, 7, 102, 1};
     auto stride = asc::make_strided_iterator(data, 7, 2);
@@ -199,7 +199,7 @@ CANN_ASC_STL_API int strided_sequences()
     return data[0] == 9 && data[6] == 1 && data[1] == 100 ? 0 : 16;
 }
 
-CANN_ASC_STL_API int mapped_sequences()
+asc_stl_lib_api int mapped_sequences()
 {
     int data[4] = {11, 22, 33, 44};
     int indices[4] = {2, 0, 2, 1};
@@ -226,7 +226,7 @@ CANN_ASC_STL_API int mapped_sequences()
     return data[0] == 44 && data[3] == 11 ? 0 : 23;
 }
 
-CANN_ASC_STL_API int transformed_sequences()
+asc_stl_lib_api int transformed_sequences()
 {
     int data[4] = {2, 3, 4, 5};
     int output[4] = {};
@@ -266,7 +266,7 @@ CANN_ASC_STL_API int transformed_sequences()
     return rows[0].key == 7 && rows[1].key == 3 && rows[0].other == 10 ? 0 : 34;
 }
 
-CANN_ASC_STL_API int read_write_sequences()
+asc_stl_lib_api int read_write_sequences()
 {
     unsigned storage[3] = {0, 0, 0};
     auto rw = asc::make_transform_input_output_iterator(storage, flip{}, flip{});
@@ -292,7 +292,7 @@ CANN_ASC_STL_API int read_write_sequences()
     return first == 13 && last == 9 && storage[0] == 141 ? 0 : 43;
 }
 
-CANN_ASC_STL_API int zipped_sequences()
+asc_stl_lib_api int zipped_sequences()
 {
     int left[3] = {1, 2, 3};
     int right[4] = {10, 20, 30, 40};
@@ -327,7 +327,7 @@ CANN_ASC_STL_API int zipped_sequences()
     return written[0] == 14 && written[1] == 16 ? 0 : 54;
 }
 
-CANN_ASC_STL_API int packed_elements()
+asc_stl_lib_api int packed_elements()
 {
     const auto p = asc::pack_elements<asc::int4x2>(1, 7);
     asc::int4x2 packed[2] = {p, asc::from_bits<asc::int4x2>(0x23)};
@@ -343,7 +343,7 @@ CANN_ASC_STL_API int packed_elements()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate()
+asc_stl_lib_api int evaluate()
 {
     const int results[] = {virtual_sequences(), strided_sequences(), mapped_sequences(), transformed_sequences(),
         read_write_sequences(), zipped_sequences(), packed_elements()};
@@ -358,7 +358,7 @@ CANN_ASC_STL_API int evaluate()
 // Input is supplied by Host in GM. Local is a real __ubuf__ pointer in SIMD;
 // the same scalar protocol uses per-thread storage in a pure SIMT Kernel.
 template <class Output, class Input, class Local>
-CANN_ASC_STL_API void evaluate_spaces(Output output, Input input, Local local)
+asc_stl_lib_api void evaluate_spaces(Output output, Input input, Local local)
 {
     output[0] = static_cast<unsigned>(evaluate());
     auto reverse = asc::make_strided_iterator(input, 5, -2);

@@ -37,7 +37,7 @@
 namespace asc {
 
 namespace detail {
-CANN_ASC_STL_HOST_API constexpr execution_status backend_status(int native_code) noexcept
+asc_stl_lib_host_api constexpr execution_status backend_status(int native_code) noexcept
 {
     return native_code == 0 ? execution_status{} : execution_status{execution_errc::backend_error, native_code};
 }

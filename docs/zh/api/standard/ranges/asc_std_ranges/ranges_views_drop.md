@@ -78,7 +78,7 @@ empty_view直接返回原空视图类型。随机访问且有大小的span、bas
 #include <asc/std/ranges>
 
 namespace row_views_drop {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Row = asc::std::ranges::subrange<int*>;
     Row row(data, data + length);

@@ -33,22 +33,22 @@
 #include <asc/std/__type_traits/make_signed.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Cont>
-CANN_ASC_STL_API constexpr auto size(const _Cont& __c) noexcept(noexcept(__c.size())) -> decltype(__c.size())
+asc_stl_lib_api constexpr auto size(const _Cont& __c) noexcept(noexcept(__c.size())) -> decltype(__c.size())
 {
     return __c.size();
 }
 
 template <class _Tp, size_t _Sz>
-CANN_ASC_STL_API constexpr size_t size(const _Tp (&)[_Sz]) noexcept
+asc_stl_lib_api constexpr size_t size(const _Tp (&)[_Sz]) noexcept
 {
     return _Sz;
 }
 
 template <class _Cont>
-CANN_ASC_STL_API constexpr auto ssize(const _Cont& __c) noexcept(
+asc_stl_lib_api constexpr auto ssize(const _Cont& __c) noexcept(
     noexcept(static_cast<common_type_t<ptrdiff_t, make_signed_t<decltype(__c.size())>>>(
         __c.size()))) -> common_type_t<ptrdiff_t, make_signed_t<decltype(__c.size())>>
 {
@@ -60,12 +60,12 @@ CANN_ASC_STL_API constexpr auto ssize(const _Cont& __c) noexcept(
 asc_stl_lib_detail_diagnostic_push()
 asc_stl_lib_detail_diagnostic_ignore("-Wsign-conversion")
 template <class _Tp, ptrdiff_t _Sz>
-CANN_ASC_STL_API constexpr ptrdiff_t ssize(const _Tp (&)[_Sz]) noexcept
+asc_stl_lib_api constexpr ptrdiff_t ssize(const _Tp (&)[_Sz]) noexcept
 {
     return _Sz;
 }
 asc_stl_lib_detail_diagnostic_pop()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_size_h

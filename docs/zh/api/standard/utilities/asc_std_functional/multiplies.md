@@ -54,7 +54,7 @@ template<class T = void> struct multiplies;
 #include <asc/std/functional>
 
 namespace functional_multiplies {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::multiplies<int> operation{};
     return operation(x, y);
@@ -78,7 +78,7 @@ __global__ void apply_multiplies(const int* input, const int* parameter, int* ou
 #include <asc/std/functional>
 
 namespace functional_multiplies {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::multiplies<int> operation{};
     return operation(x, y);

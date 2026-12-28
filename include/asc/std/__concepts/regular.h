@@ -32,11 +32,11 @@
 #include <asc/std/__concepts/equality_comparable.h>
 #include <asc/std/__concepts/semiregular.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 asc_stl_lib_detail_concept regular = semiregular<T> && equality_comparable<T>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_concepts_regular_h

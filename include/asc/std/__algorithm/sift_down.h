@@ -34,10 +34,10 @@
 #include <asc/std/__iterator/iterator_traits.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _AlgPolicy, class _Compare, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void __sift_down(_RandomAccessIterator __first, _Compare&& __comp,
+asc_stl_lib_api constexpr void __sift_down(_RandomAccessIterator __first, _Compare&& __comp,
     typename iterator_traits<_RandomAccessIterator>::difference_type __len, _RandomAccessIterator __start)
 {
     using _Ops = _AlgPolicy;
@@ -93,7 +93,7 @@ CANN_ASC_STL_API constexpr void __sift_down(_RandomAccessIterator __first, _Comp
 }
 
 template <class _AlgPolicy, class _Compare, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr _RandomAccessIterator __floyd_sift_down(_RandomAccessIterator __first, _Compare&& __comp,
+asc_stl_lib_api constexpr _RandomAccessIterator __floyd_sift_down(_RandomAccessIterator __first, _Compare&& __comp,
     typename iterator_traits<_RandomAccessIterator>::difference_type __len)
 {
     using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
@@ -125,6 +125,6 @@ CANN_ASC_STL_API constexpr _RandomAccessIterator __floyd_sift_down(_RandomAccess
     return __hole;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_sift_down_h

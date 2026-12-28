@@ -23,7 +23,7 @@
 
 namespace asc_stl_test_map {
 struct ascending {
-    CANN_ASC_STL_HOST_SIMT_API bool operator()(int a, int b) const
+    asc_stl_lib_host_simt_api bool operator()(int a, int b) const
     {
         return a < b;
     }
@@ -31,12 +31,12 @@ struct ascending {
 
 struct immovable {
     int value = 11;
-    CANN_ASC_STL_HOST_SIMT_API immovable() noexcept = default;
+    asc_stl_lib_host_simt_api immovable() noexcept = default;
     immovable(const immovable&) = delete;
     immovable(immovable&&) = delete;
 };
 
-CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_immovable_mapped_value(void* workspace, int seed)
 {
     {
         auto& arena = asc_stl_test::start_inline_arena(workspace);
@@ -48,54 +48,51 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         if (fresh.size() != 1 || fresh[seed].value != 42)
             return 72;
     }
-    using allocator = asc_stl_test::inline_arena_allocator<asc::std::__arena_pair<const int, int>>;
-    using table = asc::std::map<int, int, ascending, allocator>;  // NOLINT(build/include_what_you_use)
-    using value = typename table::value_type;
-    static_assert(
-        asc::std::is_same_v<decltype(value::first), const int> && asc::std::is_same_v<decltype(value::second), int>);
-    static_assert(asc::std::is_same_v<table::size_type, __SIZE_TYPE__> && table::size_type(-1) > 0);
-    auto& state = asc_stl_test::start_inline_arena(workspace);
-    {
-        table a{ascending{}, allocator(&state)};
-        if (!a.empty() || a.begin() != a.end() || a.count(9) || a.find(9) != a.end())
-            return 1;
-        for (int n = 0; n < 19; ++n) {
-            const int k = (seed * n) % 19;
-            const value input = value{k, -k};
-            auto inserted = a.insert(input);
-            auto duplicate = a.insert(value(k, k + 100));
-            if (!inserted.second || duplicate.second || inserted.first != duplicate.first || a.count(k) != 1)
-                return 2;
-            if (inserted.first->first != k || duplicate.first->second != -k || a[k] != -k)
-                return 3;
-        }
-        unsigned visited = 0;
-        unsigned members = 0;
-        for (auto it = a.begin(); it != a.end(); ++it) {
-            const int key = it->first;
-            if (key != static_cast<int>(visited))
-                return 5;
-            if (key < 0 || key >= 19 || (members & (1u << key)))
-                return 6;
-            members |= 1u << key;
-            ++visited;
-        }
-        if (visited != a.size() || members != (1u << 19) - 1 || a.find(23) != a.end())
-            return 7;
-        table moved(static_cast<table&&>(a));
-        table target{allocator(&state)};
-        target.insert(value(-1, 2));
-        target = static_cast<table&&>(moved);
-        if (!a.empty() || !moved.empty() || target.size() != 19 || target.count(-1) != 0)
-            return 8;
-        if (target[31] != 0 || target.size() != 20 || target.count(31) != 1)
-            return 10;
-        target.clear();
-        if (!target.empty() || target.begin() != target.end() || target.find(7) != target.end())
-            return 11;
+    return 0;
+}
+
+using allocator = asc_stl_test::inline_arena_allocator<asc::std::__arena_pair<const int, int>>;
+using table = asc::std::map<int, int, ascending, allocator>;  // NOLINT(build/include_what_you_use)
+using value = typename table::value_type;
+
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_map_insertion(table& a, int seed)
+{
+    if (!a.empty() || a.begin() != a.end() || a.count(9) || a.find(9) != a.end())
+        return 1;
+    for (int n = 0; n < 19; ++n) {
+        const int k = (seed * n) % 19;
+        const value input = value{k, -k};
+        auto inserted = a.insert(input);
+        auto duplicate = a.insert(value(k, k + 100));
+        if (!inserted.second || duplicate.second || inserted.first != duplicate.first || a.count(k) != 1)
+            return 2;
+        if (inserted.first->first != k || duplicate.first->second != -k || a[k] != -k)
+            return 3;
     }
-    if (state.allocations != state.deallocations)
-        return 12;
+    return 0;
+}
+
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_ordered_keys(table& a)
+{
+    unsigned visited = 0;
+    unsigned members = 0;
+    for (auto it = a.begin(); it != a.end(); ++it) {
+        const int key = it->first;
+        if (key != static_cast<int>(visited))
+            return 5;
+        if (key < 0 || key >= 19 || (members & (1u << key)))
+            return 6;
+        members |= 1u << key;
+        ++visited;
+    }
+    if (visited != a.size() || members != (1u << 19) - 1 || a.find(23) != a.end())
+        return 7;
+    return 0;
+}
+
+template <class StateType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_singleton_map(StateType& state, int seed)
+{
     {
         table singleton{allocator(&state)};
         int& mapped = singleton[-seed];
@@ -117,6 +114,37 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
             return 16;
     }
     return state.allocations == state.deallocations ? 0 : 17;
+}
+
+asc_stl_lib_host_simt_api int check(int seed, void* workspace)
+{
+    if (const int failure = check_immovable_mapped_value(workspace, seed))
+        return failure;
+    static_assert(
+        asc::std::is_same_v<decltype(value::first), const int> && asc::std::is_same_v<decltype(value::second), int>);
+    static_assert(asc::std::is_same_v<table::size_type, __SIZE_TYPE__> && table::size_type(-1) > 0);
+    auto& state = asc_stl_test::start_inline_arena(workspace);
+    {
+        table a{ascending{}, allocator(&state)};
+        if (const int failure = check_map_insertion(a, seed))
+            return failure;
+        if (const int failure = check_ordered_keys(a))
+            return failure;
+        table moved(static_cast<table&&>(a));
+        table target{allocator(&state)};
+        target.insert(value(-1, 2));
+        target = static_cast<table&&>(moved);
+        if (!a.empty() || !moved.empty() || target.size() != 19 || target.count(-1) != 0)
+            return 8;
+        if (target[31] != 0 || target.size() != 20 || target.count(31) != 1)
+            return 10;
+        target.clear();
+        if (!target.empty() || target.begin() != target.end() || target.find(7) != target.end())
+            return 11;
+    }
+    if (state.allocations != state.deallocations)
+        return 12;
+    return check_singleton_map(state, seed);
 }
 }  // namespace asc_stl_test_map
 

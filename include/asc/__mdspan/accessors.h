@@ -75,15 +75,14 @@ public:
     // pointer-space runtime binding this tree does not deliver and would
     // forfeit the constexpr access contract, so only the compile-time half is
     // enforced here.
-    CANN_ASC_STL_HOST_API constexpr host_accessor() noexcept = default;
-    CANN_ASC_STL_HOST_API constexpr explicit host_accessor(Accessor accessor) noexcept : Accessor(accessor)
+    asc_stl_lib_host_api constexpr host_accessor() noexcept = default;
+    asc_stl_lib_host_api constexpr explicit host_accessor(Accessor accessor) noexcept : Accessor(accessor)
     {}
-    CANN_ASC_STL_HOST_API constexpr reference access(data_handle_type pointer, __SIZE_TYPE__ index) const noexcept
+    asc_stl_lib_host_api constexpr reference access(data_handle_type pointer, __SIZE_TYPE__ index) const noexcept
     {
         return Accessor::access(pointer, index);
     }
-    CANN_ASC_STL_HOST_API constexpr data_handle_type offset(
-        data_handle_type pointer, __SIZE_TYPE__ index) const noexcept
+    asc_stl_lib_host_api constexpr data_handle_type offset(data_handle_type pointer, __SIZE_TYPE__ index) const noexcept
     {
         return Accessor::offset(pointer, index);
     }
@@ -97,14 +96,14 @@ public:
     using reference = asc_stl_lib_detail_mdspan_gm element_type&;
     using data_handle_type = asc_stl_lib_detail_mdspan_gm element_type*;
 
-    CANN_ASC_STL_API constexpr gm_accessor() noexcept = default;
-    CANN_ASC_STL_API constexpr explicit gm_accessor(Accessor) noexcept
+    asc_stl_lib_api constexpr gm_accessor() noexcept = default;
+    asc_stl_lib_api constexpr explicit gm_accessor(Accessor) noexcept
     {}
-    CANN_ASC_STL_API constexpr reference access(data_handle_type pointer, __SIZE_TYPE__ index) const noexcept
+    asc_stl_lib_api constexpr reference access(data_handle_type pointer, __SIZE_TYPE__ index) const noexcept
     {
         return pointer[index];
     }
-    CANN_ASC_STL_API constexpr data_handle_type offset(data_handle_type pointer, __SIZE_TYPE__ index) const noexcept
+    asc_stl_lib_api constexpr data_handle_type offset(data_handle_type pointer, __SIZE_TYPE__ index) const noexcept
     {
         return pointer + index;
     }
@@ -119,14 +118,14 @@ public:
     using reference = asc_stl_lib_detail_mdspan_ub element_type&;
     using data_handle_type = asc_stl_lib_detail_mdspan_ub element_type*;
 
-    CANN_ASC_STL_API constexpr ub_accessor() noexcept = default;
-    CANN_ASC_STL_API constexpr explicit ub_accessor(Accessor) noexcept
+    asc_stl_lib_api constexpr ub_accessor() noexcept = default;
+    asc_stl_lib_api constexpr explicit ub_accessor(Accessor) noexcept
     {}
-    CANN_ASC_STL_API constexpr reference access(data_handle_type pointer, __SIZE_TYPE__ index) const noexcept
+    asc_stl_lib_api constexpr reference access(data_handle_type pointer, __SIZE_TYPE__ index) const noexcept
     {
         return pointer[index];
     }
-    CANN_ASC_STL_API constexpr data_handle_type offset(data_handle_type pointer, __SIZE_TYPE__ index) const noexcept
+    asc_stl_lib_api constexpr data_handle_type offset(data_handle_type pointer, __SIZE_TYPE__ index) const noexcept
     {
         return pointer + index;
     }
@@ -149,8 +148,8 @@ public:
     using data_handle_type =
         typename detail::mdspan_remove_pointer<typename Accessor::data_handle_type>::type* __restrict;
 
-    CANN_ASC_STL_API constexpr restrict_accessor() noexcept = default;
-    CANN_ASC_STL_API constexpr explicit restrict_accessor(Accessor accessor) noexcept : Accessor(accessor)
+    asc_stl_lib_api constexpr restrict_accessor() noexcept = default;
+    asc_stl_lib_api constexpr explicit restrict_accessor(Accessor accessor) noexcept : Accessor(accessor)
     {}
 };
 

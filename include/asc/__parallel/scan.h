@@ -45,7 +45,7 @@ struct scan_operation {
     BinaryOperation binary;
     UnaryOperation unary;
     bool inclusive;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         T value = init;
         for (; first != last; ++first, ++result) {
@@ -66,7 +66,7 @@ struct scan_operation {
 // unary stage); also pinned directly by the runtime semantics suite.
 template <class T>
 struct identity_operation {
-    CANN_ASC_STL_DEVICE_API T operator()(const T& value) const
+    asc_stl_lib_device_api T operator()(const T& value) const
     {
         return value;
     }

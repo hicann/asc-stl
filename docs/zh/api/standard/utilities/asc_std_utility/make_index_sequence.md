@@ -55,7 +55,7 @@ template<size_t N> using make_index_sequence = make_integer_sequence<size_t, N>;
 #include <asc/std/cstddef>
 
 template<asc::std::size_t... J>
-CANN_ASC_STL_API int sum_make_index_sequence(const int* row, asc::std::index_sequence<J...>)
+asc_stl_lib_api int sum_make_index_sequence(const int* row, asc::std::index_sequence<J...>)
 {
     return (0 + ... + row[J]);
 }

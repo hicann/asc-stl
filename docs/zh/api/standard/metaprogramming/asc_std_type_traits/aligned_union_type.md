@@ -58,7 +58,7 @@ using storage_type = typename asc::std::aligned_union<16, int, float>::type;
 
 namespace traits_aligned_union_type {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Storage = typename asc::std::aligned_union<sizeof(T), T, float>::type;
     Storage bytes;

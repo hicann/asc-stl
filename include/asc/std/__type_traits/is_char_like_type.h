@@ -32,11 +32,11 @@
 #include <asc/std/__type_traits/is_standard_layout.h>
 #include <asc/std/__type_traits/is_trivial.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 inline constexpr bool __asc_is_char_like_type_v = is_standard_layout_v<T> && is_trivial_v<T>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_char_like_type_h

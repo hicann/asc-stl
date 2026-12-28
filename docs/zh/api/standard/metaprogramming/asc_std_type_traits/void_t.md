@@ -57,7 +57,7 @@ using void_t = void;
 namespace traits_void_t {
 struct Channel { using value_type = int; };
 template<class T, class ChannelType = Channel, class = asc::std::void_t<typename ChannelType::value_type>>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     typename ChannelType::value_type residual = x - y;
     return residual;

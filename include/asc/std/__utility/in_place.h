@@ -29,7 +29,7 @@
 
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct in_place_t {
     explicit in_place_t() = default;
@@ -58,7 +58,7 @@ inline constexpr bool __is_asc_std_inplace_index_v = false;
 template <size_t I>
 inline constexpr bool __is_asc_std_inplace_index_v<in_place_index_t<I>> = true;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 // ASC-STL extension: construct an object from a callable/factory result.
 namespace asc {

@@ -55,7 +55,7 @@ template<class T> using add_cv_t = const volatile T;
 
 namespace traits_add_cv_t {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using View = asc::std::add_cv_t<T>;
     View value = x;

@@ -25,12 +25,12 @@
 namespace asc_stl_test_barrier {
 struct completed {
     int* count;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept
+    asc_stl_lib_host_simt_api void operator()() noexcept
     {
         ++*count;
     }
 };
-CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+asc_stl_lib_host_simt_api int check(int seed, void* workspace)
 {
     using gate = asc::std::barrier<completed>;
     static_assert(!asc::std::is_copy_assignable_v<gate> && !asc::std::is_move_assignable_v<gate>);

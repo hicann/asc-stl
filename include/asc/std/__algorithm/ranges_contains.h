@@ -37,14 +37,14 @@
 #include <asc/std/__ranges/concepts.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 struct __contains_fn {
     asc_stl_lib_detail_template(class Iterator, class Sentinel, class T, class Projection = identity)
     asc_stl_lib_detail_requires(input_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&&
             indirect_binary_predicate<ranges::equal_to, projected<Iterator, Projection>, const T*>)
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool operator()(
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool operator()(
         Iterator first, Sentinel last, const T& value, Projection projection = {}) const
     {
         return ranges::find(::asc::std::move(first), last, value, ::asc::std::move(projection)) != last;
@@ -53,7 +53,7 @@ struct __contains_fn {
     asc_stl_lib_detail_template(class Range, class T, class Projection = identity)
     asc_stl_lib_detail_requires(input_range<Range>&&
             indirect_binary_predicate<ranges::equal_to, projected<iterator_t<Range>, Projection>, const T*>)
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool operator()(
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool operator()(
         Range&& range, const T& value, Projection projection = {}) const
     {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), value,
@@ -63,6 +63,6 @@ struct __contains_fn {
 inline constexpr __contains_fn contains{};
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_contains_h

@@ -20,7 +20,7 @@
 #include <asc/std/cwctype>
 
 namespace asc_stl_test_cwctype {
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check(int seed)
 {
     namespace s = asc::std;
     const s::wint_t eof = WEOF;

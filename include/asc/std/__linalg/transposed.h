@@ -49,7 +49,7 @@ template <class Extents>
 using __transpose_extents_t = typename __transpose_extents_t_impl<Extents>::type;
 
 template <class Extents>
-CANN_ASC_STL_API constexpr __transpose_extents_t<Extents> __transpose_extents(const Extents& e)
+asc_stl_lib_api constexpr __transpose_extents_t<Extents> __transpose_extents(const Extents& e)
 {
     static_assert(is_same_v<typename __transpose_extents_t<Extents>::index_type, typename Extents::index_type>,
         "Please fix __transpose_extents_t to account for P2553, which adds a template parameter SizeType to "
@@ -98,63 +98,63 @@ public:
         using rank_type = typename extents_type::rank_type;
         using layout_type = layout_transpose;
 
-        CANN_ASC_STL_API constexpr explicit mapping(const nested_mapping_type& map)
+        asc_stl_lib_api constexpr explicit mapping(const nested_mapping_type& map)
             : nested_mapping_(map), extents_(__detail::__transpose_extents(map.extents()))
         {}
 
-        CANN_ASC_STL_API constexpr const extents_type& extents() const noexcept
+        asc_stl_lib_api constexpr const extents_type& extents() const noexcept
         {
             return extents_;
         }
 
-        CANN_ASC_STL_API constexpr index_type required_span_size() const noexcept(required_span_size_noexcept)
+        asc_stl_lib_api constexpr index_type required_span_size() const noexcept(required_span_size_noexcept)
         {
             return nested_mapping_.required_span_size();
         }
 
         template <class IndexType0, class IndexType1,
             enable_if_t<is_convertible_v<IndexType0, index_type> && is_convertible_v<IndexType1, index_type>, int> = 0>
-        CANN_ASC_STL_API constexpr index_type operator()(IndexType0 i, IndexType1 j) const
+        asc_stl_lib_api constexpr index_type operator()(IndexType0 i, IndexType1 j) const
         {
             return nested_mapping_(j, i);
         }
 
-        CANN_ASC_STL_API constexpr const nested_mapping_type& nested_mapping() const noexcept
+        asc_stl_lib_api constexpr const nested_mapping_type& nested_mapping() const noexcept
         {
             return nested_mapping_;
         }
 
-        CANN_ASC_STL_API static constexpr bool is_always_unique() noexcept
+        asc_stl_lib_api static constexpr bool is_always_unique() noexcept
         {
             return nested_mapping_type::is_always_unique();
         }
 
-        CANN_ASC_STL_API static constexpr bool is_always_exhaustive() noexcept
+        asc_stl_lib_api static constexpr bool is_always_exhaustive() noexcept
         {
             return nested_mapping_type::is_always_exhaustive();
         }
 
-        CANN_ASC_STL_API static constexpr bool is_always_strided() noexcept
+        asc_stl_lib_api static constexpr bool is_always_strided() noexcept
         {
             return nested_mapping_type::is_always_strided();
         }
 
-        CANN_ASC_STL_API constexpr bool is_unique() const noexcept(is_nested_unique_noexcept)
+        asc_stl_lib_api constexpr bool is_unique() const noexcept(is_nested_unique_noexcept)
         {
             return nested_mapping_.is_unique();
         }
 
-        CANN_ASC_STL_API constexpr bool is_exhaustive() const noexcept(is_exhaustive_noexcept)
+        asc_stl_lib_api constexpr bool is_exhaustive() const noexcept(is_exhaustive_noexcept)
         {
             return nested_mapping_.is_exhaustive();
         }
 
-        CANN_ASC_STL_API constexpr bool is_strided() const noexcept(is_strided_noexcept)
+        asc_stl_lib_api constexpr bool is_strided() const noexcept(is_strided_noexcept)
         {
             return nested_mapping_.is_strided();
         }
 
-        CANN_ASC_STL_API constexpr index_type stride(size_t r) const
+        asc_stl_lib_api constexpr index_type stride(size_t r) const
         {
             asc_stl_lib_detail_assert(this->is_strided(), "layout must be strided");
             asc_stl_lib_detail_assert(r < extents_type::rank(), "rank must be less than extents rank");
@@ -162,13 +162,13 @@ public:
         }
 
         template <class OtherExtents>
-        CANN_ASC_STL_API friend constexpr bool operator==(const mapping& lhs, const mapping<OtherExtents>& rhs) noexcept
+        asc_stl_lib_api friend constexpr bool operator==(const mapping& lhs, const mapping<OtherExtents>& rhs) noexcept
         {
             return lhs.nested_mapping() == rhs.nested_mapping();
         }
 
         template <class OtherExtents>
-        CANN_ASC_STL_API friend constexpr bool operator!=(const mapping& lhs, const mapping<OtherExtents>& rhs) noexcept
+        asc_stl_lib_api friend constexpr bool operator!=(const mapping& lhs, const mapping<OtherExtents>& rhs) noexcept
         {
             return !(lhs == rhs);
         }
@@ -186,7 +186,7 @@ struct __transposed_element_accessor {
     using element_type = ElementType;
     using accessor_type = Accessor;
 
-    CANN_ASC_STL_API static constexpr accessor_type __accessor(const Accessor& a)
+    asc_stl_lib_api static constexpr accessor_type __accessor(const Accessor& a)
     {
         return accessor_type(a);
     }
@@ -197,7 +197,7 @@ struct __transposed_element_accessor<ElementType, default_accessor<ElementType>>
     using element_type = ElementType;
     using accessor_type = default_accessor<element_type>;
 
-    CANN_ASC_STL_API static constexpr accessor_type __accessor(const default_accessor<ElementType>& a)
+    asc_stl_lib_api static constexpr accessor_type __accessor(const default_accessor<ElementType>& a)
     {
         return accessor_type(a);
     }
@@ -208,7 +208,7 @@ struct __transposed_layout {
     using layout_type = layout_transpose<Layout>;
 
     template <class OriginalMapping>
-    CANN_ASC_STL_API static constexpr auto __mapping(const OriginalMapping& orig_map)
+    asc_stl_lib_api static constexpr auto __mapping(const OriginalMapping& orig_map)
     {
         // Note: the nested mapping's public member is named extents_type and
         // layout_transpose's member class is named mapping (not the reserved
@@ -225,7 +225,7 @@ struct __transposed_layout<layout_left> {
     using layout_type = layout_right;
 
     template <class OriginalExtents>
-    CANN_ASC_STL_API static constexpr auto __mapping(
+    asc_stl_lib_api static constexpr auto __mapping(
         const typename layout_left::template mapping<OriginalExtents>& orig_map)
     {
         using original_mapping_type = typename layout_left::template mapping<OriginalExtents>;
@@ -240,7 +240,7 @@ struct __transposed_layout<layout_right> {
     using layout_type = layout_left;
 
     template <class OriginalExtents>
-    CANN_ASC_STL_API static constexpr auto __mapping(
+    asc_stl_lib_api static constexpr auto __mapping(
         const typename layout_right::template mapping<OriginalExtents>& orig_map)
     {
         using original_mapping_type = typename layout_right::template mapping<OriginalExtents>;
@@ -255,7 +255,7 @@ struct __transposed_layout<layout_stride> {
     using layout_type = layout_stride;
 
     template <class OriginalExtents>
-    CANN_ASC_STL_API static constexpr auto __mapping(
+    asc_stl_lib_api static constexpr auto __mapping(
         const typename layout_stride::template mapping<OriginalExtents>& orig_map)
     {
         using original_mapping_type = typename layout_stride::template mapping<OriginalExtents>;
@@ -277,7 +277,7 @@ struct __transposed_layout<layout_transpose<NestedLayout>> {
     // Unwrapping entry point: restores the transposed(transposed(m))
     // double-transpose round trip.
     template <class OriginalExtents>
-    CANN_ASC_STL_API static constexpr auto __mapping(
+    asc_stl_lib_api static constexpr auto __mapping(
         const typename layout_transpose<NestedLayout>::template mapping<OriginalExtents>& orig_map)
     {
         return orig_map.nested_mapping();
@@ -287,7 +287,7 @@ struct __transposed_layout<layout_transpose<NestedLayout>> {
 }  // namespace __detail
 
 template <class ElementType, class Extents, class Layout, class Accessor>
-CANN_ASC_STL_API constexpr auto transposed(mdspan<ElementType, Extents, Layout, Accessor> a)
+asc_stl_lib_api constexpr auto transposed(mdspan<ElementType, Extents, Layout, Accessor> a)
 {
     using element_type = typename __detail::__transposed_element_accessor<ElementType, Accessor>::element_type;
     using layout_type = typename __detail::__transposed_layout<Layout>::layout_type;

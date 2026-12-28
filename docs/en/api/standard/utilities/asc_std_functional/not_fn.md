@@ -75,9 +75,9 @@ Negate the negative-value predicate to produce a pass mask for nonnegative input
 #include <asc/std/functional>
 
 namespace functional_not_fn {
-struct Negative { CANN_ASC_STL_API bool operator()(int x) const { return x < 0; } };
+struct Negative { asc_stl_lib_api bool operator()(int x) const { return x < 0; } };
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto accepted = asc::std::not_fn(Negative{});
     return accepted(x);
@@ -101,9 +101,9 @@ Control code applies the function object or adapter to two integer parameters pe
 #include <asc/std/functional>
 
 namespace functional_not_fn {
-struct Negative { CANN_ASC_STL_API bool operator()(int x) const { return x < 0; } };
+struct Negative { asc_stl_lib_api bool operator()(int x) const { return x < 0; } };
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto accepted = asc::std::not_fn(Negative{});
     return accepted(x);

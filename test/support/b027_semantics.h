@@ -52,7 +52,7 @@
 
 namespace asc_stl_b027_test {
 
-CANN_ASC_STL_API int evaluate_core()
+asc_stl_lib_api int evaluate_core()
 {
     const int core = asc_stl_b027_core_test::evaluate();
     if (core != 0)
@@ -81,13 +81,13 @@ struct arena_allocator {
         using other = arena_allocator<U>;
     };
     arena_state* state = nullptr;
-    CANN_ASC_STL_API arena_allocator() = default;
-    CANN_ASC_STL_API explicit arena_allocator(arena_state* value) : state(value)
+    asc_stl_lib_api arena_allocator() = default;
+    asc_stl_lib_api explicit arena_allocator(arena_state* value) : state(value)
     {}
     template <class U>
-    CANN_ASC_STL_API arena_allocator(const arena_allocator<U>& other) : state(other.state)
+    asc_stl_lib_api arena_allocator(const arena_allocator<U>& other) : state(other.state)
     {}
-    CANN_ASC_STL_API pointer allocate(size_type count)
+    asc_stl_lib_api pointer allocate(size_type count)
     {
         const size_type alignment = alignof(T);
         const size_type start = (state->offset + alignment - 1) / alignment * alignment;
@@ -98,34 +98,34 @@ struct arena_allocator {
         ++state->allocations;
         return result;
     }
-    CANN_ASC_STL_API void deallocate(pointer, size_type) noexcept
+    asc_stl_lib_api void deallocate(pointer, size_type) noexcept
     {
         ++state->deallocations;
     }
-    CANN_ASC_STL_API size_type max_size() const noexcept
+    asc_stl_lib_api size_type max_size() const noexcept
     {
         return state->capacity / sizeof(T);
     }
-    CANN_ASC_STL_API bool operator==(const arena_allocator& other) const noexcept
+    asc_stl_lib_api bool operator==(const arena_allocator& other) const noexcept
     {
         return state == other.state;
     }
 };
 
 struct less_int {
-    CANN_ASC_STL_API bool operator()(int left, int right) const noexcept
+    asc_stl_lib_api bool operator()(int left, int right) const noexcept
     {
         return left < right;
     }
 };
 struct equal_int {
-    CANN_ASC_STL_API bool operator()(int left, int right) const noexcept
+    asc_stl_lib_api bool operator()(int left, int right) const noexcept
     {
         return left == right;
     }
 };
 struct hash_int {
-    CANN_ASC_STL_API __SIZE_TYPE__ operator()(int value) const noexcept
+    asc_stl_lib_api __SIZE_TYPE__ operator()(int value) const noexcept
     {
         return static_cast<__SIZE_TYPE__>(value);
     }
@@ -155,15 +155,9 @@ struct iterator_key : asc_stl_foundation_test::address_probe {
     }
 };
 
-CANN_ASC_STL_HOST_API int evaluate_host()
+asc_stl_lib_host_api int evaluate_host_sequences(arena_state& state)
 {
-    const int core = evaluate_core();
-    if (core != 0)
-        return core;
-    alignas(16) unsigned char storage[4096]{};
-    arena_state state{storage, sizeof(storage), 0, 0, 0};
     using allocator = arena_allocator<int>;
-
     {
         asc::std::vector<int, allocator> values{allocator(&state)};
         values.push_back(1);
@@ -202,6 +196,11 @@ CANN_ASC_STL_HOST_API int evaluate_host()
         if (values.size() != 3 || values.front() != 0 || values.back() != 2)
             return 24;
     }
+    return 0;
+}
+
+asc_stl_lib_host_api int evaluate_host_associative(arena_state& state)
+{
     {
         using key_allocator = arena_allocator<iterator_key>;
         using set_type = asc::std::set<iterator_key, less_int, key_allocator>;
@@ -238,6 +237,22 @@ CANN_ASC_STL_HOST_API int evaluate_host()
             values.insert(iterator_key{1}).second || values.size() != 9)
             return 32;
     }
+    return 0;
+}
+
+asc_stl_lib_host_api int evaluate_host()
+{
+    const int core = evaluate_core();
+    if (core != 0)
+        return core;
+    alignas(16) unsigned char storage[4096]{};
+    arena_state state{storage, sizeof(storage), 0, 0, 0};
+    using allocator = arena_allocator<int>;
+
+    if (const int failure = evaluate_host_sequences(state))
+        return failure;
+    if (const int failure = evaluate_host_associative(state))
+        return failure;
     {
         using pair_allocator = arena_allocator<mapped_pair>;
         asc::std::unordered_map<int, int, hash_int, equal_int, pair_allocator> values{pair_allocator(&state)};

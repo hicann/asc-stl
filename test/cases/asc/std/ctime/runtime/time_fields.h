@@ -31,7 +31,7 @@ static_assert(TIME_UTC == 1);
 #endif
 
 template <class OutputPointer>
-CANN_ASC_STL_API void write_fields(OutputPointer output, asc::std::clock_t ticks)
+asc_stl_lib_api void write_fields(OutputPointer output, asc::std::clock_t ticks)
 {
     const int sample = static_cast<int>(ticks & 0x3fff);
     volatile asc::std::timespec stamp{};

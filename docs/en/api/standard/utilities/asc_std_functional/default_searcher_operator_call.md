@@ -69,7 +69,7 @@ A packed input word stores four four-bit tags from low to high. Find adjacent A 
 #include <asc/std/functional>
 
 namespace functional_default_searcher_operator_call {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const unsigned word = static_cast<unsigned>(x);
     unsigned tags[4];

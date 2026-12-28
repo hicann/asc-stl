@@ -28,12 +28,12 @@ namespace ast = asc::std;
 struct lock_state {
     int holders = 0;
 
-    CANN_ASC_STL_API void lock()
+    asc_stl_lib_api void lock()
     {
         holders = -1;
     }
 
-    CANN_ASC_STL_API bool try_lock()
+    asc_stl_lib_api bool try_lock()
     {
         if (holders != 0)
             return false;
@@ -41,17 +41,17 @@ struct lock_state {
         return true;
     }
 
-    CANN_ASC_STL_API void unlock()
+    asc_stl_lib_api void unlock()
     {
         holders = 0;
     }
 
-    CANN_ASC_STL_API void lock_shared()
+    asc_stl_lib_api void lock_shared()
     {
         ++holders;
     }
 
-    CANN_ASC_STL_API bool try_lock_shared()
+    asc_stl_lib_api bool try_lock_shared()
     {
         if (holders < 0)
             return false;
@@ -59,13 +59,34 @@ struct lock_state {
         return true;
     }
 
-    CANN_ASC_STL_API void unlock_shared()
+    asc_stl_lib_api void unlock_shared()
     {
         --holders;
     }
 };
 
-CANN_ASC_STL_API int evaluate_locks()
+template <class LeftType, class RightType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int evaluate_shared_ownership(LeftType& left, RightType& right)
+{
+    ast::shared_lock<lock_state> shared(left, ast::defer_lock);
+    ast::shared_lock<lock_state> other(right, ast::defer_lock);
+    left.lock();
+    if (shared.try_lock())
+        return 5;
+    left.unlock();
+    shared.lock();
+    if (!shared || left.holders != 1 || shared.mutex() != &left)
+        return 6;
+    shared.swap(other);
+    shared = ast::move(other);
+    if (!shared || other.mutex() != nullptr || shared.release() != &left || shared.mutex() != nullptr ||
+        left.holders != 1)
+        return 7;
+    left.unlock_shared();
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_locks()
 {
     lock_state left, right;
     right.lock();
@@ -88,22 +109,7 @@ CANN_ASC_STL_API int evaluate_locks()
         return 4;
     left.unlock();
 
-    ast::shared_lock<lock_state> shared(left, ast::defer_lock);
-    ast::shared_lock<lock_state> other(right, ast::defer_lock);
-    left.lock();
-    if (shared.try_lock())
-        return 5;
-    left.unlock();
-    shared.lock();
-    if (!shared || left.holders != 1 || shared.mutex() != &left)
-        return 6;
-    shared.swap(other);
-    shared = ast::move(other);
-    if (!shared || other.mutex() != nullptr || shared.release() != &left || shared.mutex() != nullptr ||
-        left.holders != 1)
-        return 7;
-    left.unlock_shared();
-    return 0;
+    return evaluate_shared_ownership(left, right);
 }
 
 }  // namespace asc_stl_standard_lock_test

@@ -87,14 +87,14 @@ namespace detail {
 // mode.
 class pool_metadata_lock {
 public:
-    CANN_ASC_STL_HOST_API explicit pool_metadata_lock(unsigned char& flag) noexcept : flag_(flag)
+    asc_stl_lib_host_api explicit pool_metadata_lock(unsigned char& flag) noexcept : flag_(flag)
     {
         while (__atomic_test_and_set(&flag_, __ATOMIC_ACQUIRE)) {
             while (__atomic_load_n(&flag_, __ATOMIC_RELAXED) != 0) {
             }
         }
     }
-    CANN_ASC_STL_HOST_API ~pool_metadata_lock()
+    asc_stl_lib_host_api ~pool_metadata_lock()
     {
         __atomic_clear(&flag_, __ATOMIC_RELEASE);
     }
@@ -119,7 +119,7 @@ constexpr ::asc::std::size_t pool_table_capacity = 64;
 
 enum class pool_domain : unsigned char { device, pinned };
 
-CANN_ASC_STL_HOST_API execution_status pool_allocate(
+asc_stl_lib_host_api execution_status pool_allocate(
     pool_domain domain, void** output, ::asc::std::size_t bytes, ::asc::std::size_t alignment, int device_ordinal)
 {
     if (domain == pool_domain::device) {
@@ -130,7 +130,7 @@ CANN_ASC_STL_HOST_API execution_status pool_allocate(
     return resource.allocate(output, bytes, alignment);
 }
 
-CANN_ASC_STL_HOST_API execution_status pool_deallocate(
+asc_stl_lib_host_api execution_status pool_deallocate(
     pool_domain domain, void* pointer, ::asc::std::size_t bytes, ::asc::std::size_t alignment, int device_ordinal)
 {
     if (domain == pool_domain::device) {
@@ -143,15 +143,15 @@ CANN_ASC_STL_HOST_API execution_status pool_deallocate(
 
 class memory_pool_core {
 public:
-    CANN_ASC_STL_HOST_API explicit memory_pool_core(pool_domain domain) noexcept : domain_(domain)
+    asc_stl_lib_host_api explicit memory_pool_core(pool_domain domain) noexcept : domain_(domain)
     {}
     memory_pool_core(const memory_pool_core&) = delete;
     memory_pool_core& operator=(const memory_pool_core&) = delete;
-    CANN_ASC_STL_HOST_API memory_pool_core(memory_pool_core&& other) noexcept
+    asc_stl_lib_host_api memory_pool_core(memory_pool_core&& other) noexcept
     {
         move_from(other);
     }
-    CANN_ASC_STL_HOST_API memory_pool_core& operator=(memory_pool_core&& other) noexcept
+    asc_stl_lib_host_api memory_pool_core& operator=(memory_pool_core&& other) noexcept
     {
         if (this != &other) {
             if (!close().success()) {
@@ -161,21 +161,21 @@ public:
         }
         return *this;
     }
-    CANN_ASC_STL_HOST_API ~memory_pool_core()
+    asc_stl_lib_host_api ~memory_pool_core()
     {
         (void)close();
     }
 
-    CANN_ASC_STL_HOST_API constexpr bool valid() const noexcept
+    asc_stl_lib_host_api constexpr bool valid() const noexcept
     {
         return active_;
     }
-    CANN_ASC_STL_HOST_API constexpr int device_ordinal() const noexcept
+    asc_stl_lib_host_api constexpr int device_ordinal() const noexcept
     {
         return device_ordinal_;
     }
 
-    CANN_ASC_STL_HOST_API execution_status allocate_async(
+    asc_stl_lib_host_api execution_status allocate_async(
         void** output, ::asc::std::size_t bytes, ::asc::std::size_t alignment, stream_ref stream)
     {
         if (output == nullptr || *output != nullptr || bytes == 0 || !stream) {
@@ -218,7 +218,7 @@ public:
         return execution_status{};
     }
 
-    CANN_ASC_STL_HOST_API execution_status deallocate_async(void* pointer, stream_ref stream)
+    asc_stl_lib_host_api execution_status deallocate_async(void* pointer, stream_ref stream)
     {
         if (pointer == nullptr || !stream) {
             return execution_status{execution_errc::invalid_argument};
@@ -243,7 +243,7 @@ public:
         return execution_status{};
     }
 
-    CANN_ASC_STL_HOST_API execution_status collect()
+    asc_stl_lib_host_api execution_status collect()
     {
         pool_metadata_lock lock{metadata_lock_};
         if (!active_) {
@@ -252,7 +252,7 @@ public:
         return collect_completed();
     }
 
-    CANN_ASC_STL_HOST_API execution_status trim_to(unsigned long long minimum_cached_bytes)
+    asc_stl_lib_host_api execution_status trim_to(unsigned long long minimum_cached_bytes)
     {
         pool_metadata_lock lock{metadata_lock_};
         if (!active_) {
@@ -294,7 +294,7 @@ public:
         return result;
     }
 
-    CANN_ASC_STL_HOST_API memory_pool_statistics statistics()
+    asc_stl_lib_host_api memory_pool_statistics statistics()
     {
         pool_metadata_lock lock{metadata_lock_};
         (void)collect_completed();
@@ -312,7 +312,7 @@ public:
         return memory_pool_statistics{reserved, used, reserved - used};
     }
 
-    CANN_ASC_STL_HOST_API execution_status close()
+    asc_stl_lib_host_api execution_status close()
     {
         pool_metadata_lock lock{metadata_lock_};
         execution_status result{};
@@ -359,7 +359,7 @@ public:
         return result;
     }
 
-    CANN_ASC_STL_HOST_API void activate(
+    asc_stl_lib_host_api void activate(
         int device_ordinal, unsigned long long maximum_cached_bytes, unsigned long long release_threshold)
     {
         device_ordinal_ = device_ordinal;
@@ -369,7 +369,7 @@ public:
     }
 
 private:
-    CANN_ASC_STL_HOST_API void move_from(memory_pool_core& other)
+    asc_stl_lib_host_api void move_from(memory_pool_core& other)
     {
         domain_ = other.domain_;
         device_ordinal_ = other.device_ordinal_;
@@ -388,7 +388,7 @@ private:
         other.active_ = false;
     }
 
-    CANN_ASC_STL_HOST_API pool_block_entry* find_by_pointer(void* pointer)
+    asc_stl_lib_host_api pool_block_entry* find_by_pointer(void* pointer)
     {
         for (pool_block_entry& entry : table_) {
             if (entry.pointer == pointer && entry.state != pool_block_state::empty) {
@@ -397,7 +397,7 @@ private:
         }
         return nullptr;
     }
-    CANN_ASC_STL_HOST_API pool_block_entry* find_empty()
+    asc_stl_lib_host_api pool_block_entry* find_empty()
     {
         for (pool_block_entry& entry : table_) {
             if (entry.state == pool_block_state::empty) {
@@ -406,7 +406,7 @@ private:
         }
         return nullptr;
     }
-    CANN_ASC_STL_HOST_API execution_status collect_completed()
+    asc_stl_lib_host_api execution_status collect_completed()
     {
         execution_status result{};
         for (pool_block_entry& entry : table_) {

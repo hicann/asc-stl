@@ -40,7 +40,7 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class TTypes, class UTypes>
 struct __tuple_cat_type;
@@ -77,7 +77,7 @@ struct __tuple_cat_return<> {
 // tuple it originates from and its position inside that tuple. Both helpers
 // are evaluated in constant expressions only; they never run.
 template <size_t Index, class... Tuples>
-CANN_ASC_STL_API constexpr size_t __tuple_cat_tuple_index()
+asc_stl_lib_api constexpr size_t __tuple_cat_tuple_index()
 {
     constexpr size_t sizes[] = {tuple_size<Tuples>::value...};
     size_t selected = 0;
@@ -89,7 +89,7 @@ CANN_ASC_STL_API constexpr size_t __tuple_cat_tuple_index()
     return selected;
 }
 template <size_t Index, class... Tuples>
-CANN_ASC_STL_API constexpr size_t __tuple_cat_element_index()
+asc_stl_lib_api constexpr size_t __tuple_cat_element_index()
 {
     constexpr size_t sizes[] = {tuple_size<Tuples>::value...};
     size_t offset = 0;
@@ -104,7 +104,7 @@ CANN_ASC_STL_API constexpr size_t __tuple_cat_element_index()
 // lvalue tuples yield lvalue elements, rvalue tuples yield rvalue elements,
 // and reference elements keep their reference category.
 template <size_t Index, class... Tuples, class Holder>
-CANN_ASC_STL_API constexpr decltype(auto) __tuple_cat_element(Holder&& holder)
+asc_stl_lib_api constexpr decltype(auto) __tuple_cat_element(Holder&& holder)
 {
     return ::asc::std::get<__tuple_cat_element_index<Index, Tuples...>()>(
         ::asc::std::get<__tuple_cat_tuple_index<Index, Tuples...>()>(::asc::std::forward<Holder>(holder)));
@@ -114,7 +114,7 @@ CANN_ASC_STL_API constexpr decltype(auto) __tuple_cat_element(Holder&& holder)
 // once and the result tuple is materialized exactly once, with no
 // intermediate tuples and no per-argument call chain.
 template <class... Tuples, size_t... Indices>
-CANN_ASC_STL_API constexpr typename __tuple_cat_return<Tuples...>::type __tuple_cat_impl(
+asc_stl_lib_api constexpr typename __tuple_cat_return<Tuples...>::type __tuple_cat_impl(
     __tuple_indices<Indices...>, Tuples&&... tuples)
 {
     tuple<Tuples&&...> holder(::asc::std::forward<Tuples>(tuples)...);
@@ -122,17 +122,17 @@ CANN_ASC_STL_API constexpr typename __tuple_cat_return<Tuples...>::type __tuple_
         __tuple_cat_element<Indices, remove_reference_t<Tuples>...>(::asc::std::move(holder))...);
 }
 
-CANN_ASC_STL_API constexpr tuple<> tuple_cat() noexcept  // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr tuple<> tuple_cat() noexcept  // NOLINT(build/include_what_you_use)
 {
     return {};
 }
 template <class... Tuples>
-CANN_ASC_STL_API constexpr typename __tuple_cat_return<Tuples...>::type tuple_cat(Tuples&&... tuples)
+asc_stl_lib_api constexpr typename __tuple_cat_return<Tuples...>::type tuple_cat(Tuples&&... tuples)
 {
     return __tuple_cat_impl(__make_tuple_indices_t<(tuple_size<remove_reference_t<Tuples>>::value + ...)>{},
         ::asc::std::forward<Tuples>(tuples)...);  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_tuple_cat_h

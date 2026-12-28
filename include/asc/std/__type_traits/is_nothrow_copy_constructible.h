@@ -31,7 +31,7 @@
 #include <asc/std/__type_traits/add_lvalue_reference.h>
 #include <asc/std/__type_traits/is_nothrow_constructible.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Tp>
 struct is_nothrow_copy_constructible
@@ -40,6 +40,6 @@ struct is_nothrow_copy_constructible
 template <class Tp>
 inline constexpr bool is_nothrow_copy_constructible_v = is_nothrow_copy_constructible<Tp>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_nothrow_copy_constructible_h

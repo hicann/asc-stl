@@ -34,10 +34,10 @@
 #include <asc/std/__algorithm/sift_down.h>
 #include <asc/std/__iterator/iterator_traits.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class RandomAccessIterator, class Compare>
-CANN_ASC_STL_API constexpr void make_heap(RandomAccessIterator first, RandomAccessIterator last, Compare compare)
+asc_stl_lib_api constexpr void make_heap(RandomAccessIterator first, RandomAccessIterator last, Compare compare)
 {
     using difference_type = typename iterator_traits<RandomAccessIterator>::difference_type;
     const difference_type length = last - first;
@@ -53,11 +53,11 @@ CANN_ASC_STL_API constexpr void make_heap(RandomAccessIterator first, RandomAcce
 }
 
 template <class RandomAccessIterator>
-CANN_ASC_STL_API constexpr void make_heap(RandomAccessIterator first, RandomAccessIterator last)
+asc_stl_lib_api constexpr void make_heap(RandomAccessIterator first, RandomAccessIterator last)
 {
     ::asc::std::make_heap(first, last, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_make_heap_h

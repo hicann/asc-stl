@@ -26,7 +26,7 @@ inline constexpr bool wide_fabs = asc::std::fabs(-0.5) == 0.5;
 #if asc_stl_lib_detail_has_long_double()
 static_assert(asc::std::abs(-0.5L) == 0.5L && asc::std::fabs(-0.5L) == 0.5L && asc::std::fabsl(-0.5L) == 0.5L);
 #endif
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check(int seed)
 {
     namespace s = asc::std;
     const int low = s::numeric_limits<int>::lowest() + 1;

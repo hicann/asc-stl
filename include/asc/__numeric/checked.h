@@ -82,7 +82,7 @@ template <class T>
 using checked_unsigned_t = typename checked_unsigned<T>::type;
 
 template <class T>
-CANN_ASC_STL_API constexpr T checked_minimum() noexcept
+asc_stl_lib_api constexpr T checked_minimum() noexcept
 {
     if constexpr (static_cast<T>(-1) < T{0}) {
         return static_cast<T>(1ULL << (sizeof(T) * 8 - 1));
@@ -91,7 +91,7 @@ CANN_ASC_STL_API constexpr T checked_minimum() noexcept
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr T checked_maximum() noexcept
+asc_stl_lib_api constexpr T checked_maximum() noexcept
 {
     if constexpr (static_cast<T>(-1) < T{0}) {
         return static_cast<T>((1ULL << (sizeof(T) * 8 - 1)) - 1ULL);
@@ -102,7 +102,7 @@ CANN_ASC_STL_API constexpr T checked_maximum() noexcept
 // The division-based magnitude verification never evaluates INT_MIN / -1,
 // which traps on every supported toolchain before it can report overflow.
 template <class T>
-CANN_ASC_STL_API constexpr overflow_result<T> add_overflow_impl(T left, T right) noexcept
+asc_stl_lib_api constexpr overflow_result<T> add_overflow_impl(T left, T right) noexcept
 {
 #if asc_stl_lib_detail_checked_host_builtins
     T value{};
@@ -122,7 +122,7 @@ CANN_ASC_STL_API constexpr overflow_result<T> add_overflow_impl(T left, T right)
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr overflow_result<T> sub_overflow_impl(T left, T right) noexcept
+asc_stl_lib_api constexpr overflow_result<T> sub_overflow_impl(T left, T right) noexcept
 {
 #if asc_stl_lib_detail_checked_host_builtins
     T value{};
@@ -142,7 +142,7 @@ CANN_ASC_STL_API constexpr overflow_result<T> sub_overflow_impl(T left, T right)
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr overflow_result<T> mul_overflow_impl(T left, T right) noexcept
+asc_stl_lib_api constexpr overflow_result<T> mul_overflow_impl(T left, T right) noexcept
 {
     if (left == 0 || right == 0) {
         return overflow_result<T>{T{0}, false};
@@ -180,7 +180,7 @@ CANN_ASC_STL_API constexpr overflow_result<T> mul_overflow_impl(T left, T right)
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr overflow_result<T> div_overflow_impl(T left, T right) noexcept
+asc_stl_lib_api constexpr overflow_result<T> div_overflow_impl(T left, T right) noexcept
 {
     if (right == 0) {
         return overflow_result<T>{T{0}, true};
@@ -197,7 +197,7 @@ CANN_ASC_STL_API constexpr overflow_result<T> div_overflow_impl(T left, T right)
 // the wrapped result: a positive overflow of a signed type can wrap to a
 // negative bit pattern and vice versa.
 template <class T>
-CANN_ASC_STL_API constexpr overflow_result<T> saturating_add_impl(T left, T right) noexcept
+asc_stl_lib_api constexpr overflow_result<T> saturating_add_impl(T left, T right) noexcept
 {
     overflow_result<T> result = add_overflow_impl(left, right);
     // Only same-sign additions can overflow: both positive saturates high,
@@ -207,7 +207,7 @@ CANN_ASC_STL_API constexpr overflow_result<T> saturating_add_impl(T left, T righ
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr overflow_result<T> saturating_sub_impl(T left, T right) noexcept
+asc_stl_lib_api constexpr overflow_result<T> saturating_sub_impl(T left, T right) noexcept
 {
     overflow_result<T> result = sub_overflow_impl(left, right);
     if constexpr (static_cast<T>(-1) < T{0}) {
@@ -220,7 +220,7 @@ CANN_ASC_STL_API constexpr overflow_result<T> saturating_sub_impl(T left, T righ
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr overflow_result<T> saturating_mul_impl(T left, T right) noexcept
+asc_stl_lib_api constexpr overflow_result<T> saturating_mul_impl(T left, T right) noexcept
 {
     overflow_result<T> result = mul_overflow_impl(left, right);
     const bool clamp_low = (left < 0) != (right < 0);
@@ -229,7 +229,7 @@ CANN_ASC_STL_API constexpr overflow_result<T> saturating_mul_impl(T left, T righ
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr overflow_result<T> saturating_div_impl(T left, T right) noexcept
+asc_stl_lib_api constexpr overflow_result<T> saturating_div_impl(T left, T right) noexcept
 {
     overflow_result<T> result = div_overflow_impl(left, right);
     // This checked helper returns the upper bound for both division by zero

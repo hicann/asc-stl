@@ -23,13 +23,13 @@
 namespace asc_stl_test_climits {
 
 template <class T>
-CANN_ASC_STL_API bool wraps_at(T maximum, unsigned offset)
+asc_stl_lib_api bool wraps_at(T maximum, unsigned offset)
 {
     const T edge = static_cast<T>(maximum - offset);
     return static_cast<T>(edge + offset) == maximum && static_cast<T>(edge + offset + 1U) == 0;
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     static_assert(UINT_MAX == asc::std::numeric_limits<unsigned int>::max());
     static_assert(ULLONG_MAX == asc::std::numeric_limits<unsigned long long>::max());

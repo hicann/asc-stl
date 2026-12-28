@@ -27,7 +27,7 @@
 #pragma system_header
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 class partial_ordering {
 public:
@@ -35,9 +35,9 @@ public:
     static const partial_ordering equivalent;
     static const partial_ordering greater;
     static const partial_ordering unordered;
-    CANN_ASC_STL_API constexpr explicit partial_ordering(signed char value) noexcept : value_(value)
+    asc_stl_lib_api constexpr explicit partial_ordering(signed char value) noexcept : value_(value)
     {}
-    CANN_ASC_STL_API constexpr signed char value() const noexcept
+    asc_stl_lib_api constexpr signed char value() const noexcept
     {
         return value_;
     }
@@ -53,13 +53,13 @@ public:
     static const weak_ordering less;
     static const weak_ordering equivalent;
     static const weak_ordering greater;
-    CANN_ASC_STL_API constexpr explicit weak_ordering(signed char value) noexcept : value_(value)
+    asc_stl_lib_api constexpr explicit weak_ordering(signed char value) noexcept : value_(value)
     {}
-    CANN_ASC_STL_API constexpr operator partial_ordering() const noexcept
+    asc_stl_lib_api constexpr operator partial_ordering() const noexcept
     {
         return partial_ordering{value_};
     }
-    CANN_ASC_STL_API constexpr signed char value() const noexcept
+    asc_stl_lib_api constexpr signed char value() const noexcept
     {
         return value_;
     }
@@ -76,17 +76,17 @@ public:
     static const strong_ordering equal;
     static const strong_ordering equivalent;
     static const strong_ordering greater;
-    CANN_ASC_STL_API constexpr explicit strong_ordering(signed char value) noexcept : value_(value)
+    asc_stl_lib_api constexpr explicit strong_ordering(signed char value) noexcept : value_(value)
     {}
-    CANN_ASC_STL_API constexpr operator weak_ordering() const noexcept
+    asc_stl_lib_api constexpr operator weak_ordering() const noexcept
     {
         return weak_ordering{value_};
     }
-    CANN_ASC_STL_API constexpr operator partial_ordering() const noexcept
+    asc_stl_lib_api constexpr operator partial_ordering() const noexcept
     {
         return partial_ordering{value_};
     }
-    CANN_ASC_STL_API constexpr signed char value() const noexcept
+    asc_stl_lib_api constexpr signed char value() const noexcept
     {
         return value_;
     }
@@ -109,30 +109,30 @@ inline constexpr strong_ordering strong_ordering::equal{0, false};
 inline constexpr strong_ordering strong_ordering::equivalent{0, false};
 inline constexpr strong_ordering strong_ordering::greater{1, false};
 
-#define asc_stl_lib_detail_ordering_operators(type)                            \
-    CANN_ASC_STL_API constexpr bool operator==(type left, type right) noexcept \
-    {                                                                          \
-        return left.value() == right.value();                                  \
-    }                                                                          \
-    CANN_ASC_STL_API constexpr bool operator!=(type left, type right) noexcept \
-    {                                                                          \
-        return !(left == right);                                               \
-    }                                                                          \
-    CANN_ASC_STL_API constexpr bool operator==(type value, void*) noexcept     \
-    {                                                                          \
-        return value.value() == 0;                                             \
-    }                                                                          \
-    CANN_ASC_STL_API constexpr bool operator==(void*, type value) noexcept     \
-    {                                                                          \
-        return value == nullptr;                                               \
-    }                                                                          \
-    CANN_ASC_STL_API constexpr bool operator!=(type value, void*) noexcept     \
-    {                                                                          \
-        return value.value() != 0;                                             \
-    }                                                                          \
-    CANN_ASC_STL_API constexpr bool operator!=(void*, type value) noexcept     \
-    {                                                                          \
-        return value != nullptr;                                               \
+#define asc_stl_lib_detail_ordering_operators(type)                           \
+    asc_stl_lib_api constexpr bool operator==(type left, type right) noexcept \
+    {                                                                         \
+        return left.value() == right.value();                                 \
+    }                                                                         \
+    asc_stl_lib_api constexpr bool operator!=(type left, type right) noexcept \
+    {                                                                         \
+        return !(left == right);                                              \
+    }                                                                         \
+    asc_stl_lib_api constexpr bool operator==(type value, void*) noexcept     \
+    {                                                                         \
+        return value.value() == 0;                                            \
+    }                                                                         \
+    asc_stl_lib_api constexpr bool operator==(void*, type value) noexcept     \
+    {                                                                         \
+        return value == nullptr;                                              \
+    }                                                                         \
+    asc_stl_lib_api constexpr bool operator!=(type value, void*) noexcept     \
+    {                                                                         \
+        return value.value() != 0;                                            \
+    }                                                                         \
+    asc_stl_lib_api constexpr bool operator!=(void*, type value) noexcept     \
+    {                                                                         \
+        return value != nullptr;                                              \
     }
 
 asc_stl_lib_detail_ordering_operators(partial_ordering)
@@ -141,38 +141,38 @@ asc_stl_lib_detail_ordering_operators(strong_ordering)
 
 #undef asc_stl_lib_detail_ordering_operators
 
-#define asc_stl_lib_detail_total_ordering_zero_operators(type)             \
-    CANN_ASC_STL_API constexpr bool operator<(type value, void*) noexcept  \
-    {                                                                      \
-        return value.value() < 0;                                          \
-    }                                                                      \
-    CANN_ASC_STL_API constexpr bool operator<(void*, type value) noexcept  \
-    {                                                                      \
-        return value.value() > 0;                                          \
-    }                                                                      \
-    CANN_ASC_STL_API constexpr bool operator>(type value, void*) noexcept  \
-    {                                                                      \
-        return value.value() > 0;                                          \
-    }                                                                      \
-    CANN_ASC_STL_API constexpr bool operator>(void*, type value) noexcept  \
-    {                                                                      \
-        return value.value() < 0;                                          \
-    }                                                                      \
-    CANN_ASC_STL_API constexpr bool operator<=(type value, void*) noexcept \
-    {                                                                      \
-        return value.value() <= 0;                                         \
-    }                                                                      \
-    CANN_ASC_STL_API constexpr bool operator<=(void*, type value) noexcept \
-    {                                                                      \
-        return value.value() >= 0;                                         \
-    }                                                                      \
-    CANN_ASC_STL_API constexpr bool operator>=(type value, void*) noexcept \
-    {                                                                      \
-        return value.value() >= 0;                                         \
-    }                                                                      \
-    CANN_ASC_STL_API constexpr bool operator>=(void*, type value) noexcept \
-    {                                                                      \
-        return value.value() <= 0;                                         \
+#define asc_stl_lib_detail_total_ordering_zero_operators(type)            \
+    asc_stl_lib_api constexpr bool operator<(type value, void*) noexcept  \
+    {                                                                     \
+        return value.value() < 0;                                         \
+    }                                                                     \
+    asc_stl_lib_api constexpr bool operator<(void*, type value) noexcept  \
+    {                                                                     \
+        return value.value() > 0;                                         \
+    }                                                                     \
+    asc_stl_lib_api constexpr bool operator>(type value, void*) noexcept  \
+    {                                                                     \
+        return value.value() > 0;                                         \
+    }                                                                     \
+    asc_stl_lib_api constexpr bool operator>(void*, type value) noexcept  \
+    {                                                                     \
+        return value.value() < 0;                                         \
+    }                                                                     \
+    asc_stl_lib_api constexpr bool operator<=(type value, void*) noexcept \
+    {                                                                     \
+        return value.value() <= 0;                                        \
+    }                                                                     \
+    asc_stl_lib_api constexpr bool operator<=(void*, type value) noexcept \
+    {                                                                     \
+        return value.value() >= 0;                                        \
+    }                                                                     \
+    asc_stl_lib_api constexpr bool operator>=(type value, void*) noexcept \
+    {                                                                     \
+        return value.value() >= 0;                                        \
+    }                                                                     \
+    asc_stl_lib_api constexpr bool operator>=(void*, type value) noexcept \
+    {                                                                     \
+        return value.value() <= 0;                                        \
     }
 
 asc_stl_lib_detail_total_ordering_zero_operators(weak_ordering)
@@ -180,69 +180,69 @@ asc_stl_lib_detail_total_ordering_zero_operators(strong_ordering)
 
 #undef asc_stl_lib_detail_total_ordering_zero_operators
 
-CANN_ASC_STL_API constexpr bool operator<(partial_ordering value, void*) noexcept
+asc_stl_lib_api constexpr bool operator<(partial_ordering value, void*) noexcept
 {
     return value.value() == -1;
 }
-CANN_ASC_STL_API constexpr bool operator<(void*, partial_ordering value) noexcept
+asc_stl_lib_api constexpr bool operator<(void*, partial_ordering value) noexcept
 {
     return value.value() == 1;
 }
-CANN_ASC_STL_API constexpr bool operator>(partial_ordering value, void*) noexcept
+asc_stl_lib_api constexpr bool operator>(partial_ordering value, void*) noexcept
 {
     return value.value() == 1;
 }
-CANN_ASC_STL_API constexpr bool operator>(void*, partial_ordering value) noexcept
+asc_stl_lib_api constexpr bool operator>(void*, partial_ordering value) noexcept
 {
     return value.value() == -1;
 }
-CANN_ASC_STL_API constexpr bool operator<=(partial_ordering value, void*) noexcept
+asc_stl_lib_api constexpr bool operator<=(partial_ordering value, void*) noexcept
 {
     return value.value() == -1 || value.value() == 0;
 }
-CANN_ASC_STL_API constexpr bool operator<=(void*, partial_ordering value) noexcept
+asc_stl_lib_api constexpr bool operator<=(void*, partial_ordering value) noexcept
 {
     return value.value() == 0 || value.value() == 1;
 }
-CANN_ASC_STL_API constexpr bool operator>=(partial_ordering value, void*) noexcept
+asc_stl_lib_api constexpr bool operator>=(partial_ordering value, void*) noexcept
 {
     return value.value() == 0 || value.value() == 1;
 }
-CANN_ASC_STL_API constexpr bool operator>=(void*, partial_ordering value) noexcept
+asc_stl_lib_api constexpr bool operator>=(void*, partial_ordering value) noexcept
 {
     return value.value() == -1 || value.value() == 0;
 }
 
-CANN_ASC_STL_API constexpr bool is_eq(partial_ordering value) noexcept
+asc_stl_lib_api constexpr bool is_eq(partial_ordering value) noexcept
 {
     return value == 0;
 }
 
-CANN_ASC_STL_API constexpr bool is_neq(partial_ordering value) noexcept
+asc_stl_lib_api constexpr bool is_neq(partial_ordering value) noexcept
 {
     return value != 0;
 }
 
-CANN_ASC_STL_API constexpr bool is_lt(partial_ordering value) noexcept
+asc_stl_lib_api constexpr bool is_lt(partial_ordering value) noexcept
 {
     return value < 0;
 }
 
-CANN_ASC_STL_API constexpr bool is_lteq(partial_ordering value) noexcept
+asc_stl_lib_api constexpr bool is_lteq(partial_ordering value) noexcept
 {
     return value <= 0;
 }
 
-CANN_ASC_STL_API constexpr bool is_gt(partial_ordering value) noexcept
+asc_stl_lib_api constexpr bool is_gt(partial_ordering value) noexcept
 {
     return value > 0;
 }
 
-CANN_ASC_STL_API constexpr bool is_gteq(partial_ordering value) noexcept
+asc_stl_lib_api constexpr bool is_gteq(partial_ordering value) noexcept
 {
     return value >= 0;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_compare_ordering_h

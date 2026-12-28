@@ -26,12 +26,12 @@ struct bytes {
     unsigned char data[4];
 };
 template <class T>
-CANN_ASC_STL_API bool integral_hash(T input)
+asc_stl_lib_api bool integral_hash(T input)
 {
     return asc::std::hash<T>{}(input) == static_cast<asc::std::size_t>(input);
 }
 
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check(int seed)
 {
     namespace s = asc::std;
     const auto a = s::hash<int>{}(-seed);

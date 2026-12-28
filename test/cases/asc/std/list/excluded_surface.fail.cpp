@@ -17,7 +17,7 @@
 #include <asc/std/list>
 
 #include "../../../../support/b028_allocator.h"
-CANN_ASC_STL_HOST_SIMT_API void test_excluded_surface()
+asc_stl_lib_host_simt_api void test_excluded_surface()
 {
     unsigned char storage[256]{};
     asc_stl_b028_test::arena_state state{storage, sizeof(storage), 0, 0, 0};

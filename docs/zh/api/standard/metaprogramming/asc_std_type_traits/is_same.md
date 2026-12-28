@@ -57,7 +57,7 @@ template<class T, class U> struct is_same;
 
 namespace traits_is_same {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_same<T, int>::value);
     return x - y;

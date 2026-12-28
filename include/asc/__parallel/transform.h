@@ -47,7 +47,7 @@
 
 namespace asc::detail {
 template <class T>
-CANN_ASC_STL_DEVICE_API void parallel_swap(T& left, T& right)
+asc_stl_lib_device_api void parallel_swap(T& left, T& right)
 {
     T value = static_cast<T&&>(left);
     left = static_cast<T&&>(right);
@@ -64,7 +64,7 @@ struct transform_operation {
     Input last;
     Output result;
     UnaryOperation operation;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         for (Input current = first; current != last; ++current, ++result)
             *result = operation(*current);
@@ -74,7 +74,7 @@ template <class Bidirectional>
 struct reverse_operation {
     Bidirectional first;
     Bidirectional last;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         // Keep traversal in local cursors. Mutating the captured end pointer
         // directly is mis-lowered by the optimized pure-SIMT compiler.
@@ -94,7 +94,7 @@ struct reverse_copy_operation {
     Bidirectional first;
     Bidirectional last;
     Output result;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         Bidirectional current = last;
         Output output = result;
@@ -110,7 +110,7 @@ struct rotate_operation {
     Forward first;
     Forward middle;
     Forward last;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         // Swap-relay rotation (not move-relay): each step exchanges the two
         // ranges element-wise, re-anchoring on whichever side is exhausted
@@ -136,7 +136,7 @@ struct rotate_copy_operation {
     Forward middle;
     Forward last;
     Output result;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         Output output = result;
         for (Forward current = middle; current != last; ++current, ++output)
@@ -150,7 +150,7 @@ struct shift_left_operation {
     Forward first;
     Forward last;
     __SIZE_TYPE__ count;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         if (count == 0)
             return;
@@ -166,7 +166,7 @@ struct shift_right_operation {
     Random first;
     Random last;
     __SIZE_TYPE__ count;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         // Random access by contract (the length and target cursors below are
         // computed with iterator arithmetic), so the parameter is named for
@@ -198,7 +198,7 @@ struct grid_strided_transform_operation {
     __SIZE_TYPE__ count;
     Output result;
     UnaryOperation operation;
-    CANN_ASC_STL_DEVICE_API void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
+    asc_stl_lib_device_api void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
     {
         for (; index < count; index += stride) {
             result[index] = operation(first[index]);
@@ -210,7 +210,7 @@ struct grid_strided_copy_operation {
     Input first;
     __SIZE_TYPE__ count;
     Output result;
-    CANN_ASC_STL_DEVICE_API void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
+    asc_stl_lib_device_api void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
     {
         for (; index < count; index += stride)
             result[index] = first[index];
@@ -222,7 +222,7 @@ struct grid_strided_replace_value_operation {
     __SIZE_TYPE__ count;
     T old_value;
     T new_value;
-    CANN_ASC_STL_DEVICE_API asc_stl_lib_detail_replace_noinline void operator()(
+    asc_stl_lib_device_api asc_stl_lib_detail_replace_noinline void operator()(
         __SIZE_TYPE__ index, __SIZE_TYPE__ stride)
     {
         for (; index < count; index += stride)
@@ -236,7 +236,7 @@ struct grid_strided_replace_operation {
     __SIZE_TYPE__ count;
     Predicate predicate;
     T value;
-    CANN_ASC_STL_DEVICE_API void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
+    asc_stl_lib_device_api void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
     {
         for (; index < count; index += stride)
             if (predicate(first[index]))
@@ -250,7 +250,7 @@ struct grid_strided_replace_copy_operation {
     Output result;
     Predicate predicate;
     T value;
-    CANN_ASC_STL_DEVICE_API void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
+    asc_stl_lib_device_api void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
     {
         for (; index < count; index += stride)
             result[index] = predicate(first[index]) ? value : first[index];
@@ -263,7 +263,7 @@ struct grid_strided_replace_copy_equal_operation {
     Output result;
     Predicate predicate;
     T value;
-    CANN_ASC_STL_DEVICE_API asc_stl_lib_detail_replace_copy_noinline void operator()(
+    asc_stl_lib_device_api asc_stl_lib_detail_replace_copy_noinline void operator()(
         __SIZE_TYPE__ index, __SIZE_TYPE__ stride)
     {
         for (; index < count; index += stride)
@@ -275,7 +275,7 @@ struct grid_strided_swap_ranges_operation {
     Forward1 first;
     __SIZE_TYPE__ count;
     Forward2 second;
-    CANN_ASC_STL_DEVICE_API void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
+    asc_stl_lib_device_api void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
     {
         for (; index < count; index += stride)
             parallel_swap(first[index], second[index]);

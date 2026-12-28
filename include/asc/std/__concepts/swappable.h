@@ -49,7 +49,7 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -108,7 +108,7 @@ struct __fn {
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class T, class U>
         requires __unqualified_swappable_with<T, U>
-    CANN_ASC_STL_API constexpr void operator()(T&& t, U&& u) const
+    asc_stl_lib_api constexpr void operator()(T&& t, U&& u) const
         noexcept(noexcept(swap(::asc::std::forward<T>(t), ::asc::std::forward<U>(u))))
     {
         swap(::asc::std::forward<T>(t), ::asc::std::forward<U>(u));
@@ -117,7 +117,7 @@ struct __fn {
     // (2.2) Otherwise, if E1/E2 are array lvalues of equal extent, dispatch element-wise recursively.
     template <class T, class U, size_t N>
         requires __swappable_arrays<T, U, N>
-    CANN_ASC_STL_API constexpr void operator()(T (&t)[N], U (&u)[N]) const noexcept(__noexcept_swappable_arrays<T, U>)
+    asc_stl_lib_api constexpr void operator()(T (&t)[N], U (&u)[N]) const noexcept(__noexcept_swappable_arrays<T, U>)
     {
         for (size_t index = 0; index < N; ++index) {
             (*this)(t[index], u[index]);
@@ -128,21 +128,21 @@ struct __fn {
     // constructible/move assignable, swap by moving through exchange.
     template <class T>
         requires __exchangeable<T>
-    CANN_ASC_STL_API constexpr void operator()(T& x, T& y) const
+    asc_stl_lib_api constexpr void operator()(T& x, T& y) const
         noexcept(is_nothrow_move_constructible_v<T> && is_nothrow_move_assignable_v<T>)
     {
         y = ::asc::std::exchange(x, ::asc::std::move(y));
     }
 #else   // ^^^ concepts ^^^ / vvv !concepts vvv
     template <class T, class U, enable_if_t<__unqualified_swappable_with<T, U>, int> = 0>
-    CANN_ASC_STL_API constexpr void operator()(T&& t, U&& u) const
+    asc_stl_lib_api constexpr void operator()(T&& t, U&& u) const
         noexcept(noexcept(swap(::asc::std::forward<T>(t), ::asc::std::forward<U>(u))))
     {
         swap(::asc::std::forward<T>(t), ::asc::std::forward<U>(u));
     }
 
     template <class T, class U, size_t N, enable_if_t<__swappable_arrays<T, U, N>, int> = 0>
-    CANN_ASC_STL_API constexpr void operator()(T (&t)[N], U (&u)[N]) const noexcept(__noexcept_swappable_arrays<T, U>)
+    asc_stl_lib_api constexpr void operator()(T (&t)[N], U (&u)[N]) const noexcept(__noexcept_swappable_arrays<T, U>)
     {
         for (size_t index = 0; index < N; ++index) {
             (*this)(t[index], u[index]);
@@ -150,7 +150,7 @@ struct __fn {
     }
 
     template <class T, enable_if_t<__exchangeable<T>, int> = 0>
-    CANN_ASC_STL_API constexpr void operator()(T& x, T& y) const
+    asc_stl_lib_api constexpr void operator()(T& x, T& y) const
         noexcept(is_nothrow_move_constructible_v<T> && is_nothrow_move_assignable_v<T>)
     {
         y = ::asc::std::exchange(x, ::asc::std::move(y));
@@ -220,6 +220,6 @@ inline constexpr bool swappable_with = __swappable_with_impl<T, U>;
 
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_concepts_swappable_h

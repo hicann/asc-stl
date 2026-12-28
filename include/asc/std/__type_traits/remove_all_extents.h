@@ -29,7 +29,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct remove_all_extents {
@@ -47,6 +47,6 @@ struct remove_all_extents<T[N]> {
 template <class T>
 using remove_all_extents_t = typename remove_all_extents<T>::type;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_remove_all_extents_h

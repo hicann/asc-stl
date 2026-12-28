@@ -22,7 +22,7 @@
 #include "launch.h"
 
 template <class T, class Output>
-CANN_ASC_STL_API void bit_store_results(Output output, T destination, T source, int start, int width)
+asc_stl_lib_api void bit_store_results(Output output, T destination, T source, int start, int width)
 {
     output[0] = asc::bit_reverse(destination);
     output[1] = asc::bitfield_extract(destination, start, width);
@@ -31,7 +31,7 @@ CANN_ASC_STL_API void bit_store_results(Output output, T destination, T source, 
 }
 
 template <class Records, class Output>
-CANN_ASC_STL_API void bit_evaluate_record(Records records, Output output, unsigned index)
+asc_stl_lib_api void bit_evaluate_record(Records records, Output output, unsigned index)
 {
     const auto destination = records[index].destination;
     const auto source = records[index].source;

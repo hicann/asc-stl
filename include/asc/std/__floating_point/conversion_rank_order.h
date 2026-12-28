@@ -57,7 +57,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Conversion-rank order between two floating-point formats (P1467
 //!        semantics, ordered by format containment).
@@ -134,6 +134,6 @@ inline constexpr bool __fp_is_explicit_conversion_v =
     __fp_conv_rank_order_v<From, To> == __fp_conv_rank_order::__greater ||
     __fp_conv_rank_order_v<From, To> == __fp_conv_rank_order::__unordered;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_floating_point_conversion_rank_order_h

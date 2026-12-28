@@ -31,7 +31,7 @@
 #include <asc/std/__type_traits/is_arithmetic.h>
 #include <asc/std/__type_traits/is_integral.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // BiSheng/CCE 的 __has_builtin 会报告 __is_signed，但 dav 后端不支持在
 // 类型上下文使用该内建 trait，设备编译一律走纯库回退。
@@ -56,6 +56,6 @@ inline constexpr bool is_signed_v = is_arithmetic_v<T> && __is_signed_helper_v<T
 template <class T>
 struct is_signed : bool_constant<is_signed_v<T>> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_signed_h

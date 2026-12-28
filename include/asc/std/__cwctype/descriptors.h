@@ -43,7 +43,7 @@
 #include <cwctype>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_device_compilation()
 using wint_t = unsigned int;
@@ -80,62 +80,62 @@ enum : wctype_t {
     class_xdigit = 12,
 };
 
-CANN_ASC_STL_API bool range_in(wint_t value, wint_t low, wint_t high) noexcept
+asc_stl_lib_api bool range_in(wint_t value, wint_t low, wint_t high) noexcept
 {
     return value >= low && value <= high;
 }
 
-CANN_ASC_STL_API bool wide_is_upper(wint_t value) noexcept
+asc_stl_lib_api bool wide_is_upper(wint_t value) noexcept
 {
     return range_in(value, L'A', L'Z');
 }
 
-CANN_ASC_STL_API bool wide_is_lower(wint_t value) noexcept
+asc_stl_lib_api bool wide_is_lower(wint_t value) noexcept
 {
     return range_in(value, L'a', L'z');
 }
 
-CANN_ASC_STL_API bool wide_is_digit(wint_t value) noexcept
+asc_stl_lib_api bool wide_is_digit(wint_t value) noexcept
 {
     return range_in(value, L'0', L'9');
 }
 
-CANN_ASC_STL_API bool wide_is_alpha(wint_t value) noexcept
+asc_stl_lib_api bool wide_is_alpha(wint_t value) noexcept
 {
     return wide_is_upper(value) || wide_is_lower(value);
 }
 
-CANN_ASC_STL_API bool wide_is_alnum(wint_t value) noexcept
+asc_stl_lib_api bool wide_is_alnum(wint_t value) noexcept
 {
     return wide_is_alpha(value) || wide_is_digit(value);
 }
 
-CANN_ASC_STL_API bool wide_is_graph(wint_t value) noexcept
+asc_stl_lib_api bool wide_is_graph(wint_t value) noexcept
 {
     return range_in(value, wint_t(0x21), wint_t(0x7e));
 }
 
 // Ordinary AICore places string literals in global memory, so property names
 // are matched character by character instead of against string literals.
-CANN_ASC_STL_API bool match_property(const char* input, char a, char b, char c, char d, char e) noexcept
+asc_stl_lib_api bool match_property(const char* input, char a, char b, char c, char d, char e) noexcept
 {
     return input != nullptr && input[0] == a && input[1] == b && input[2] == c && input[3] == d && input[4] == e &&
         input[5] == '\0';
 }
 
-CANN_ASC_STL_API bool match_property(const char* input, char a, char b, char c, char d, char e, char f) noexcept
+asc_stl_lib_api bool match_property(const char* input, char a, char b, char c, char d, char e, char f) noexcept
 {
     return input != nullptr && input[0] == a && input[1] == b && input[2] == c && input[3] == d && input[4] == e &&
         input[5] == f && input[6] == '\0';
 }
 
-CANN_ASC_STL_API bool match_property(const char* input, char a, char b, char c, char d, char e, char f, char g) noexcept
+asc_stl_lib_api bool match_property(const char* input, char a, char b, char c, char d, char e, char f, char g) noexcept
 {
     return input != nullptr && input[0] == a && input[1] == b && input[2] == c && input[3] == d && input[4] == e &&
         input[5] == f && input[6] == g && input[7] == '\0';
 }
 
-CANN_ASC_STL_API bool wide_matches(wint_t value, wctype_t descriptor) noexcept
+asc_stl_lib_api bool wide_matches(wint_t value, wctype_t descriptor) noexcept
 {
     switch (descriptor) {
         case class_alnum:
@@ -167,7 +167,7 @@ CANN_ASC_STL_API bool wide_matches(wint_t value, wctype_t descriptor) noexcept
     }
 }
 
-CANN_ASC_STL_API wint_t wide_convert(wint_t value, wctrans_t descriptor) noexcept
+asc_stl_lib_api wint_t wide_convert(wint_t value, wctrans_t descriptor) noexcept
 {
     if (descriptor == trans_lower) {
         return wide_is_upper(value) ? value + (L'a' - L'A') : value;
@@ -181,7 +181,7 @@ CANN_ASC_STL_API wint_t wide_convert(wint_t value, wctrans_t descriptor) noexcep
 }  // namespace detail
 #endif
 
-CANN_ASC_STL_API wctype_t wctype(const char* property) noexcept
+asc_stl_lib_api wctype_t wctype(const char* property) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     if (property == nullptr) {
@@ -217,7 +217,7 @@ CANN_ASC_STL_API wctype_t wctype(const char* property) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int iswctype(wint_t value, wctype_t descriptor) noexcept
+asc_stl_lib_api int iswctype(wint_t value, wctype_t descriptor) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return detail::wide_matches(value, descriptor) ? 1 : 0;
@@ -226,7 +226,7 @@ CANN_ASC_STL_API int iswctype(wint_t value, wctype_t descriptor) noexcept
 #endif
 }
 
-CANN_ASC_STL_API wctrans_t wctrans(const char* property) noexcept
+asc_stl_lib_api wctrans_t wctrans(const char* property) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     if (property == nullptr) {
@@ -242,7 +242,7 @@ CANN_ASC_STL_API wctrans_t wctrans(const char* property) noexcept
 #endif
 }
 
-CANN_ASC_STL_API wint_t towctrans(wint_t value, wctrans_t descriptor) noexcept
+asc_stl_lib_api wint_t towctrans(wint_t value, wctrans_t descriptor) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return detail::wide_convert(value, descriptor);
@@ -251,6 +251,6 @@ CANN_ASC_STL_API wint_t towctrans(wint_t value, wctrans_t descriptor) noexcept
 #endif
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cwctype_descriptors_h

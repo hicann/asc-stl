@@ -46,7 +46,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Error-function family, three-layer dispatch: the primary float name and the
 // suffix aliases route through the backend — pure SIMT TUs go to the simt_api
@@ -59,13 +59,13 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 //! @brief Error function erf(@p value) = 2/√π · ∫₀^value e^(-t²) dt;
 //! erf(±0)=±0, erf(±inf)=±1.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float erf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float erf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(erff, __builtin_erff, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float erff(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float erff(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(erff, __builtin_erff, (value));
@@ -74,27 +74,27 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! @brief Extended floating point (half/bfloat16/fp8 family) erf: transits
 //! through float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp erf(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp erf(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::erf(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Complementary error function erfc(@p value) = 1 - erf(@p value),
 //! preserves precision for large arguments; erfc(-inf)=2, erfc(+inf)=+0.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float erfc(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float erfc(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(erfcf, __builtin_erfcf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float erfcf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float erfcf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(erfcf, __builtin_erfcf, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp erfc(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp erfc(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::erfc(::asc::std::__fp_cast<float>(value)));
 }
@@ -105,54 +105,54 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 // standard: integral arguments are promoted to double, computed and returned
 // as double.
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double erf(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double erf(double value) noexcept
 {
     return __builtin_erf(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double erf(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double erf(long double value) noexcept
 {
     return __builtin_erfl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double erfl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double erfl(long double value) noexcept
 {
     return __builtin_erfl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double erf(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double erf(Tp value) noexcept
 {
     return ::asc::std::erf(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double erfc(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double erfc(double value) noexcept
 {
     return __builtin_erfc(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double erfc(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double erfc(long double value) noexcept
 {
     return __builtin_erfcl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double erfcl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double erfcl(long double value) noexcept
 {
     return __builtin_erfcl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double erfc(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double erfc(Tp value) noexcept
 {
     return ::asc::std::erfc(static_cast<double>(value));
 }
 
 #endif  // !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_error_functions_h

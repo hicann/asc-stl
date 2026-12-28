@@ -54,7 +54,7 @@
 namespace asc::detail {
 
 template <class Difference>
-CANN_ASC_STL_HOST_API constexpr __SIZE_TYPE__ parallel_range_count(Difference distance) noexcept
+asc_stl_lib_host_api constexpr __SIZE_TYPE__ parallel_range_count(Difference distance) noexcept
 {
     if constexpr (asc::std::is_integral<Difference>::value) {
         asc_stl_lib_detail_precondition(distance >= 0, "reversed parallel range");
@@ -66,7 +66,7 @@ template <class T>
 struct equal_value {
     T value;
     template <class U>
-    CANN_ASC_STL_DEVICE_API bool operator()(const U& input) const
+    asc_stl_lib_device_api bool operator()(const U& input) const
     {
         return input == value;
     }
@@ -75,7 +75,7 @@ template <class Predicate>
 struct negated_predicate {
     Predicate predicate;
     template <class T>
-    CANN_ASC_STL_DEVICE_API bool operator()(const T& value) const
+    asc_stl_lib_device_api bool operator()(const T& value) const
     {
         return !predicate(value);
     }
@@ -105,7 +105,7 @@ struct natural_order_compare<asc::std::less<void>, T> {
 // Derives a conservative 1-D launch geometry for an element-wise operation
 // over count elements. The grid-stride loops absorb any excess, so the caps
 // only bound parallelism, never coverage.
-CANN_ASC_STL_HOST_API launch_state elementwise_launch_state(__SIZE_TYPE__ count) noexcept
+asc_stl_lib_host_api launch_state elementwise_launch_state(__SIZE_TYPE__ count) noexcept
 {
     constexpr unsigned int block_threads = 256;
     constexpr unsigned int block_limit = 65535;
@@ -139,7 +139,7 @@ CANN_ASC_STL_HOST_API launch_state elementwise_launch_state(__SIZE_TYPE__ count)
 // through host addresses. Passing a host (stack) pointer to an output
 // parameter is a contract violation the frontend does not validate.
 template <class Operation>
-CANN_ASC_STL_HOST_API execution_status submit(device_policy policy, Operation operation) noexcept
+asc_stl_lib_host_api execution_status submit(device_policy policy, Operation operation) noexcept
 {
     static_assert(__is_trivially_copyable(Operation), "ASC-STL parallel operation state must be trivially copyable");
     execution_status status = validate_parallel_policy(policy);
@@ -159,7 +159,7 @@ CANN_ASC_STL_HOST_API execution_status submit(device_policy policy, Operation op
 // are sequential, and parallelizing them needs the batched plans tracked for
 // the later runtime work rather than an unsafe thread fan-out here.
 template <class Operation>
-CANN_ASC_STL_HOST_API execution_status submit_elementwise(
+asc_stl_lib_host_api execution_status submit_elementwise(
     device_policy policy, __SIZE_TYPE__ count, Operation operation) noexcept
 {
     static_assert(__is_trivially_copyable(Operation), "ASC-STL parallel operation state must be trivially copyable");
@@ -181,7 +181,7 @@ struct synchronous_indices {
 };
 
 template <class Value>
-CANN_ASC_STL_HOST_API synchronous_slot<Value> make_synchronous_slot(device_policy policy) noexcept
+asc_stl_lib_host_api synchronous_slot<Value> make_synchronous_slot(device_policy policy) noexcept
 {
     synchronous_slot<Value> slot{};
     execution_status status = require_temporary_storage(policy, sizeof(Value));
@@ -207,7 +207,7 @@ CANN_ASC_STL_HOST_API synchronous_slot<Value> make_synchronous_slot(device_polic
     return slot;
 }
 
-CANN_ASC_STL_HOST_API execution_status finish_synchronous(device_policy policy, execution_status status) noexcept
+asc_stl_lib_host_api execution_status finish_synchronous(device_policy policy, execution_status status) noexcept
 {
     if (!status.success())
         return status;
@@ -215,7 +215,7 @@ CANN_ASC_STL_HOST_API execution_status finish_synchronous(device_policy policy, 
 }
 
 template <class Value>
-CANN_ASC_STL_HOST_API execution_status finish_synchronous(
+asc_stl_lib_host_api execution_status finish_synchronous(
     device_policy policy, execution_status status, synchronous_slot<Value>& slot) noexcept
 {
     if (!status.success())
@@ -232,7 +232,7 @@ CANN_ASC_STL_HOST_API execution_status finish_synchronous(
 namespace asc::parallel {
 
 template <class Input, class Output, class BinaryOperation>
-CANN_ASC_STL_HOST_API execution_status adjacent_difference(
+asc_stl_lib_host_api execution_status adjacent_difference(
     device_policy policy, Input first, Input last, Output result, BinaryOperation operation) noexcept
 {
     return detail::submit(
@@ -240,7 +240,7 @@ CANN_ASC_STL_HOST_API execution_status adjacent_difference(
 }
 
 template <class Forward, class BinaryPredicate>
-CANN_ASC_STL_HOST_API execution_status adjacent_find(device_policy policy, Forward first, Forward last,
+asc_stl_lib_host_api execution_status adjacent_find(device_policy policy, Forward first, Forward last,
     ::asc::std::size_t* output_index, BinaryPredicate predicate) noexcept
 {
     if (output_index == nullptr)
@@ -250,7 +250,7 @@ CANN_ASC_STL_HOST_API execution_status adjacent_find(device_policy policy, Forwa
 }
 
 template <class Input, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status all_of(device_policy policy, Input first, Input last,
+asc_stl_lib_host_api execution_status all_of(device_policy policy, Input first, Input last,
     ::asc::std::uint32_t* output_value, UnaryPredicate predicate) noexcept
 {
     if (output_value == nullptr)
@@ -260,7 +260,7 @@ CANN_ASC_STL_HOST_API execution_status all_of(device_policy policy, Input first,
 }
 
 template <class Input, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status any_of(device_policy policy, Input first, Input last,
+asc_stl_lib_host_api execution_status any_of(device_policy policy, Input first, Input last,
     ::asc::std::uint32_t* output_value, UnaryPredicate predicate) noexcept
 {
     if (output_value == nullptr)
@@ -270,7 +270,7 @@ CANN_ASC_STL_HOST_API execution_status any_of(device_policy policy, Input first,
 }
 
 template <class Input, class Output>
-CANN_ASC_STL_HOST_API execution_status copy(
+asc_stl_lib_host_api execution_status copy(
     device_policy policy, Input first, Input last, Output result) noexcept  // NOLINT(build/include_what_you_use)
 {
     const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
@@ -279,7 +279,7 @@ CANN_ASC_STL_HOST_API execution_status copy(
 }
 
 template <class Input, class Output, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status copy_if(device_policy policy, Input first, Input last, Output result,
+asc_stl_lib_host_api execution_status copy_if(device_policy policy, Input first, Input last, Output result,
     ::asc::std::size_t* output_count, UnaryPredicate predicate) noexcept
 {
     if (output_count == nullptr)
@@ -289,7 +289,7 @@ CANN_ASC_STL_HOST_API execution_status copy_if(device_policy policy, Input first
 }
 
 template <class Input, class Size, class Output>
-CANN_ASC_STL_HOST_API execution_status copy_n(device_policy policy, Input first, Size count, Output result) noexcept
+asc_stl_lib_host_api execution_status copy_n(device_policy policy, Input first, Size count, Output result) noexcept
 {
     const __SIZE_TYPE__ total = count > 0 ? static_cast<__SIZE_TYPE__>(count) : 0;
     return detail::submit_elementwise(
@@ -297,7 +297,7 @@ CANN_ASC_STL_HOST_API execution_status copy_n(device_policy policy, Input first,
 }
 
 template <class Input, class T>
-CANN_ASC_STL_HOST_API execution_status count(
+asc_stl_lib_host_api execution_status count(
     device_policy policy, Input first, Input last, const T& value, ::asc::std::size_t* output_count) noexcept
 {
     if (output_count == nullptr)
@@ -307,7 +307,7 @@ CANN_ASC_STL_HOST_API execution_status count(
 }
 
 template <class Input, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status count_if(
+asc_stl_lib_host_api execution_status count_if(
     device_policy policy, Input first, Input last, ::asc::std::size_t* output_count, UnaryPredicate predicate) noexcept
 {
     if (output_count == nullptr)
@@ -316,7 +316,7 @@ CANN_ASC_STL_HOST_API execution_status count_if(
 }
 
 template <class Input1, class Input2, class BinaryPredicate>
-CANN_ASC_STL_HOST_API execution_status equal(device_policy policy, Input1 first1, Input1 last1, Input2 first2,
+asc_stl_lib_host_api execution_status equal(device_policy policy, Input1 first1, Input1 last1, Input2 first2,
     Input2 last2, ::asc::std::uint32_t* output_value, BinaryPredicate predicate) noexcept
 {
     if (output_value == nullptr)
@@ -327,7 +327,7 @@ CANN_ASC_STL_HOST_API execution_status equal(device_policy policy, Input1 first1
 }
 
 template <class Input, class Output, class T, class BinaryOperation>
-CANN_ASC_STL_HOST_API execution_status exclusive_scan(
+asc_stl_lib_host_api execution_status exclusive_scan(
     device_policy policy, Input first, Input last, Output result, T init, BinaryOperation operation) noexcept
 {
     return detail::submit(policy,
@@ -336,7 +336,7 @@ CANN_ASC_STL_HOST_API execution_status exclusive_scan(
 }
 
 template <class Forward, class T>
-CANN_ASC_STL_HOST_API execution_status fill(device_policy policy, Forward first, Forward last, const T& value) noexcept
+asc_stl_lib_host_api execution_status fill(device_policy policy, Forward first, Forward last, const T& value) noexcept
 {
     const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
     return detail::submit_elementwise(
@@ -344,7 +344,7 @@ CANN_ASC_STL_HOST_API execution_status fill(device_policy policy, Forward first,
 }
 
 template <class Output, class Size, class T>
-CANN_ASC_STL_HOST_API execution_status fill_n(device_policy policy, Output first, Size count, const T& value) noexcept
+asc_stl_lib_host_api execution_status fill_n(device_policy policy, Output first, Size count, const T& value) noexcept
 {
     const __SIZE_TYPE__ total = count > 0 ? static_cast<__SIZE_TYPE__>(count) : 0;
     return detail::submit_elementwise(
@@ -352,7 +352,7 @@ CANN_ASC_STL_HOST_API execution_status fill_n(device_policy policy, Output first
 }
 
 template <class Input, class T>
-CANN_ASC_STL_HOST_API execution_status find(
+asc_stl_lib_host_api execution_status find(
     device_policy policy, Input first, Input last, const T& value, ::asc::std::size_t* output_index) noexcept
 {
     if (output_index == nullptr)
@@ -362,7 +362,7 @@ CANN_ASC_STL_HOST_API execution_status find(
 }
 
 template <class Input, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status find_if(
+asc_stl_lib_host_api execution_status find_if(
     device_policy policy, Input first, Input last, ::asc::std::size_t* output_index, UnaryPredicate predicate) noexcept
 {
     if (output_index == nullptr)
@@ -372,7 +372,7 @@ CANN_ASC_STL_HOST_API execution_status find_if(
 }
 
 template <class Input, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status find_if_not(
+asc_stl_lib_host_api execution_status find_if_not(
     device_policy policy, Input first, Input last, ::asc::std::size_t* output_index, UnaryPredicate predicate) noexcept
 {
     if (output_index == nullptr)
@@ -382,7 +382,7 @@ CANN_ASC_STL_HOST_API execution_status find_if_not(
 }
 
 template <class Input, class Function>
-CANN_ASC_STL_HOST_API execution_status for_each(
+asc_stl_lib_host_api execution_status for_each(
     device_policy policy, Input first, Input last, Function function) noexcept
 {
     const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
@@ -391,7 +391,7 @@ CANN_ASC_STL_HOST_API execution_status for_each(
 }
 
 template <class Input, class Size, class Function>
-CANN_ASC_STL_HOST_API execution_status for_each_n(
+asc_stl_lib_host_api execution_status for_each_n(
     device_policy policy, Input first, Size count, Function function) noexcept
 {
     const __SIZE_TYPE__ total = count > 0 ? static_cast<__SIZE_TYPE__>(count) : 0;
@@ -400,7 +400,7 @@ CANN_ASC_STL_HOST_API execution_status for_each_n(
 }
 
 template <class Forward, class Generator>
-CANN_ASC_STL_HOST_API execution_status generate(
+asc_stl_lib_host_api execution_status generate(
     device_policy policy, Forward first, Forward last, Generator generator) noexcept
 {
     const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
@@ -409,7 +409,7 @@ CANN_ASC_STL_HOST_API execution_status generate(
 }
 
 template <class Output, class Size, class Generator>
-CANN_ASC_STL_HOST_API execution_status generate_n(
+asc_stl_lib_host_api execution_status generate_n(
     device_policy policy, Output first, Size count, Generator generator) noexcept
 {
     const __SIZE_TYPE__ total = count > 0 ? static_cast<__SIZE_TYPE__>(count) : 0;
@@ -418,7 +418,7 @@ CANN_ASC_STL_HOST_API execution_status generate_n(
 }
 
 template <class Input, class Output, class T, class BinaryOperation>
-CANN_ASC_STL_HOST_API execution_status inclusive_scan(
+asc_stl_lib_host_api execution_status inclusive_scan(
     device_policy policy, Input first, Input last, Output result, T init, BinaryOperation operation) noexcept
 {
     return detail::submit(policy,
@@ -427,7 +427,7 @@ CANN_ASC_STL_HOST_API execution_status inclusive_scan(
 }
 
 template <class Random, class Compare>
-CANN_ASC_STL_HOST_API execution_status is_heap(
+asc_stl_lib_host_api execution_status is_heap(
     device_policy policy, Random first, Random last, ::asc::std::uint32_t* output_value, Compare compare) noexcept
 {
     if (output_value == nullptr)
@@ -436,7 +436,7 @@ CANN_ASC_STL_HOST_API execution_status is_heap(
 }
 
 template <class Random, class Compare>
-CANN_ASC_STL_HOST_API execution_status is_heap_until(
+asc_stl_lib_host_api execution_status is_heap_until(
     device_policy policy, Random first, Random last, ::asc::std::size_t* output_index, Compare compare) noexcept
 {
     if (output_index == nullptr)
@@ -445,7 +445,7 @@ CANN_ASC_STL_HOST_API execution_status is_heap_until(
 }
 
 template <class Input, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status is_partitioned(device_policy policy, Input first, Input last,
+asc_stl_lib_host_api execution_status is_partitioned(device_policy policy, Input first, Input last,
     ::asc::std::uint32_t* output_value, UnaryPredicate predicate) noexcept
 {
     if (output_value == nullptr)
@@ -455,7 +455,7 @@ CANN_ASC_STL_HOST_API execution_status is_partitioned(device_policy policy, Inpu
 }
 
 template <class Forward, class Compare>
-CANN_ASC_STL_HOST_API execution_status is_sorted(
+asc_stl_lib_host_api execution_status is_sorted(
     device_policy policy, Forward first, Forward last, ::asc::std::uint32_t* output_value, Compare compare) noexcept
 {
     if (output_value == nullptr)
@@ -464,7 +464,7 @@ CANN_ASC_STL_HOST_API execution_status is_sorted(
 }
 
 template <class Forward, class Compare>
-CANN_ASC_STL_HOST_API execution_status is_sorted_until(
+asc_stl_lib_host_api execution_status is_sorted_until(
     device_policy policy, Forward first, Forward last, ::asc::std::size_t* output_index, Compare compare) noexcept
 {
     if (output_index == nullptr)
@@ -474,7 +474,7 @@ CANN_ASC_STL_HOST_API execution_status is_sorted_until(
 }
 
 template <class Forward, class Compare>
-CANN_ASC_STL_HOST_API execution_status max_element(
+asc_stl_lib_host_api execution_status max_element(
     device_policy policy, Forward first, Forward last, ::asc::std::size_t* output_index, Compare compare) noexcept
 {
     if (output_index == nullptr)
@@ -484,7 +484,7 @@ CANN_ASC_STL_HOST_API execution_status max_element(
 }
 
 template <class Input1, class Input2, class Output, class Compare>
-CANN_ASC_STL_HOST_API execution_status merge(device_policy policy, Input1 first1, Input1 last1, Input2 first2,
+asc_stl_lib_host_api execution_status merge(device_policy policy, Input1 first1, Input1 last1, Input2 first2,
     Input2 last2, Output result, Compare compare) noexcept
 {
     return detail::submit(policy,
@@ -492,7 +492,7 @@ CANN_ASC_STL_HOST_API execution_status merge(device_policy policy, Input1 first1
 }
 
 template <class Forward, class Compare>
-CANN_ASC_STL_HOST_API execution_status min_element(
+asc_stl_lib_host_api execution_status min_element(
     device_policy policy, Forward first, Forward last, ::asc::std::size_t* output_index, Compare compare) noexcept
 {
     if (output_index == nullptr)
@@ -502,7 +502,7 @@ CANN_ASC_STL_HOST_API execution_status min_element(
 }
 
 template <class Input1, class Input2, class BinaryPredicate>
-CANN_ASC_STL_HOST_API execution_status mismatch(device_policy policy, Input1 first1, Input1 last1, Input2 first2,
+asc_stl_lib_host_api execution_status mismatch(device_policy policy, Input1 first1, Input1 last1, Input2 first2,
     Input2 last2, ::asc::std::size_t* output_indices, BinaryPredicate predicate) noexcept
 {
     if (output_indices == nullptr)
@@ -513,7 +513,7 @@ CANN_ASC_STL_HOST_API execution_status mismatch(device_policy policy, Input1 fir
 }
 
 template <class Input, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status none_of(device_policy policy, Input first, Input last,
+asc_stl_lib_host_api execution_status none_of(device_policy policy, Input first, Input last,
     ::asc::std::uint32_t* output_value, UnaryPredicate predicate) noexcept
 {
     if (output_value == nullptr)
@@ -523,7 +523,7 @@ CANN_ASC_STL_HOST_API execution_status none_of(device_policy policy, Input first
 }
 
 template <class Forward, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status partition(device_policy policy, Forward first, Forward last,
+asc_stl_lib_host_api execution_status partition(device_policy policy, Forward first, Forward last,
     ::asc::std::size_t* output_count, UnaryPredicate predicate) noexcept
 {
     if (output_count == nullptr)
@@ -533,8 +533,8 @@ CANN_ASC_STL_HOST_API execution_status partition(device_policy policy, Forward f
 }
 
 template <class Input, class Output1, class Output2, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status partition_copy(device_policy policy, Input first, Input last,
-    Output1 true_result, Output2 false_result, ::asc::std::size_t* output_true_count, UnaryPredicate predicate) noexcept
+asc_stl_lib_host_api execution_status partition_copy(device_policy policy, Input first, Input last, Output1 true_result,
+    Output2 false_result, ::asc::std::size_t* output_true_count, UnaryPredicate predicate) noexcept
 {
     if (output_true_count == nullptr)
         return execution_status{execution_errc::invalid_argument};
@@ -544,7 +544,7 @@ CANN_ASC_STL_HOST_API execution_status partition_copy(device_policy policy, Inpu
 }
 
 template <class Input, class T, class BinaryOperation>
-CANN_ASC_STL_HOST_API execution_status reduce(
+asc_stl_lib_host_api execution_status reduce(
     device_policy policy, Input first, Input last, T init, T* output_value, BinaryOperation operation) noexcept
 {
     if (output_value == nullptr)
@@ -554,7 +554,7 @@ CANN_ASC_STL_HOST_API execution_status reduce(
 }
 
 template <class Forward, class T>
-CANN_ASC_STL_HOST_API execution_status remove(
+asc_stl_lib_host_api execution_status remove(
     device_policy policy, Forward first, Forward last, const T& value, ::asc::std::size_t* output_count) noexcept
 {
     if (output_count == nullptr)
@@ -565,7 +565,7 @@ CANN_ASC_STL_HOST_API execution_status remove(
 }
 
 template <class Input, class Output, class T>
-CANN_ASC_STL_HOST_API execution_status remove_copy(device_policy policy, Input first, Input last, Output result,
+asc_stl_lib_host_api execution_status remove_copy(device_policy policy, Input first, Input last, Output result,
     const T& value, ::asc::std::size_t* output_count) noexcept
 {
     if (output_count == nullptr)
@@ -576,7 +576,7 @@ CANN_ASC_STL_HOST_API execution_status remove_copy(device_policy policy, Input f
 }
 
 template <class Input, class Output, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status remove_copy_if(device_policy policy, Input first, Input last, Output result,
+asc_stl_lib_host_api execution_status remove_copy_if(device_policy policy, Input first, Input last, Output result,
     ::asc::std::size_t* output_count, UnaryPredicate predicate) noexcept
 {
     if (output_count == nullptr)
@@ -587,7 +587,7 @@ CANN_ASC_STL_HOST_API execution_status remove_copy_if(device_policy policy, Inpu
 }
 
 template <class Forward, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status remove_if(device_policy policy, Forward first, Forward last,
+asc_stl_lib_host_api execution_status remove_if(device_policy policy, Forward first, Forward last,
     ::asc::std::size_t* output_count, UnaryPredicate predicate) noexcept
 {
     if (output_count == nullptr)
@@ -598,7 +598,7 @@ CANN_ASC_STL_HOST_API execution_status remove_if(device_policy policy, Forward f
 }
 
 template <class Forward, class T>
-CANN_ASC_STL_HOST_API execution_status replace(
+asc_stl_lib_host_api execution_status replace(
     device_policy policy, Forward first, Forward last, const T& old_value, const T& new_value) noexcept
 {
     const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
@@ -607,7 +607,7 @@ CANN_ASC_STL_HOST_API execution_status replace(
 }
 
 template <class Input, class Output, class T>
-CANN_ASC_STL_HOST_API execution_status replace_copy(
+asc_stl_lib_host_api execution_status replace_copy(
     device_policy policy, Input first, Input last, Output result, const T& old_value, const T& new_value) noexcept
 {
     const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
@@ -617,7 +617,7 @@ CANN_ASC_STL_HOST_API execution_status replace_copy(
 }
 
 template <class Input, class Output, class UnaryPredicate, class T>
-CANN_ASC_STL_HOST_API execution_status replace_copy_if(
+asc_stl_lib_host_api execution_status replace_copy_if(
     device_policy policy, Input first, Input last, Output result, UnaryPredicate predicate, const T& new_value) noexcept
 {
     const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
@@ -627,7 +627,7 @@ CANN_ASC_STL_HOST_API execution_status replace_copy_if(
 }
 
 template <class Forward, class UnaryPredicate, class T>
-CANN_ASC_STL_HOST_API execution_status replace_if(
+asc_stl_lib_host_api execution_status replace_if(
     device_policy policy, Forward first, Forward last, UnaryPredicate predicate, const T& new_value) noexcept
 {
     const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
@@ -636,48 +636,47 @@ CANN_ASC_STL_HOST_API execution_status replace_if(
 }
 
 template <class Bidirectional>
-CANN_ASC_STL_HOST_API execution_status reverse(device_policy policy, Bidirectional first, Bidirectional last) noexcept
+asc_stl_lib_host_api execution_status reverse(device_policy policy, Bidirectional first, Bidirectional last) noexcept
 {
     return detail::submit(policy, detail::reverse_operation<Bidirectional>{first, last});
 }
 
 template <class Bidirectional, class Output>
-CANN_ASC_STL_HOST_API execution_status reverse_copy(
+asc_stl_lib_host_api execution_status reverse_copy(
     device_policy policy, Bidirectional first, Bidirectional last, Output result) noexcept
 {
     return detail::submit(policy, detail::reverse_copy_operation<Bidirectional, Output>{first, last, result});
 }
 
 template <class Forward>
-CANN_ASC_STL_HOST_API execution_status rotate(
-    device_policy policy, Forward first, Forward middle, Forward last) noexcept
+asc_stl_lib_host_api execution_status rotate(device_policy policy, Forward first, Forward middle, Forward last) noexcept
 {
     return detail::submit(policy, detail::rotate_operation<Forward>{first, middle, last});
 }
 
 template <class Forward, class Output>
-CANN_ASC_STL_HOST_API execution_status rotate_copy(
+asc_stl_lib_host_api execution_status rotate_copy(
     device_policy policy, Forward first, Forward middle, Forward last, Output result) noexcept
 {
     return detail::submit(policy, detail::rotate_copy_operation<Forward, Output>{first, middle, last, result});
 }
 
 template <class Forward>
-CANN_ASC_STL_HOST_API execution_status shift_left(
+asc_stl_lib_host_api execution_status shift_left(
     device_policy policy, Forward first, Forward last, ::asc::std::size_t count) noexcept
 {
     return detail::submit(policy, detail::shift_left_operation<Forward>{first, last, count});
 }
 
 template <class Forward>
-CANN_ASC_STL_HOST_API execution_status shift_right(
+asc_stl_lib_host_api execution_status shift_right(
     device_policy policy, Forward first, Forward last, ::asc::std::size_t count) noexcept
 {
     return detail::submit(policy, detail::shift_right_operation<Forward>{first, last, count});
 }
 
 template <class Random, class Compare>
-CANN_ASC_STL_HOST_API execution_status sort(
+asc_stl_lib_host_api execution_status sort(
     device_policy policy, Random first, Random last, Compare compare) noexcept  // NOLINT(build/include_what_you_use)
 {
     using element = typename asc::std::remove_cvref<decltype(*first)>::type;
@@ -704,7 +703,7 @@ CANN_ASC_STL_HOST_API execution_status sort(
 }
 
 template <class Random, class UnaryPredicate>
-CANN_ASC_STL_HOST_API execution_status stable_partition(device_policy policy, Random first, Random last,
+asc_stl_lib_host_api execution_status stable_partition(device_policy policy, Random first, Random last,
     ::asc::std::size_t* output_count, UnaryPredicate predicate) noexcept
 {
     if (output_count == nullptr)
@@ -718,7 +717,7 @@ CANN_ASC_STL_HOST_API execution_status stable_partition(device_policy policy, Ra
 }
 
 template <class Forward1, class Forward2>
-CANN_ASC_STL_HOST_API execution_status swap_ranges(
+asc_stl_lib_host_api execution_status swap_ranges(
     device_policy policy, Forward1 first1, Forward1 last1, Forward2 first2) noexcept
 {
     const __SIZE_TYPE__ count = detail::parallel_range_count(last1 - first1);
@@ -727,7 +726,7 @@ CANN_ASC_STL_HOST_API execution_status swap_ranges(
 }
 
 template <class Input, class Output, class UnaryOperation>
-CANN_ASC_STL_HOST_API execution_status transform(
+asc_stl_lib_host_api execution_status transform(
     device_policy policy, Input first, Input last, Output result, UnaryOperation operation) noexcept
 {
     const __SIZE_TYPE__ count = detail::parallel_range_count(last - first);
@@ -736,7 +735,7 @@ CANN_ASC_STL_HOST_API execution_status transform(
 }
 
 template <class Input, class Output, class T, class BinaryOperation, class UnaryOperation>
-CANN_ASC_STL_HOST_API execution_status transform_exclusive_scan(device_policy policy, Input first, Input last,
+asc_stl_lib_host_api execution_status transform_exclusive_scan(device_policy policy, Input first, Input last,
     Output result, T init, BinaryOperation binary_operation, UnaryOperation unary_operation) noexcept
 {
     return detail::submit(policy,
@@ -745,7 +744,7 @@ CANN_ASC_STL_HOST_API execution_status transform_exclusive_scan(device_policy po
 }
 
 template <class Input, class Output, class BinaryOperation, class UnaryOperation, class T>
-CANN_ASC_STL_HOST_API execution_status transform_inclusive_scan(device_policy policy, Input first, Input last,
+asc_stl_lib_host_api execution_status transform_inclusive_scan(device_policy policy, Input first, Input last,
     Output result, BinaryOperation binary_operation, UnaryOperation unary_operation, T init) noexcept
 {
     return detail::submit(policy,
@@ -754,7 +753,7 @@ CANN_ASC_STL_HOST_API execution_status transform_inclusive_scan(device_policy po
 }
 
 template <class Input, class T, class BinaryOperation, class UnaryOperation>
-CANN_ASC_STL_HOST_API execution_status transform_reduce(device_policy policy, Input first, Input last, T init,
+asc_stl_lib_host_api execution_status transform_reduce(device_policy policy, Input first, Input last, T init,
     T* output_value, BinaryOperation binary_operation, UnaryOperation unary_operation) noexcept
 {
     if (output_value == nullptr)
@@ -765,7 +764,7 @@ CANN_ASC_STL_HOST_API execution_status transform_reduce(device_policy policy, In
 }
 
 template <class Forward, class BinaryPredicate>
-CANN_ASC_STL_HOST_API execution_status unique(device_policy policy, Forward first, Forward last,
+asc_stl_lib_host_api execution_status unique(device_policy policy, Forward first, Forward last,
     ::asc::std::size_t* output_count, BinaryPredicate predicate) noexcept
 {
     if (output_count == nullptr)
@@ -775,7 +774,7 @@ CANN_ASC_STL_HOST_API execution_status unique(device_policy policy, Forward firs
 }
 
 template <class Input, class Output, class BinaryPredicate>
-CANN_ASC_STL_HOST_API execution_status unique_copy(device_policy policy, Input first, Input last, Output result,
+asc_stl_lib_host_api execution_status unique_copy(device_policy policy, Input first, Input last, Output result,
     ::asc::std::size_t* output_count, BinaryPredicate predicate) noexcept
 {
     if (output_count == nullptr)

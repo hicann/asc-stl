@@ -40,19 +40,19 @@
 namespace asc_stl_w11_w12_test {
 
 struct even {
-    CANN_ASC_STL_API constexpr bool operator()(int value) const noexcept
+    asc_stl_lib_api constexpr bool operator()(int value) const noexcept
     {
         return (value & 1) == 0;
     }
 };
 struct times_two {
-    CANN_ASC_STL_API constexpr int operator()(int value) const noexcept
+    asc_stl_lib_api constexpr int operator()(int value) const noexcept
     {
         return value * 2;
     }
 };
 
-CANN_ASC_STL_API unsigned int evaluate_sort(int (&values)[5])
+asc_stl_lib_api unsigned int evaluate_sort(int (&values)[5])
 {
     values[0] = 5;
     values[1] = 1;
@@ -63,12 +63,12 @@ CANN_ASC_STL_API unsigned int evaluate_sort(int (&values)[5])
     return values[0] != 1 || values[1] != 2 || values[2] != 3 || values[3] != 4 || values[4] != 5;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_sort()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_sort()
 {
     return asc_stl_private_sort_test::constant_five();
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_nth_and_stable()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_nth_and_stable()
 {
     unsigned int failures = 0;
     int values[] = {5, 1, 4, 2, 3};
@@ -83,7 +83,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_nth_and_stab
     return failures;
 }
 
-CANN_ASC_STL_API unsigned int evaluate_format_and_charconv()
+asc_stl_lib_api unsigned int evaluate_format_and_charconv()
 {
     unsigned int failures = 0;
 #if asc_stl_lib_detail_has_consteval()
@@ -114,7 +114,7 @@ CANN_ASC_STL_API unsigned int evaluate_format_and_charconv()
     return failures;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_foundation()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_foundation()
 {
     unsigned int failures = 0;
     asc::pcg64 engine;  // NOLINT(build/include_what_you_use)
@@ -156,7 +156,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_foundation()
     return failures;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_ranges_and_vocabulary()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_ranges_and_vocabulary()
 {
     unsigned int failures = 0;
     int values[] = {1, 2, 3, 4, 5};
@@ -191,7 +191,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_ranges_and_v
     return failures;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_group(unsigned int group)
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_group(unsigned int group)
 {
     if (group == 0) {
         return evaluate_sort();
@@ -206,7 +206,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_group(unsign
 }
 
 template <class ResultPointer>
-CANN_ASC_STL_API unsigned int evaluate(ResultPointer result)
+asc_stl_lib_api unsigned int evaluate(ResultPointer result)
 {
     unsigned int failures = 0;
     for (unsigned int group = 0; group < 4; ++group) {

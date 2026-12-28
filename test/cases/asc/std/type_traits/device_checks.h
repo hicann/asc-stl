@@ -20,7 +20,7 @@
 #include <asc/std/type_traits>
 
 namespace asc_stl_test_type_traits {
-CANN_ASC_STL_API int check([[maybe_unused]] int seed)
+asc_stl_lib_api int check([[maybe_unused]] int seed)
 {
     return asc::std::is_constant_evaluated() ? 1 : 0;
 }

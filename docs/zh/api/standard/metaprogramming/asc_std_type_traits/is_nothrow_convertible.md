@@ -55,7 +55,7 @@ template<typename Fm, typename To> struct is_nothrow_convertible;
 
 namespace traits_is_nothrow_convertible {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_nothrow_convertible<short, T>::value);
     const short packed = static_cast<short>(x);

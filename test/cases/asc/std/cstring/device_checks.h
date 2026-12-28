@@ -20,7 +20,20 @@
 #include <asc/std/cstring>
 
 namespace asc_stl_test_cstring {
-CANN_ASC_STL_API int bounded_copy(int seed)
+template <class InputType, class OutputType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_memory_writes(InputType& input, OutputType& output)
+{
+    namespace s = ::asc::std;
+    if (s::memcpy(output + 1, input, 4) != output + 1 || s::memcmp(output + 1, input, 4) != 0 ||
+        s::memmove(output + 2, output + 1, 3) != output + 2 || output[2] != input[0] || output[3] != 'i' ||
+        output[4] != 'j' || output[0] != 'L' || output[5] != 'R')
+        return 3;
+    return s::memset(output + 1, '0', 2) == output + 1 && output[1] == '0' && output[2] == '0' && output[3] == 'i' ? 0 :
+                                                                                                                     4;
+}
+
+// Keep the local string buffers in separate SIMT frames to bound stack usage.
+asc_stl_lib_api asc_stl_lib_detail_no_inline int bounded_copy(int seed)
 {
     namespace s = ::asc::std;
     const void* absent = NULL;
@@ -36,20 +49,25 @@ CANN_ASC_STL_API int bounded_copy(int seed)
     if (s::strncpy(output + 1, fixed_width_input, sizeof(fixed_width_input)) != output + 1 || output[1] != input[0] ||
         output[2] != 'i' || output[3] != 'i' || output[5] != 'R')
         return 2;
-    if (s::memcpy(output + 1, input, 4) != output + 1 || s::memcmp(output + 1, input, 4) != 0 ||
-        s::memmove(output + 2, output + 1, 3) != output + 2 || output[2] != input[0] || output[3] != 'i' ||
-        output[4] != 'j' || output[0] != 'L' || output[5] != 'R')
-        return 3;
-    return s::memset(output + 1, '0', 2) == output + 1 && output[1] == '0' && output[2] == '0' && output[3] == 'i' ? 0 :
-                                                                                                                     4;
+    return check_memory_writes(input, output);
 }
 
-CANN_ASC_STL_API int empty_and_ordered(int seed)
+asc_stl_lib_api int check_unsigned_order(int seed)
 {
     namespace s = ::asc::std;
-    char empty[] = {0};
-    char text[] = {'a', 'b', 0, '!'};
-    const char other[] = {'z', 0};
+    const char high[] = {static_cast<char>(0x80U + (static_cast<unsigned>(seed) & 7U)), 0};
+    const char low[] = {0x7f, 0};
+    if (s::strcmp(high, low) <= 0 || s::strcmp(low, high) >= 0 || s::strncmp(high, low, 0) != 0 ||
+        s::strncmp(high, low, 1) <= 0)
+        return 4;
+    return 0;
+}
+
+template <class TextType, class OtherType, class EmptyType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_zero_length(
+    TextType& text, OtherType& other, EmptyType& empty)
+{
+    namespace s = ::asc::std;
     if (s::memchr(text, 'a', 0) != nullptr || s::memcmp(text, other, 0) != 0 || s::memcpy(text, other, 0) != text ||
         s::memmove(text, text, sizeof(text)) != text || s::memset(text, 'X', 0) != text || text[0] != 'a' ||
         text[3] != '!')
@@ -61,36 +79,38 @@ CANN_ASC_STL_API int empty_and_ordered(int seed)
         s::strncpy(text, other, copy_count) != text || text[0] != 'a' || text[1] != 'b' || text[2] != 0 ||
         text[3] != '!')
         return 2;
+    return 0;
+}
+
+asc_stl_lib_api asc_stl_lib_detail_no_inline int empty_and_ordered(int seed)
+{
+    namespace s = ::asc::std;
+    char empty[] = {0};
+    char text[] = {'a', 'b', 0, '!'};
+    const char other[] = {'z', 0};
+    if (const int failure = check_zero_length(text, other, empty))
+        return failure;
     const char absent[] = {'a', 'c', 0};
     if (s::strstr(text, absent) != nullptr || s::strpbrk(text, other) != nullptr || s::strspn(text, empty) != 0 ||
         s::strcspn(text, empty) != 2 || s::strchr(empty, 0) != empty || s::strrchr(text, 0) != text + 2)
         return 3;
-    const char high[] = {static_cast<char>(0x80U + (static_cast<unsigned>(seed) & 7U)), 0};
-    const char low[] = {0x7f, 0};
-    if (s::strcmp(high, low) <= 0 || s::strcmp(low, high) >= 0 || s::strncmp(high, low, 0) != 0 ||
-        s::strncmp(high, low, 1) <= 0)
-        return 4;
+    if (const int failure = check_unsigned_order(seed))
+        return failure;
     // NOLINTNEXTLINE(runtime/printf)
     if (s::strcpy(text, empty) != text || s::strlen(text) != 0 || text[1] != 'b' || text[3] != '!')
         return 5;
     return 0;
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_string_search(char (&buf)[16])
 {
-    // Use local arrays, since device string literals can reside in GM.
     const char initial[] = {'a', 'b', 'c', 'a', 0};
     const char near[] = {'a', 'b', 'c', 'z', 0};
     const char prefix[] = {'a', 'b', 'c', 0};
-    const char xy[] = {'x', 'y', 'z', 0};
     const char xc[] = {'x', 'c', 0};
     const char ab[] = {'a', 'b', 0};
     const char bc[] = {'b', 'c', 0};
-    const char w[] = {'w', 0};
-    const char q[] = {'q', 0};
     const char empty[] = {0};
-    const char appended[] = {'a', 'b', 'c', 'a', 'x', 'y', 0};
-    char buf[16] = {};
     const char* const text = buf;
     char* copied = asc::std::strcpy(buf, initial);  // NOLINT(runtime/printf)
     if (copied != buf || asc::std::strlen(buf) != 4 || asc::std::strchr(buf, 'a') != buf ||
@@ -102,6 +122,15 @@ CANN_ASC_STL_API int check(int seed = 7)
         asc::std::strstr(buf, bc) != buf + 1 || asc::std::strstr(text, empty) != text ||
         asc::std::strspn(buf, ab) != 2 || asc::std::strcspn(text, bc) != 1)
         return 2;
+    return 0;
+}
+
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_string_writes(char (&buf)[16])
+{
+    const char xy[] = {'x', 'y', 'z', 0};
+    const char w[] = {'w', 0};
+    const char q[] = {'q', 0};
+    const char appended[] = {'a', 'b', 'c', 'a', 'x', 'y', 0};
     if (asc::std::strcat(buf, w) != buf || buf[4] != 'w' || buf[5] != 0)  // NOLINT(runtime/printf)
         return 8;
     buf[4] = 0;
@@ -109,6 +138,11 @@ CANN_ASC_STL_API int check(int seed = 7)
         return 3;
     if (asc::std::strncpy(buf, q, 4) != buf || buf[0] != 'q' || buf[1] || buf[2] || buf[3] || buf[4] != 'x')
         return 4;
+    return 0;
+}
+
+asc_stl_lib_api int check_byte_operations(int seed)
+{
     unsigned char bytes[] = {0, 4, static_cast<unsigned char>(seed + 121), 255, 128};
     const unsigned char* src = bytes;
     unsigned char copy[6] = {0, 0, 0, 0, 0, 99};
@@ -124,6 +158,19 @@ CANN_ASC_STL_API int check(int seed = 7)
         return 6;
     if (asc::std::memset(copy, -1, 2) != copy || copy[0] != 255 || copy[1] != 255 || copy[2] != 128)
         return 7;
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed = 7)
+{
+    // Use local arrays, since device string literals can reside in GM.
+    char buf[16] = {};
+    if (const int failure = check_string_search(buf))
+        return failure;
+    if (const int failure = check_string_writes(buf))
+        return failure;
+    if (const int failure = check_byte_operations(seed))
+        return failure;
     if (const int failure = empty_and_ordered(seed))
         return 20 + failure;
     if (const int failure = bounded_copy(seed))

@@ -34,13 +34,13 @@
 #define offsetof(type, member) __builtin_offsetof(type, member)
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 using ::max_align_t;
 using nullptr_t = decltype(nullptr);
 using ::ptrdiff_t;
 using ::size_t;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cstddef_types_h

@@ -76,12 +76,12 @@ static_assert(sizeof(simt_scratch) <= (first_group_word - scratch_word) * sizeof
 
 #if asc_stl_lib_detail_device_compilation()
 template <class ResultPointer>
-CANN_ASC_STL_API unsigned int evaluate_single_thread(asc::monotonic_arena& arena, ResultPointer result);
+asc_stl_lib_api unsigned int evaluate_single_thread(asc::monotonic_arena& arena, ResultPointer result);
 #endif
 
 #if asc_stl_lib_detail_simd_compilation()
 template <class ResultPointer, class InputPointer>
-CANN_ASC_STL_DEVICE_API void evaluate_simd(ResultPointer result, InputPointer input)
+asc_stl_lib_device_api void evaluate_simd(ResultPointer result, InputPointer input)
 {
     __ubuf__ unsigned int stage[24];
     const unsigned int extents[2] = {3, 5};
@@ -139,51 +139,51 @@ CANN_ASC_STL_DEVICE_API void evaluate_simd(ResultPointer result, InputPointer in
 #if asc_stl_lib_detail_device_compilation()
 struct mutex_probe {
     bool locked = false;
-    CANN_ASC_STL_API void lock()
+    asc_stl_lib_api void lock()
     {
         locked = true;
     }
-    CANN_ASC_STL_API bool try_lock()
+    asc_stl_lib_api bool try_lock()
     {
         if (locked)
             return false;
         locked = true;
         return true;
     }
-    CANN_ASC_STL_API void unlock()
+    asc_stl_lib_api void unlock()
     {
         locked = false;
     }
-    CANN_ASC_STL_API void lock_shared()
+    asc_stl_lib_api void lock_shared()
     {
         lock();
     }
-    CANN_ASC_STL_API bool try_lock_shared()
+    asc_stl_lib_api bool try_lock_shared()
     {
         return try_lock();
     }
-    CANN_ASC_STL_API void unlock_shared()
+    asc_stl_lib_api void unlock_shared()
     {
         unlock();
     }
 };
 
 struct less_int {
-    CANN_ASC_STL_API bool operator()(int left, int right) const noexcept
+    asc_stl_lib_api bool operator()(int left, int right) const noexcept
     {
         return left < right;
     }
 };
 
 struct equal_int {
-    CANN_ASC_STL_API bool operator()(int left, int right) const noexcept
+    asc_stl_lib_api bool operator()(int left, int right) const noexcept
     {
         return left == right;
     }
 };
 
 struct hash_int {
-    CANN_ASC_STL_API __SIZE_TYPE__ operator()(int value) const noexcept
+    asc_stl_lib_api __SIZE_TYPE__ operator()(int value) const noexcept
     {
         return static_cast<__SIZE_TYPE__>(value);
     }
@@ -196,63 +196,63 @@ public:
     using size_type = __SIZE_TYPE__;
     using reference = T&;
     using const_reference = const T&;
-    CANN_ASC_STL_API bool empty() const
+    asc_stl_lib_api bool empty() const
     {
         return size_ == 0;
     }
-    CANN_ASC_STL_API size_type size() const
+    asc_stl_lib_api size_type size() const
     {
         return size_;
     }
-    CANN_ASC_STL_API reference front()
+    asc_stl_lib_api reference front()
     {
         return values_[0];
     }
-    CANN_ASC_STL_API const_reference front() const
+    asc_stl_lib_api const_reference front() const
     {
         return values_[0];
     }
-    CANN_ASC_STL_API reference back()
+    asc_stl_lib_api reference back()
     {
         return values_[size_ - 1];
     }
-    CANN_ASC_STL_API const_reference back() const
+    asc_stl_lib_api const_reference back() const
     {
         return values_[size_ - 1];
     }
-    CANN_ASC_STL_API reference operator[](size_type index)
+    asc_stl_lib_api reference operator[](size_type index)
     {
         return values_[index];
     }
-    CANN_ASC_STL_API const_reference operator[](size_type index) const
+    asc_stl_lib_api const_reference operator[](size_type index) const
     {
         return values_[index];
     }
-    CANN_ASC_STL_API void push_back(const T& value)
+    asc_stl_lib_api void push_back(const T& value)
     {
         values_[size_++] = value;
     }
-    CANN_ASC_STL_API void push_back(T&& value)
+    asc_stl_lib_api void push_back(T&& value)
     {
         values_[size_++] = static_cast<T&&>(value);
     }
     template <class... Args>
-    CANN_ASC_STL_API reference emplace_back(Args&&... args)
+    asc_stl_lib_api reference emplace_back(Args&&... args)
     {
         values_[size_] = T(static_cast<Args&&>(args)...);
         return values_[size_++];
     }
-    CANN_ASC_STL_API void pop_front()
+    asc_stl_lib_api void pop_front()
     {
         for (size_type index = 1; index < size_; ++index)
             values_[index - 1] = values_[index];
         --size_;
     }
-    CANN_ASC_STL_API void pop_back()
+    asc_stl_lib_api void pop_back()
     {
         --size_;
     }
-    CANN_ASC_STL_API void swap(fixed_sequence& other)  // NOLINT(build/include_what_you_use)
+    asc_stl_lib_api void swap(fixed_sequence& other)  // NOLINT(build/include_what_you_use)
     {
         fixed_sequence temporary = *this;
         *this = other;
@@ -264,12 +264,9 @@ private:
     size_type size_ = 0;
 };
 
-template <class ResultPointer>
-CANN_ASC_STL_API unsigned int evaluate_single_thread(asc::monotonic_arena& arena, ResultPointer result)
+asc_stl_lib_api unsigned evaluate_single_thread_locks()
 {
-    unsigned int failures = 0;
-    failures += !asc_stl_runtime_review::checked_narrow_product();
-    failures += asc::std::plus<int>{}(2, 3) != 5;
+    unsigned failures = 0;
     mutex_probe first;
     mutex_probe second;
     {
@@ -286,6 +283,12 @@ CANN_ASC_STL_API unsigned int evaluate_single_thread(asc::monotonic_arena& arena
     asc::std::shared_lock<mutex_probe> shared(first);
     failures += !shared.owns_lock();
     shared.unlock();
+    return failures;
+}
+
+asc_stl_lib_api unsigned evaluate_single_thread_queues()
+{
+    unsigned failures = 0;
     asc::std::queue<int, fixed_sequence<int>> queue;
     queue.push(4);
     queue.emplace(7);
@@ -299,6 +302,96 @@ CANN_ASC_STL_API unsigned int evaluate_single_thread(asc::monotonic_arena& arena
     failures += priority.top() != 9;
     priority.pop();
     failures += priority.top() != 4;
+    return failures;
+}
+
+template <class ResultType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline unsigned evaluate_single_thread_views(ResultType result)
+{
+    unsigned failures = 0;
+    auto counting = asc::make_counting_iterator(3);
+    failures += *counting != 3 || counting[4] != 7;
+    auto strided = asc::make_strided_iterator(result, 4, 2);
+    failures += strided.base() != result || strided.stride() != 2;
+    using extents_type = asc::std::extents<__SIZE_TYPE__, 2, asc::std::dynamic_extent>;
+    const extents_type extents(3);
+    asc::std::layout_right::mapping<extents_type> mapping(extents);
+    failures += mapping(1, 2) != 5 || mapping.required_span_size() != 6;
+    asc::gm_mdspan<unsigned int, extents_type> view(result + 96, extents);
+    asc::std::array<__SIZE_TYPE__, 2> indices{0, 2};
+    view[indices] = 17;
+    failures += result[98] != 17 || view.extent(1) != 3;
+    asc::steps<2> stride_values(3, 1);
+    asc::layout_stride_relaxed::mapping<extents_type, asc::steps<2>> relaxed(extents, stride_values, 0);
+    failures += relaxed(1, 2) != 5 || relaxed.required_span_size() != 6;
+    return failures;
+}
+
+template <class ResultType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline unsigned evaluate_single_thread_utilities(ResultType result)
+{
+    unsigned failures = 0;
+    asc::std::variant<int, unsigned int> variant(asc::std::in_place_index<0>, 9);
+    failures += !asc::std::holds_alternative<int>(variant) || *asc::std::get_if<int>(&variant) != 9;
+    asc::std::chrono::duration<int> duration(7);
+    failures += duration.count() != 7;
+    alignas(16) unsigned char aligned_storage[32]{};
+    void* aligned_pointer = aligned_storage + 1;
+    __SIZE_TYPE__ aligned_space = 31;
+    failures += asc::std::align(8, 8, aligned_pointer, aligned_space) == nullptr;
+    failures += asc_stl_w09_w10_test::evaluate_iterator() != 0;
+    failures += asc_stl_v1_algorithm_test::evaluate() != 0;
+    volatile unsigned int descriptor_maximum = ~0u;
+    failures += asc_stl_tensor_descriptor_test::evaluate(descriptor_maximum);
+    failures += asc_stl_w09_w10_test::evaluate_alignment_chrono() != 0;
+    failures += asc_stl_w09_w10_test::evaluate_memory_variant() != 0;
+    failures += asc_stl_w09_w10_test::evaluate_mutex() != 0;
+    failures += asc_stl_w09_w10_test::evaluate_mdspan() != 0;
+    failures += !asc_stl_functional_properties::evaluate(descriptor_maximum);
+    failures += !asc_stl_pair_piecewise_test::evaluate(static_cast<int>(descriptor_maximum & 7U));
+    failures += asc_stl_w09_w10_test::evaluate_extension_mdspan() != 0;
+#if !asc_stl_lib_detail_simt_compilation()
+    failures += asc_stl_w11_w12_test::evaluate(result) != 0;
+#endif
+    return failures;
+}
+
+template <class ResultType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline unsigned evaluate_single_thread_nodes(ResultType result)
+{
+    unsigned failures = 0;
+#if asc_stl_lib_detail_simt_compilation()
+    auto& node_state = reinterpret_cast<simt_scratch*>(result + scratch_word)->nodes;
+    using node_allocator = asc_stl_b028_test::arena_allocator<int>;
+    asc::std::forward_list<int, node_allocator> forward{node_allocator(&node_state)};
+    forward.push_front(3);
+    forward.emplace_front(2);
+    failures += forward.front() != 2;
+    asc::std::set<int, less_int, node_allocator> set{node_allocator(&node_state)};
+    set.insert(4);
+    set.insert(1);
+    failures += set.size() != 2 || *set.begin() != 1;
+    using pair_type = asc::std::__arena_pair<const int, int>;
+    using pair_allocator = asc_stl_b028_test::arena_allocator<pair_type>;
+    asc::std::unordered_map<int, int, hash_int, equal_int, pair_allocator> map{pair_allocator(&node_state)};
+    map[pair_type(2, 0).first] = 8;
+    failures += map.size() != 1 || map.find(2)->second != 8;
+    asc::std::unordered_set<int, hash_int, equal_int, node_allocator> unordered{node_allocator(&node_state)};
+    unordered.insert(3);
+    unordered.insert(3);
+    failures += unordered.size() != 1;
+#endif
+    return failures;
+}
+
+template <class ResultPointer>
+asc_stl_lib_api unsigned int evaluate_single_thread(asc::monotonic_arena& arena, ResultPointer result)
+{
+    unsigned int failures = 0;
+    failures += !asc_stl_runtime_review::checked_narrow_product();
+    failures += asc::std::plus<int>{}(2, 3) != 5;
+    failures += evaluate_single_thread_locks();
+    failures += evaluate_single_thread_queues();
     asc::std::deque<int, asc::arena_allocator<int>> deque{asc::arena_allocator<int>(arena)};
     deque.push_back(5);
     deque.push_front(3);
@@ -324,65 +417,9 @@ CANN_ASC_STL_API unsigned int evaluate_single_thread(asc::monotonic_arena& arena
     text += 'l';
     failures += text.size() != 7 || text.back() != 'l';
 
-    auto counting = asc::make_counting_iterator(3);
-    failures += *counting != 3 || counting[4] != 7;
-    auto strided = asc::make_strided_iterator(result, 4, 2);
-    failures += strided.base() != result || strided.stride() != 2;
-    using extents_type = asc::std::extents<__SIZE_TYPE__, 2, asc::std::dynamic_extent>;
-    const extents_type extents(3);
-    asc::std::layout_right::mapping<extents_type> mapping(extents);
-    failures += mapping(1, 2) != 5 || mapping.required_span_size() != 6;
-    asc::gm_mdspan<unsigned int, extents_type> view(result + 96, extents);
-    asc::std::array<__SIZE_TYPE__, 2> indices{0, 2};
-    view[indices] = 17;
-    failures += result[98] != 17 || view.extent(1) != 3;
-    asc::steps<2> stride_values(3, 1);
-    asc::layout_stride_relaxed::mapping<extents_type, asc::steps<2>> relaxed(extents, stride_values, 0);
-    failures += relaxed(1, 2) != 5 || relaxed.required_span_size() != 6;
-    asc::std::variant<int, unsigned int> variant(asc::std::in_place_index<0>, 9);
-    failures += !asc::std::holds_alternative<int>(variant) || *asc::std::get_if<int>(&variant) != 9;
-    asc::std::chrono::duration<int> duration(7);
-    failures += duration.count() != 7;
-    alignas(16) unsigned char aligned_storage[32]{};
-    void* aligned_pointer = aligned_storage + 1;
-    __SIZE_TYPE__ aligned_space = 31;
-    failures += asc::std::align(8, 8, aligned_pointer, aligned_space) == nullptr;
-    failures += asc_stl_w09_w10_test::evaluate_iterator() != 0;
-    failures += asc_stl_v1_algorithm_test::evaluate() != 0;
-    volatile unsigned int descriptor_maximum = ~0u;
-    failures += asc_stl_tensor_descriptor_test::evaluate(descriptor_maximum);
-    failures += asc_stl_w09_w10_test::evaluate_alignment_chrono() != 0;
-    failures += asc_stl_w09_w10_test::evaluate_memory_variant() != 0;
-    failures += asc_stl_w09_w10_test::evaluate_mutex() != 0;
-    failures += asc_stl_w09_w10_test::evaluate_mdspan() != 0;
-    failures += !asc_stl_functional_properties::evaluate(descriptor_maximum);
-    failures += !asc_stl_pair_piecewise_test::evaluate(static_cast<int>(descriptor_maximum & 7U));
-    failures += asc_stl_w09_w10_test::evaluate_extension_mdspan() != 0;
-#if !asc_stl_lib_detail_simt_compilation()
-    failures += asc_stl_w11_w12_test::evaluate(result) != 0;
-#endif
-
-#if asc_stl_lib_detail_simt_compilation()
-    auto& node_state = reinterpret_cast<simt_scratch*>(result + scratch_word)->nodes;
-    using node_allocator = asc_stl_b028_test::arena_allocator<int>;
-    asc::std::forward_list<int, node_allocator> forward{node_allocator(&node_state)};
-    forward.push_front(3);
-    forward.emplace_front(2);
-    failures += forward.front() != 2;
-    asc::std::set<int, less_int, node_allocator> set{node_allocator(&node_state)};
-    set.insert(4);
-    set.insert(1);
-    failures += set.size() != 2 || *set.begin() != 1;
-    using pair_type = asc::std::__arena_pair<const int, int>;
-    using pair_allocator = asc_stl_b028_test::arena_allocator<pair_type>;
-    asc::std::unordered_map<int, int, hash_int, equal_int, pair_allocator> map{pair_allocator(&node_state)};
-    map[pair_type(2, 0).first] = 8;
-    failures += map.size() != 1 || map.find(2)->second != 8;
-    asc::std::unordered_set<int, hash_int, equal_int, node_allocator> unordered{node_allocator(&node_state)};
-    unordered.insert(3);
-    unordered.insert(3);
-    failures += unordered.size() != 1;
-#endif
+    failures += evaluate_single_thread_views(result);
+    failures += evaluate_single_thread_utilities(result);
+    failures += evaluate_single_thread_nodes(result);
     return failures;
 }
 

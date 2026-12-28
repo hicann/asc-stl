@@ -58,7 +58,7 @@ inline constexpr bool enable_view<asc::std::span<T, Extent>> = true;
 #include "c_api/asc_simd.h"
 
 template <class View>
-CANN_ASC_STL_API auto row_view(View input, asc::std::size_t row)
+asc_stl_lib_api auto row_view(View input, asc::std::size_t row)
 {
     static_assert(asc::std::ranges::enable_view<View>);
     return input.subspan(row * 8, 8);
@@ -94,7 +94,7 @@ __global__ __vector__ void gather_second_bank(__gm__ unsigned* input, __gm__ uns
 #include <asc/std/span>
 
 template <class View>
-CANN_ASC_STL_API void clear_reserved(View row)
+asc_stl_lib_api void clear_reserved(View row)
 {
     static_assert(asc::std::ranges::enable_view<View>);
     row.back() = 0;

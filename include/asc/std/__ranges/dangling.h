@@ -32,13 +32,13 @@
 #include <asc/std/__ranges/concepts.h>
 #include <asc/std/__type_traits/enable_if.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 struct dangling {
-    CANN_ASC_STL_API constexpr dangling() noexcept = default;
+    asc_stl_lib_api constexpr dangling() noexcept = default;
     template <class... Args>
-    CANN_ASC_STL_API constexpr dangling(Args&&...) noexcept
+    asc_stl_lib_api constexpr dangling(Args&&...) noexcept
     {}
 };
 template <class R, class = void>
@@ -53,6 +53,6 @@ template <class R>
 using borrowed_iterator_t = typename __borrowed_iterator<R>::type;
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_dangling_h

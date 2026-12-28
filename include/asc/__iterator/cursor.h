@@ -37,60 +37,60 @@ public:
     using difference_type = difference_t<I>;
     static constexpr int __iterator_rank = navigation<I>::value;
     static constexpr bool __iterator_equality = equality<I>::value;
-    CANN_ASC_STL_API constexpr I base() const noexcept(::asc::std::is_nothrow_copy_constructible_v<I>)
+    asc_stl_lib_api constexpr I base() const noexcept(::asc::std::is_nothrow_copy_constructible_v<I>)
     {
         return current_.get();
     }
-    CANN_ASC_STL_API constexpr bool __is_bound() const noexcept
+    asc_stl_lib_api constexpr bool __is_bound() const noexcept
     {
         return current_.bound();
     }
-    CANN_ASC_STL_API constexpr void __increment() noexcept(noexcept(++current_.get()))
+    asc_stl_lib_api constexpr void __increment() noexcept(noexcept(++current_.get()))
     {
         require(static_cast<const Derived&>(*this).__is_bound());
         ++current_.get();
     }
-    CANN_ASC_STL_API constexpr void __decrement() noexcept(noexcept(--current_.get()))
+    asc_stl_lib_api constexpr void __decrement() noexcept(noexcept(--current_.get()))
     {
         --current_.get();
     }
-    CANN_ASC_STL_API constexpr void __advance(difference_type n) noexcept(noexcept(current_.get() += n))
+    asc_stl_lib_api constexpr void __advance(difference_type n) noexcept(noexcept(current_.get() += n))
     {
         current_.get() += n;
     }
-    CANN_ASC_STL_API constexpr void __retreat(difference_type n) noexcept(noexcept(current_.get() -= n))
+    asc_stl_lib_api constexpr void __retreat(difference_type n) noexcept(noexcept(current_.get() -= n))
     {
         current_.get() -= n;
     }
-    CANN_ASC_STL_API constexpr bool __equal(const Derived& other) const
+    asc_stl_lib_api constexpr bool __equal(const Derived& other) const
         noexcept(noexcept(static_cast<bool>(current_.get() == other.current_.get())))
     {
         return static_cast<bool>(current_.get() == other.current_.get());
     }
-    CANN_ASC_STL_API constexpr bool __less(const Derived& other) const
+    asc_stl_lib_api constexpr bool __less(const Derived& other) const
         noexcept(noexcept(static_cast<bool>(current_.get() < other.current_.get())))
     {
         return static_cast<bool>(current_.get() < other.current_.get());
     }
-    CANN_ASC_STL_API constexpr difference_type __distance(const Derived& other) const
+    asc_stl_lib_api constexpr difference_type __distance(const Derived& other) const
         noexcept(noexcept(current_.get() - other.current_.get()))
     {
         return current_.get() - other.current_.get();
     }
 
 protected:
-    CANN_ASC_STL_API constexpr cursor_position() noexcept = default;
-    CANN_ASC_STL_API constexpr explicit cursor_position(I current) noexcept(
+    asc_stl_lib_api constexpr cursor_position() noexcept = default;
+    asc_stl_lib_api constexpr explicit cursor_position(I current) noexcept(
         ::asc::std::is_nothrow_move_constructible_v<I>)
         : current_(::asc::std::in_place, ::asc::std::move(current))
     {}
     template <class J>
-    CANN_ASC_STL_API constexpr explicit cursor_position(const state_box<J>& current) noexcept(
+    asc_stl_lib_api constexpr explicit cursor_position(const state_box<J>& current) noexcept(
         ::asc::std::is_nothrow_constructible_v<I, const J&>)
         : current_(convert_box<I>(current))
     {}
     template <class J>
-    CANN_ASC_STL_API constexpr cursor_position(::asc::std::in_place_t, J&& current) noexcept(
+    asc_stl_lib_api constexpr cursor_position(::asc::std::in_place_t, J&& current) noexcept(
         ::asc::std::is_nothrow_constructible_v<I, J>)
         // ASC-STL provides the Device-capable utility declarations through support.h.
         // NOLINTNEXTLINE(build/include_what_you_use)

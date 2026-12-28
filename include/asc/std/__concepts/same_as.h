@@ -30,11 +30,11 @@
 #include <asc/std/__concepts/concept_macros.h>
 #include <asc/std/__type_traits/is_same.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, class U>
 asc_stl_lib_detail_concept same_as = is_same_v<T, U> && is_same_v<U, T>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_concepts_same_as_h

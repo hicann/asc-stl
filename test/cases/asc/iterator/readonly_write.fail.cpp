@@ -16,12 +16,12 @@
 
 #include <asc/iterator>
 struct unchanged {
-    CANN_ASC_STL_API int operator()(int x) const noexcept
+    asc_stl_lib_api int operator()(int x) const noexcept
     {
         return x;
     }
 };
-CANN_ASC_STL_API void rejected()
+asc_stl_lib_api void rejected()
 {
     const int value = 3;
     auto output = asc::make_transform_output_iterator(&value, unchanged{});

@@ -34,27 +34,27 @@
 // arithmetic is pure integer with no runtime dependency, so it stays valid
 // in every execution space.
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace detail {
 
-CANN_ASC_STL_API constexpr __INTMAX_TYPE__ intmax_max() noexcept
+asc_stl_lib_api constexpr __INTMAX_TYPE__ intmax_max() noexcept
 {
     return static_cast<__INTMAX_TYPE__>(~static_cast<__UINTMAX_TYPE__>(0) >> 1);
 }
 
-CANN_ASC_STL_API constexpr __INTMAX_TYPE__ intmax_min() noexcept
+asc_stl_lib_api constexpr __INTMAX_TYPE__ intmax_min() noexcept
 {
     return ~intmax_max();
 }
 
-CANN_ASC_STL_API constexpr __INTMAX_TYPE__ intmax_abs(__INTMAX_TYPE__ value) noexcept
+asc_stl_lib_api constexpr __INTMAX_TYPE__ intmax_abs(__INTMAX_TYPE__ value) noexcept
 {
     asc_stl_lib_detail_assert(value != intmax_min(), "absolute value is not representable");
     return value < 0 ? -value : value;
 }
 
-CANN_ASC_STL_API constexpr bool intmax_abs_representable(__INTMAX_TYPE__ value) noexcept
+asc_stl_lib_api constexpr bool intmax_abs_representable(__INTMAX_TYPE__ value) noexcept
 {
     return value != intmax_min();
 }
@@ -67,11 +67,11 @@ struct imaxdiv_t {
     intmax_t quot;
     intmax_t rem;
 };
-CANN_ASC_STL_API constexpr intmax_t imaxabs(intmax_t value) noexcept
+asc_stl_lib_api constexpr intmax_t imaxabs(intmax_t value) noexcept
 {
     return ::asc::std::detail::intmax_abs(value);
 }
-CANN_ASC_STL_API constexpr imaxdiv_t imaxdiv(intmax_t numerator, intmax_t denominator) noexcept
+asc_stl_lib_api constexpr imaxdiv_t imaxdiv(intmax_t numerator, intmax_t denominator) noexcept
 {
     asc_stl_lib_detail_assert(denominator != 0, "division by zero");
     asc_stl_lib_detail_assert(denominator != -1 || numerator != detail::intmax_min(), "quotient is not representable");
@@ -80,6 +80,6 @@ CANN_ASC_STL_API constexpr imaxdiv_t imaxdiv(intmax_t numerator, intmax_t denomi
     return {numerator / divisor, numerator % divisor};
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cinttypes_integer_intmax_h

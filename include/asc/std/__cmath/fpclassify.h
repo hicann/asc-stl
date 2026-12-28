@@ -54,7 +54,7 @@
 // FP_NAN enum technique (an enum member named like the macro) of a host
 // math.h included afterwards.
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Classification through the storage representation: the exponent
 //! field alone separates the all-ones class (infinity keeps only the
@@ -65,7 +65,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! floating-point arithmetic and of any numeric_limits surface on every
 //! compilation path — usable for the extended floating-point formats too.
 template <class Tp>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int __fpclassify_impl(Tp x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr int __fpclassify_impl(Tp x) noexcept
 {
     const auto storage = ::asc::std::__fp_get_storage(x);
     if constexpr (__fp_format_of_v<Tp> == __fp_format::__fp8_e8m0) {
@@ -95,18 +95,18 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int __fpclassify_impl(Tp x) noe
 //! @brief Classifies @p x as FP_NAN, FP_INFINITE, FP_NORMAL, FP_SUBNORMAL or
 //! FP_ZERO — constexpr on every path, host and AI-core alike, through the
 //! storage representation.
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int fpclassify(float x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr int fpclassify(float x) noexcept
 {
     return ::asc::std::__fpclassify_impl(x);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int fpclassify(double x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr int fpclassify(double x) noexcept
 {
     return ::asc::std::__fpclassify_impl(x);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int fpclassify(long double x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr int fpclassify(long double x) noexcept
 {
     return ::asc::std::__fpclassify_impl(x);
 }
@@ -116,7 +116,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int fpclassify(long double x) n
 //! goes directly through the storage bits (no numeric_limits surface
 //! dependency), judged in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int fpclassify(Tp x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr int fpclassify(Tp x) noexcept
 {
     return ::asc::std::__fpclassify_impl(x);
 }
@@ -126,11 +126,11 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int fpclassify(Tp x) noexcept
 //! normal number once given a floating-point representation). Exact matching
 //! disambiguates the equal-rank int->float/int->double conversions.
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int fpclassify(Tp x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr int fpclassify(Tp x) noexcept
 {
     return x == Tp{} ? 2 : 4;  // FP_ZERO : FP_NORMAL
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_fpclassify_h

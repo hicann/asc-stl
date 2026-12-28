@@ -56,7 +56,7 @@
 #endif
 #endif  // asc_stl_lib_detail_std_ver
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // File-local equivalent of the traversal probe gating this wrapper, kept here
 // because the shared probe is not exposed by the iterator traits header. Both
@@ -103,76 +103,76 @@ private:
     iterator_type __i_;
 
 public:
-    CANN_ASC_STL_API constexpr __wrap_iter() noexcept : __i_()
+    asc_stl_lib_api constexpr __wrap_iter() noexcept : __i_()
     {}
     template <class _Up>
-    CANN_ASC_STL_API constexpr __wrap_iter(
+    asc_stl_lib_api constexpr __wrap_iter(
         const __wrap_iter<_Up>& __u, typename enable_if<is_convertible_v<_Up, iterator_type>>::type* = nullptr) noexcept
         : __i_(__u.base())
     {}
-    CANN_ASC_STL_API constexpr reference operator*() const noexcept
+    asc_stl_lib_api constexpr reference operator*() const noexcept
     {
         return *__i_;
     }
-    CANN_ASC_STL_API constexpr pointer operator->() const noexcept
+    asc_stl_lib_api constexpr pointer operator->() const noexcept
     {
         return ::asc::std::to_address(__i_);
     }
-    CANN_ASC_STL_API constexpr __wrap_iter& operator++() noexcept
+    asc_stl_lib_api constexpr __wrap_iter& operator++() noexcept
     {
         ++__i_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr __wrap_iter operator++(int) noexcept
+    asc_stl_lib_api constexpr __wrap_iter operator++(int) noexcept
     {
         __wrap_iter __tmp(*this);
         ++(*this);
         return __tmp;
     }
 
-    CANN_ASC_STL_API constexpr __wrap_iter& operator--() noexcept
+    asc_stl_lib_api constexpr __wrap_iter& operator--() noexcept
     {
         --__i_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr __wrap_iter operator--(int) noexcept
+    asc_stl_lib_api constexpr __wrap_iter operator--(int) noexcept
     {
         __wrap_iter __tmp(*this);
         --(*this);
         return __tmp;
     }
-    CANN_ASC_STL_API constexpr __wrap_iter operator+(difference_type __n) const noexcept
+    asc_stl_lib_api constexpr __wrap_iter operator+(difference_type __n) const noexcept
     {
         __wrap_iter __w(*this);
         __w += __n;
         return __w;
     }
-    CANN_ASC_STL_API constexpr __wrap_iter& operator+=(difference_type __n) noexcept
+    asc_stl_lib_api constexpr __wrap_iter& operator+=(difference_type __n) noexcept
     {
         __i_ += __n;
         return *this;
     }
-    CANN_ASC_STL_API constexpr __wrap_iter operator-(difference_type __n) const noexcept
+    asc_stl_lib_api constexpr __wrap_iter operator-(difference_type __n) const noexcept
     {
         return *this + (-__n);
     }
-    CANN_ASC_STL_API constexpr __wrap_iter& operator-=(difference_type __n) noexcept
+    asc_stl_lib_api constexpr __wrap_iter& operator-=(difference_type __n) noexcept
     {
         *this += -__n;
         return *this;
     }
-    CANN_ASC_STL_API constexpr reference operator[](difference_type __n) const noexcept
+    asc_stl_lib_api constexpr reference operator[](difference_type __n) const noexcept
     {
         return __i_[__n];
     }
 
-    CANN_ASC_STL_API constexpr iterator_type base() const noexcept
+    asc_stl_lib_api constexpr iterator_type base() const noexcept
     {
         return __i_;
     }
 
 private:
-    CANN_ASC_STL_API constexpr __wrap_iter(iterator_type __x) noexcept : __i_(__x)
+    asc_stl_lib_api constexpr __wrap_iter(iterator_type __x) noexcept : __i_(__x)
     {}
 
     template <class _Up>
@@ -186,86 +186,86 @@ private:
 };
 
 template <class _Iter1>
-CANN_ASC_STL_API constexpr bool operator==(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter1>& __y) noexcept
+asc_stl_lib_api constexpr bool operator==(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter1>& __y) noexcept
 {
     return __x.base() == __y.base();
 }
 
 template <class _Iter1, class _Iter2>
-CANN_ASC_STL_API constexpr bool operator==(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) noexcept
+asc_stl_lib_api constexpr bool operator==(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) noexcept
 {
     return __x.base() == __y.base();
 }
 
 template <class _Iter1>
-CANN_ASC_STL_API constexpr bool operator<(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter1>& __y) noexcept
+asc_stl_lib_api constexpr bool operator<(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter1>& __y) noexcept
 {
     return __x.base() < __y.base();
 }
 
 template <class _Iter1, class _Iter2>
-CANN_ASC_STL_API constexpr bool operator<(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) noexcept
+asc_stl_lib_api constexpr bool operator<(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) noexcept
 {
     return __x.base() < __y.base();
 }
 
 template <class _Iter1>
-CANN_ASC_STL_API constexpr bool operator!=(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter1>& __y) noexcept
+asc_stl_lib_api constexpr bool operator!=(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter1>& __y) noexcept
 {
     return !(__x == __y);
 }
 
 template <class _Iter1, class _Iter2>
-CANN_ASC_STL_API constexpr bool operator!=(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) noexcept
+asc_stl_lib_api constexpr bool operator!=(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) noexcept
 {
     return !(__x == __y);
 }
 
 template <class _Iter1>
-CANN_ASC_STL_API constexpr bool operator>(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter1>& __y) noexcept
+asc_stl_lib_api constexpr bool operator>(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter1>& __y) noexcept
 {
     return __y < __x;
 }
 
 template <class _Iter1, class _Iter2>
-CANN_ASC_STL_API constexpr bool operator>(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) noexcept
+asc_stl_lib_api constexpr bool operator>(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) noexcept
 {
     return __y < __x;
 }
 
 template <class _Iter1>
-CANN_ASC_STL_API constexpr bool operator>=(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter1>& __y) noexcept
+asc_stl_lib_api constexpr bool operator>=(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter1>& __y) noexcept
 {
     return !(__x < __y);
 }
 
 template <class _Iter1, class _Iter2>
-CANN_ASC_STL_API constexpr bool operator>=(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) noexcept
+asc_stl_lib_api constexpr bool operator>=(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) noexcept
 {
     return !(__x < __y);
 }
 
 template <class _Iter1>
-CANN_ASC_STL_API constexpr bool operator<=(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter1>& __y) noexcept
+asc_stl_lib_api constexpr bool operator<=(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter1>& __y) noexcept
 {
     return !(__y < __x);
 }
 
 template <class _Iter1, class _Iter2>
-CANN_ASC_STL_API constexpr bool operator<=(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) noexcept
+asc_stl_lib_api constexpr bool operator<=(const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) noexcept
 {
     return !(__y < __x);
 }
 
 template <class _Iter1, class _Iter2>
-CANN_ASC_STL_API constexpr auto operator-(
+asc_stl_lib_api constexpr auto operator-(
     const __wrap_iter<_Iter1>& __x, const __wrap_iter<_Iter2>& __y) noexcept -> decltype(__x.base() - __y.base())
 {
     return __x.base() - __y.base();
 }
 
 template <class _Iter1>
-CANN_ASC_STL_API constexpr __wrap_iter<_Iter1> operator+(
+asc_stl_lib_api constexpr __wrap_iter<_Iter1> operator+(
     typename __wrap_iter<_Iter1>::difference_type __n, __wrap_iter<_Iter1> __x) noexcept
 {
     __x += __n;
@@ -285,12 +285,12 @@ struct pointer_traits<__wrap_iter<_It>> {
     using element_type = typename pointer_traits<_It>::element_type;
     using difference_type = typename pointer_traits<_It>::difference_type;
 
-    CANN_ASC_STL_API constexpr static element_type* to_address(pointer __w) noexcept
+    asc_stl_lib_api constexpr static element_type* to_address(pointer __w) noexcept
     {
         return ::asc::std::to_address(__w.base());
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_wrap_iter_h

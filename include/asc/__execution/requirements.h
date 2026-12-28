@@ -45,36 +45,36 @@ enum class execution_requirement : unsigned char {
     simt = 8,
 };
 
-CANN_ASC_STL_API constexpr execution_requirement operator|(
+asc_stl_lib_api constexpr execution_requirement operator|(
     execution_requirement left, execution_requirement right) noexcept
 {
     return static_cast<execution_requirement>(static_cast<unsigned char>(left) | static_cast<unsigned char>(right));
 }
 
-CANN_ASC_STL_API constexpr execution_requirement operator&(
+asc_stl_lib_api constexpr execution_requirement operator&(
     execution_requirement left, execution_requirement right) noexcept
 {
     return static_cast<execution_requirement>(static_cast<unsigned char>(left) & static_cast<unsigned char>(right));
 }
 
-CANN_ASC_STL_API constexpr execution_requirement operator~(execution_requirement value) noexcept
+asc_stl_lib_api constexpr execution_requirement operator~(execution_requirement value) noexcept
 {
     return static_cast<execution_requirement>(~static_cast<unsigned char>(value));
 }
 
-CANN_ASC_STL_API constexpr execution_requirement operator|=(
+asc_stl_lib_api constexpr execution_requirement operator|=(
     execution_requirement& left, execution_requirement right) noexcept
 {
     return left = left | right;
 }
 
-CANN_ASC_STL_API constexpr execution_requirement operator&=(
+asc_stl_lib_api constexpr execution_requirement operator&=(
     execution_requirement& left, execution_requirement right) noexcept
 {
     return left = left & right;
 }
 
-CANN_ASC_STL_API constexpr bool has_requirement(execution_requirement value, execution_requirement expected) noexcept
+asc_stl_lib_api constexpr bool has_requirement(execution_requirement value, execution_requirement expected) noexcept
 {
     return (static_cast<unsigned char>(value) & static_cast<unsigned char>(expected)) != 0;
 }

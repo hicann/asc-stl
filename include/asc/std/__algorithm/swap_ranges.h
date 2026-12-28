@@ -33,14 +33,14 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // 2+2 iterators: truncate at the shorter of the two ranges, return both stop
 // positions. The first template parameter is a policy placeholder (defaults to
 // void) so policy-dispatched internal algorithms can reuse this template as
 // __swap_ranges<policy>(...).
 template <class _AlgPolicy = void, class _ForwardIterator1, class _Sentinel1, class _ForwardIterator2, class _Sentinel2>
-CANN_ASC_STL_API constexpr pair<_ForwardIterator1, _ForwardIterator2> __swap_ranges(
+asc_stl_lib_api constexpr pair<_ForwardIterator1, _ForwardIterator2> __swap_ranges(
     _ForwardIterator1 __first1, _Sentinel1 __last1, _ForwardIterator2 __first2, _Sentinel2 __last2)
 {
     while (__first1 != __last1 && __first2 != __last2) {
@@ -53,7 +53,7 @@ CANN_ASC_STL_API constexpr pair<_ForwardIterator1, _ForwardIterator2> __swap_ran
 
 // 2+1 iterators: requires the second range to be no shorter than the first.
 template <class _AlgPolicy = void, class _ForwardIterator1, class _Sentinel1, class _ForwardIterator2>
-CANN_ASC_STL_API constexpr pair<_ForwardIterator1, _ForwardIterator2> __swap_ranges(
+asc_stl_lib_api constexpr pair<_ForwardIterator1, _ForwardIterator2> __swap_ranges(
     _ForwardIterator1 __first1, _Sentinel1 __last1, _ForwardIterator2 __first2)
 {
     while (__first1 != __last1) {
@@ -65,7 +65,7 @@ CANN_ASC_STL_API constexpr pair<_ForwardIterator1, _ForwardIterator2> __swap_ran
 }
 
 template <class ForwardIterator1, class ForwardIterator2>
-CANN_ASC_STL_API constexpr ForwardIterator2 swap_ranges(
+asc_stl_lib_api constexpr ForwardIterator2 swap_ranges(
     ForwardIterator1 first1, ForwardIterator1 last1, ForwardIterator2 first2)
 {
     return ::asc::std::__swap_ranges(::asc::std::move(first1),
@@ -74,6 +74,6 @@ CANN_ASC_STL_API constexpr ForwardIterator2 swap_ranges(
         .second;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_swap_ranges_h

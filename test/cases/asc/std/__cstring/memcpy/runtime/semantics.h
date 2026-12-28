@@ -36,12 +36,12 @@
 #include "../../../../../../support/floating_storage_semantics.h"
 namespace asc_stl_foundation_runtime {
 struct address_probe {
-    CANN_ASC_STL_API address_probe* operator&() noexcept  // NOLINT(runtime/operator)
+    asc_stl_lib_api address_probe* operator&() noexcept  // NOLINT(runtime/operator)
     {
         return nullptr;
     }
 };
-CANN_ASC_STL_API void evaluate(asc::std::uint32_t* output) noexcept
+asc_stl_lib_api asc_stl_lib_detail_force_inline void evaluate_memory_slots(asc::std::uint32_t* output) noexcept
 {
     output[0] = 0x13579BDFU;
     output[1] = 0x1001U;
@@ -65,6 +65,10 @@ CANN_ASC_STL_API void evaluate(asc::std::uint32_t* output) noexcept
     output[13] = 0xA5A5A5A5U;
     output[14] = 0x5A5A5A5AU;
     output[15] = 0x2468ACE0U;
+}
+
+asc_stl_lib_api asc_stl_lib_detail_force_inline void evaluate_forwarding_slots(asc::std::uint32_t* output) noexcept
+{
     // forward/forward_like: reference identity is a language property and the
     // expected values below are independent Host goldens.
     int forward_base = 41;
@@ -82,6 +86,10 @@ CANN_ASC_STL_API void evaluate(asc::std::uint32_t* output) noexcept
     output[23] = &move_borrowed == &forward_base ? 1U : 0U;
     // bit_cast / fp storage / numbers: IEEE 754 bit patterns are
     // the independent goldens, and the numbers paths stay constant-folded or
+}
+
+asc_stl_lib_api asc_stl_lib_detail_force_inline void evaluate_utilities_slots(asc::std::uint32_t* output) noexcept
+{
     // float because ordinary AICore does not deliver runtime double
     // operations.
     output[24] = 0x100BU;
@@ -112,6 +120,13 @@ CANN_ASC_STL_API void evaluate(asc::std::uint32_t* output) noexcept
     output[39] = asc::std::get<0>(pair_value) == 11 && asc::std::get<long>(pair_value) == 13 ? 1U : 0U;
     output[40] = 0x1013U;
     output[41] = asc_stl_b011_test::evaluate_runtime_failures() | asc_stl_bf16_cast_test::evaluate();
+}
+
+asc_stl_lib_api void evaluate(asc::std::uint32_t* output) noexcept
+{
+    evaluate_memory_slots(output);
+    evaluate_forwarding_slots(output);
+    evaluate_utilities_slots(output);
     output[42] = 0x1014U;
 #if asc_stl_lib_detail_simt_compilation()
     unsigned failures = 0;

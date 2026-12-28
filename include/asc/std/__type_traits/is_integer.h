@@ -30,7 +30,7 @@
 #include <asc/std/__type_traits/is_signed_integer.h>
 #include <asc/std/__type_traits/is_unsigned_integer.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // __is_integer_v tests whether a type is an integral type intended for arithmetic.
 // In contrast to is_integral, it excludes bool and character types.
@@ -40,6 +40,6 @@ inline constexpr bool __is_integer_v = __is_signed_integer_v<T> || __is_unsigned
 template <class T>
 inline constexpr bool __is_cv_integer_v = __is_cv_signed_integer_v<T> || __is_cv_unsigned_integer_v<T>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_integer_h

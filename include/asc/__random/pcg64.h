@@ -38,16 +38,16 @@ struct random_uint128 {
     random_uint64 high;
     random_uint64 low;
 
-    CANN_ASC_STL_API constexpr random_uint128(random_uint64 value = 0) noexcept : high(0), low(value)
+    asc_stl_lib_api constexpr random_uint128(random_uint64 value = 0) noexcept : high(0), low(value)
     {}
-    CANN_ASC_STL_API constexpr random_uint128(random_uint64 upper, random_uint64 lower) noexcept
+    asc_stl_lib_api constexpr random_uint128(random_uint64 upper, random_uint64 lower) noexcept
         : high(upper), low(lower)
     {}
 };
 
 // Compute the carry from 32-bit limbs, avoiding a full-width comparison on
 // AICore scalar backends. All arithmetic is unsigned and modulo 2^128.
-CANN_ASC_STL_API constexpr random_uint128 add(random_uint128 left, random_uint128 right) noexcept
+asc_stl_lib_api constexpr random_uint128 add(random_uint128 left, random_uint128 right) noexcept
 {
     constexpr random_uint64 mask = 0xffffffffULL;
     const random_uint64 lower = (left.low & mask) + (right.low & mask);
@@ -55,7 +55,7 @@ CANN_ASC_STL_API constexpr random_uint128 add(random_uint128 left, random_uint12
     return {left.high + right.high + (upper >> 32U), (upper << 32U) | (lower & mask)};
 }
 
-CANN_ASC_STL_API constexpr random_uint64 multiply_high(random_uint64 left, random_uint64 right) noexcept
+asc_stl_lib_api constexpr random_uint64 multiply_high(random_uint64 left, random_uint64 right) noexcept
 {
     constexpr random_uint64 mask = 0xffffffffULL;
     const random_uint64 left_low = left & mask;
@@ -67,13 +67,13 @@ CANN_ASC_STL_API constexpr random_uint64 multiply_high(random_uint64 left, rando
     return left_high * right_high + (middle >> 32U) + (((middle & mask) + left_low * right_high) >> 32U);
 }
 
-CANN_ASC_STL_API constexpr random_uint128 multiply(random_uint128 left, random_uint128 right) noexcept
+asc_stl_lib_api constexpr random_uint128 multiply(random_uint128 left, random_uint128 right) noexcept
 {
     // The high-by-high term is a multiple of 2^128 and is discarded.
     return {multiply_high(left.low, right.low) + left.high * right.low + left.low * right.high, left.low * right.low};
 }
 
-CANN_ASC_STL_API constexpr random_uint64 rotate_right(random_uint64 value, unsigned count) noexcept
+asc_stl_lib_api constexpr random_uint64 rotate_right(random_uint64 value, unsigned count) noexcept
 {
     const unsigned rotation = count & 63U;
     return (value >> rotation) | (value << ((64U - rotation) & 63U));
@@ -90,37 +90,37 @@ public:
     using result_type = ::asc::std::uint64_t;
     static constexpr result_type default_seed = 0xcafef00dd15ea5e5ULL;
 
-    CANN_ASC_STL_API constexpr pcg64() noexcept : pcg64(default_seed)
+    asc_stl_lib_api constexpr pcg64() noexcept : pcg64(default_seed)
     {}
-    CANN_ASC_STL_API constexpr explicit pcg64(result_type value) noexcept
+    asc_stl_lib_api constexpr explicit pcg64(result_type value) noexcept
     {
         seed(value);
     }
-    CANN_ASC_STL_API constexpr pcg64(const pcg64&) noexcept = default;
-    CANN_ASC_STL_API constexpr pcg64& operator=(const pcg64&) noexcept = default;
+    asc_stl_lib_api constexpr pcg64(const pcg64&) noexcept = default;
+    asc_stl_lib_api constexpr pcg64& operator=(const pcg64&) noexcept = default;
 
-    CANN_ASC_STL_API static constexpr result_type min() noexcept
+    asc_stl_lib_api static constexpr result_type min() noexcept
     {
         return 0;
     }
-    CANN_ASC_STL_API static constexpr result_type max() noexcept
+    asc_stl_lib_api static constexpr result_type max() noexcept
     {
         return ~result_type{0};
     }
 
-    CANN_ASC_STL_API constexpr void seed(result_type value = default_seed) noexcept
+    asc_stl_lib_api constexpr void seed(result_type value = default_seed) noexcept
     {
         state_ = detail::add(
             detail::multiply(detail::add(detail::random_uint128(value), increment()), multiplier()), increment());
     }
 
-    CANN_ASC_STL_API constexpr result_type operator()() noexcept
+    asc_stl_lib_api constexpr result_type operator()() noexcept
     {
         state_ = detail::add(detail::multiply(state_, multiplier()), increment());
         return detail::rotate_right(state_.low ^ state_.high, static_cast<unsigned>(state_.high >> 58U));
     }
 
-    CANN_ASC_STL_API constexpr void discard(unsigned long long count) noexcept
+    asc_stl_lib_api constexpr void discard(unsigned long long count) noexcept
     {
         detail::random_uint128 accumulated_multiplier(1);
         detail::random_uint128 accumulated_increment(0);
@@ -140,14 +140,14 @@ public:
         state_ = detail::add(detail::multiply(state_, accumulated_multiplier), accumulated_increment);
     }
 
-    CANN_ASC_STL_API friend constexpr bool operator==(const pcg64& left, const pcg64& right) noexcept;
+    asc_stl_lib_api friend constexpr bool operator==(const pcg64& left, const pcg64& right) noexcept;
 
 private:
-    CANN_ASC_STL_API static constexpr detail::random_uint128 multiplier() noexcept
+    asc_stl_lib_api static constexpr detail::random_uint128 multiplier() noexcept
     {
         return {2549297995355413924ULL, 4865540595714422341ULL};
     }
-    CANN_ASC_STL_API static constexpr detail::random_uint128 increment() noexcept
+    asc_stl_lib_api static constexpr detail::random_uint128 increment() noexcept
     {
         return {6364136223846793005ULL, 1442695040888963407ULL};
     }
@@ -155,12 +155,12 @@ private:
     detail::random_uint128 state_{};
 };
 
-CANN_ASC_STL_API constexpr bool operator==(const pcg64& left, const pcg64& right) noexcept
+asc_stl_lib_api constexpr bool operator==(const pcg64& left, const pcg64& right) noexcept
 {
     return left.state_.high == right.state_.high && left.state_.low == right.state_.low;
 }
 
-CANN_ASC_STL_API constexpr bool operator!=(const pcg64& left, const pcg64& right) noexcept
+asc_stl_lib_api constexpr bool operator!=(const pcg64& left, const pcg64& right) noexcept
 {
     return !(left == right);
 }

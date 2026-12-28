@@ -34,7 +34,7 @@ struct goldens {
 };
 
 template <class Pointer, class T>
-CANN_ASC_STL_HOST_SIMT_API unsigned check_strong(Pointer value, T expected, T desired)
+asc_stl_lib_host_simt_api unsigned check_strong(Pointer value, T expected, T desired)
 {
     const T original = expected;
     const bool changed = value->compare_exchange_strong(
@@ -43,7 +43,7 @@ CANN_ASC_STL_HOST_SIMT_API unsigned check_strong(Pointer value, T expected, T de
 }
 
 template <class Pointer, class T>
-CANN_ASC_STL_HOST_SIMT_API unsigned check_weak(Pointer value, T expected, T desired)
+asc_stl_lib_host_simt_api unsigned check_weak(Pointer value, T expected, T desired)
 {
     const T original = expected;
     const bool changed = value->compare_exchange_weak(expected, desired, asc::std::memory_order_acq_rel);
@@ -51,7 +51,7 @@ CANN_ASC_STL_HOST_SIMT_API unsigned check_weak(Pointer value, T expected, T desi
 }
 
 template <class Pointer, class T>
-CANN_ASC_STL_HOST_SIMT_API unsigned check_arithmetic(Pointer value, goldens<T> expected)
+asc_stl_lib_host_simt_api unsigned check_arithmetic(Pointer value, goldens<T> expected)
 {
     value->store(expected.maximum, asc::std::memory_order_relaxed);
     unsigned failures = value->fetch_add(T{1}, asc::std::memory_order_release) != expected.maximum;
@@ -65,7 +65,7 @@ CANN_ASC_STL_HOST_SIMT_API unsigned check_arithmetic(Pointer value, goldens<T> e
 }
 
 template <class Pointer, class T>
-CANN_ASC_STL_HOST_SIMT_API unsigned check_failure(Pointer value, goldens<T> expected)
+asc_stl_lib_host_simt_api unsigned check_failure(Pointer value, goldens<T> expected)
 {
     value->store(expected.maximum, asc::std::memory_order_relaxed);
     unsigned failures = value->fetch_add(T{1}, asc::std::memory_order_relaxed) != expected.maximum;
@@ -85,7 +85,7 @@ CANN_ASC_STL_HOST_SIMT_API unsigned check_failure(Pointer value, goldens<T> expe
 }
 
 template <class Pointer, class T>
-CANN_ASC_STL_HOST_SIMT_API unsigned check_bitwise(Pointer value, goldens<T> expected)
+asc_stl_lib_host_simt_api unsigned check_bitwise(Pointer value, goldens<T> expected)
 {
     value->store(expected.maximum, asc::std::memory_order_relaxed);
     unsigned failures = value->fetch_add(T{1}, asc::std::memory_order_relaxed) != expected.maximum;
@@ -103,14 +103,14 @@ CANN_ASC_STL_HOST_SIMT_API unsigned check_bitwise(Pointer value, goldens<T> expe
 }
 
 template <class Pointer, class T>
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline unsigned check_all(Pointer value, goldens<T> expected)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_no_inline unsigned check_all(Pointer value, goldens<T> expected)
 {
     return check_arithmetic(value, expected) + check_failure(value, expected) + check_bitwise(value, expected);
 }
 #endif
 
 #if !asc_stl_lib_detail_device_compilation()
-CANN_ASC_STL_HOST_API unsigned evaluate_host()
+asc_stl_lib_host_api unsigned evaluate_host()
 {
     asc::std::atomic<__UINT8_TYPE__> u8{0};
     asc::std::atomic<__INT8_TYPE__> i8{0};

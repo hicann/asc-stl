@@ -36,7 +36,7 @@
 #include <asc/std/__type_traits/is_valid_expansion.h>
 #include <asc/std/__type_traits/void_t.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Traits>
 using __test_for_primary_template = enable_if_t<_IsSame<Traits, typename Traits::__asc_primary_template>::value>;
@@ -52,6 +52,6 @@ struct __is_primary_std_template : true_type {};
 template <class T, class OtherTraits>
 using __select_traits = conditional_t<__is_primary_asc_template<T>::value, OtherTraits, iterator_traits<T>>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_primary_template_h

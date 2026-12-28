@@ -31,20 +31,87 @@ namespace rg = asc::std::ranges;
 struct below {
     int limit;
 
-    CANN_ASC_STL_API bool operator()(int value) const
+    asc_stl_lib_api bool operator()(int value) const
     {
         return value < limit;
     }
 };
 
 struct twice {
-    CANN_ASC_STL_API int operator()(int value) const
+    asc_stl_lib_api int operator()(int value) const
     {
         return value * 2;
     }
 };
 
-CANN_ASC_STL_API int evaluate_ranges(int seed)
+template <class InputType, class RefType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_slice_sizes(InputType& input, RefType& ref, int seed)
+{
+    const int counts[] = {0, 1, seed % 5, 5, 9};
+    for (const int count : counts) {
+        const int limited = count < 5 ? count : 5;
+        rg::take_view<RefType> prefix(ref, count);
+        rg::drop_view<RefType> suffix(ref, count);
+        if (prefix.begin() != input.begin() || prefix.end() != input.begin() + limited ||
+            suffix.begin() != input.begin() + limited || suffix.end() != input.end() ||
+            prefix.size() != static_cast<unsigned>(limited) || suffix.size() != static_cast<unsigned>(5 - limited) ||
+            prefix.base().data() != input.data() || suffix.base().data() != input.data())
+            return 3;
+    }
+    return 0;
+}
+
+template <class InputType, class RefType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_predicate_views(InputType& input, RefType& ref, int seed)
+{
+    for (int count = 0; count <= 5; ++count) {
+        const below predicate{seed + count};
+        rg::take_while_view<RefType, below> taken(ref, predicate);
+        rg::drop_while_view<RefType, below> dropped(ref, predicate);
+        if (rg::distance(taken.begin(), taken.end()) != count || dropped.begin() != input.begin() + count ||
+            dropped.end() != input.end() || taken.base().data() != input.data() ||
+            dropped.base().data() != input.data() || taken.pred().limit != predicate.limit ||
+            dropped.pred().limit != predicate.limit)
+            return 4;
+        rg::filter_view<RefType, below> filtered(ref, predicate);
+        if (rg::distance(filtered) != count || filtered.pred().limit != predicate.limit ||
+            filtered.base().data() != input.data())
+            return 5;
+    }
+    return 0;
+}
+
+template <class InputType, class RefType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_transformed_views(InputType& input, RefType& ref, int seed)
+{
+    rg::transform_view<RefType, twice> transformed(ref, twice{});
+    rg::reverse_view<RefType> reversed(ref);
+    if (transformed.size() != 5 || *transformed.begin() != seed * 2 || transformed.begin()[4] != (seed + 4) * 2 ||
+        transformed.end() - transformed.begin() != 5 || transformed.base().data() != input.data() ||
+        reversed.size() != 5 || *reversed.begin() != seed + 4 || reversed.begin()[4] != seed ||
+        reversed.end() - reversed.begin() != 5 || reversed.base().data() != input.data())
+        return 6;
+    return 0;
+}
+
+template <class InputType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_owned_range(InputType& input, int seed)
+{
+    rg::empty_view<int> empty;
+    rg::single_view<int> single(seed);
+    rg::owning_view<InputType> owning(ast::move(input));
+    if (!empty.empty() || empty.data() != nullptr || empty.begin() != empty.end() || empty.size() != 0 ||
+        single.size() != 1 || single.data() != single.begin() || *single.begin() != seed ||
+        single.end() - single.begin() != 1 || owning.empty() || owning.size() != 5 ||
+        owning.data() != owning.base().data() || owning.end() - owning.begin() != 5)
+        return 7;
+    owning = rg::owning_view<InputType>(InputType{0, 1, 2, 3, seed});
+    if (*owning.begin() != 0 || owning.base()[4] != seed)
+        return 8;
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_ranges(int seed)
 {
     ast::array<int, 5> input{seed, seed + 1, seed + 2, seed + 3, seed + 4};
     rg::ref_view<decltype(input)> ref(input);
@@ -55,51 +122,14 @@ CANN_ASC_STL_API int evaluate_ranges(int seed)
         rg::cdata(input) != constant.data() || *rg::crbegin(input) != seed + 4 ||
         rg::crend(input) - rg::crbegin(input) != 5)
         return 2;
-    const int counts[] = {0, 1, seed % 5, 5, 9};
-    for (const int count : counts) {
-        const int limited = count < 5 ? count : 5;
-        rg::take_view<decltype(ref)> prefix(ref, count);
-        rg::drop_view<decltype(ref)> suffix(ref, count);
-        if (prefix.begin() != input.begin() || prefix.end() != input.begin() + limited ||
-            suffix.begin() != input.begin() + limited || suffix.end() != input.end() ||
-            prefix.size() != static_cast<unsigned>(limited) || suffix.size() != static_cast<unsigned>(5 - limited) ||
-            prefix.base().data() != input.data() || suffix.base().data() != input.data())
-            return 3;
-    }
-    for (int count = 0; count <= 5; ++count) {
-        const below predicate{seed + count};
-        rg::take_while_view<decltype(ref), below> taken(ref, predicate);
-        rg::drop_while_view<decltype(ref), below> dropped(ref, predicate);
-        if (rg::distance(taken.begin(), taken.end()) != count || dropped.begin() != input.begin() + count ||
-            dropped.end() != input.end() || taken.base().data() != input.data() ||
-            dropped.base().data() != input.data() || taken.pred().limit != predicate.limit ||
-            dropped.pred().limit != predicate.limit)
-            return 4;
-        rg::filter_view<decltype(ref), below> filtered(ref, predicate);
-        if (rg::distance(filtered) != count || filtered.pred().limit != predicate.limit ||
-            filtered.base().data() != input.data())
-            return 5;
-    }
-    rg::transform_view<decltype(ref), twice> transformed(ref, twice{});
-    rg::reverse_view<decltype(ref)> reversed(ref);
-    if (transformed.size() != 5 || *transformed.begin() != seed * 2 || transformed.begin()[4] != (seed + 4) * 2 ||
-        transformed.end() - transformed.begin() != 5 || transformed.base().data() != input.data() ||
-        reversed.size() != 5 || *reversed.begin() != seed + 4 || reversed.begin()[4] != seed ||
-        reversed.end() - reversed.begin() != 5 || reversed.base().data() != input.data())
-        return 6;
-
-    rg::empty_view<int> empty;
-    rg::single_view<int> single(seed);
-    rg::owning_view<decltype(input)> owning(ast::move(input));
-    if (!empty.empty() || empty.data() != nullptr || empty.begin() != empty.end() || empty.size() != 0 ||
-        single.size() != 1 || single.data() != single.begin() || *single.begin() != seed ||
-        single.end() - single.begin() != 1 || owning.empty() || owning.size() != 5 ||
-        owning.data() != owning.base().data() || owning.end() - owning.begin() != 5)
-        return 7;
-    owning = rg::owning_view<decltype(input)>(decltype(input){0, 1, 2, 3, seed});
-    if (*owning.begin() != 0 || owning.base()[4] != seed)
-        return 8;
-
+    if (const int failure = check_slice_sizes(input, ref, seed))
+        return failure;
+    if (const int failure = check_predicate_views(input, ref, seed))
+        return failure;
+    if (const int failure = check_transformed_views(input, ref, seed))
+        return failure;
+    if (const int failure = check_owned_range(input, seed))
+        return failure;
     rg::subrange<int*> whole(input.begin(), input.end(), 5);
     if (whole.empty() || whole.size() != 5 || whole.begin() != input.begin() || whole.end() != input.end() ||
         !rg::subrange<int*>{input.begin(), input.begin()}.empty())
@@ -107,7 +137,7 @@ CANN_ASC_STL_API int evaluate_ranges(int seed)
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_layouts(int seed)
+asc_stl_lib_api int evaluate_span_slice(int seed)
 {
     int storage[12]{};
     ast::span<int> view(storage);
@@ -121,6 +151,41 @@ CANN_ASC_STL_API int evaluate_layouts(int seed)
         bytes[index] = ast::byte{0};
     if (storage[1] != 0)
         return 6;
+    return 0;
+}
+
+template <class MatrixType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int evaluate_transposed_stripe(MatrixType& matrix, int seed)
+{
+    using array = ast::array<ast::size_t, 2>;
+    const auto transposed = ast::linalg::transposed(matrix);
+    const auto scaled = ast::linalg::scaled(3, transposed);
+    if (transposed.extent(0) != 3 || transposed.extent(1) != 2 || transposed[array{2, 1}] != seed ||
+        scaled[array{2, 1}] != seed * 3 || scaled[array{0, 0}] != 0)
+        return 4;
+    const auto stripe = ast::submdspan(matrix, ast::full_extent, ast::strided_slice{0, 3, 2});
+    if (stripe.size() != 4 || stripe.extent(1) != 2 || stripe.stride(0) != 5 || stripe.stride(1) != 2 ||
+        stripe.mapping().required_span_size() != 8 || stripe[array{1, 1}] != seed)
+        return 7;
+    return 0;
+}
+
+template <class MatrixType, class ValuesType, class DimensionsType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int evaluate_matrix_properties(
+    MatrixType& matrix, ValuesType& values, DimensionsType& dimensions)
+{
+    if (!matrix.is_strided() || !matrix.is_unique() || matrix.is_exhaustive() ||
+        matrix.mapping().required_span_size() != 8 || matrix.stride(0) != 5 || matrix.stride(1) != 1 ||
+        matrix.extent(0) != 2 || matrix.extent(1) != 3 || matrix.size() != 6 || matrix.empty() ||
+        matrix.data_handle() != values || matrix.extents() != dimensions)
+        return 2;
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_layouts(int seed)
+{
+    if (const int failure = evaluate_span_slice(seed))
+        return failure;
     alignas(16) int values[12]{};
     using extents = ast::dextents<ast::size_t, 2>;
     using mapping = ast::layout_stride::mapping<extents>;
@@ -128,11 +193,8 @@ CANN_ASC_STL_API int evaluate_layouts(int seed)
     const extents dimensions(2, 3);
     const mapping padded(dimensions, array{5, 1});
     ast::mdspan<int, extents, ast::layout_stride> matrix(values, padded);
-    if (!matrix.is_strided() || !matrix.is_unique() || matrix.is_exhaustive() ||
-        matrix.mapping().required_span_size() != 8 || matrix.stride(0) != 5 || matrix.stride(1) != 1 ||
-        matrix.extent(0) != 2 || matrix.extent(1) != 3 || matrix.size() != 6 || matrix.empty() ||
-        matrix.data_handle() != values || matrix.extents() != dimensions)
-        return 2;
+    if (const int failure = evaluate_matrix_properties(matrix, values, dimensions))
+        return failure;
     matrix[array{1, 2}] = seed;
     const auto row = ast::submdspan(matrix, 1, ast::full_extent);
     if (row.data_handle() != values + 5 || row.stride(0) != 1 || row.mapping()(2) != 2)
@@ -143,15 +205,8 @@ CANN_ASC_STL_API int evaluate_layouts(int seed)
         return 16 + row_failures;
     if (matrix.accessor().access(values, 7) != seed || matrix.accessor().offset(values, 5) != values + 5)
         return 5;
-    const auto transposed = ast::linalg::transposed(matrix);
-    const auto scaled = ast::linalg::scaled(3, transposed);
-    if (transposed.extent(0) != 3 || transposed.extent(1) != 2 || transposed[array{2, 1}] != seed ||
-        scaled[array{2, 1}] != seed * 3 || scaled[array{0, 0}] != 0)
-        return 4;
-    const auto stripe = ast::submdspan(matrix, ast::full_extent, ast::strided_slice{0, 3, 2});
-    if (stripe.size() != 4 || stripe.extent(1) != 2 || stripe.stride(0) != 5 || stripe.stride(1) != 2 ||
-        stripe.mapping().required_span_size() != 8 || stripe[array{1, 1}] != seed)
-        return 7;
+    if (const int failure = evaluate_transposed_stripe(matrix, seed))
+        return failure;
     alignas(16) volatile int writable_storage[8]{};
     const ast::mdspan<volatile int, extents, ast::layout_stride> writable(writable_storage, padded);
     const auto writable_stripe = ast::submdspan(writable, ast::full_extent, ast::strided_slice{0, 3, 2});

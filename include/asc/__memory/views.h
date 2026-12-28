@@ -62,7 +62,7 @@ public:
 };
 
 template <class Integer>
-CANN_ASC_STL_API constexpr Integer aligned_size(Integer size, Integer alignment) noexcept
+asc_stl_lib_api constexpr Integer aligned_size(Integer size, Integer alignment) noexcept
 {
     if constexpr (::asc::std::numeric_limits<Integer>::is_signed) {
         asc_stl_lib_detail_shared_precondition(size >= 0 && alignment >= 0, "negative size or alignment");
@@ -78,7 +78,7 @@ CANN_ASC_STL_API constexpr Integer aligned_size(Integer size, Integer alignment)
 }
 
 template <class Integer>
-CANN_ASC_STL_API constexpr bool is_aligned(Integer value, Integer alignment) noexcept
+asc_stl_lib_api constexpr bool is_aligned(Integer value, Integer alignment) noexcept
 {
     // The minimum signed value divided by -1 has no representable quotient.
     if constexpr (::asc::std::numeric_limits<Integer>::is_signed) {
@@ -89,7 +89,7 @@ CANN_ASC_STL_API constexpr bool is_aligned(Integer value, Integer alignment) noe
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool is_aligned(T* pointer, __SIZE_TYPE__ alignment) noexcept
+asc_stl_lib_api constexpr bool is_aligned(T* pointer, __SIZE_TYPE__ alignment) noexcept
 {
     return alignment != 0 && reinterpret_cast<__UINTPTR_TYPE__>(pointer) % alignment == 0;
 }

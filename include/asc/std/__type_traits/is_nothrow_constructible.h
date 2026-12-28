@@ -32,7 +32,7 @@
 #include <asc/std/__type_traits/is_scalar.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_builtin(__is_nothrow_constructible)
 
@@ -63,6 +63,6 @@ struct is_nothrow_constructible : bool_constant<is_nothrow_constructible_v<Tp, A
 
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_nothrow_constructible_h

@@ -54,7 +54,38 @@ static_assert(asc::std::is_trivially_destructible_v<ch::year_month_day_last>);
 static_assert(asc::std::is_trivially_destructible_v<ch::year_month_weekday>);
 static_assert(asc::std::is_trivially_destructible_v<ch::year_month_weekday_last>);
 
-CANN_ASC_STL_API constexpr bool check_durations(int delta = 0)
+asc_stl_lib_api constexpr bool check_duration_value(int input)
+{
+    using duration = ch::duration<int, asc::std::milli>;
+    duration value{input};
+    if ((+value).count() != input || (-value).count() != -input ||
+        ch::abs(value).count() != (input < 0 ? -input : input)) {
+        return false;
+    }
+    if ((value++).count() != input || value.count() != input + 1 || (--value).count() != input) {
+        return false;
+    }
+    if ((++value).count() != input + 1 || (value--).count() != input + 1 || value.count() != input) {
+        return false;
+    }
+    value += duration{11};
+    value -= duration{5};
+    value *= 3;
+    value /= 2;
+    const int expected = (input + 6) * 3 / 2;
+    if (value.count() != expected) {
+        return false;
+    }
+    auto scalar = value;
+    scalar %= 4;
+    value %= duration{5};
+    if (scalar.count() != expected % 4 || value.count() != expected % 5) {
+        return false;
+    }
+    return true;
+}
+
+asc_stl_lib_api constexpr bool check_durations(int delta = 0)
 {
     using duration = ch::duration<int, asc::std::milli>;
     using values = ch::duration_values<int>;
@@ -67,36 +98,13 @@ CANN_ASC_STL_API constexpr bool check_durations(int delta = 0)
     }
     const int inputs[] = {-15 + delta, -1, 0, 1, 15 + delta};
     for (int input : inputs) {
-        duration value{input};
-        if ((+value).count() != input || (-value).count() != -input ||
-            ch::abs(value).count() != (input < 0 ? -input : input)) {
+        if (!check_duration_value(input))
             return false;
-        }
-        if ((value++).count() != input || value.count() != input + 1 || (--value).count() != input) {
-            return false;
-        }
-        if ((++value).count() != input + 1 || (value--).count() != input + 1 || value.count() != input) {
-            return false;
-        }
-        value += duration{11};
-        value -= duration{5};
-        value *= 3;
-        value /= 2;
-        const int expected = (input + 6) * 3 / 2;
-        if (value.count() != expected) {
-            return false;
-        }
-        auto scalar = value;
-        scalar %= 4;
-        value %= duration{5};
-        if (scalar.count() != expected % 4 || value.count() != expected % 5) {
-            return false;
-        }
     }
     return true;
 }
 
-CANN_ASC_STL_API constexpr bool check_time_points(int delta = 0)
+asc_stl_lib_api constexpr bool check_time_points(int delta = 0)
 {
     using point = ch::time_point<ch::system_clock, ch::milliseconds>;
     static_assert(asc::std::is_same_v<point::duration, ch::milliseconds>);
@@ -134,23 +142,8 @@ CANN_ASC_STL_API constexpr bool check_time_points(int delta = 0)
         negative.to_duration().count() == -3723004 && !zero.is_negative() && zero.to_duration().count() == 0;
 }
 
-CANN_ASC_STL_API constexpr bool check_calendar_arithmetic(unsigned phase = 0)
+asc_stl_lib_api constexpr bool check_month_cycle(unsigned phase)
 {
-    ch::day first{1};
-    if (static_cast<unsigned>(first--) != 1 || first.ok()) {
-        return false;
-    }
-    if (static_cast<unsigned>(++first) != 1 || !first.ok()) {
-        return false;
-    }
-    first += ch::days{30};
-    if (static_cast<unsigned>(first++) != 31 || first.ok()) {
-        return false;
-    }
-    first -= ch::days{3};
-    if (first != ch::day{29}) {
-        return false;
-    }
     for (unsigned index = 0; index < 12; ++index) {
         const unsigned month = (index + phase) % 12 + 1;
         ch::month current{month};
@@ -171,6 +164,11 @@ CANN_ASC_STL_API constexpr bool check_calendar_arithmetic(unsigned phase = 0)
             return false;
         }
     }
+    return true;
+}
+
+asc_stl_lib_api constexpr bool check_year_rollover()
+{
     auto year = ch::year{2000};
     if (+year != year || -year != ch::year{-2000} || year++ != ch::year{2000} || --year != ch::year{2000}) {
         return false;
@@ -189,6 +187,30 @@ CANN_ASC_STL_API constexpr bool check_calendar_arithmetic(unsigned phase = 0)
     if (end_of_year.year() != ch::year{1999} || end_of_year.month() != ch::December) {
         return false;
     }
+    return true;
+}
+
+asc_stl_lib_api constexpr bool check_calendar_arithmetic(unsigned phase = 0)
+{
+    ch::day first{1};
+    if (static_cast<unsigned>(first--) != 1 || first.ok()) {
+        return false;
+    }
+    if (static_cast<unsigned>(++first) != 1 || !first.ok()) {
+        return false;
+    }
+    first += ch::days{30};
+    if (static_cast<unsigned>(first++) != 31 || first.ok()) {
+        return false;
+    }
+    first -= ch::days{3};
+    if (first != ch::day{29}) {
+        return false;
+    }
+    if (!check_month_cycle(phase))
+        return false;
+    if (!check_year_rollover())
+        return false;
     const ch::month_day leap{ch::February, ch::day{29}};
     const ch::month_day impossible{ch::February, ch::day{30}};
     const ch::month_day_last final_day{ch::February};
@@ -199,7 +221,7 @@ CANN_ASC_STL_API constexpr bool check_calendar_arithmetic(unsigned phase = 0)
         !ch::month_day_last{ch::month{0}}.ok();
 }
 
-CANN_ASC_STL_API constexpr bool check_weekday_arithmetic(unsigned phase = 0)
+asc_stl_lib_api constexpr bool check_weekday_arithmetic(unsigned phase = 0)
 {
     for (unsigned index = 0; index < 7; ++index) {
         const unsigned raw = (index + phase) % 7;
@@ -236,7 +258,7 @@ CANN_ASC_STL_API constexpr bool check_weekday_arithmetic(unsigned phase = 0)
         !ch::month_weekday_last{ch::month{0}, ch::Thursday[ch::last]}.ok();
 }
 
-CANN_ASC_STL_API constexpr bool check_composite_dates()
+asc_stl_lib_api constexpr bool check_composite_dates()
 {
     const auto first = ch::year_month_weekday{ch::year{1970}, ch::January, ch::Thursday[1]};
     if (!first.ok() || first.index() != 1 || first.month() != ch::January || first.weekday() != ch::Thursday ||
@@ -287,7 +309,7 @@ static_assert(check_calendar_arithmetic());
 static_assert(check_weekday_arithmetic());
 static_assert(check_composite_dates());
 
-CANN_ASC_STL_API int evaluate(int input)
+asc_stl_lib_api int evaluate(int input)
 {
     if (!check_durations(input))
         return 1;

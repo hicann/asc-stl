@@ -32,7 +32,7 @@
 #include <asc/std/__type_traits/remove_cvref.h>
 #include <asc/std/__type_traits/void_t.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 template <class Iter, class = void>
@@ -44,7 +44,7 @@ inline constexpr bool __has_explicit_iterator_concept<Iter, void_t<typename iter
 // Prefer the explicit tag, otherwise classify through the shared iterator
 // predicates. Both language modes and Device use the same chain.
 template <class _IterMaybeQualified>
-CANN_ASC_STL_API constexpr auto __get_iterator_concept()
+asc_stl_lib_api constexpr auto __get_iterator_concept()
 {
     using _Iter = remove_cvref_t<_IterMaybeQualified>;
 
@@ -69,6 +69,6 @@ template <class _Iter>
 using __iterator_concept = decltype(__get_iterator_concept<_Iter>());
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_iterator_concept_h

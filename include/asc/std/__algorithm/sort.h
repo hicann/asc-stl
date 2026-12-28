@@ -50,7 +50,7 @@
 #include <asc/std/__utility/pair.h>
 #include <asc/std/cstdint>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __sort_detail {
 
@@ -87,7 +87,7 @@ enum { __block_size = sizeof(uint64_t) * 8 };
 
 // stable, 2-3 compares, 0-2 swaps
 template <class _AlgPolicy, class _Compare, class _ForwardIterator>
-CANN_ASC_STL_API constexpr unsigned __sort3(
+asc_stl_lib_api constexpr unsigned __sort3(
     _ForwardIterator __x, _ForwardIterator __y, _ForwardIterator __z, _Compare __c)
 {
     using _Ops = _AlgPolicy;
@@ -122,7 +122,7 @@ CANN_ASC_STL_API constexpr unsigned __sort3(
 
 // stable, 3-6 compares, 0-5 swaps
 template <class _AlgPolicy, class _Compare, class _ForwardIterator>
-CANN_ASC_STL_API constexpr void __sort4(
+asc_stl_lib_api constexpr void __sort4(
     _ForwardIterator __x1, _ForwardIterator __x2, _ForwardIterator __x3, _ForwardIterator __x4, _Compare __c)
 {
     ::asc::std::__sort3<_AlgPolicy, _Compare>(__x1, __x2, __x3, __c);
@@ -139,7 +139,7 @@ CANN_ASC_STL_API constexpr void __sort4(
 
 // stable, 4-10 compares, 0-9 swaps
 template <class _AlgPolicy, class _Comp, class _ForwardIterator>
-CANN_ASC_STL_API constexpr void __sort5(_ForwardIterator __x1, _ForwardIterator __x2, _ForwardIterator __x3,
+asc_stl_lib_api constexpr void __sort5(_ForwardIterator __x1, _ForwardIterator __x2, _ForwardIterator __x3,
     _ForwardIterator __x4, _ForwardIterator __x5, _Comp __comp)
 {
     ::asc::std::__sort4<_AlgPolicy, _Comp>(__x1, __x2, __x3, __x4, __comp);
@@ -177,7 +177,7 @@ inline constexpr bool __use_branchless_sort = __sort_detail::__has_contiguous_tr
 
 // Ensure __c(*__x, *__y) is true, swapping *__x and *__y if necessary.
 template <class _Compare, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void __cond_swap(_RandomAccessIterator __x, _RandomAccessIterator __y, _Compare __c)
+asc_stl_lib_api constexpr void __cond_swap(_RandomAccessIterator __x, _RandomAccessIterator __y, _Compare __c)
 {
     // Note: this function relies on value_type rather than the dereferenced
     // type, so it is also correct for proxy iterators.
@@ -191,7 +191,7 @@ CANN_ASC_STL_API constexpr void __cond_swap(_RandomAccessIterator __x, _RandomAc
 // Sort *__x, *__y, *__z with respect to __c, given that *__y and *__z are
 // already in order.
 template <class _Compare, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void __partially_sorted_swap(
+asc_stl_lib_api constexpr void __partially_sorted_swap(
     _RandomAccessIterator __x, _RandomAccessIterator __y, _RandomAccessIterator __z, _Compare __c)
 {
     // Note: this function relies on value_type rather than the dereferenced
@@ -206,7 +206,7 @@ CANN_ASC_STL_API constexpr void __partially_sorted_swap(
 }
 
 template <class _AlgPolicy, class _Compare, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void __sort3_maybe_branchless(
+asc_stl_lib_api constexpr void __sort3_maybe_branchless(
     _RandomAccessIterator __x1, _RandomAccessIterator __x2, _RandomAccessIterator __x3, _Compare __c)
 {
     if constexpr (__use_branchless_sort<_Compare, _RandomAccessIterator>) {
@@ -218,7 +218,7 @@ CANN_ASC_STL_API constexpr void __sort3_maybe_branchless(
 }
 
 template <class _AlgPolicy, class _Compare, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void __sort4_maybe_branchless(_RandomAccessIterator __x1, _RandomAccessIterator __x2,
+asc_stl_lib_api constexpr void __sort4_maybe_branchless(_RandomAccessIterator __x1, _RandomAccessIterator __x2,
     _RandomAccessIterator __x3, _RandomAccessIterator __x4, _Compare __c)
 {
     if constexpr (__use_branchless_sort<_Compare, _RandomAccessIterator>) {
@@ -233,7 +233,7 @@ CANN_ASC_STL_API constexpr void __sort4_maybe_branchless(_RandomAccessIterator _
 }
 
 template <class _AlgPolicy, class _Compare, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void __sort5_maybe_branchless(_RandomAccessIterator __x1, _RandomAccessIterator __x2,
+asc_stl_lib_api constexpr void __sort5_maybe_branchless(_RandomAccessIterator __x1, _RandomAccessIterator __x2,
     _RandomAccessIterator __x3, _RandomAccessIterator __x4, _RandomAccessIterator __x5, _Compare __c)
 {
     if constexpr (__use_branchless_sort<_Compare, _RandomAccessIterator>) {
@@ -252,7 +252,7 @@ CANN_ASC_STL_API constexpr void __sort5_maybe_branchless(_RandomAccessIterator _
 // Sort the range [__first, __last) with the comparator __comp using insertion
 // sort.
 template <class _AlgPolicy, class _Compare, class _BidirectionalIterator>
-CANN_ASC_STL_API constexpr void __insertion_sort(
+asc_stl_lib_api constexpr void __insertion_sort(
     _BidirectionalIterator __first, _BidirectionalIterator __last, _Compare __comp)
 {
     using _Ops = _AlgPolicy;
@@ -283,7 +283,7 @@ CANN_ASC_STL_API constexpr void __insertion_sort(
 // (unguarded): it assumes an element exists at (__first - 1) and that every
 // element in the input range is not less than the element at __first - 1.
 template <class _AlgPolicy, class _Compare, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void __insertion_sort_unguarded(
+asc_stl_lib_api constexpr void __insertion_sort_unguarded(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _Compare __comp)
 {
     using _Ops = _AlgPolicy;
@@ -312,7 +312,7 @@ CANN_ASC_STL_API constexpr void __insertion_sort_unguarded(
 }
 
 template <class _AlgPolicy, class _Comp, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr bool __insertion_sort_incomplete(
+asc_stl_lib_api constexpr bool __insertion_sort_incomplete(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _Comp __comp)
 {
     using _Ops = _AlgPolicy;
@@ -368,7 +368,7 @@ CANN_ASC_STL_API constexpr bool __insertion_sort_incomplete(
 // Keep swapping in pairs while each side's bitset still has at least one
 // element to swap.
 template <class _AlgPolicy, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void __swap_bitmap_pos(
+asc_stl_lib_api constexpr void __swap_bitmap_pos(
     _RandomAccessIterator __first, _RandomAccessIterator __last, uint64_t& __left_bitset, uint64_t& __right_bitset)
 {
     using _Ops = _AlgPolicy;
@@ -386,7 +386,7 @@ CANN_ASC_STL_API constexpr void __swap_bitmap_pos(
 // With suitable compiler options this loop can be vectorized.
 template <class _Compare, class _RandomAccessIterator,
     class _ValueType = typename iterator_traits<_RandomAccessIterator>::value_type>
-CANN_ASC_STL_API constexpr void __populate_left_bitset(
+asc_stl_lib_api constexpr void __populate_left_bitset(
     _RandomAccessIterator __first, _Compare __comp, _ValueType& __pivot, uint64_t& __left_bitset)
 {
     _RandomAccessIterator __iter = __first;
@@ -402,7 +402,7 @@ CANN_ASC_STL_API constexpr void __populate_left_bitset(
 // With suitable compiler options this loop can be vectorized.
 template <class _Compare, class _RandomAccessIterator,
     class _ValueType = typename iterator_traits<_RandomAccessIterator>::value_type>
-CANN_ASC_STL_API constexpr void __populate_right_bitset(
+asc_stl_lib_api constexpr void __populate_right_bitset(
     _RandomAccessIterator __lm1, _Compare __comp, _ValueType& __pivot, uint64_t& __right_bitset)
 {
     _RandomAccessIterator __iter = __lm1;
@@ -416,7 +416,7 @@ CANN_ASC_STL_API constexpr void __populate_right_bitset(
 
 template <class _AlgPolicy, class _Compare, class _RandomAccessIterator,
     class _ValueType = typename iterator_traits<_RandomAccessIterator>::value_type>
-CANN_ASC_STL_API constexpr void __bitset_partition_partial_blocks(_RandomAccessIterator& __first,
+asc_stl_lib_api constexpr void __bitset_partition_partial_blocks(_RandomAccessIterator& __first,
     _RandomAccessIterator& __lm1, _Compare __comp, _ValueType& __pivot, uint64_t& __left_bitset,
     uint64_t& __right_bitset)
 {
@@ -461,7 +461,7 @@ CANN_ASC_STL_API constexpr void __bitset_partition_partial_blocks(_RandomAccessI
 // At least one bitset is empty; complete the same-side gathering swaps for the
 // elements still on the wrong side in the non-empty bitset.
 template <class _AlgPolicy, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void __swap_bitmap_pos_within(
+asc_stl_lib_api constexpr void __swap_bitmap_pos_within(
     _RandomAccessIterator& __first, _RandomAccessIterator& __lm1, uint64_t& __left_bitset, uint64_t& __right_bitset)
 {
     using _Ops = _AlgPolicy;
@@ -494,6 +494,42 @@ CANN_ASC_STL_API constexpr void __swap_bitmap_pos_within(
     }
 }
 
+template <class _AlgPolicy, class _Compare, class _RandomAccessIterator>
+asc_stl_lib_api constexpr void __bitset_partition_blocks(_RandomAccessIterator& __first, _RandomAccessIterator& __last,
+    _Compare& __comp, typename iterator_traits<_RandomAccessIterator>::value_type& __pivot)
+{
+    using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
+    // Below, __last is the exclusive end of [__first, __last); both sides
+    // switch to the decremented closed-interval end point.
+    _RandomAccessIterator __lm1 = __last - difference_type(1);
+    uint64_t __left_bitset = 0;
+    uint64_t __right_bitset = 0;
+
+    // Note: length = __lm1 - __first + 1.
+    while (__lm1 - __first >= 2 * __sort_detail::__block_size - 1) {
+        // Record the comparison results of the current left-side elements.
+        if (__left_bitset == 0) {
+            ::asc::std::__populate_left_bitset<_Compare>(__first, __comp, __pivot, __left_bitset);
+        }
+        // Record the comparison results of the current right-side elements.
+        if (__right_bitset == 0) {
+            ::asc::std::__populate_right_bitset<_Compare>(__lm1, __comp, __pivot, __right_bitset);
+        }
+        // Swap the elements recorded as pending in the two bitsets.
+        ::asc::std::__swap_bitmap_pos<_AlgPolicy, _RandomAccessIterator>(__first, __lm1, __left_bitset, __right_bitset);
+        // Advance a side's cursor only once every element that must move on
+        // that side has been moved.
+        __first += (__left_bitset == 0) ? difference_type(__sort_detail::__block_size) : difference_type(0);
+        __lm1 -= (__right_bitset == 0) ? difference_type(__sort_detail::__block_size) : difference_type(0);
+    }
+    // At this point at least one side has fewer than a full block remaining.
+    ::asc::std::__bitset_partition_partial_blocks<_AlgPolicy, _Compare>(
+        __first, __lm1, __comp, __pivot, __left_bitset, __right_bitset);
+    // At least one bitset is empty; finish partitioning the elements in the
+    // non-empty bitset correctly.
+    ::asc::std::__swap_bitmap_pos_within<_AlgPolicy>(__first, __lm1, __left_bitset, __right_bitset);
+}
+
 // Partition the range [__first, __last) with the comparator __comp; the pivot
 // is already in *__first. Elements equivalent to the pivot are kept on its
 // left. Returns the pivot's new position and a bool (true when the input range
@@ -501,7 +537,7 @@ CANN_ASC_STL_API constexpr void __swap_bitmap_pos_within(
 // __bitset_partition records each element's comparison result against the pivot
 // in bitsets.
 template <class _AlgPolicy, class _RandomAccessIterator, class _Compare>
-CANN_ASC_STL_API constexpr ::asc::std::pair<_RandomAccessIterator, bool> __bitset_partition(
+asc_stl_lib_api constexpr ::asc::std::pair<_RandomAccessIterator, bool> __bitset_partition(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _Compare __comp)
 {
     using _Ops = _AlgPolicy;
@@ -545,35 +581,7 @@ CANN_ASC_STL_API constexpr ::asc::std::pair<_RandomAccessIterator, bool> __bitse
         ++__first;
     }
 
-    // Below, __last is the exclusive end of [__first, __last); both sides
-    // switch to the decremented closed-interval end point.
-    _RandomAccessIterator __lm1 = __last - difference_type(1);
-    uint64_t __left_bitset = 0;
-    uint64_t __right_bitset = 0;
-
-    // Note: length = __lm1 - __first + 1.
-    while (__lm1 - __first >= 2 * __sort_detail::__block_size - 1) {
-        // Record the comparison results of the current left-side elements.
-        if (__left_bitset == 0) {
-            ::asc::std::__populate_left_bitset<_Compare>(__first, __comp, __pivot, __left_bitset);
-        }
-        // Record the comparison results of the current right-side elements.
-        if (__right_bitset == 0) {
-            ::asc::std::__populate_right_bitset<_Compare>(__lm1, __comp, __pivot, __right_bitset);
-        }
-        // Swap the elements recorded as pending in the two bitsets.
-        ::asc::std::__swap_bitmap_pos<_AlgPolicy, _RandomAccessIterator>(__first, __lm1, __left_bitset, __right_bitset);
-        // Advance a side's cursor only once every element that must move on
-        // that side has been moved.
-        __first += (__left_bitset == 0) ? difference_type(__sort_detail::__block_size) : difference_type(0);
-        __lm1 -= (__right_bitset == 0) ? difference_type(__sort_detail::__block_size) : difference_type(0);
-    }
-    // At this point at least one side has fewer than a full block remaining.
-    ::asc::std::__bitset_partition_partial_blocks<_AlgPolicy, _Compare>(
-        __first, __lm1, __comp, __pivot, __left_bitset, __right_bitset);
-    // At least one bitset is empty; finish partitioning the elements in the
-    // non-empty bitset correctly.
-    ::asc::std::__swap_bitmap_pos_within<_AlgPolicy>(__first, __lm1, __left_bitset, __right_bitset);
+    ::asc::std::__bitset_partition_blocks<_AlgPolicy, _Compare>(__first, __last, __comp, __pivot);
 
     // Move the pivot to its final position.
     _RandomAccessIterator __pivot_pos = __first - difference_type(1);
@@ -588,7 +596,7 @@ CANN_ASC_STL_API constexpr ::asc::std::pair<_RandomAccessIterator, bool> __bitse
 // is already in *__first. Elements equivalent to the pivot are kept on its
 // right. Same return meaning as above; the range has length at least three.
 template <class _AlgPolicy, class _RandomAccessIterator, class _Compare>
-CANN_ASC_STL_API constexpr ::asc::std::pair<_RandomAccessIterator, bool> __partition_with_equals_on_right(
+asc_stl_lib_api constexpr ::asc::std::pair<_RandomAccessIterator, bool> __partition_with_equals_on_right(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _Compare __comp)
 {
     using _Ops = _AlgPolicy;
@@ -652,7 +660,7 @@ CANN_ASC_STL_API constexpr ::asc::std::pair<_RandomAccessIterator, bool> __parti
 // Similar to the previous function, but elements equivalent to the pivot are
 // placed on its left. Returns the pivot's new position.
 template <class _AlgPolicy, class _RandomAccessIterator, class _Compare>
-CANN_ASC_STL_API constexpr _RandomAccessIterator __partition_with_equals_on_left(
+asc_stl_lib_api constexpr _RandomAccessIterator __partition_with_equals_on_left(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _Compare __comp)
 {
     using _Ops = _AlgPolicy;
@@ -704,6 +712,68 @@ CANN_ASC_STL_API constexpr _RandomAccessIterator __partition_with_equals_on_left
     return __first;
 }
 
+template <class _AlgPolicy, class _Compare, class _RandomAccessIterator>
+asc_stl_lib_api constexpr void __introsort_small(_RandomAccessIterator& __first, _RandomAccessIterator& __last,
+    _Compare& __comp, typename iterator_traits<_RandomAccessIterator>::difference_type __len, bool __leftmost)
+{
+    using _Ops = _AlgPolicy;
+    using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
+    switch (__len) {
+        case 0:
+        case 1:
+            return;
+        case 2:
+            if (__comp(*--__last, *__first)) {
+                _Ops::iter_swap(__first, __last);
+            }
+            return;
+        case 3:
+            ::asc::std::__sort3_maybe_branchless<_AlgPolicy, _Compare>(
+                __first, __first + difference_type(1), --__last, __comp);
+            return;
+        case 4:
+            ::asc::std::__sort4_maybe_branchless<_AlgPolicy, _Compare>(
+                __first, __first + difference_type(1), __first + difference_type(2), --__last, __comp);
+            return;
+        case 5:
+            ::asc::std::__sort5_maybe_branchless<_AlgPolicy, _Compare>(__first, __first + difference_type(1),
+                __first + difference_type(2), __first + difference_type(3), --__last, __comp);
+            return;
+        default:
+            break;
+    }
+    if (__leftmost) {
+        ::asc::std::__insertion_sort<_AlgPolicy, _Compare>(__first, __last, __comp);
+    } else {
+        ::asc::std::__insertion_sort_unguarded<_AlgPolicy, _Compare>(__first, __last, __comp);
+    }
+}
+
+template <class _AlgPolicy, class _Compare, class _RandomAccessIterator>
+asc_stl_lib_api constexpr void __introsort_pivot(_RandomAccessIterator& __first, _RandomAccessIterator& __last,
+    _Compare& __comp, typename iterator_traits<_RandomAccessIterator>::difference_type __len)
+{
+    using _Ops = _AlgPolicy;
+    using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
+    // Lower length bound for enabling the Tukey ninther median technique.
+    constexpr difference_type __ninther_threshold = 128;
+    difference_type __half_len = __len / 2;
+    // Choose the pivot via Tukey ninther or three-value sampling
+    // depending on the range length.
+    if (__len > __ninther_threshold) {
+        ::asc::std::__sort3<_AlgPolicy, _Compare>(__first, __first + __half_len, __last - difference_type(1), __comp);
+        ::asc::std::__sort3<_AlgPolicy, _Compare>(
+            __first + difference_type(1), __first + (__half_len - 1), __last - difference_type(2), __comp);
+        ::asc::std::__sort3<_AlgPolicy, _Compare>(
+            __first + difference_type(2), __first + (__half_len + 1), __last - difference_type(3), __comp);
+        ::asc::std::__sort3<_AlgPolicy, _Compare>(
+            __first + (__half_len - 1), __first + __half_len, __first + (__half_len + 1), __comp);
+        _Ops::iter_swap(__first, __first + __half_len);
+    } else {
+        ::asc::std::__sort3<_AlgPolicy, _Compare>(__first + __half_len, __first, __last - difference_type(1), __comp);
+    }
+}
+
 // Main sort function. Implements introsort combined with the following
 // techniques:
 //  - optional bitset quicksort partitioning (block quicksort partitioning),
@@ -713,49 +783,17 @@ CANN_ASC_STL_API constexpr _RandomAccessIterator __partition_with_equals_on_left
 // The implementation is partly based on Orson Peters' pattern-defeating
 // quicksort: <https://github.com/orlp/pdqsort>.
 template <class _AlgPolicy, class _Compare, class _RandomAccessIterator, bool _UseBitSetPartition>
-CANN_ASC_STL_API constexpr void __introsort(_RandomAccessIterator __first, _RandomAccessIterator __last,
-    _Compare __comp, typename iterator_traits<_RandomAccessIterator>::difference_type __depth, bool __leftmost = true)
+asc_stl_lib_api constexpr void __introsort(_RandomAccessIterator __first, _RandomAccessIterator __last, _Compare __comp,
+    typename iterator_traits<_RandomAccessIterator>::difference_type __depth, bool __leftmost = true)
 {
-    using _Ops = _AlgPolicy;
     using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
     using _Comp_ref = __comp_ref_type<_Compare>;
     // Upper length bound for switching to insertion sort.
     constexpr difference_type __limit = 24;
-    // Lower length bound for enabling the Tukey ninther median technique.
-    constexpr difference_type __ninther_threshold = 128;
     while (true) {
         difference_type __len = __last - __first;
-        switch (__len) {
-            case 0:
-            case 1:
-                return;
-            case 2:
-                if (__comp(*--__last, *__first)) {
-                    _Ops::iter_swap(__first, __last);
-                }
-                return;
-            case 3:
-                ::asc::std::__sort3_maybe_branchless<_AlgPolicy, _Compare>(
-                    __first, __first + difference_type(1), --__last, __comp);
-                return;
-            case 4:
-                ::asc::std::__sort4_maybe_branchless<_AlgPolicy, _Compare>(
-                    __first, __first + difference_type(1), __first + difference_type(2), --__last, __comp);
-                return;
-            case 5:
-                ::asc::std::__sort5_maybe_branchless<_AlgPolicy, _Compare>(__first, __first + difference_type(1),
-                    __first + difference_type(2), __first + difference_type(3), --__last, __comp);
-                return;
-            default:
-                break;
-        }
-        // Below the threshold length, switch to insertion sort.
         if (__len < __limit) {
-            if (__leftmost) {
-                ::asc::std::__insertion_sort<_AlgPolicy, _Compare>(__first, __last, __comp);
-            } else {
-                ::asc::std::__insertion_sort_unguarded<_AlgPolicy, _Compare>(__first, __last, __comp);
-            }
+            ::asc::std::__introsort_small<_AlgPolicy, _Compare>(__first, __last, __comp, __len, __leftmost);
             return;
         }
         if (__depth == 0) {
@@ -765,25 +803,7 @@ CANN_ASC_STL_API constexpr void __introsort(_RandomAccessIterator __first, _Rand
             return;
         }
         --__depth;
-        {
-            difference_type __half_len = __len / 2;
-            // Choose the pivot via Tukey ninther or three-value sampling
-            // depending on the range length.
-            if (__len > __ninther_threshold) {
-                ::asc::std::__sort3<_AlgPolicy, _Compare>(
-                    __first, __first + __half_len, __last - difference_type(1), __comp);
-                ::asc::std::__sort3<_AlgPolicy, _Compare>(
-                    __first + difference_type(1), __first + (__half_len - 1), __last - difference_type(2), __comp);
-                ::asc::std::__sort3<_AlgPolicy, _Compare>(
-                    __first + difference_type(2), __first + (__half_len + 1), __last - difference_type(3), __comp);
-                ::asc::std::__sort3<_AlgPolicy, _Compare>(
-                    __first + (__half_len - 1), __first + __half_len, __first + (__half_len + 1), __comp);
-                _Ops::iter_swap(__first, __first + __half_len);
-            } else {
-                ::asc::std::__sort3<_AlgPolicy, _Compare>(
-                    __first + __half_len, __first, __last - difference_type(1), __comp);
-            }
-        }
+        ::asc::std::__introsort_pivot<_AlgPolicy, _Compare>(__first, __last, __comp, __len);
         // The elements to the left of the current range are already sorted. If
         // the current range is not the leftmost segment of the whole range being
         // sorted and the pivot is equivalent to the largest element of that
@@ -829,7 +849,7 @@ CANN_ASC_STL_API constexpr void __introsort(_RandomAccessIterator __first, _Rand
 }
 
 template <class _AlgPolicy, class _Comp, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void __sort(_RandomAccessIterator __first, _RandomAccessIterator __last, _Comp __comp)
+asc_stl_lib_api constexpr void __sort(_RandomAccessIterator __first, _RandomAccessIterator __last, _Comp __comp)
 {
     using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
     difference_type __depth_limit = 2 * ::asc::std::__bit_log2(static_cast<uint64_t>(__last - __first));
@@ -841,7 +861,7 @@ CANN_ASC_STL_API constexpr void __sort(_RandomAccessIterator __first, _RandomAcc
 }
 
 template <class _AlgPolicy, class _RandomAccessIterator, class _Comp>
-CANN_ASC_STL_API constexpr void __sort_dispatch(
+asc_stl_lib_api constexpr void __sort_dispatch(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _Comp& __comp)
 {
     using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
@@ -864,13 +884,13 @@ using __sort_is_specialized_in_library = __is_any_of<_Type, char, wchar_t, signe
 // simple comparator: take the fast path with the comparator by reference and
 // branchless bitset dispatch enabled.
 template <class _AlgPolicy, class _Type, enable_if_t<__sort_is_specialized_in_library<_Type>::value, int> = 0>
-CANN_ASC_STL_API constexpr void __sort_dispatch(_Type* __first, _Type* __last, __less& __comp)
+asc_stl_lib_api constexpr void __sort_dispatch(_Type* __first, _Type* __last, __less& __comp)
 {
     ::asc::std::__sort<_AlgPolicy, __less&, _Type*>(__first, __last, __comp);
 }
 
 template <class _AlgPolicy, class _Type, enable_if_t<__sort_is_specialized_in_library<_Type>::value, int> = 0>
-CANN_ASC_STL_API constexpr void __sort_dispatch(_Type* __first, _Type* __last, less<_Type>& __comp)
+asc_stl_lib_api constexpr void __sort_dispatch(_Type* __first, _Type* __last, less<_Type>& __comp)
 {
     (void)__comp;
     __less __simple_comp{};
@@ -878,8 +898,8 @@ CANN_ASC_STL_API constexpr void __sort_dispatch(_Type* __first, _Type* __last, l
 }
 
 template <class _AlgPolicy, class _Type, enable_if_t<__sort_is_specialized_in_library<_Type>::value, int> = 0>
-CANN_ASC_STL_API constexpr void __sort_dispatch(_Type* __first,  // NOLINT(build/include_what_you_use)
-    _Type* __last, less<>& __comp)                               // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr void __sort_dispatch(_Type* __first,  // NOLINT(build/include_what_you_use)
+    _Type* __last, less<>& __comp)                              // NOLINT(build/include_what_you_use)
 {
     (void)__comp;
     __less __simple_comp{};
@@ -887,7 +907,7 @@ CANN_ASC_STL_API constexpr void __sort_dispatch(_Type* __first,  // NOLINT(build
 }
 
 template <class _AlgPolicy, class _RandomAccessIterator, class _Comp>
-CANN_ASC_STL_API constexpr void __sort_impl(_RandomAccessIterator __first, _RandomAccessIterator __last, _Comp& __comp)
+asc_stl_lib_api constexpr void __sort_impl(_RandomAccessIterator __first, _RandomAccessIterator __last, _Comp& __comp)
 {
     if (::asc::std::is_constant_evaluated()) {
         // Constant evaluation falls back to heapsort: introsort's unguarded
@@ -903,7 +923,7 @@ CANN_ASC_STL_API constexpr void __sort_impl(_RandomAccessIterator __first, _Rand
 
 #if asc_stl_lib_detail_device_compilation()
 template <class RandomAccessIterator, class Difference, class Compare>
-CANN_ASC_STL_API constexpr void __sort_sift_down(
+asc_stl_lib_api constexpr void __sort_sift_down(
     RandomAccessIterator first, Difference parent, Difference count, Compare& compare)
 {
     while (parent * 2 + 1 < count) {
@@ -921,7 +941,7 @@ CANN_ASC_STL_API constexpr void __sort_sift_down(
 #endif
 
 template <class RandomAccessIterator, class Compare>
-CANN_ASC_STL_API constexpr void sort(RandomAccessIterator first, RandomAccessIterator last, Compare compare)
+asc_stl_lib_api constexpr void sort(RandomAccessIterator first, RandomAccessIterator last, Compare compare)
 {
     asc_stl_lib_detail_assert(last - first >= 0, "sort: invalid range");
 #if asc_stl_lib_detail_device_compilation()
@@ -959,11 +979,11 @@ CANN_ASC_STL_API constexpr void sort(RandomAccessIterator first, RandomAccessIte
 }
 
 template <class RandomAccessIterator>
-CANN_ASC_STL_API constexpr void sort(RandomAccessIterator first, RandomAccessIterator last)
+asc_stl_lib_api constexpr void sort(RandomAccessIterator first, RandomAccessIterator last)
 {
     ::asc::std::sort(first, last, __less{});  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_sort_h

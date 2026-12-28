@@ -48,7 +48,7 @@
 #include <asc/std/cstdint>
 #include <asc/std/cstring>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // No unary_function header is available here, so inline the minimal
 // equivalent (an empty base class kept only to shape the specializations
@@ -57,7 +57,7 @@ template <class Arg, class Result>
 struct __unary_function {};
 
 template <class Size>
-CANN_ASC_STL_API Size __loadword(const void* p)
+asc_stl_lib_api Size __loadword(const void* p)
 {
     Size r;
     ::asc::std::memcpy(&r, p, sizeof(r));
@@ -73,11 +73,11 @@ struct __murmur2_or_cityhash;
 // murmur2
 template <class Size>
 struct __murmur2_or_cityhash<Size, 32> {
-    CANN_ASC_STL_API Size operator()(const void* key, Size len);
+    asc_stl_lib_api Size operator()(const void* key, Size len);
 };
 
 template <class Size>
-CANN_ASC_STL_API Size __murmur2_or_cityhash<Size, 32>::operator()(const void* key, Size len)
+asc_stl_lib_api Size __murmur2_or_cityhash<Size, 32>::operator()(const void* key, Size len)
 {
     const Size m = 0x5bd1e995;
     const Size r = 24;
@@ -110,7 +110,7 @@ CANN_ASC_STL_API Size __murmur2_or_cityhash<Size, 32>::operator()(const void* ke
 
 template <class Size>
 struct __murmur2_or_cityhash<Size, 64> {
-    CANN_ASC_STL_API Size operator()(const void* key, Size len);
+    asc_stl_lib_api Size operator()(const void* key, Size len);
 
 private:
     // Some primes between 2^63 and 2^64.
@@ -119,22 +119,22 @@ private:
     static const Size k2 = 0x9ae16a3b2f90404fULL;
     static const Size k3 = 0xc949d7c7509e6557ULL;
 
-    static CANN_ASC_STL_API Size __rotate(Size val, int shift)
+    static asc_stl_lib_api Size __rotate(Size val, int shift)
     {
         return shift == 0 ? val : ((val >> shift) | (val << (64 - shift)));
     }
 
-    static CANN_ASC_STL_API Size __rotate_by_at_least_1(Size val, int shift)
+    static asc_stl_lib_api Size __rotate_by_at_least_1(Size val, int shift)
     {
         return (val >> shift) | (val << (64 - shift));
     }
 
-    static CANN_ASC_STL_API Size __shift_mix(Size val)
+    static asc_stl_lib_api Size __shift_mix(Size val)
     {
         return val ^ (val >> 47);
     }
 
-    static CANN_ASC_STL_API Size __hash_len_16(Size u, Size v)
+    static asc_stl_lib_api Size __hash_len_16(Size u, Size v)
     {
         const Size mul = 0x9ddfea08eb382d69ULL;
         Size a = (u ^ v) * mul;
@@ -145,7 +145,7 @@ private:
         return b;
     }
 
-    static CANN_ASC_STL_API Size __hash_len_0_to_16(const char* s, Size len)
+    static asc_stl_lib_api Size __hash_len_0_to_16(const char* s, Size len)
     {
         if (len > 8) {
             const Size a = __loadword<Size>(s);
@@ -168,7 +168,7 @@ private:
         return k2;
     }
 
-    static CANN_ASC_STL_API Size __hash_len_17_to_32(const char* s, Size len)
+    static asc_stl_lib_api Size __hash_len_17_to_32(const char* s, Size len)
     {
         const Size a = __loadword<Size>(s) * k1;
         const Size b = __loadword<Size>(s + 8);
@@ -179,7 +179,7 @@ private:
 
     // Return a 16-byte hash for 48 bytes: quick and dirty; callers should
     // pass "random-looking" values for a and b.
-    static CANN_ASC_STL_API pair<Size, Size> __weak_hash_len_32_with_seeds(
+    static asc_stl_lib_api pair<Size, Size> __weak_hash_len_32_with_seeds(
         Size w, Size x, Size y, Size z, Size a, Size b)
     {
         a += w;
@@ -192,14 +192,14 @@ private:
     }
 
     // Return a 16-byte hash from s[0]...s[31], a, and b: quick and dirty.
-    static CANN_ASC_STL_API pair<Size, Size> __weak_hash_len_32_with_seeds(const char* s, Size a, Size b)
+    static asc_stl_lib_api pair<Size, Size> __weak_hash_len_32_with_seeds(const char* s, Size a, Size b)
     {
         return __weak_hash_len_32_with_seeds(
             __loadword<Size>(s), __loadword<Size>(s + 8), __loadword<Size>(s + 16), __loadword<Size>(s + 24), a, b);
     }
 
     // Return an 8-byte hash for 33 to 64 bytes.
-    static CANN_ASC_STL_API Size __hash_len_33_to_64(const char* s, size_t len)
+    static asc_stl_lib_api Size __hash_len_33_to_64(const char* s, size_t len)
     {
         Size z = __loadword<Size>(s + 24);
         Size a = __loadword<Size>(s) + (len + __loadword<Size>(s + len - 16)) * k0;
@@ -226,7 +226,7 @@ private:
 
 // cityhash64
 template <class Size>
-CANN_ASC_STL_API Size __murmur2_or_cityhash<Size, 64>::operator()(const void* key, Size len)
+asc_stl_lib_api Size __murmur2_or_cityhash<Size, 64>::operator()(const void* key, Size len)
 {
     const char* s = static_cast<const char*>(key);
     if (len <= 32) {
@@ -272,7 +272,7 @@ struct __scalar_hash;
 
 template <class Tp>
 struct __scalar_hash<Tp, 0> : public __unary_function<Tp, size_t> {
-    CANN_ASC_STL_API size_t operator()(Tp v) const noexcept
+    asc_stl_lib_api size_t operator()(Tp v) const noexcept
     {
         union {
             Tp t;
@@ -286,7 +286,7 @@ struct __scalar_hash<Tp, 0> : public __unary_function<Tp, size_t> {
 
 template <class Tp>
 struct __scalar_hash<Tp, 1> : public __unary_function<Tp, size_t> {
-    CANN_ASC_STL_API size_t operator()(Tp v) const noexcept
+    asc_stl_lib_api size_t operator()(Tp v) const noexcept
     {
         union {
             Tp t;
@@ -299,7 +299,7 @@ struct __scalar_hash<Tp, 1> : public __unary_function<Tp, size_t> {
 
 template <class Tp>
 struct __scalar_hash<Tp, 2> : public __unary_function<Tp, size_t> {
-    CANN_ASC_STL_API size_t operator()(Tp v) const noexcept
+    asc_stl_lib_api size_t operator()(Tp v) const noexcept
     {
         union {
             Tp t;
@@ -315,7 +315,7 @@ struct __scalar_hash<Tp, 2> : public __unary_function<Tp, size_t> {
 
 template <class Tp>
 struct __scalar_hash<Tp, 3> : public __unary_function<Tp, size_t> {
-    CANN_ASC_STL_API size_t operator()(Tp v) const noexcept
+    asc_stl_lib_api size_t operator()(Tp v) const noexcept
     {
         union {
             Tp t;
@@ -332,7 +332,7 @@ struct __scalar_hash<Tp, 3> : public __unary_function<Tp, size_t> {
 
 template <class Tp>
 struct __scalar_hash<Tp, 4> : public __unary_function<Tp, size_t> {
-    CANN_ASC_STL_API size_t operator()(Tp v) const noexcept
+    asc_stl_lib_api size_t operator()(Tp v) const noexcept
     {
         union {
             Tp t;
@@ -354,7 +354,7 @@ struct __hash_combine_pair {
     size_t second;
 };
 
-CANN_ASC_STL_API size_t __hash_combine(size_t lhs, size_t rhs) noexcept
+asc_stl_lib_api size_t __hash_combine(size_t lhs, size_t rhs) noexcept
 {
     using hash_t = __scalar_hash<__hash_combine_pair>;
     const __hash_combine_pair p = {lhs, rhs};
@@ -363,7 +363,7 @@ CANN_ASC_STL_API size_t __hash_combine(size_t lhs, size_t rhs) noexcept
 
 template <class Tp>
 struct hash<Tp*> : public __unary_function<Tp*, size_t> {
-    CANN_ASC_STL_API size_t operator()(Tp* v) const noexcept
+    asc_stl_lib_api size_t operator()(Tp* v) const noexcept
     {
         union {
             Tp* t;
@@ -376,7 +376,7 @@ struct hash<Tp*> : public __unary_function<Tp*, size_t> {
 
 template <>
 struct hash<bool> : public __unary_function<bool, size_t> {
-    CANN_ASC_STL_API size_t operator()(bool v) const noexcept
+    asc_stl_lib_api size_t operator()(bool v) const noexcept
     {
         return static_cast<size_t>(v);
     }
@@ -384,7 +384,7 @@ struct hash<bool> : public __unary_function<bool, size_t> {
 
 template <>
 struct hash<char> : public __unary_function<char, size_t> {
-    CANN_ASC_STL_API size_t operator()(char v) const noexcept
+    asc_stl_lib_api size_t operator()(char v) const noexcept
     {
         return static_cast<size_t>(v);
     }
@@ -392,7 +392,7 @@ struct hash<char> : public __unary_function<char, size_t> {
 
 template <>
 struct hash<signed char> : public __unary_function<signed char, size_t> {
-    CANN_ASC_STL_API size_t operator()(signed char v) const noexcept
+    asc_stl_lib_api size_t operator()(signed char v) const noexcept
     {
         return static_cast<size_t>(v);
     }
@@ -400,7 +400,7 @@ struct hash<signed char> : public __unary_function<signed char, size_t> {
 
 template <>
 struct hash<unsigned char> : public __unary_function<unsigned char, size_t> {
-    CANN_ASC_STL_API size_t operator()(unsigned char v) const noexcept
+    asc_stl_lib_api size_t operator()(unsigned char v) const noexcept
     {
         return static_cast<size_t>(v);
     }
@@ -408,7 +408,7 @@ struct hash<unsigned char> : public __unary_function<unsigned char, size_t> {
 
 template <>
 struct hash<char16_t> : public __unary_function<char16_t, size_t> {
-    CANN_ASC_STL_API size_t operator()(char16_t v) const noexcept
+    asc_stl_lib_api size_t operator()(char16_t v) const noexcept
     {
         return static_cast<size_t>(v);
     }
@@ -416,7 +416,7 @@ struct hash<char16_t> : public __unary_function<char16_t, size_t> {
 
 template <>
 struct hash<char32_t> : public __unary_function<char32_t, size_t> {
-    CANN_ASC_STL_API size_t operator()(char32_t v) const noexcept
+    asc_stl_lib_api size_t operator()(char32_t v) const noexcept
     {
         return static_cast<size_t>(v);
     }
@@ -424,7 +424,7 @@ struct hash<char32_t> : public __unary_function<char32_t, size_t> {
 
 template <>
 struct hash<wchar_t> : public __unary_function<wchar_t, size_t> {
-    CANN_ASC_STL_API size_t operator()(wchar_t v) const noexcept
+    asc_stl_lib_api size_t operator()(wchar_t v) const noexcept
     {
         return static_cast<size_t>(v);
     }
@@ -432,7 +432,7 @@ struct hash<wchar_t> : public __unary_function<wchar_t, size_t> {
 
 template <>
 struct hash<short> : public __unary_function<short, size_t> {
-    CANN_ASC_STL_API size_t operator()(short v) const noexcept
+    asc_stl_lib_api size_t operator()(short v) const noexcept
     {
         return static_cast<size_t>(v);
     }
@@ -440,7 +440,7 @@ struct hash<short> : public __unary_function<short, size_t> {
 
 template <>
 struct hash<unsigned short> : public __unary_function<unsigned short, size_t> {
-    CANN_ASC_STL_API size_t operator()(unsigned short v) const noexcept
+    asc_stl_lib_api size_t operator()(unsigned short v) const noexcept
     {
         return static_cast<size_t>(v);
     }
@@ -448,7 +448,7 @@ struct hash<unsigned short> : public __unary_function<unsigned short, size_t> {
 
 template <>
 struct hash<int> : public __unary_function<int, size_t> {
-    CANN_ASC_STL_API size_t operator()(int v) const noexcept
+    asc_stl_lib_api size_t operator()(int v) const noexcept
     {
         return static_cast<size_t>(v);
     }
@@ -456,7 +456,7 @@ struct hash<int> : public __unary_function<int, size_t> {
 
 template <>
 struct hash<unsigned int> : public __unary_function<unsigned int, size_t> {
-    CANN_ASC_STL_API size_t operator()(unsigned int v) const noexcept
+    asc_stl_lib_api size_t operator()(unsigned int v) const noexcept
     {
         return static_cast<size_t>(v);
     }
@@ -464,7 +464,7 @@ struct hash<unsigned int> : public __unary_function<unsigned int, size_t> {
 
 template <>
 struct hash<long> : public __unary_function<long, size_t> {
-    CANN_ASC_STL_API size_t operator()(long v) const noexcept
+    asc_stl_lib_api size_t operator()(long v) const noexcept
     {
         return static_cast<size_t>(v);
     }
@@ -472,7 +472,7 @@ struct hash<long> : public __unary_function<long, size_t> {
 
 template <>
 struct hash<unsigned long> : public __unary_function<unsigned long, size_t> {
-    CANN_ASC_STL_API size_t operator()(unsigned long v) const noexcept
+    asc_stl_lib_api size_t operator()(unsigned long v) const noexcept
     {
         return static_cast<size_t>(v);
     }
@@ -496,7 +496,7 @@ struct hash<__uint128_t> : public __scalar_hash<__uint128_t> {};
 
 template <>
 struct hash<float> : public __scalar_hash<float> {
-    CANN_ASC_STL_API size_t operator()(float v) const noexcept
+    asc_stl_lib_api size_t operator()(float v) const noexcept
     {
         // -0.0 and 0.0 must hash the same
         if (v == 0.0f) {
@@ -508,7 +508,7 @@ struct hash<float> : public __scalar_hash<float> {
 
 template <>
 struct hash<double> : public __scalar_hash<double> {
-    CANN_ASC_STL_API size_t operator()(double v) const noexcept
+    asc_stl_lib_api size_t operator()(double v) const noexcept
     {
 #if asc_stl_lib_detail_device_compilation()
         // Normalize either binary64 zero using integer operations on AI Core.
@@ -528,7 +528,7 @@ struct hash<double> : public __scalar_hash<double> {
 
 template <>
 struct hash<long double> : public __scalar_hash<long double> {
-    CANN_ASC_STL_API size_t operator()(long double v) const noexcept
+    asc_stl_lib_api size_t operator()(long double v) const noexcept
     {
 #if asc_stl_lib_detail_device_compilation() && __SIZEOF_LONG_DOUBLE__ == 8 && __LDBL_MANT_DIG__ == 53
         return hash<double>{}(::asc::std::bit_cast<double>(v));
@@ -565,7 +565,7 @@ struct hash<long double> : public __scalar_hash<long double> {
 // enablement probes below check invocation, not these semantic requirements.
 template <class T>
 struct __byte_hash : public __unary_function<T, size_t> {
-    asc_stl_lib_nodiscard CANN_ASC_STL_API size_t operator()(const T& value) const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api size_t operator()(const T& value) const noexcept
     {
         const auto* bytes = reinterpret_cast<const unsigned char*>(&value);
         size_t result = sizeof(size_t) == 8 ? static_cast<size_t>(1469598103934665603ULL) : 2166136261U;
@@ -583,7 +583,7 @@ template <class T, bool = is_enum_v<T>>
 struct __primary_hash;
 template <class T>
 struct __primary_hash<T, true> : public __unary_function<T, size_t> {
-    CANN_ASC_STL_API size_t operator()(T v) const noexcept
+    asc_stl_lib_api size_t operator()(T v) const noexcept
     {
         using type = typename underlying_type<T>::type;
         return hash<type>()(static_cast<type>(v));
@@ -597,7 +597,7 @@ struct hash : public __primary_hash<T> {};
 
 template <>
 struct hash<nullptr_t> : public __unary_function<nullptr_t, size_t> {
-    CANN_ASC_STL_API size_t operator()(nullptr_t) const noexcept
+    asc_stl_lib_api size_t operator()(nullptr_t) const noexcept
     {
         return 662607004ull;
     }
@@ -618,6 +618,6 @@ template <class Type, class... Keys>
 using __enable_hash_helper =
     __enable_hash_helper_imp<Type, enable_if_t<__fold_and_v<__has_enabled_hash<Keys>::value...>>>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_hash_h

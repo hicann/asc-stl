@@ -29,20 +29,20 @@
 
 #include <asc/std/__mutex/lock_tags.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Mutex>
 class lock_guard {
 public:
     using mutex_type = Mutex;
 
-    CANN_ASC_STL_API explicit lock_guard(mutex_type& mutex) : mutex_(mutex)
+    asc_stl_lib_api explicit lock_guard(mutex_type& mutex) : mutex_(mutex)
     {
         mutex_.lock();
     }
-    CANN_ASC_STL_API lock_guard(mutex_type& mutex, adopt_lock_t) noexcept : mutex_(mutex)
+    asc_stl_lib_api lock_guard(mutex_type& mutex, adopt_lock_t) noexcept : mutex_(mutex)
     {}
-    CANN_ASC_STL_API ~lock_guard()
+    asc_stl_lib_api ~lock_guard()
     {
         mutex_.unlock();
     }
@@ -53,6 +53,6 @@ private:
     mutex_type& mutex_;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mutex_lock_guard_h

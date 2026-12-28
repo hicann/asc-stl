@@ -92,10 +92,10 @@ constexpr auto begin() const;
 
 namespace row_transform_view_begin {
 struct Operation {
-    CANN_ASC_STL_API int operator()(int value) const { return 2 * value; }
+    asc_stl_lib_api int operator()(int value) const { return 2 * value; }
 };
 
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Row = asc::std::ranges::subrange<int*>;
     Row row(data, data + length);

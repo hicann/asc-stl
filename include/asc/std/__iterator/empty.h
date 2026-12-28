@@ -30,19 +30,19 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class C>
-CANN_ASC_STL_API constexpr auto empty(const C& c) noexcept(noexcept(c.empty())) -> decltype(c.empty())
+asc_stl_lib_api constexpr auto empty(const C& c) noexcept(noexcept(c.empty())) -> decltype(c.empty())
 {
     return c.empty();
 }
 template <class T, size_t N>
-CANN_ASC_STL_API constexpr bool empty(const T (&)[N]) noexcept
+asc_stl_lib_api constexpr bool empty(const T (&)[N]) noexcept
 {
     return false;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_empty_h

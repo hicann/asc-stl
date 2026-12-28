@@ -40,7 +40,7 @@ struct select_copy_operation {
     Output result;
     __SIZE_TYPE__* output;
     Predicate predicate;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         __SIZE_TYPE__ count{};
         for (Input current = first; current != last; ++current)
@@ -57,7 +57,7 @@ struct select_in_place_operation {
     Forward last;
     __SIZE_TYPE__* output;
     Predicate predicate;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         // Compaction with a self-assignment guard: elements are moved only
         // once the write cursor lags the read cursor. *output carries the
@@ -83,7 +83,7 @@ struct unique_copy_operation {
     Output result;
     __SIZE_TYPE__* output;
     BinaryPredicate predicate;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         if (first == last) {
             *output = 0;
@@ -115,7 +115,7 @@ struct unique_operation {
     Forward last;
     __SIZE_TYPE__* output;
     BinaryPredicate predicate;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         if (first == last) {
             *output = 0;

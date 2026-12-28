@@ -23,14 +23,14 @@
 
 namespace example {
 
-CANN_ASC_STL_API void increment(asc::std::span<int> values)
+asc_stl_lib_api void increment(asc::std::span<int> values)
 {
     for (int& value : values) {
         ++value;
     }
 }
 
-CANN_ASC_STL_API Result evaluate(const Input& input)
+asc_stl_lib_api Result evaluate(const Input& input)
 {
     int buffer[4]{input.values[0], input.values[1], input.values[2], input.values[3]};
     asc::std::span<int> all(buffer);

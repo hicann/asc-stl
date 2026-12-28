@@ -33,10 +33,10 @@
 #include <asc/std/__algorithm/lower_bound.h>
 #include <asc/std/__iterator/iterator_traits.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _ForwardIterator, class _Tp, class _Compare>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool binary_search(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool binary_search(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value, _Compare __comp)
 {
     __first =
@@ -45,12 +45,12 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool binary_search(
 }
 
 template <class _ForwardIterator, class _Tp>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool binary_search(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool binary_search(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value)
 {
     return ::asc::std::binary_search(__first, __last, __value, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_binary_search_h

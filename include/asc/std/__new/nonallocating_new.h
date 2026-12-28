@@ -34,7 +34,7 @@
 #ifndef asc_stl_lib_detail_placement_new_declared
 #define asc_stl_lib_detail_placement_new_declared
 #if asc_stl_lib_detail_simd_compilation()
-CANN_ASC_STL_DEVICE_API void* operator new(__SIZE_TYPE__, void* address) noexcept
+asc_stl_lib_device_api void* operator new(__SIZE_TYPE__, void* address) noexcept
 {
     return address;
 }
@@ -45,13 +45,13 @@ void* operator new(__SIZE_TYPE__, void* address) noexcept;
 
 #if asc_stl_lib_detail_simd_compilation()
 // The SIMT runtime wrapper already provides this placement overload.
-CANN_ASC_STL_DEVICE_API void* operator new[](__SIZE_TYPE__, void* address) noexcept
+asc_stl_lib_device_api void* operator new[](__SIZE_TYPE__, void* address) noexcept
 {
     return address;
 }
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 enum class align_val_t : __SIZE_TYPE__ {};
 // The tag vocabulary is portable; compiler destroying-delete semantics remain
@@ -66,7 +66,7 @@ struct nothrow_t {
 inline constexpr nothrow_t nothrow{};
 
 template <class T>
-CANN_ASC_STL_API constexpr T* launder(T* pointer) noexcept
+asc_stl_lib_api constexpr T* launder(T* pointer) noexcept
 {
 #if asc_stl_lib_detail_has_builtin(__builtin_launder) || defined(__GNUC__)
     return __builtin_launder(pointer);
@@ -75,6 +75,6 @@ CANN_ASC_STL_API constexpr T* launder(T* pointer) noexcept
 #endif
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_new_nonallocating_new_h

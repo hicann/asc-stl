@@ -38,7 +38,7 @@
 #include <asc/std/__ranges/dangling.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -49,7 +49,7 @@ namespace __for_each {
 
 struct __fn {
     template <class _Iter, class _Sent, class _Proj, class _Func>
-    CANN_ASC_STL_API static constexpr for_each_result<_Iter, _Func> __for_each_impl(
+    asc_stl_lib_api static constexpr for_each_result<_Iter, _Func> __for_each_impl(
         _Iter __first, _Sent __last, _Func& __func, _Proj& __proj)
     {
         for (; __first != __last; ++__first) {
@@ -60,7 +60,7 @@ struct __fn {
 
     template <class _Iter, class _Sent, class _Func, class _Proj = identity,
         class = decltype(::asc::std::declval<_Iter&>() != ::asc::std::declval<_Sent&>())>
-    CANN_ASC_STL_API constexpr for_each_result<_Iter, _Func> operator()(
+    asc_stl_lib_api constexpr for_each_result<_Iter, _Func> operator()(
         _Iter __first, _Sent __last, _Func __func, _Proj __proj = {}) const
     {
         return __for_each_impl(
@@ -68,7 +68,7 @@ struct __fn {
     }
     template <class _Range, class _Func, class _Proj = identity,
         class = enable_if_t<is_invocable_v<_Func&, invoke_result_t<_Proj&, iter_reference_t<iterator_t<_Range>>>>>>
-    CANN_ASC_STL_API constexpr for_each_result<borrowed_iterator_t<_Range>, _Func> operator()(
+    asc_stl_lib_api constexpr for_each_result<borrowed_iterator_t<_Range>, _Func> operator()(
         _Range&& __range, _Func __func, _Proj __proj = {}) const
     {
         auto __result = __for_each_impl(ranges::begin(__range), ranges::end(__range), __func, __proj);
@@ -84,6 +84,6 @@ inline constexpr auto for_each = __for_each::__fn{};
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_for_each_h

@@ -30,10 +30,10 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__algorithm/comp.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _ForwardIterator, class _BinaryPredicate>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator adjacent_find(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _ForwardIterator adjacent_find(
     _ForwardIterator __first, _ForwardIterator __last, _BinaryPredicate __pred)
 {
     if (__first != __last) {
@@ -50,12 +50,12 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator adjacent_find(
 }
 
 template <class _ForwardIterator>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator adjacent_find(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _ForwardIterator adjacent_find(
     _ForwardIterator __first, _ForwardIterator __last)
 {
     return ::asc::std::adjacent_find(__first, __last, __equal_to{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_adjacent_find_h

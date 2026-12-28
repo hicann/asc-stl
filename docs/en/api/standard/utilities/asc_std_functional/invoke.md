@@ -78,10 +78,10 @@ The descriptor stores the quantization zero point. Invoke its correction member 
 namespace functional_invoke {
 struct Calibration {
     int zero;
-    CANN_ASC_STL_API int center(int x) const noexcept { return x - zero; }
+    asc_stl_lib_api int center(int x) const noexcept { return x - zero; }
 };
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const Calibration channel{y};
     return asc::std::invoke(&Calibration::center, channel, x);
@@ -107,10 +107,10 @@ Control code applies the function object or adapter to two integer parameters pe
 namespace functional_invoke {
 struct Calibration {
     int zero;
-    CANN_ASC_STL_API int center(int x) const noexcept { return x - zero; }
+    asc_stl_lib_api int center(int x) const noexcept { return x - zero; }
 };
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const Calibration channel{y};
     return asc::std::invoke(&Calibration::center, channel, x);

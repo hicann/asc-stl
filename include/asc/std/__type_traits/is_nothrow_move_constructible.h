@@ -30,7 +30,7 @@
 #include <asc/std/__type_traits/add_rvalue_reference.h>
 #include <asc/std/__type_traits/is_nothrow_constructible.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Tp>
 struct is_nothrow_move_constructible : public is_nothrow_constructible<Tp, add_rvalue_reference_t<Tp>> {};
@@ -38,6 +38,6 @@ struct is_nothrow_move_constructible : public is_nothrow_constructible<Tp, add_r
 template <class Tp>
 inline constexpr bool is_nothrow_move_constructible_v = is_nothrow_move_constructible<Tp>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_nothrow_move_constructible_h

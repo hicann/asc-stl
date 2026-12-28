@@ -26,7 +26,7 @@ namespace s = ::asc::std;
 
 struct uncomparable {};
 
-CANN_ASC_STL_API bool arithmetic(int seed)
+asc_stl_lib_api bool arithmetic(int seed)
 {
     const int value = 7 + 3 * (seed & 3);
     const unsigned full = ~0u;
@@ -47,7 +47,7 @@ CANN_ASC_STL_API bool arithmetic(int seed)
 }
 
 template <class Op>
-CANN_ASC_STL_API bool comparison(Op op, bool smaller, bool same, bool larger)
+asc_stl_lib_api bool comparison(Op op, bool smaller, bool same, bool larger)
 {
     static_assert(!s::is_invocable_v<Op, uncomparable, int>);
     return op(short{-1}, 0L) == smaller && op(short{0}, 0L) == same && op(short{1}, 0L) == larger;
@@ -56,14 +56,14 @@ CANN_ASC_STL_API bool comparison(Op op, bool smaller, bool same, bool larger)
 struct above_limit {
     int limit;
     int calls = 0;
-    CANN_ASC_STL_API bool operator()(int value)
+    asc_stl_lib_api bool operator()(int value)
     {
         ++calls;
         return value > limit;
     }
 };
 
-CANN_ASC_STL_API bool references(int seed)
+asc_stl_lib_api bool references(int seed)
 {
     using wrapper = s::reference_wrapper<int>;
     static_assert(!s::is_default_constructible_v<wrapper> && !s::is_constructible_v<wrapper, int&&>);
@@ -95,7 +95,7 @@ CANN_ASC_STL_API bool references(int seed)
 }
 }  // namespace callable_boundaries
 
-CANN_ASC_STL_API int check_callable_boundaries(int seed)
+asc_stl_lib_api int check_callable_boundaries(int seed)
 {
     namespace s = ::asc::std;
     using callable_boundaries::comparison;

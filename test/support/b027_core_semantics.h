@@ -25,7 +25,7 @@
 #include "../cases/asc/std/bitset/support/bitmap_mask_semantics.h"
 #include "../cases/asc/std/vector/support/vector_aliasing_semantics.h"
 namespace asc_stl_b027_core_test {
-CANN_ASC_STL_API int evaluate_inplace_search()
+asc_stl_lib_api int evaluate_inplace_search()
 {
     asc::std::inplace_vector<int, 4> values;
     values.unchecked_push_back(3);
@@ -40,7 +40,7 @@ CANN_ASC_STL_API int evaluate_inplace_search()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_numeric()
+asc_stl_lib_api int evaluate_numeric()
 {
     if (asc::std::gcd(84, -30) != 6 || asc::std::lcm(21, 6) != 42)
         return 12;
@@ -59,14 +59,9 @@ CANN_ASC_STL_API int evaluate_numeric()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_bitset_word_boundaries()
+template <class LowType, class HighType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int evaluate_wide_shifts(LowType& low, HighType& high)
 {
-    using bits_type = asc::std::bitset<65>;
-    const bits_type low(1);
-    const auto high = low << 64;
-    if (high.count() != 1 || !high[64] || high[0] || (high >> 64) != low || (high << 65).any() || (high >> 65).any()) {
-        return 1;
-    }
     auto shifted = low;
     shifted <<= 63;
     if (!shifted[63] || shifted[64]) {
@@ -93,7 +88,12 @@ CANN_ASC_STL_API int evaluate_bitset_word_boundaries()
     if (shifted.any()) {
         return 7;
     }
+    return 0;
+}
 
+template <class LowType, class HighType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int evaluate_bit_combinations(LowType& low, HighType& high)
+{
     auto combined = low;
     combined |= high;
     if (combined.count() != 2 || !combined[0] || !combined[64] || combined != (low | high)) {
@@ -113,6 +113,22 @@ CANN_ASC_STL_API int evaluate_bitset_word_boundaries()
     if (difference != low || (combined ^ high) != low || !combined[64]) {
         return 11;
     }
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_bitset_word_boundaries()
+{
+    using bits_type = asc::std::bitset<65>;
+    const bits_type low(1);
+    const auto high = low << 64;
+    if (high.count() != 1 || !high[64] || high[0] || (high >> 64) != low || (high << 65).any() || (high >> 65).any()) {
+        return 1;
+    }
+    if (const int failure = evaluate_wide_shifts(low, high))
+        return failure;
+
+    if (const int failure = evaluate_bit_combinations(low, high))
+        return failure;
     asc::std::bitset<129> three_words;
     three_words[0] = true;
     three_words[64] = true;
@@ -127,7 +143,7 @@ CANN_ASC_STL_API int evaluate_bitset_word_boundaries()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate()
+asc_stl_lib_api int evaluate()
 {
     asc::std::bitset<16> bits(0x1234u);
     if (bits.count() != 5 || !bits.any() || bits.none() || bits.all())

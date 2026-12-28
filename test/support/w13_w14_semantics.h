@@ -43,18 +43,18 @@
 namespace asc_stl_w13_w14_test {
 
 struct add_index {
-    CANN_ASC_STL_API void operator()(asc::detail::static_for_index<int, 0>, int* value) const
+    asc_stl_lib_api void operator()(asc::detail::static_for_index<int, 0>, int* value) const
     {
         *value += 1;
     }
     template <int Index>
-    CANN_ASC_STL_API void operator()(asc::detail::static_for_index<int, Index>, int* value) const
+    asc_stl_lib_api void operator()(asc::detail::static_for_index<int, Index>, int* value) const
     {
         *value += Index + 1;
     }
 };
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_utility_cctype()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_utility_cctype()
 {
     unsigned int failures = 0;
     failures += !asc::in_range(4, 1, 4) || asc::in_range(5, 1, 4);
@@ -65,7 +65,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_utility_ccty
     return failures;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_bit()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_bit()
 {
     unsigned int failures = 0;
     failures += asc::bit_reverse<__UINT32_TYPE__>(0x00000001U) != 0x80000000U;
@@ -77,7 +77,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_bit()
     return failures;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_types()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_types()
 {
     unsigned int failures = 0;
     failures |= !asc::std::is_same_v<asc::std::remove_const_t<const int>, int> ? 1U : 0U;
@@ -88,40 +88,40 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_types()
     return failures;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_cwide_length()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_cwide_length()
 {
     const wchar_t word[] = {L'a', L's', L'c', L'\0'};
     return asc::std::wcslen(word) != 3 ? 1U : 0U;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_cwide_search(const wchar_t* word)
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_cwide_search(const wchar_t* word)
 {
     const wchar_t* found = asc::std::wcschr(word, L's');
     return found == nullptr || found[0] != L's' || found[1] != L'c' ? 2U : 0U;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_cwide_search()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_cwide_search()
 {
     const wchar_t word[] = {L'a', L's', L'c', L'\0'};
     return evaluate_cwide_search(word);
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_cwide()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_cwide()
 {
     return evaluate_cwide_length() | evaluate_cwide_search();
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_types_cwide()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_types_cwide()
 {
     return evaluate_types() + evaluate_cwide();
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_foundation()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_foundation()
 {
     return evaluate_utility_cctype() + evaluate_bit() + evaluate_types_cwide();
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_linalg()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_linalg()
 {
     unsigned int failures = 0;
     int values[] = {1, 2, 3, 4, 5, 6};
@@ -160,7 +160,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_linalg()
     return failures;
 }
 
-CANN_ASC_STL_API unsigned int evaluate_distribution()
+asc_stl_lib_api unsigned int evaluate_distribution()
 {
     unsigned int failures = 0;
     asc::std::uniform_real_distribution<float> distribution(2.0F, 5.0F);
@@ -185,7 +185,7 @@ CANN_ASC_STL_API unsigned int evaluate_distribution()
     return failures;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_random()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_random()
 {
     unsigned int failures = 0;
     asc::std::philox4x32 engine32;
@@ -223,7 +223,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_random()
 
 struct scan_value {
     int value;
-    CANN_ASC_STL_API constexpr scan_value operator+(const scan_value& other) &
+    asc_stl_lib_api constexpr scan_value operator+(const scan_value& other) &
     {
         return {value + other.value};
     }
@@ -232,11 +232,11 @@ struct scan_value {
 // Dereferencing constructs the by-value argument directly, without a copy or move.
 struct scan_proxy {
     int value;
-    CANN_ASC_STL_API constexpr explicit scan_proxy(int n) : value(n)
+    asc_stl_lib_api constexpr explicit scan_proxy(int n) : value(n)
     {}
     scan_proxy(const scan_proxy&) = delete;
     scan_proxy(scan_proxy&&) = delete;
-    CANN_ASC_STL_API constexpr operator int() const
+    asc_stl_lib_api constexpr operator int() const
     {
         return value;
     }
@@ -250,26 +250,26 @@ struct scan_iterator {
     using reference = scan_proxy;
     const int* current;
 
-    CANN_ASC_STL_API constexpr scan_proxy operator*() const
+    asc_stl_lib_api constexpr scan_proxy operator*() const
     {
         return scan_proxy(*current);
     }
-    CANN_ASC_STL_API constexpr scan_iterator& operator++()
+    asc_stl_lib_api constexpr scan_iterator& operator++()
     {
         ++current;
         return *this;
     }
-    CANN_ASC_STL_API constexpr scan_iterator operator++(int)
+    asc_stl_lib_api constexpr scan_iterator operator++(int)
     {
         auto old = *this;
         ++*this;
         return old;
     }
-    CANN_ASC_STL_API constexpr bool operator==(scan_iterator other) const
+    asc_stl_lib_api constexpr bool operator==(scan_iterator other) const
     {
         return current == other.current;
     }
-    CANN_ASC_STL_API constexpr bool operator!=(scan_iterator other) const
+    asc_stl_lib_api constexpr bool operator!=(scan_iterator other) const
     {
         return !(*this == other);
     }
@@ -277,19 +277,19 @@ struct scan_iterator {
 
 struct scan_overloads {
     template <class Input>
-    CANN_ASC_STL_API constexpr int operator()(int& sum, Input value) const
+    asc_stl_lib_api constexpr int operator()(int& sum, Input value) const
     {
         return sum + value;
     }
     template <class Input>
-    CANN_ASC_STL_API constexpr int operator()(int&& sum, Input value) const
+    asc_stl_lib_api constexpr int operator()(int&& sum, Input value) const
     {
         return sum + value + 10;
     }
 };
 
 template <class Iterator>
-CANN_ASC_STL_API constexpr bool check_scan_overloads(Iterator first, Iterator last)
+asc_stl_lib_api constexpr bool check_scan_overloads(Iterator first, Iterator last)
 {
     int out[] = {-1, -1, -1, -1};
     if (asc::std::inclusive_scan(first, last, out, scan_overloads{}) != out + 3 || out[0] != 1 || out[1] != 3 ||
@@ -299,7 +299,7 @@ CANN_ASC_STL_API constexpr bool check_scan_overloads(Iterator first, Iterator la
         out[2] == 10 && out[3] == -1;
 }
 
-CANN_ASC_STL_API constexpr bool check_scan_lvalues()
+asc_stl_lib_api constexpr bool check_scan_lvalues()
 {
     scan_value items[] = {{1}, {2}, {3}};
     if (asc::std::inclusive_scan(items, items + 3, items) != items + 3 || items[0].value != 1 || items[1].value != 3 ||
@@ -317,7 +317,7 @@ CANN_ASC_STL_API constexpr bool check_scan_lvalues()
         values[1] == 3 && values[2] == 6;
 }
 
-CANN_ASC_STL_API constexpr bool check_inclusive_scan()
+asc_stl_lib_api constexpr bool check_inclusive_scan()
 {
     int values[] = {1, 2, 3};
     if (!check_scan_lvalues() || !check_scan_overloads(values, values + 3) ||
@@ -339,7 +339,7 @@ CANN_ASC_STL_API constexpr bool check_inclusive_scan()
 
 static_assert(check_inclusive_scan());
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_numeric()
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate_numeric()
 {
     int values[] = {1, 2, 3, 4};
     int partial[4]{};
@@ -357,7 +357,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate_numeric()
     return failures;
 }
 
-CANN_ASC_STL_API unsigned int evaluate()
+asc_stl_lib_api unsigned int evaluate()
 {
     return evaluate_foundation() + evaluate_linalg() + evaluate_random() + evaluate_numeric();
 }

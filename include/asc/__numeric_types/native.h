@@ -34,7 +34,7 @@
 namespace asc {
 
 template <class T>
-CANN_ASC_STL_API native_numeric_t<T> to_native_numeric(T value) noexcept
+asc_stl_lib_api native_numeric_t<T> to_native_numeric(T value) noexcept
 {
     using Native = native_numeric_t<T>;
     if constexpr (asc::std::is_trivially_copyable_v<Native>) {
@@ -50,7 +50,7 @@ CANN_ASC_STL_API native_numeric_t<T> to_native_numeric(T value) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_API T from_native_numeric(const native_numeric_t<T>& value) noexcept
+asc_stl_lib_api T from_native_numeric(const native_numeric_t<T>& value) noexcept
 {
     using Native = native_numeric_t<T>;
     if constexpr (asc::std::is_trivially_copyable_v<Native>) {

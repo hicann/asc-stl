@@ -29,14 +29,14 @@
 
 #include <asc/std/__type_traits/is_void.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Alignment validity in one template: the void lane checks plain power-of-two
 // alignment, the typed lane additionally requires enough alignment for T. A
 // single entry point avoids a same-signature overload pair and keeps one
 // judgement source for every caller.
 template <class T = void>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __is_valid_alignment(__SIZE_TYPE__ alignment) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool __is_valid_alignment(__SIZE_TYPE__ alignment) noexcept
 {
     if constexpr (is_void_v<T>) {
         return alignment != 0 && (alignment & (alignment - 1)) == 0;
@@ -45,6 +45,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __is_valid_alignment(__SIZ
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_is_valid_alignment_h

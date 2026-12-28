@@ -34,7 +34,7 @@
 #include <asc/std/cstddef>
 #include <asc/std/cstdint>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Untimed counting and binary semaphore over the standard atomic backend.
 // Device waiters must belong to a participant set whose execution model
@@ -131,6 +131,6 @@ private:
 // [thread.semaphore.binary]: alias for a counting semaphore with a maximum count of 1.
 using binary_semaphore = counting_semaphore<1>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_semaphore_counting_semaphore_h

@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class...>
 using __expand_to_true = true_type;
@@ -66,6 +66,6 @@ struct conjunction<_Arg, _Args...>
 template <class... _Args>
 inline constexpr bool conjunction_v = conjunction<_Args...>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_conjunction_h

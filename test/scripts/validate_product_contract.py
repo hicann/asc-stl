@@ -35,6 +35,33 @@ FORBIDDEN = (
 )
 
 
+# Standard C/C++ spellings, a mock SDK header and a retired-input test
+# deliberately retain their original identifiers.
+STANDARD_MACROS = frozenset("""
+    CLOCKS_PER_SEC EDOM EILSEQ ERANGE FP_ILOGB0 FP_ILOGBNAN FP_INFINITE FP_NAN FP_NORMAL FP_SUBNORMAL FP_ZERO
+    INFINITY NAN NULL PRIdMAX PRIuMAX TIME_UTC WCHAR_MAX WCHAR_MIN WEOF __alignas_is_defined
+    __bool_true_false_are_defined assert offsetof
+""".split())
+TEST_INPUTS = {
+    "test/fixtures/runtime_sdk/acl/acl_rt.h": "INC_EXTERNAL_ACL_ACL_RT_H_",
+    "test/cases/asc/std/version/legacy_feature_macros.pass.cpp": "CANN_ASC_STL_ENABLE_LEGACY_STD_FEATURE_MACROS",
+    "test/cases/asc/std/cassert/device_checks.h": "NDEBUG",
+}
+MACRO_NAME = re.compile(r"asc_stl_lib_[a-z0-9]+(?:_[a-z0-9]+)*")
+DEFINE = re.compile(r"^[ \t]*#[ \t]*define[ \t]+(\w+)", re.MULTILINE)
+
+
+def check_macros(relative, text, violations):
+    for match in DEFINE.finditer(text):
+        name = match.group(1)
+        if MACRO_NAME.fullmatch(name) or TEST_INPUTS.get(relative) == name:
+            continue
+        if relative.startswith("include/asc/std/") and name in STANDARD_MACROS:
+            continue
+        line = text.count("\n", 0, match.start()) + 1
+        violations.append(f"{relative}:{line}: invalid project macro {name}")
+
+
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     product_root = Path(sys.argv[1])
@@ -63,6 +90,9 @@ def main() -> int:
             violations.append(f"{relative}: implementation execution coordinate leaked into product path")
             continue
         text = path.read_text(encoding="utf-8", errors="ignore")
+        if relative.startswith(("include/asc/", "experimental/include/asc/")) or path.suffix in (
+                ".h", ".hpp", ".asc", ".cpp", ".cc", ".cxx", ".def"):
+            check_macros(relative, text, violations)
         if execution_coordinate.search(text):
             violations.append(f"{relative}: implementation execution coordinate leaked into product content")
         if "lib" + "ascendcxx" in relative or "lib" + "ascendcxx" in text:

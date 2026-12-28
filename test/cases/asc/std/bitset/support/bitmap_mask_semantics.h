@@ -22,7 +22,7 @@
 #include <asc/std/climits>
 
 namespace asc_stl_bitmap_mask_test {
-CANN_ASC_STL_API constexpr int conversions(unsigned long long packed)
+asc_stl_lib_api constexpr int conversions(unsigned long long packed)
 {
     using asc::std::bitset;
     const bitset<1> narrowed(packed);
@@ -41,7 +41,44 @@ CANN_ASC_STL_API constexpr int conversions(unsigned long long packed)
     return 0;
 }
 
-CANN_ASC_STL_API constexpr int compound_masks(unsigned long long packed)
+template <class BitsType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline constexpr int check_proxy_updates(BitsType& bits)
+{
+    auto left = bits[63];
+    auto right = bits[64];
+    left = true;
+    right = left;
+    if (!left || !right)
+        return 12;
+    left.flip();
+    if (left || !~left || !right || !bits[64])
+        return 12;
+    right = left;
+    if (bits.any() || !~right)
+        return 13;
+    return 0;
+}
+
+template <class BitsType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline constexpr int check_mask_shift(BitsType& bits, unsigned low_position)
+{
+    using bits_type = asc::std::bitset<65>;
+    const bits_type first(1);
+    bits = first;
+    if (&(bits <<= 64) != &bits || bits == first || !bits[64] || bits.count() != 1)
+        return 14;
+    auto equivalent = first << 64;
+    bits[low_position] = true;
+    equivalent[low_position] = true;
+    const asc::std::hash<bits_type> hash{};
+    if (bits != equivalent || hash(bits) != hash(equivalent))
+        return 15;
+    if (&(bits >>= 64) != &bits || bits != first || hash(bits) != hash(first))
+        return 16;
+    return 0;
+}
+
+asc_stl_lib_api constexpr int compound_masks(unsigned long long packed)
 {
     using bits_type = asc::std::bitset<65>;
     bits_type mask;
@@ -56,31 +93,10 @@ CANN_ASC_STL_API constexpr int compound_masks(unsigned long long packed)
     if (&(bits ^= bits) != &bits || bits.any())
         return 11;
 
-    auto left = bits[63];
-    auto right = bits[64];
-    left = true;
-    right = left;
-    if (!left || !right)
-        return 12;
-    left.flip();
-    if (left || !~left || !right || !bits[64])
-        return 12;
-    right = left;
-    if (bits.any() || !~right)
-        return 13;
-
-    const bits_type first(1);
-    bits = first;
-    if (&(bits <<= 64) != &bits || bits == first || !bits[64] || bits.count() != 1)
-        return 14;
-    auto equivalent = first << 64;
-    bits[low_position] = true;
-    equivalent[low_position] = true;
-    const asc::std::hash<bits_type> hash{};
-    if (bits != equivalent || hash(bits) != hash(equivalent))
-        return 15;
-    if (&(bits >>= 64) != &bits || bits != first || hash(bits) != hash(first))
-        return 16;
+    if (const int failure = check_proxy_updates(bits))
+        return failure;
+    if (const int failure = check_mask_shift(bits, low_position))
+        return failure;
     const asc::std::bitset<0> zero, discarded(~0ULL);
     const asc::std::hash<asc::std::bitset<0>> hash_zero{};
     if (zero.any() || zero.size() != 0 || hash_zero(zero) != hash_zero(discarded))
@@ -88,7 +104,7 @@ CANN_ASC_STL_API constexpr int compound_masks(unsigned long long packed)
     return 0;
 }
 
-CANN_ASC_STL_API constexpr int evaluate(unsigned long long packed = ~0ULL)
+asc_stl_lib_api constexpr int check_empty_bitset(unsigned long long packed)
 {
     asc::std::bitset<0> empty(packed);
     if (empty.to_ullong() != 0 || empty.to_ulong() != 0 || empty.count() != 0 || !empty.none() || !empty.all()) {
@@ -100,6 +116,11 @@ CANN_ASC_STL_API constexpr int evaluate(unsigned long long packed = ~0ULL)
     if (empty.to_ullong() != 0 || (~empty).to_ullong() != 0 || (empty | empty).to_ulong() != 0) {
         return 2;
     }
+    return 0;
+}
+
+asc_stl_lib_api constexpr int check_high_bits()
+{
     asc::std::bitset<65> peaks;
     peaks[0] = true;
     peaks[63] = true;
@@ -113,6 +134,15 @@ CANN_ASC_STL_API constexpr int evaluate(unsigned long long packed = ~0ULL)
     if (mask.count() != 65 || !mask.all() || mask.flip().any() || (peaks << 65).any() || (peaks >> 66).any()) {
         return 4;
     }
+    return 0;
+}
+
+asc_stl_lib_api constexpr int evaluate(unsigned long long packed = ~0ULL)
+{
+    if (const int failure = check_empty_bitset(packed))
+        return failure;
+    if (const int failure = check_high_bits())
+        return failure;
     const asc::std::bitset<33> tail(~0ULL);
     const auto word = tail.to_ullong();
     if (word != (1ULL << 33) - 1 || asc::std::popcount(word) != 33 || asc::std::countl_zero(word) != 31 ||

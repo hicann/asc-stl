@@ -23,20 +23,20 @@
 
 namespace asc_stl_test_unordered_set {
 struct collide {
-    CANN_ASC_STL_HOST_SIMT_API unsigned operator()(int) const
+    asc_stl_lib_host_simt_api unsigned operator()(int) const
     {
         return 1;
     }
 };
 struct equal {
-    CANN_ASC_STL_HOST_SIMT_API bool operator()(int a, int b) const
+    asc_stl_lib_host_simt_api bool operator()(int a, int b) const
     {
         return a == b;
     }
 };
 
 template <class Table>
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_force_inline int check_collisions(Table& a, int seed)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_collisions(Table& a, int seed)
 {
     using value = int;
     if (const int failure = asc_stl_test::check_empty_table(a))
@@ -54,7 +54,7 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_force_inline int check_collisions(
     return asc_stl_test::check_table_members(a, [](auto& it) { return *it; });
 }
 
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int check_values(int seed, void* workspace)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_no_inline int check_values(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<int>;
     using table = asc::std::unordered_set<int, collide, equal, allocator>;
@@ -82,7 +82,7 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int check_values(int see
     return state.allocations == state.deallocations ? 0 : 12;
 }
 
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int check_no_space(int seed, void* workspace)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_no_inline int check_no_space(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<int>;
     using table = asc::std::unordered_set<int, collide, equal, allocator>;
@@ -99,7 +99,7 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int check_no_space(int s
     return state.allocations == state.deallocations ? 0 : 19;
 }
 
-CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+asc_stl_lib_host_simt_api int check(int seed, void* workspace)
 {
     const int normal = check_values(seed, workspace);
     return normal != 0 ? normal : check_no_space(seed, workspace);

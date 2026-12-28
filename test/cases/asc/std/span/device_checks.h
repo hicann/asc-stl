@@ -33,7 +33,7 @@ static_assert(asc::std::is_same_v<UbFloatView, asc::std::span<float>>);
 #endif
 
 template <class S>
-CANN_ASC_STL_API constexpr bool check_slices(S s)
+asc_stl_lib_api constexpr bool check_slices(S s)
 {
     for (unsigned first = 0; first <= s.size(); ++first) {
         if (s.first(first).data() != s.data() || s.first(first).size() != first ||
@@ -51,7 +51,7 @@ CANN_ASC_STL_API constexpr bool check_slices(S s)
         s.back() == 4 && s.size_bytes() == 4 * sizeof(int);
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     namespace s = asc::std;
     using fixed_type = s::span<int, 2>;

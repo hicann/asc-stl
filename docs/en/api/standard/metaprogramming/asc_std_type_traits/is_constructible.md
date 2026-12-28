@@ -57,7 +57,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 
 namespace traits_is_constructible {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_constructible<T, short>::value);
     T candidate(x);

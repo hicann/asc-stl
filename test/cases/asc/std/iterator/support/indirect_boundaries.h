@@ -62,25 +62,25 @@ struct front_log {
     using value_type = int;
     int size = 0;
     int values[2]{};
-    CANN_ASC_STL_API void push_front(const int& value)
+    asc_stl_lib_api void push_front(const int& value)
     {
         values[size++] = value;
     }
-    CANN_ASC_STL_API void push_front(int&& value)
+    asc_stl_lib_api void push_front(int&& value)
     {
         values[size++] = -value;
     }
-    CANN_ASC_STL_API constexpr bool empty() const
+    asc_stl_lib_api constexpr bool empty() const
     {
         return size == 0;
     }
-    CANN_ASC_STL_API int* end()
+    asc_stl_lib_api int* end()
     {
         return values + size;
     }
 };
 
-CANN_ASC_STL_API int front_boundaries(int seed)
+asc_stl_lib_api int front_boundaries(int seed)
 {
     front_log target;
     if (!s::empty(target) || s::end(target) != target.values)

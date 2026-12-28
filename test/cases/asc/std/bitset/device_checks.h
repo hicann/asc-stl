@@ -23,7 +23,7 @@
 
 namespace asc_stl_test_bitset {
 template <unsigned N>
-CANN_ASC_STL_API bool verify_shifts(unsigned first_shift, unsigned stride)
+asc_stl_lib_api bool verify_shifts(unsigned first_shift, unsigned stride)
 {
     asc::std::bitset<N> bits;
     for (unsigned i = 0; i < N; ++i)
@@ -47,7 +47,7 @@ CANN_ASC_STL_API bool verify_shifts(unsigned first_shift, unsigned stride)
     return all.all() && all.size() == N && (c & inverse).none() && (c | inverse) == all && (c ^ all) == inverse &&
         inverse.flip() == bits && all.reset().none();
 }
-CANN_ASC_STL_API int check_partition(int seed, unsigned first_shift, unsigned stride)
+asc_stl_lib_api int check_partition(int seed, unsigned first_shift, unsigned stride)
 {
     using empty = asc::std::bitset<0>;
     using across_word = asc::std::bitset<65>;
@@ -76,7 +76,7 @@ CANN_ASC_STL_API int check_partition(int seed, unsigned first_shift, unsigned st
         0 :
         2;
 }
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     return check_partition(seed, 0, 1);
 }

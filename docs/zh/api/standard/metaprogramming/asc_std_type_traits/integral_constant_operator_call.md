@@ -66,7 +66,7 @@ constexpr value_type operator()() const noexcept;
 
 namespace traits_integral_constant_operator_call {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Width = asc::std::integral_constant<unsigned, 4>;
     return x * static_cast<T>(Width{}()) + y;

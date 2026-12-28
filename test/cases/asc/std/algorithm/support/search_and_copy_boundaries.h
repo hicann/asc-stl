@@ -22,7 +22,7 @@
 namespace asc_stl_test_algorithm::search_and_copy_boundaries {
 namespace s = asc::std;
 
-CANN_ASC_STL_API int searches(int base)
+asc_stl_lib_api int searches(int base)
 {
     const int values[] = {base, base + 1, base + 2};
     int calls = 0;
@@ -62,13 +62,26 @@ CANN_ASC_STL_API int searches(int base)
 
 struct count_visits {
     int calls = 0;
-    CANN_ASC_STL_API void operator()([[maybe_unused]] int value)
+    asc_stl_lib_api void operator()([[maybe_unused]] int value)
     {
         ++calls;
     }
 };
 
-CANN_ASC_STL_API int writes(int base)
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_empty_generation(int (&dest)[3])
+{
+    int generated = 0;
+    const auto next = [&generated]() { return ++generated; };
+    if (s::generate_n(dest + 1, -2, next) != dest + 1 || generated != 0 || dest[0] != -41 || dest[1] != -42 ||
+        dest[2] != -43)
+        return 27;
+    s::iter_swap(dest + 1, dest + 1);
+    if (dest[0] != -41 || dest[1] != -42 || dest[2] != -43)
+        return 36;
+    return 0;
+}
+
+asc_stl_lib_api int writes(int base)
 {
     const int source[] = {base, base + 1, base + 2};
     int dest[] = {-41, -42, -43};
@@ -91,19 +104,10 @@ CANN_ASC_STL_API int writes(int base)
     const auto visited = s::for_each(source + 1, source + 1, count_visits{});
     if (visited.calls != 0)
         return 24;
-
-    int generated = 0;
-    const auto next = [&generated]() { return ++generated; };
-    if (s::generate_n(dest + 1, -2, next) != dest + 1 || generated != 0 || dest[0] != -41 || dest[1] != -42 ||
-        dest[2] != -43)
-        return 27;
-    s::iter_swap(dest + 1, dest + 1);
-    if (dest[0] != -41 || dest[1] != -42 || dest[2] != -43)
-        return 36;
-    return 0;
+    return check_empty_generation(dest);
 }
 
-CANN_ASC_STL_API int comparisons(int base)
+asc_stl_lib_api int comparisons(int base)
 {
     const int low = base;
     const int high = base + 2;
@@ -136,21 +140,8 @@ CANN_ASC_STL_API int comparisons(int base)
     return 0;
 }
 
-CANN_ASC_STL_API int ordered_ranges(int base)
+asc_stl_lib_api int check_sorted_boundaries(int base)
 {
-    const int down[] = {base + 2, base + 1, base + 1, base};
-    const auto greater = [](int a, int b) { return a > b; };
-    const auto empty = s::equal_range(down, down, base);
-    const auto before = s::equal_range(down, down + 4, base + 3, greater);
-    const auto after = s::equal_range(down, down + 4, base - 1, greater);
-    if (empty.first != down || empty.second != down || before.first != down || before.second != down ||
-        after.first != down + 4 || after.second != down + 4)
-        return 16;
-    if (!s::is_heap(down, down) || !s::is_heap(down, down + 1) || s::is_heap(down, down + 2, greater))
-        return 30;
-    if (s::is_heap_until(down, down) != down || s::is_heap_until(down, down + 1) != down + 1)
-        return 31;
-
     const int up[] = {base, base, base + 1};
     if (!s::is_sorted(up, up) || !s::is_sorted(up, up + 1) || !s::is_sorted(up, up + 3))
         return 34;
@@ -168,7 +159,25 @@ CANN_ASC_STL_API int ordered_ranges(int base)
     return 0;
 }
 
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int ordered_ranges(int base)
+{
+    const int down[] = {base + 2, base + 1, base + 1, base};
+    const auto greater = [](int a, int b) { return a > b; };
+    const auto empty = s::equal_range(down, down, base);
+    const auto before = s::equal_range(down, down + 4, base + 3, greater);
+    const auto after = s::equal_range(down, down + 4, base - 1, greater);
+    if (empty.first != down || empty.second != down || before.first != down || before.second != down ||
+        after.first != down + 4 || after.second != down + 4)
+        return 16;
+    if (!s::is_heap(down, down) || !s::is_heap(down, down + 1) || s::is_heap(down, down + 2, greater))
+        return 30;
+    if (s::is_heap_until(down, down) != down || s::is_heap_until(down, down + 1) != down + 1)
+        return 31;
+
+    return check_sorted_boundaries(base);
+}
+
+asc_stl_lib_api int check(int seed)
 {
     const int base = seed % 16;
     if (const int failure = searches(base))

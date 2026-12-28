@@ -34,7 +34,7 @@
 #include <asc/std/__type_traits/is_convertible.h>
 #include <asc/std/__type_traits/void_t.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __max_element_detail {
 
@@ -63,7 +63,7 @@ inline constexpr bool __has_input_traversal = __has_iterator_category_convertibl
 }  // namespace __max_element_detail
 
 template <class _Compare, class _ForwardIterator>
-CANN_ASC_STL_API constexpr _ForwardIterator __max_element(
+asc_stl_lib_api constexpr _ForwardIterator __max_element(
     _ForwardIterator __first, _ForwardIterator __last, _Compare __comp)
 {
     static_assert(__max_element_detail::__has_input_traversal<_ForwardIterator>,
@@ -80,19 +80,19 @@ CANN_ASC_STL_API constexpr _ForwardIterator __max_element(
 }
 
 template <class _ForwardIterator, class _Compare>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator max_element(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _ForwardIterator max_element(
     _ForwardIterator __first, _ForwardIterator __last, _Compare __comp)
 {
     return ::asc::std::__max_element<__comp_ref_type<_Compare>>(__first, __last, __comp);
 }
 
 template <class _ForwardIterator>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator max_element(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _ForwardIterator max_element(
     _ForwardIterator __first, _ForwardIterator __last)
 {
     return ::asc::std::max_element(__first, __last, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_max_element_h

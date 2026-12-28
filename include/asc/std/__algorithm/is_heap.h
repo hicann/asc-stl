@@ -33,21 +33,21 @@
 #include <asc/std/__algorithm/is_heap_until.h>
 #include <asc/std/__iterator/iterator_traits.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _RandomAccessIterator, class _Compare>
-[[nodiscard]] CANN_ASC_STL_API constexpr bool is_heap(
+[[nodiscard]] asc_stl_lib_api constexpr bool is_heap(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _Compare __comp)
 {
     return ::asc::std::__is_heap_until(__first, __last, static_cast<__comp_ref_type<_Compare>>(__comp)) == __last;
 }
 
 template <class _RandomAccessIterator>
-[[nodiscard]] CANN_ASC_STL_API constexpr bool is_heap(_RandomAccessIterator __first, _RandomAccessIterator __last)
+[[nodiscard]] asc_stl_lib_api constexpr bool is_heap(_RandomAccessIterator __first, _RandomAccessIterator __last)
 {
     return ::asc::std::is_heap(__first, __last, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_is_heap_h

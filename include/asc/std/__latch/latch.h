@@ -34,7 +34,7 @@
 #include <asc/std/cstddef>
 #include <asc/std/limits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 class latch {
 public:
@@ -112,6 +112,6 @@ private:
     ptrdiff_t counter_;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_latch_latch_h

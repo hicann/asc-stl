@@ -21,7 +21,7 @@
 #include <asc/std/bit>
 namespace math_bench {
 template <Function F>
-CANN_ASC_STL_API float evaluate(float x, float b, float c)
+asc_stl_lib_api float evaluate(float x, float b, float c)
 {
     if constexpr (F == Function::exp)
         return asc::std::exp(x);

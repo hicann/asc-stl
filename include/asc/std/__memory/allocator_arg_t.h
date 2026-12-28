@@ -34,7 +34,7 @@
 #include <asc/std/__type_traits/remove_cvref.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct allocator_arg_t {
     explicit constexpr allocator_arg_t() = default;
@@ -46,6 +46,6 @@ struct __uses_alloc_ctor : integral_constant<int,
                                    (is_constructible_v<T, allocator_arg_t, Alloc, Args...> ? 1 : 2) :
                                    0> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_allocator_arg_t_h

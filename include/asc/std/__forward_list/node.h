@@ -27,7 +27,7 @@
 #pragma system_header
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace detail {
 
@@ -40,13 +40,13 @@ struct forward_list_node {
     T value;
 
     template <class... Args>
-    CANN_ASC_STL_HOST_SIMT_API explicit forward_list_node(forward_list_node* successor, Args&&... args)
+    asc_stl_lib_host_simt_api explicit forward_list_node(forward_list_node* successor, Args&&... args)
         : next(successor), value(static_cast<Args&&>(args)...)
     {}
 };
 
 }  // namespace detail
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_forward_list_node_h

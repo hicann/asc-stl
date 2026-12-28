@@ -24,7 +24,7 @@ namespace asc_stl_numeric_math_review {
 
 #if !asc_stl_lib_detail_simd_compilation()
 template <class T>
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int neighbors(
+asc_stl_lib_host_simt_api asc_stl_lib_detail_no_inline int neighbors(
     unsigned int one, unsigned int two, unsigned int up, unsigned int down)
 {
     using storage = asc::std::__fp_storage_of_t<T>;
@@ -44,7 +44,7 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int neighbors(
 }
 
 template <class T>
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int public_functions(
+asc_stl_lib_host_simt_api asc_stl_lib_detail_no_inline int public_functions(
     unsigned one, unsigned two, unsigned four, unsigned sine_one)
 {
     using storage = asc::std::__fp_storage_of_t<T>;
@@ -67,7 +67,7 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int public_functions(
     return failures;
 }
 
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int evaluate_float_cases()
+asc_stl_lib_host_simt_api asc_stl_lib_detail_no_inline int evaluate_float_cases()
 {
     volatile float large = 3.0e38F;
     const float a = -large, b = large;
@@ -98,7 +98,7 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int evaluate_float_cases
 }
 
 #if asc_stl_lib_detail_has_half()
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int evaluate_half_cases()
+asc_stl_lib_host_simt_api asc_stl_lib_detail_no_inline int evaluate_half_cases()
 {
     int failures = 0;
     failures += neighbors<half>(0x3c00U, 0x4000U, 0x3c01U, 0x3bffU);
@@ -117,7 +117,7 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int evaluate_half_cases(
 }
 #endif
 
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int evaluate()
+asc_stl_lib_host_simt_api asc_stl_lib_detail_no_inline int evaluate()
 {
     int failures = evaluate_float_cases();
 #if asc_stl_lib_detail_has_half()

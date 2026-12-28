@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/copy_cvref.h>
 #include <asc/std/__type_traits/remove_reference.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Ap, class _Bp>
 struct __forward_like_result {
@@ -44,11 +44,11 @@ template <class _Ap, class _Bp>
 using _ForwardLike = typename __forward_like_result<_Ap, _Bp>::type;
 
 template <class _Tp, class _Up>
-[[nodiscard]] CANN_ASC_STL_API constexpr auto forward_like(_Up&& __ux) noexcept -> _ForwardLike<_Tp, _Up>
+[[nodiscard]] asc_stl_lib_api constexpr auto forward_like(_Up&& __ux) noexcept -> _ForwardLike<_Tp, _Up>
 {
     return static_cast<_ForwardLike<_Tp, _Up>>(__ux);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_forward_like_h

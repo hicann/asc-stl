@@ -34,7 +34,7 @@ struct tiny {
 };
 }  // namespace asc_stl_test_scoped_allocator
 namespace asc_stl_test_scoped_allocator {
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check(int seed)
 {
     namespace s = asc::std;
     using adapted = s::scoped_allocator_adaptor<tiny<short>>;

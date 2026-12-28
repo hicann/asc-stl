@@ -35,7 +35,7 @@ struct storage {
 template <class StatePointer>
 struct arena_allocator {
     StatePointer state;
-    CANN_ASC_STL_API char* allocate(__SIZE_TYPE__ count)
+    asc_stl_lib_api char* allocate(__SIZE_TYPE__ count)
     {
         if (count > state->capacity - state->used)
             return nullptr;
@@ -46,7 +46,7 @@ struct arena_allocator {
         ++state->allocations;
         return result;
     }
-    CANN_ASC_STL_API void deallocate(char* pointer, __SIZE_TYPE__ count)
+    asc_stl_lib_api void deallocate(char* pointer, __SIZE_TYPE__ count)
     {
         asc_stl_string_arena_test::poison_retired_storage(state, pointer, count);
     }

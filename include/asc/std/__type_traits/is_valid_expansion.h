@@ -29,7 +29,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class...>
 using __expansion_void_t = void;
@@ -40,6 +40,6 @@ struct __is_valid_expansion_impl<Template, __expansion_void_t<Template<Arguments
 template <template <class...> class Template, class... Arguments>
 using _IsValidExpansion = __is_valid_expansion_impl<Template, void, Arguments...>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_valid_expansion_h

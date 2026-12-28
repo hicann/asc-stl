@@ -54,7 +54,7 @@ template<class T> using unwrap_reference_t = typename unwrap_reference<T>::type;
 #include <asc/std/functional>
 
 namespace functional_unwrap_reference_t {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto state = asc::std::ref(x);
     using Access = asc::std::unwrap_reference_t<asc::std::reference_wrapper<int>>;

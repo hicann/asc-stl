@@ -29,7 +29,7 @@
 
 #include <asc/std/__new/nonallocating_new.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class OuterAllocator, class... InnerAllocators>
 class scoped_allocator_adaptor;
@@ -37,7 +37,7 @@ class scoped_allocator_adaptor;
 namespace detail {
 
 template <class Allocator, class T, class... Args>
-CANN_ASC_STL_API void scoped_construct(Allocator&, T* address, Args&&... args)
+asc_stl_lib_api void scoped_construct(Allocator&, T* address, Args&&... args)
 {
     ::new (static_cast<void*>(address)) T(static_cast<Args&&>(args)...);
 }
@@ -58,48 +58,48 @@ public:
         using other = scoped_allocator_adaptor<typename OuterAllocator::template rebind<T>::other>;
     };
 
-    CANN_ASC_STL_API constexpr scoped_allocator_adaptor() = default;
-    CANN_ASC_STL_API constexpr explicit scoped_allocator_adaptor(const OuterAllocator& outer) noexcept
+    asc_stl_lib_api constexpr scoped_allocator_adaptor() = default;
+    asc_stl_lib_api constexpr explicit scoped_allocator_adaptor(const OuterAllocator& outer) noexcept
         : OuterAllocator(outer)
     {}
-    CANN_ASC_STL_API constexpr explicit scoped_allocator_adaptor(OuterAllocator&& outer) noexcept
+    asc_stl_lib_api constexpr explicit scoped_allocator_adaptor(OuterAllocator&& outer) noexcept
         : OuterAllocator(static_cast<OuterAllocator&&>(outer))
     {}
-    CANN_ASC_STL_API outer_allocator_type& outer_allocator() noexcept
+    asc_stl_lib_api outer_allocator_type& outer_allocator() noexcept
     {
         return *this;
     }
-    CANN_ASC_STL_API const outer_allocator_type& outer_allocator() const noexcept
+    asc_stl_lib_api const outer_allocator_type& outer_allocator() const noexcept
     {
         return *this;
     }
-    CANN_ASC_STL_API inner_allocator_type& inner_allocator() noexcept
+    asc_stl_lib_api inner_allocator_type& inner_allocator() noexcept
     {
         return *this;
     }
-    CANN_ASC_STL_API const inner_allocator_type& inner_allocator() const noexcept
+    asc_stl_lib_api const inner_allocator_type& inner_allocator() const noexcept
     {
         return *this;
     }
-    CANN_ASC_STL_API pointer allocate(size_type count)
+    asc_stl_lib_api pointer allocate(size_type count)
     {
         return outer_allocator().allocate(count);
     }
-    CANN_ASC_STL_API void deallocate(pointer address, size_type count)
+    asc_stl_lib_api void deallocate(pointer address, size_type count)
     {
         outer_allocator().deallocate(address, count);
     }
-    CANN_ASC_STL_API size_type max_size() const noexcept
+    asc_stl_lib_api size_type max_size() const noexcept
     {
         return outer_allocator().max_size();
     }
     template <class T, class... Args>
-    CANN_ASC_STL_API void construct(T* address, Args&&... args)
+    asc_stl_lib_api void construct(T* address, Args&&... args)
     {
         detail::scoped_construct(inner_allocator(), address, static_cast<Args&&>(args)...);
     }
     template <class T>
-    CANN_ASC_STL_API void destroy(T* address)
+    asc_stl_lib_api void destroy(T* address)
     {
         address->~T();
     }
@@ -120,46 +120,46 @@ public:
             scoped_allocator_adaptor<typename OuterAllocator::template rebind<T>::other, FirstInner, RestInner...>;
     };
 
-    CANN_ASC_STL_API constexpr scoped_allocator_adaptor() = default;
-    CANN_ASC_STL_API constexpr scoped_allocator_adaptor(
+    asc_stl_lib_api constexpr scoped_allocator_adaptor() = default;
+    asc_stl_lib_api constexpr scoped_allocator_adaptor(
         const OuterAllocator& outer, const FirstInner& first, const RestInner&... rest) noexcept
         : OuterAllocator(outer), inner_(first, rest...)
     {}
-    CANN_ASC_STL_API outer_allocator_type& outer_allocator() noexcept
+    asc_stl_lib_api outer_allocator_type& outer_allocator() noexcept
     {
         return *this;
     }
-    CANN_ASC_STL_API const outer_allocator_type& outer_allocator() const noexcept
+    asc_stl_lib_api const outer_allocator_type& outer_allocator() const noexcept
     {
         return *this;
     }
-    CANN_ASC_STL_API inner_allocator_type& inner_allocator() noexcept
+    asc_stl_lib_api inner_allocator_type& inner_allocator() noexcept
     {
         return inner_;
     }
-    CANN_ASC_STL_API const inner_allocator_type& inner_allocator() const noexcept
+    asc_stl_lib_api const inner_allocator_type& inner_allocator() const noexcept
     {
         return inner_;
     }
-    CANN_ASC_STL_API pointer allocate(size_type count)
+    asc_stl_lib_api pointer allocate(size_type count)
     {
         return outer_allocator().allocate(count);
     }
-    CANN_ASC_STL_API void deallocate(pointer address, size_type count)
+    asc_stl_lib_api void deallocate(pointer address, size_type count)
     {
         outer_allocator().deallocate(address, count);
     }
-    CANN_ASC_STL_API size_type max_size() const noexcept
+    asc_stl_lib_api size_type max_size() const noexcept
     {
         return outer_allocator().max_size();
     }
     template <class T, class... Args>
-    CANN_ASC_STL_API void construct(T* address, Args&&... args)
+    asc_stl_lib_api void construct(T* address, Args&&... args)
     {
         detail::scoped_construct(inner_, address, static_cast<Args&&>(args)...);
     }
     template <class T>
-    CANN_ASC_STL_API void destroy(T* address)
+    asc_stl_lib_api void destroy(T* address)
     {
         address->~T();
     }
@@ -169,7 +169,7 @@ private:
 };
 
 template <class LeftOuter, class RightOuter, class... Inner>
-CANN_ASC_STL_API constexpr bool operator==(const scoped_allocator_adaptor<LeftOuter, Inner...>& left,
+asc_stl_lib_api constexpr bool operator==(const scoped_allocator_adaptor<LeftOuter, Inner...>& left,
     const scoped_allocator_adaptor<RightOuter, Inner...>& right) noexcept
 {
     if constexpr (sizeof...(Inner) == 0) {
@@ -180,12 +180,12 @@ CANN_ASC_STL_API constexpr bool operator==(const scoped_allocator_adaptor<LeftOu
 }
 
 template <class LeftOuter, class RightOuter, class... Inner>
-CANN_ASC_STL_API constexpr bool operator!=(const scoped_allocator_adaptor<LeftOuter, Inner...>& left,
+asc_stl_lib_api constexpr bool operator!=(const scoped_allocator_adaptor<LeftOuter, Inner...>& left,
     const scoped_allocator_adaptor<RightOuter, Inner...>& right) noexcept
 {
     return !(left == right);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_scoped_allocator_adaptor_h

@@ -40,7 +40,7 @@
 #include <asc/std/__ranges/dangling.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 struct __sort_fn {
@@ -48,7 +48,7 @@ struct __sort_fn {
         class Iterator, class Sentinel, class Compare = ranges::less, class Projection = identity)
     asc_stl_lib_detail_requires(
         random_access_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&& sortable<Iterator, Compare, Projection>)
-    CANN_ASC_STL_API constexpr Iterator operator()(
+    asc_stl_lib_api constexpr Iterator operator()(
         Iterator first, Sentinel last, Compare compare = {}, Projection projection = {}) const
     {
         const auto end = ranges::__next_cpo{}(first, ::asc::std::move(last));
@@ -59,7 +59,7 @@ struct __sort_fn {
 
     asc_stl_lib_detail_template(class Range, class Compare = ranges::less, class Projection = identity)
     asc_stl_lib_detail_requires(random_access_range<Range>&& sortable<iterator_t<Range>, Compare, Projection>)
-    CANN_ASC_STL_API constexpr borrowed_iterator_t<Range> operator()(
+    asc_stl_lib_api constexpr borrowed_iterator_t<Range> operator()(
         Range&& range, Compare compare = {}, Projection projection = {}) const
     {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), ::asc::std::move(compare),
@@ -69,6 +69,6 @@ struct __sort_fn {
 inline constexpr __sort_fn sort{};
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_sort_h

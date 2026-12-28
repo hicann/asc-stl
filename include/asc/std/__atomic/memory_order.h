@@ -27,7 +27,7 @@
 #pragma system_header
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 enum memory_order {
     memory_order_relaxed,
@@ -38,6 +38,6 @@ enum memory_order {
     memory_order_seq_cst
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_atomic_memory_order_h

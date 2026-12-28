@@ -25,7 +25,7 @@
 
 namespace example {
 
-CANN_ASC_STL_API Result evaluate(const Input& input)
+asc_stl_lib_api Result evaluate(const Input& input)
 {
     const asc::std::array<int, 4> values{input.values[0], input.values[1], input.values[2], input.values[3]};
     const auto bounds = asc::std::minmax_element(values.begin(), values.end());

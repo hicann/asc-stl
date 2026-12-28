@@ -61,7 +61,7 @@ inline constexpr __swap_detail::__fn swap{};
 
 namespace concept_ranges_swap {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     if (x > y) {
         asc::std::ranges::swap(x, y);

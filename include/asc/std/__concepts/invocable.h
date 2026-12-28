@@ -34,7 +34,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_concepts()
 template <class Fn, class... Args>
@@ -65,6 +65,6 @@ template <class Fn, class... Args>
 inline constexpr bool regular_invocable = invocable<Fn, Args...>;
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_concepts_invocable_h

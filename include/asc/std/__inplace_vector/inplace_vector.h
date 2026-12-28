@@ -38,7 +38,7 @@
 #include <new>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace detail {
 
@@ -47,9 +47,9 @@ namespace detail {
 // whose destructor is trivial.
 template <class T, size_t Capacity, bool TrivialDestruction = is_trivially_destructible_v<T>>
 union inplace_vector_storage {
-    CANN_ASC_STL_API constexpr inplace_vector_storage() noexcept : empty()
+    asc_stl_lib_api constexpr inplace_vector_storage() noexcept : empty()
     {}
-    CANN_ASC_STL_API ~inplace_vector_storage() noexcept
+    asc_stl_lib_api ~inplace_vector_storage() noexcept
     {}
 
     char empty;
@@ -58,9 +58,9 @@ union inplace_vector_storage {
 
 template <class T, size_t Capacity>
 union inplace_vector_storage<T, Capacity, true> {
-    CANN_ASC_STL_API constexpr inplace_vector_storage() noexcept : empty()
+    asc_stl_lib_api constexpr inplace_vector_storage() noexcept : empty()
     {}
-    CANN_ASC_STL_API ~inplace_vector_storage() noexcept = default;
+    asc_stl_lib_api ~inplace_vector_storage() noexcept = default;
 
     char empty;
     T elements[Capacity];
@@ -69,9 +69,9 @@ union inplace_vector_storage<T, Capacity, true> {
 // The zero-capacity storage is empty and trivial in both destruction modes.
 template <class T>
 union inplace_vector_storage<T, 0, false> {
-    CANN_ASC_STL_API constexpr inplace_vector_storage() noexcept : empty()
+    asc_stl_lib_api constexpr inplace_vector_storage() noexcept : empty()
     {}
-    CANN_ASC_STL_API ~inplace_vector_storage() noexcept
+    asc_stl_lib_api ~inplace_vector_storage() noexcept
     {}
 
     char empty;
@@ -79,9 +79,9 @@ union inplace_vector_storage<T, 0, false> {
 
 template <class T>
 union inplace_vector_storage<T, 0, true> {
-    CANN_ASC_STL_API constexpr inplace_vector_storage() noexcept : empty()
+    asc_stl_lib_api constexpr inplace_vector_storage() noexcept : empty()
     {}
-    CANN_ASC_STL_API ~inplace_vector_storage() noexcept = default;
+    asc_stl_lib_api ~inplace_vector_storage() noexcept = default;
 
     char empty;
 };
@@ -106,10 +106,10 @@ public:
     using iterator = T*;
     using const_iterator = const T*;
 
-    CANN_ASC_STL_API constexpr inplace_vector() noexcept : size_(0)
+    asc_stl_lib_api constexpr inplace_vector() noexcept : size_(0)
     {}
 
-    CANN_ASC_STL_API constexpr inplace_vector(const inplace_vector& other) : inplace_vector()
+    asc_stl_lib_api constexpr inplace_vector(const inplace_vector& other) : inplace_vector()
     {
         if constexpr (Capacity != 0) {
             while (size_ < other.size_) {
@@ -118,7 +118,7 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr inplace_vector(inplace_vector&& other) : inplace_vector()
+    asc_stl_lib_api constexpr inplace_vector(inplace_vector&& other) : inplace_vector()
     {
         if constexpr (Capacity != 0) {
             while (size_ < other.size_) {
@@ -127,7 +127,7 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr inplace_vector& operator=(const inplace_vector& other)
+    asc_stl_lib_api constexpr inplace_vector& operator=(const inplace_vector& other)
     {
         if constexpr (Capacity != 0) {
             if (this != &other) {
@@ -146,7 +146,7 @@ public:
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr inplace_vector& operator=(inplace_vector&& other)
+    asc_stl_lib_api constexpr inplace_vector& operator=(inplace_vector&& other)
     {
         if constexpr (Capacity != 0) {
             if (this != &other) {
@@ -165,7 +165,7 @@ public:
         return *this;
     }
 
-    CANN_ASC_STL_API ~inplace_vector()
+    asc_stl_lib_api ~inplace_vector()
     {
         if constexpr (!is_trivially_destructible_v<T>) {
             while (size_ != 0) {
@@ -174,24 +174,24 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr size_type size() const noexcept
+    asc_stl_lib_api constexpr size_type size() const noexcept
     {
         return size_;
     }
-    CANN_ASC_STL_API static constexpr size_type max_size() noexcept
+    asc_stl_lib_api static constexpr size_type max_size() noexcept
     {
         return Capacity;
     }
-    CANN_ASC_STL_API static constexpr size_type capacity() noexcept
+    asc_stl_lib_api static constexpr size_type capacity() noexcept
     {
         return Capacity;
     }
-    CANN_ASC_STL_API constexpr bool empty() const noexcept
+    asc_stl_lib_api constexpr bool empty() const noexcept
     {
         return size_ == 0;
     }
 
-    CANN_ASC_STL_API constexpr pointer data() noexcept
+    asc_stl_lib_api constexpr pointer data() noexcept
     {
         if constexpr (Capacity == 0) {
             return nullptr;
@@ -199,7 +199,7 @@ public:
             return storage_.elements;
         }
     }
-    CANN_ASC_STL_API constexpr const_pointer data() const noexcept
+    asc_stl_lib_api constexpr const_pointer data() const noexcept
     {
         if constexpr (Capacity == 0) {
             return nullptr;
@@ -208,65 +208,65 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr iterator begin() noexcept
+    asc_stl_lib_api constexpr iterator begin() noexcept
     {
         return data();
     }
-    CANN_ASC_STL_API constexpr const_iterator begin() const noexcept
+    asc_stl_lib_api constexpr const_iterator begin() const noexcept
     {
         return data();
     }
-    CANN_ASC_STL_API constexpr const_iterator cbegin() const noexcept
+    asc_stl_lib_api constexpr const_iterator cbegin() const noexcept
     {
         return data();
     }
-    CANN_ASC_STL_API constexpr iterator end() noexcept
+    asc_stl_lib_api constexpr iterator end() noexcept
     {
         return data() + size_;
     }
-    CANN_ASC_STL_API constexpr const_iterator end() const noexcept
+    asc_stl_lib_api constexpr const_iterator end() const noexcept
     {
         return data() + size_;
     }
-    CANN_ASC_STL_API constexpr const_iterator cend() const noexcept
+    asc_stl_lib_api constexpr const_iterator cend() const noexcept
     {
         return data() + size_;
     }
 
-    CANN_ASC_STL_API constexpr reference front() noexcept
+    asc_stl_lib_api constexpr reference front() noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "inplace_vector::front: empty container");
         return data()[0];
     }
-    CANN_ASC_STL_API constexpr const_reference front() const noexcept
+    asc_stl_lib_api constexpr const_reference front() const noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "inplace_vector::front: empty container");
         return data()[0];
     }
-    CANN_ASC_STL_API constexpr reference back() noexcept
+    asc_stl_lib_api constexpr reference back() noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "inplace_vector::back: empty container");
         return data()[size_ - 1];
     }
-    CANN_ASC_STL_API constexpr const_reference back() const noexcept
+    asc_stl_lib_api constexpr const_reference back() const noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "inplace_vector::back: empty container");
         return data()[size_ - 1];
     }
 
-    CANN_ASC_STL_API constexpr reference operator[](size_type index) noexcept
+    asc_stl_lib_api constexpr reference operator[](size_type index) noexcept
     {
         asc_stl_lib_detail_assert(index < size(), "inplace_vector::operator[]: index out of range");
         return data()[index];
     }
-    CANN_ASC_STL_API constexpr const_reference operator[](size_type index) const noexcept
+    asc_stl_lib_api constexpr const_reference operator[](size_type index) const noexcept
     {
         asc_stl_lib_detail_assert(index < size(), "inplace_vector::operator[]: index out of range");
         return data()[index];
     }
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr reference unchecked_emplace_back(Args&&... args)
+    asc_stl_lib_api constexpr reference unchecked_emplace_back(Args&&... args)
     {
         asc_stl_lib_detail_assert(size_ < Capacity, "inplace_vector::unchecked_emplace_back: capacity exhausted");
         pointer result = ::asc::std::construct_at(
@@ -276,7 +276,7 @@ public:
     }
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr optional<reference> try_emplace_back(Args&&... args)
+    asc_stl_lib_api constexpr optional<reference> try_emplace_back(Args&&... args)
     {
         if (size_ == Capacity) {
             return nullopt;
@@ -285,41 +285,41 @@ public:
             unchecked_emplace_back(::asc::std::forward<Args>(args)...));  // NOLINT(build/include_what_you_use)
     }
 
-    CANN_ASC_STL_API constexpr optional<reference> try_push_back(const T& value)
+    asc_stl_lib_api constexpr optional<reference> try_push_back(const T& value)
     {
         return try_emplace_back(value);
     }
 
-    CANN_ASC_STL_API constexpr optional<reference> try_push_back(T&& value)
+    asc_stl_lib_api constexpr optional<reference> try_push_back(T&& value)
     {
         return try_emplace_back(::asc::std::move(value));  // NOLINT(build/include_what_you_use)
     }
 
-    CANN_ASC_STL_API constexpr reference unchecked_push_back(const T& value)
+    asc_stl_lib_api constexpr reference unchecked_push_back(const T& value)
     {
         return unchecked_emplace_back(value);
     }
 
-    CANN_ASC_STL_API constexpr reference unchecked_push_back(T&& value)
+    asc_stl_lib_api constexpr reference unchecked_push_back(T&& value)
     {
         return unchecked_emplace_back(::asc::std::move(value));  // NOLINT(build/include_what_you_use)
     }
 
-    CANN_ASC_STL_API constexpr void pop_back() noexcept
+    asc_stl_lib_api constexpr void pop_back() noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "inplace_vector::pop_back: empty container");
         --size_;
         ::asc::std::__destroy_at(data() + size_);
     }
 
-    CANN_ASC_STL_API constexpr void clear() noexcept
+    asc_stl_lib_api constexpr void clear() noexcept
     {
         while (size_ != 0) {
             pop_back();
         }
     }
 
-    CANN_ASC_STL_API constexpr iterator erase(const_iterator position)
+    asc_stl_lib_api constexpr iterator erase(const_iterator position)
     {
         asc_stl_lib_detail_assert(
             __contains(position) && position != cend(), "inplace_vector::erase: invalid position");
@@ -331,7 +331,7 @@ public:
         return where;
     }
 
-    CANN_ASC_STL_API constexpr iterator erase(const_iterator first, const_iterator last)
+    asc_stl_lib_api constexpr iterator erase(const_iterator first, const_iterator last)
     {
         asc_stl_lib_detail_assert(
             __contains(first) && __contains(last) && first <= last, "inplace_vector::erase: invalid range");
@@ -351,7 +351,7 @@ public:
     }
 
     template <class Predicate>
-    CANN_ASC_STL_API constexpr size_type erase_if(Predicate predicate)
+    asc_stl_lib_api constexpr size_type erase_if(Predicate predicate)
     {
         if constexpr (Capacity == 0) {
             (void)predicate;
@@ -375,7 +375,7 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr void swap(inplace_vector& other)
+    asc_stl_lib_api constexpr void swap(inplace_vector& other)
     {
         if constexpr (Capacity != 0) {
             if (this == &other) {
@@ -400,7 +400,7 @@ public:
 
 private:
     // Equality is defined even if the caller accidentally supplies a pointer to another array.
-    CANN_ASC_STL_API constexpr bool __contains(const_iterator it) const noexcept
+    asc_stl_lib_api constexpr bool __contains(const_iterator it) const noexcept
     {
         for (auto current = cbegin(); current != cend(); ++current) {
             if (current == it)
@@ -413,6 +413,6 @@ private:
     size_type size_;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_inplace_vector_inplace_vector_h

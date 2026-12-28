@@ -41,12 +41,12 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if !defined(asc_stl_lib_detail_find_if_not_defined)
 #define asc_stl_lib_detail_find_if_not_defined
 template <class InputIterator, class Predicate>
-CANN_ASC_STL_API constexpr InputIterator find_if_not(InputIterator first, InputIterator last, Predicate predicate)
+asc_stl_lib_api constexpr InputIterator find_if_not(InputIterator first, InputIterator last, Predicate predicate)
 {
     for (; first != last; ++first) {
         if (!predicate(*first)) {
@@ -60,13 +60,13 @@ CANN_ASC_STL_API constexpr InputIterator find_if_not(InputIterator first, InputI
 namespace ranges {
 template <class Predicate>
 struct __not_pred {
-    CANN_ASC_STL_API constexpr __not_pred(Predicate& predicate) noexcept : __pred_(predicate)
+    asc_stl_lib_api constexpr __not_pred(Predicate& predicate) noexcept : __pred_(predicate)
     {}
 
     Predicate& __pred_;
 
     template <class T>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const
+    asc_stl_lib_api constexpr auto operator()(T&& value) const
     {
         return !::asc::std::invoke(__pred_, ::asc::std::forward<T>(value));
     }
@@ -76,7 +76,7 @@ struct __find_if_not_fn {
     asc_stl_lib_detail_template(class Iterator, class Sentinel, class Predicate, class Projection = identity)
     asc_stl_lib_detail_requires(input_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&&
             indirect_unary_predicate<Predicate, projected<Iterator, Projection>>)
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr Iterator operator()(
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr Iterator operator()(
         Iterator first, Sentinel last, Predicate predicate, Projection projection = {}) const
     {
         return ranges::__find_if_fn{}(::asc::std::move(first), ::asc::std::move(last), __not_pred{predicate},
@@ -86,7 +86,7 @@ struct __find_if_not_fn {
     asc_stl_lib_detail_template(class Range, class Predicate, class Projection = identity)
     asc_stl_lib_detail_requires(
         input_range<Range>&& indirect_unary_predicate<Predicate, projected<iterator_t<Range>, Projection>>)
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr borrowed_iterator_t<Range> operator()(
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr borrowed_iterator_t<Range> operator()(
         Range&& range, Predicate predicate, Projection projection = {}) const
     {
         return ranges::__find_if_fn{}(::asc::std::forward<Range>(range), __not_pred{predicate},
@@ -96,6 +96,6 @@ struct __find_if_not_fn {
 inline constexpr __find_if_not_fn find_if_not{};
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_find_if_not_h

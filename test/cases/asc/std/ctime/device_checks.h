@@ -24,7 +24,7 @@
 
 namespace asc_stl_test_ctime {
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     static_assert(TIME_UTC > 0);
     static_assert(sizeof(asc::std::size_t) == sizeof(sizeof(char)) && asc::std::size_t(-1) > 0);

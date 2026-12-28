@@ -49,7 +49,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // hypot, three-layer dispatch: the float primary name and suffix aliases
 // route through the backend — pure SIMT TUs go to the simt_api scalar
@@ -61,7 +61,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 #if asc_stl_lib_detail_simt_compilation()
 // Compare the exact sum of squares with the binary32 overflow midpoint.
 // The magnitudes are sorted, finite, and the leading exponent is 127.
-CANN_ASC_STL_HOST_SIMT_API bool __hypot_overflows(unsigned hi, unsigned mid, unsigned lo) noexcept
+asc_stl_lib_host_simt_api bool __hypot_overflows(unsigned hi, unsigned mid, unsigned lo) noexcept
 {
     constexpr unsigned long long midpoint = (1ULL << 25U) - 1ULL;
     constexpr unsigned leading_exp = 254U;
@@ -89,7 +89,7 @@ CANN_ASC_STL_HOST_SIMT_API bool __hypot_overflows(unsigned hi, unsigned mid, uns
 
 //! @brief Overflow-free implementation of sqrt(x*x + y*y) (internal scaling;
 //! the NaN/infinity contract is carried by native hypotf).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float hypot(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float hypot(
     float x, float y) noexcept
 {
     const float result = asc_stl_lib_detail_float_math_call(hypotf, __builtin_hypotf, (x, y));
@@ -107,7 +107,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
     return result;
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float hypotf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float hypotf(
     float x, float y) noexcept
 {
     return ::asc::std::hypot(x, y);
@@ -115,7 +115,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 
 //! @brief Three-dimensional hypotenuse sqrt(x*x+y*y+z*z): two two-argument
 //! layers composed, no intermediate overflow/underflow.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float hypot(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float hypot(
     float x, float y, float z) noexcept
 {
 #if asc_stl_lib_detail_simt_compilation()
@@ -146,7 +146,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 #endif
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float hypotf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float hypotf(
     float x, float y, float z) noexcept
 {
     return ::asc::std::hypot(x, y, z);
@@ -155,15 +155,14 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! @brief Extended floating point (half/bfloat16/fp8 family) hypot: transits
 //! through float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp hypot(
-    Tp x, Tp y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp hypot(Tp x, Tp y) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(
         ::asc::std::hypot(::asc::std::__fp_cast<float>(x), ::asc::std::__fp_cast<float>(y)));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp hypot(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp hypot(
     Tp x, Tp y, Tp z) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::hypot(
@@ -175,18 +174,18 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 // alias, and mixed-type promote (a mixed int+float call normalizes to the
 // common width through __promote_t, same shape as libstdc++).
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double hypot(double x, double y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double hypot(double x, double y) noexcept
 {
     return __builtin_hypot(x, y);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double hypot(long double x, long double y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double hypot(long double x, long double y) noexcept
 {
     return __builtin_hypotl(x, y);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double hypotl(long double x, long double y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double hypotl(long double x, long double y) noexcept
 {
     return __builtin_hypotl(x, y);
 }
@@ -195,26 +194,26 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double hypotl(long do
 //! @brief hypot over two arithmetic operands of different types: both promote
 //! to the common width first.
 template <class Tp, class Up, ::asc::std::enable_if_t<is_arithmetic_v<Tp> && is_arithmetic_v<Up>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> hypot(Tp x, Up y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr __promote_t<Tp, Up> hypot(Tp x, Up y) noexcept
 {
     using result_type = __promote_t<Tp, Up>;
     static_assert(!(is_same_v<Tp, result_type> && is_same_v<Up, result_type>));
     return ::asc::std::hypot(static_cast<result_type>(x), static_cast<result_type>(y));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double hypot(double x, double y, double z) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double hypot(double x, double y, double z) noexcept
 {
     return __builtin_hypot(__builtin_hypot(x, y), z);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double hypot(
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double hypot(
     long double x, long double y, long double z) noexcept
 {
     return __builtin_hypotl(__builtin_hypotl(x, y), z);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double hypotl(
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double hypotl(
     long double x, long double y, long double z) noexcept
 {
     return ::asc::std::hypot(x, y, z);
@@ -225,7 +224,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double hypotl(
 //! to the common width first.
 template <class Tp, class Up, class Vp,
     ::asc::std::enable_if_t<is_arithmetic_v<Tp> && is_arithmetic_v<Up> && is_arithmetic_v<Vp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up, Vp> hypot(Tp x, Up y, Vp z) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr __promote_t<Tp, Up, Vp> hypot(Tp x, Up y, Vp z) noexcept
 {
     using result_type = __promote_t<Tp, Up, Vp>;
     static_assert(!(is_same_v<Tp, result_type> && is_same_v<Up, result_type> && is_same_v<Vp, result_type>));
@@ -234,6 +233,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up, Vp> hy
 
 #endif  // !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_hypot_h

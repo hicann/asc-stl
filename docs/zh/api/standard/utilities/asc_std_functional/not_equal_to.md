@@ -54,7 +54,7 @@ template<class T = void> struct not_equal_to;
 #include <asc/std/functional>
 
 namespace functional_not_equal_to {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::not_equal_to<int> operation{};
     return operation(x, y);

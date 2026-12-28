@@ -39,14 +39,14 @@ struct buffer_state {
     __SIZE_TYPE__ alignment;
     bool owns;
 
-    CANN_ASC_STL_API constexpr buffer_state() noexcept : data(nullptr), bytes(0), alignment(0), owns(false)
+    asc_stl_lib_api constexpr buffer_state() noexcept : data(nullptr), bytes(0), alignment(0), owns(false)
     {}
-    CANN_ASC_STL_API constexpr buffer_state(
+    asc_stl_lib_api constexpr buffer_state(
         void* data_pointer, __SIZE_TYPE__ size_bytes, __SIZE_TYPE__ size_alignment) noexcept
         : data(data_pointer), bytes(size_bytes), alignment(size_alignment), owns(data_pointer != nullptr)
     {}
 
-    CANN_ASC_STL_API constexpr void* release() noexcept
+    asc_stl_lib_api constexpr void* release() noexcept
     {
         owns = false;
         return data;
@@ -55,7 +55,7 @@ struct buffer_state {
 
 // Byte-size helpers shared by the buffer factories; overflows report zero so
 // factories can fail closed without exceptions.
-CANN_ASC_STL_API constexpr __SIZE_TYPE__ buffer_element_bytes(
+asc_stl_lib_api constexpr __SIZE_TYPE__ buffer_element_bytes(
     __SIZE_TYPE__ element_size, __SIZE_TYPE__ element_count) noexcept
 {
     if (element_size == 0 || element_count == 0)
@@ -70,7 +70,7 @@ CANN_ASC_STL_API constexpr __SIZE_TYPE__ buffer_element_bytes(
     return total / element_count == element_size && total % element_size == 0 ? total : 0;
 }
 
-CANN_ASC_STL_API constexpr bool buffer_alignment_valid(__SIZE_TYPE__ alignment) noexcept
+asc_stl_lib_api constexpr bool buffer_alignment_valid(__SIZE_TYPE__ alignment) noexcept
 {
     return alignment != 0 && (alignment & (alignment - 1)) == 0;
 }

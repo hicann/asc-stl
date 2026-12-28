@@ -42,7 +42,7 @@
 #include <asc/std/__utility/integer_sequence.h>
 #include <asc/std/tuple>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <size_t _NBound, class = make_index_sequence<_NBound>>
 struct __bind_back_op;
@@ -50,7 +50,7 @@ struct __bind_back_op;
 template <size_t _NBound, size_t... _Ip>
 struct __bind_back_op<_NBound, index_sequence<_Ip...>> {
     template <class _Fn, class _BoundArgs, class... _Args>
-    CANN_ASC_STL_API constexpr auto operator()(_Fn&& __f, _BoundArgs&& __bound_args, _Args&&... __args) const
+    asc_stl_lib_api constexpr auto operator()(_Fn&& __f, _BoundArgs&& __bound_args, _Args&&... __args) const
         noexcept(noexcept(::asc::std::invoke(::asc::std::forward<_Fn>(__f), ::asc::std::forward<_Args>(__args)...,
             ::asc::std::get<_Ip>(::asc::std::forward<_BoundArgs>(__bound_args))...)))
             -> decltype(::asc::std::invoke(::asc::std::forward<_Fn>(__f), ::asc::std::forward<_Args>(__args)...,
@@ -71,7 +71,7 @@ struct __bind_back_t : __perfect_forward<__bind_back_op<tuple_size_v<_BoundArgs>
 template <class _Fn, class... _Args,
     class = enable_if_t<__fold_and_v<is_constructible_v<decay_t<_Fn>, _Fn>, is_move_constructible_v<decay_t<_Fn>>,
         is_constructible_v<decay_t<_Args>, _Args>..., is_move_constructible_v<decay_t<_Args>>...>>>
-CANN_ASC_STL_API constexpr auto __bind_back(_Fn&& __f, _Args&&... __args) noexcept(
+asc_stl_lib_api constexpr auto __bind_back(_Fn&& __f, _Args&&... __args) noexcept(
     noexcept(__bind_back_t<decay_t<_Fn>, tuple<decay_t<_Args>...>>(
         ::asc::std::forward<_Fn>(__f), tuple<decay_t<_Args>...>(::asc::std::forward<_Args>(__args)...))))
     -> decltype(__bind_back_t<decay_t<_Fn>, tuple<decay_t<_Args>...>>(
@@ -82,6 +82,6 @@ CANN_ASC_STL_API constexpr auto __bind_back(_Fn&& __f, _Args&&... __args) noexce
         ::asc::std::forward<_Fn>(__f), tuple<decay_t<_Args>...>(::asc::std::forward<_Args>(__args)...));
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_bind_back_h

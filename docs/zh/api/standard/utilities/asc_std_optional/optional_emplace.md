@@ -87,7 +87,7 @@ __global__ void tile_optional_emplace(const int* input, int* output, unsigned co
     const int raw = input[i];
     struct Tile {
         int width;
-        CANN_ASC_STL_API explicit Tile(int n) : width(n) {}
+        asc_stl_lib_api explicit Tile(int n) : width(n) {}
     };
     asc::std::optional<Tile> tile;
     const auto& created = tile.emplace(raw);

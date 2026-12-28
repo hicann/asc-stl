@@ -56,7 +56,7 @@ template<class T> struct is_final;
 namespace traits_is_final {
 struct Channel final { int bias; };
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_final<Channel>::value);
     const Channel channel{y};

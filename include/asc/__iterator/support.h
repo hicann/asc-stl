@@ -48,7 +48,7 @@ inline constexpr bool stored_callable_v = ::asc::std::is_copy_constructible_v<::
     ::asc::std::is_nothrow_destructible_v<::asc::std::decay_t<F>> &&
     ::asc::std::is_constructible_v<::asc::std::decay_t<F>, F>;
 
-CANN_ASC_STL_API constexpr void require(bool condition) noexcept
+asc_stl_lib_api constexpr void require(bool condition) noexcept
 {
     asc_stl_lib_detail_shared_precondition(condition, "invalid iterator operation or offset");
     if (!condition) {
@@ -57,7 +57,7 @@ CANN_ASC_STL_API constexpr void require(bool condition) noexcept
 }
 
 template <class D>
-CANN_ASC_STL_API constexpr D add(D position, D offset) noexcept
+asc_stl_lib_api constexpr D add(D position, D offset) noexcept
 {
     static_assert(integer_v<D> && ::asc::std::is_signed_v<D>, "iterator difference must be a signed integer");
     if (offset > 0) {
@@ -69,7 +69,7 @@ CANN_ASC_STL_API constexpr D add(D position, D offset) noexcept
 }
 
 template <class D>
-CANN_ASC_STL_API constexpr D subtract(D position, D offset) noexcept
+asc_stl_lib_api constexpr D subtract(D position, D offset) noexcept
 {
     if (offset > 0) {
         require(position >= (::asc::std::numeric_limits<D>::lowest)() + offset);
@@ -80,7 +80,7 @@ CANN_ASC_STL_API constexpr D subtract(D position, D offset) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool negative(T value) noexcept
+asc_stl_lib_api constexpr bool negative(T value) noexcept
 {
     if constexpr (::asc::std::is_signed_v<T>) {
         return value < 0;
@@ -89,7 +89,7 @@ CANN_ASC_STL_API constexpr bool negative(T value) noexcept
 }
 
 template <class U, class T>
-CANN_ASC_STL_API constexpr U magnitude(T value) noexcept
+asc_stl_lib_api constexpr U magnitude(T value) noexcept
 {
     return negative(value) ? static_cast<U>(-(value + 1)) + U{1} : static_cast<U>(value);
 }
@@ -97,7 +97,7 @@ CANN_ASC_STL_API constexpr U magnitude(T value) noexcept
 // Work with signs and unsigned magnitudes, never with an overflowing common
 // signed intermediate or with a negation of the minimum difference value.
 template <class V, class D>
-CANN_ASC_STL_API constexpr V offset_value(V first, D position) noexcept
+asc_stl_lib_api constexpr V offset_value(V first, D position) noexcept
 {
     static_assert(integer_v<V> && integer_v<D> && ::asc::std::is_signed_v<D>);
     using U = ::asc::std::common_type_t<::asc::std::make_unsigned_t<V>, ::asc::std::make_unsigned_t<D>>;
@@ -130,7 +130,7 @@ CANN_ASC_STL_API constexpr V offset_value(V first, D position) noexcept
 }
 
 template <class D, class Index>
-CANN_ASC_STL_API constexpr D index_offset(Index index) noexcept
+asc_stl_lib_api constexpr D index_offset(Index index) noexcept
 {
     static_assert(integer_v<Index> && integer_v<D> && ::asc::std::is_signed_v<D>);
     using U = ::asc::std::common_type_t<::asc::std::make_unsigned_t<Index>, ::asc::std::make_unsigned_t<D>>;
@@ -142,17 +142,17 @@ CANN_ASC_STL_API constexpr D index_offset(Index index) noexcept
 template <class T>
 class state_box {
 public:
-    CANN_ASC_STL_API constexpr state_box() noexcept = default;
-    CANN_ASC_STL_API constexpr state_box(const state_box&) = default;
-    CANN_ASC_STL_API constexpr state_box(state_box&&) = default;
+    asc_stl_lib_api constexpr state_box() noexcept = default;
+    asc_stl_lib_api constexpr state_box(const state_box&) = default;
+    asc_stl_lib_api constexpr state_box(state_box&&) = default;
 
     template <class U, ::asc::std::enable_if_t<::asc::std::is_constructible_v<T, U>, int> = 0>
-    CANN_ASC_STL_API constexpr explicit state_box(::asc::std::in_place_t, U&& value) noexcept(
+    asc_stl_lib_api constexpr explicit state_box(::asc::std::in_place_t, U&& value) noexcept(
         ::asc::std::is_nothrow_constructible_v<T, U>)
         : value_(::asc::std::in_place, ::asc::std::forward<U>(value))
     {}
 
-    CANN_ASC_STL_API constexpr state_box& operator=(const state_box& other) noexcept(
+    asc_stl_lib_api constexpr state_box& operator=(const state_box& other) noexcept(
         ::asc::std::is_nothrow_copy_constructible_v<T> &&
         (!::asc::std::is_copy_assignable_v<T> || ::asc::std::is_nothrow_copy_assignable_v<T>))
     {
@@ -172,7 +172,7 @@ public:
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr state_box& operator=(state_box&& other) noexcept(
+    asc_stl_lib_api constexpr state_box& operator=(state_box&& other) noexcept(
         ::asc::std::is_nothrow_move_constructible_v<T> &&
         (!::asc::std::is_move_assignable_v<T> || ::asc::std::is_nothrow_move_assignable_v<T>))
     {
@@ -192,16 +192,16 @@ public:
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr bool bound() const noexcept
+    asc_stl_lib_api constexpr bool bound() const noexcept
     {
         return value_.has_value();
     }
-    CANN_ASC_STL_API constexpr T& get() noexcept
+    asc_stl_lib_api constexpr T& get() noexcept
     {
         require(bound());
         return *value_;
     }
-    CANN_ASC_STL_API constexpr const T& get() const noexcept
+    asc_stl_lib_api constexpr const T& get() const noexcept
     {
         require(bound());
         return *value_;
@@ -212,7 +212,7 @@ private:
 };
 
 template <class T, class U>
-CANN_ASC_STL_API constexpr state_box<T> convert_box(const state_box<U>& source) noexcept(
+asc_stl_lib_api constexpr state_box<T> convert_box(const state_box<U>& source) noexcept(
     ::asc::std::is_nothrow_constructible_v<T, const U&>)
 {
     return source.bound() ? state_box<T>(::asc::std::in_place, source.get()) : state_box<T>();
@@ -277,10 +277,10 @@ template <class T>
 class arrow_value {
 public:
     template <class U>
-    CANN_ASC_STL_API constexpr explicit arrow_value(U&& value) noexcept(::asc::std::is_nothrow_constructible_v<T, U>)
+    asc_stl_lib_api constexpr explicit arrow_value(U&& value) noexcept(::asc::std::is_nothrow_constructible_v<T, U>)
         : value_(::asc::std::forward<U>(value))
     {}
-    CANN_ASC_STL_API constexpr const T* operator->() const noexcept
+    asc_stl_lib_api constexpr const T* operator->() const noexcept
     {
         return ::asc::std::addressof(value_);
     }
@@ -294,7 +294,7 @@ using arrow_type = ::asc::std::conditional_t<::asc::std::is_reference_v<R>,
     ::asc::std::add_pointer_t<::asc::std::remove_reference_t<R>>, arrow_value<::asc::std::remove_cvref_t<R>>>;
 
 template <class R>
-CANN_ASC_STL_API constexpr arrow_type<R> arrow(R&& value) noexcept(
+asc_stl_lib_api constexpr arrow_type<R> arrow(R&& value) noexcept(
     ::asc::std::is_reference_v<R> || ::asc::std::is_nothrow_constructible_v<::asc::std::remove_cvref_t<R>, R>)
 {
     if constexpr (::asc::std::is_reference_v<R>) {
@@ -312,16 +312,16 @@ template <class V>
 class postfix_value {
 public:
     template <class R>
-    CANN_ASC_STL_API constexpr explicit postfix_value(R&& value) noexcept(::asc::std::is_nothrow_constructible_v<V, R>)
+    asc_stl_lib_api constexpr explicit postfix_value(R&& value) noexcept(::asc::std::is_nothrow_constructible_v<V, R>)
         : value_(::asc::std::forward<R>(value))
     {}
-    CANN_ASC_STL_API constexpr V operator*() && noexcept(::asc::std::is_nothrow_move_constructible_v<V>)
+    asc_stl_lib_api constexpr V operator*() && noexcept(::asc::std::is_nothrow_move_constructible_v<V>)
     {
         // NOLINTNEXTLINE(build/include_what_you_use)
         return ::asc::std::move(value_);
     }
     template <class T = V, ::asc::std::enable_if_t<::asc::std::is_copy_constructible_v<T>, int> = 0>
-    CANN_ASC_STL_API constexpr V operator*() const& noexcept(::asc::std::is_nothrow_copy_constructible_v<V>)
+    asc_stl_lib_api constexpr V operator*() const& noexcept(::asc::std::is_nothrow_copy_constructible_v<V>)
     {
         return value_;
     }
@@ -331,7 +331,7 @@ private:
 };
 
 template <class I>
-CANN_ASC_STL_API constexpr I old_position(I& current) noexcept(::asc::std::is_nothrow_copy_constructible_v<I> &&
+asc_stl_lib_api constexpr I old_position(I& current) noexcept(::asc::std::is_nothrow_copy_constructible_v<I> &&
     ::asc::std::is_nothrow_move_constructible_v<I> && noexcept(++current))
 {
     I old(current);
@@ -340,7 +340,7 @@ CANN_ASC_STL_API constexpr I old_position(I& current) noexcept(::asc::std::is_no
 }
 
 template <class I>
-CANN_ASC_STL_API constexpr bool read_postfix_nothrow() noexcept
+asc_stl_lib_api constexpr bool read_postfix_nothrow() noexcept
 {
     if constexpr (I::__iterator_rank >= 1) {
         return noexcept(old_position(::asc::std::declval<I&>()));
@@ -354,7 +354,7 @@ CANN_ASC_STL_API constexpr bool read_postfix_nothrow() noexcept
 }
 
 template <class I>
-CANN_ASC_STL_API constexpr auto read_postfix(I& current) noexcept(read_postfix_nothrow<I>())
+asc_stl_lib_api constexpr auto read_postfix(I& current) noexcept(read_postfix_nothrow<I>())
 {
     if constexpr (I::__iterator_rank >= 1) {
         return old_position(current);
@@ -374,32 +374,32 @@ CANN_ASC_STL_API constexpr auto read_postfix(I& current) noexcept(read_postfix_n
 template <class Derived, class D>
 class position_facade {
     static_assert(integer_v<D> && ::asc::std::is_signed_v<D>, "iterator difference must be a signed integer");
-    CANN_ASC_STL_API constexpr Derived& self() noexcept
+    asc_stl_lib_api constexpr Derived& self() noexcept
     {
         return static_cast<Derived&>(*this);
     }
 
 public:
     template <class T = Derived>
-    CANN_ASC_STL_API constexpr Derived& operator++() noexcept(noexcept(::asc::std::declval<T&>().__increment()))
+    asc_stl_lib_api constexpr Derived& operator++() noexcept(noexcept(::asc::std::declval<T&>().__increment()))
     {
         self().__increment();
         return self();
     }
     template <class T = Derived>
-    CANN_ASC_STL_API constexpr auto operator++(int) noexcept(
+    asc_stl_lib_api constexpr auto operator++(int) noexcept(
         noexcept(::asc::std::declval<T&>().__postfix())) -> decltype(::asc::std::declval<T&>().__postfix())
     {
         return self().__postfix();
     }
     template <class T = Derived, ::asc::std::enable_if_t<(T::__iterator_rank >= 2), int> = 0>
-    CANN_ASC_STL_API constexpr Derived& operator--() noexcept(noexcept(::asc::std::declval<T&>().__decrement()))
+    asc_stl_lib_api constexpr Derived& operator--() noexcept(noexcept(::asc::std::declval<T&>().__decrement()))
     {
         self().__decrement();
         return self();
     }
     template <class T = Derived, ::asc::std::enable_if_t<(T::__iterator_rank >= 2), int> = 0>
-    CANN_ASC_STL_API constexpr Derived operator--(int) noexcept(::asc::std::is_nothrow_copy_constructible_v<T> &&
+    asc_stl_lib_api constexpr Derived operator--(int) noexcept(::asc::std::is_nothrow_copy_constructible_v<T> &&
         ::asc::std::is_nothrow_move_constructible_v<T> && noexcept(::asc::std::declval<T&>().__decrement()))
     {
         Derived old(self());
@@ -407,65 +407,64 @@ public:
         return old;
     }
     template <class T = Derived, ::asc::std::enable_if_t<(T::__iterator_rank >= 3), int> = 0>
-    CANN_ASC_STL_API constexpr Derived& operator+=(D n) noexcept(noexcept(::asc::std::declval<T&>().__advance(n)))
+    asc_stl_lib_api constexpr Derived& operator+=(D n) noexcept(noexcept(::asc::std::declval<T&>().__advance(n)))
     {
         self().__advance(n);
         return self();
     }
     template <class T = Derived, ::asc::std::enable_if_t<(T::__iterator_rank >= 3), int> = 0>
-    CANN_ASC_STL_API constexpr Derived& operator-=(D n) noexcept(noexcept(::asc::std::declval<T&>().__retreat(n)))
+    asc_stl_lib_api constexpr Derived& operator-=(D n) noexcept(noexcept(::asc::std::declval<T&>().__retreat(n)))
     {
         self().__retreat(n);
         return self();
     }
     template <class T = Derived, ::asc::std::enable_if_t<(T::__iterator_rank >= 3), int> = 0>
-    CANN_ASC_STL_API constexpr auto operator[](D n) const noexcept(noexcept(::asc::std::declval<const T&>().__at(n))) ->
+    asc_stl_lib_api constexpr auto operator[](D n) const noexcept(noexcept(::asc::std::declval<const T&>().__at(n))) ->
         typename T::reference
     {
         return static_cast<const Derived&>(*this).__at(n);
     }
 
     template <class T = Derived, ::asc::std::enable_if_t<T::__iterator_equality, int> = 0>
-    CANN_ASC_STL_API friend constexpr bool operator==(const Derived& a, const Derived& b) noexcept(
+    asc_stl_lib_api friend constexpr bool operator==(const Derived& a, const Derived& b) noexcept(
         noexcept(a.__equal(b)))
     {
         return a.__is_bound() == b.__is_bound() && (!a.__is_bound() || a.__equal(b));
     }
     template <class T = Derived, ::asc::std::enable_if_t<T::__iterator_equality, int> = 0>
-    CANN_ASC_STL_API friend constexpr bool operator!=(const Derived& a, const Derived& b) noexcept(noexcept(a == b))
+    asc_stl_lib_api friend constexpr bool operator!=(const Derived& a, const Derived& b) noexcept(noexcept(a == b))
     {
         return !(a == b);
     }
     template <class T = Derived, ::asc::std::enable_if_t<(T::__iterator_rank >= 3), int> = 0>
-    CANN_ASC_STL_API friend constexpr D operator-(const Derived& a, const Derived& b) noexcept(
-        noexcept(a.__distance(b)))
+    asc_stl_lib_api friend constexpr D operator-(const Derived& a, const Derived& b) noexcept(noexcept(a.__distance(b)))
     {
         require(a.__is_bound() && b.__is_bound());
         return a.__distance(b);
     }
     template <class T = Derived, ::asc::std::enable_if_t<(T::__iterator_rank >= 3), int> = 0>
-    CANN_ASC_STL_API friend constexpr bool operator<(const Derived& a, const Derived& b) noexcept(noexcept(a.__less(b)))
+    asc_stl_lib_api friend constexpr bool operator<(const Derived& a, const Derived& b) noexcept(noexcept(a.__less(b)))
     {
         require(a.__is_bound() && b.__is_bound());
         return a.__less(b);
     }
     template <class T = Derived, ::asc::std::enable_if_t<(T::__iterator_rank >= 3), int> = 0>
-    CANN_ASC_STL_API friend constexpr bool operator>(const Derived& a, const Derived& b) noexcept(noexcept(b < a))
+    asc_stl_lib_api friend constexpr bool operator>(const Derived& a, const Derived& b) noexcept(noexcept(b < a))
     {
         return b < a;
     }
     template <class T = Derived, ::asc::std::enable_if_t<(T::__iterator_rank >= 3), int> = 0>
-    CANN_ASC_STL_API friend constexpr bool operator<=(const Derived& a, const Derived& b) noexcept(noexcept(b < a))
+    asc_stl_lib_api friend constexpr bool operator<=(const Derived& a, const Derived& b) noexcept(noexcept(b < a))
     {
         return !(b < a);
     }
     template <class T = Derived, ::asc::std::enable_if_t<(T::__iterator_rank >= 3), int> = 0>
-    CANN_ASC_STL_API friend constexpr bool operator>=(const Derived& a, const Derived& b) noexcept(noexcept(a < b))
+    asc_stl_lib_api friend constexpr bool operator>=(const Derived& a, const Derived& b) noexcept(noexcept(a < b))
     {
         return !(a < b);
     }
     template <class T = Derived, ::asc::std::enable_if_t<(T::__iterator_rank >= 3), int> = 0>
-    CANN_ASC_STL_API friend constexpr Derived operator+(const Derived& a, D n) noexcept(
+    asc_stl_lib_api friend constexpr Derived operator+(const Derived& a, D n) noexcept(
         ::asc::std::is_nothrow_copy_constructible_v<T> && ::asc::std::is_nothrow_move_constructible_v<T> &&
         noexcept(::asc::std::declval<T&>() += n))
     {
@@ -474,12 +473,12 @@ public:
         return result;
     }
     template <class T = Derived, ::asc::std::enable_if_t<(T::__iterator_rank >= 3), int> = 0>
-    CANN_ASC_STL_API friend constexpr Derived operator+(D n, const Derived& a) noexcept(noexcept(a + n))
+    asc_stl_lib_api friend constexpr Derived operator+(D n, const Derived& a) noexcept(noexcept(a + n))
     {
         return a + n;
     }
     template <class T = Derived, ::asc::std::enable_if_t<(T::__iterator_rank >= 3), int> = 0>
-    CANN_ASC_STL_API friend constexpr Derived operator-(const Derived& a, D n) noexcept(
+    asc_stl_lib_api friend constexpr Derived operator-(const Derived& a, D n) noexcept(
         ::asc::std::is_nothrow_copy_constructible_v<T> && ::asc::std::is_nothrow_move_constructible_v<T> &&
         noexcept(::asc::std::declval<T&>() -= n))
     {
@@ -495,53 +494,53 @@ public:
     static_assert(integer_v<D> && ::asc::std::is_signed_v<D>, "iterator difference must be a signed integer");
     static constexpr int __iterator_rank = 3;
     static constexpr bool __iterator_equality = true;
-    CANN_ASC_STL_API constexpr bool __is_bound() const noexcept
+    asc_stl_lib_api constexpr bool __is_bound() const noexcept
     {
         return bound_;
     }
-    CANN_ASC_STL_API constexpr D index() const noexcept
+    asc_stl_lib_api constexpr D index() const noexcept
     {
         return position_;
     }
-    CANN_ASC_STL_API constexpr void __advance(D n) noexcept
+    asc_stl_lib_api constexpr void __advance(D n) noexcept
     {
         require(static_cast<const Derived&>(*this).__is_bound());
         position_ = add(position_, n);
     }
-    CANN_ASC_STL_API constexpr void __retreat(D n) noexcept
+    asc_stl_lib_api constexpr void __retreat(D n) noexcept
     {
         require(static_cast<const Derived&>(*this).__is_bound());
         position_ = subtract(position_, n);
     }
-    CANN_ASC_STL_API constexpr void __increment() noexcept
+    asc_stl_lib_api constexpr void __increment() noexcept
     {
         __advance(D{1});
     }
-    CANN_ASC_STL_API constexpr void __decrement() noexcept
+    asc_stl_lib_api constexpr void __decrement() noexcept
     {
         __retreat(D{1});
     }
-    CANN_ASC_STL_API constexpr bool __equal(const Derived& other) const noexcept
+    asc_stl_lib_api constexpr bool __equal(const Derived& other) const noexcept
     {
         return position_ == other.index();
     }
-    CANN_ASC_STL_API constexpr bool __less(const Derived& other) const noexcept
+    asc_stl_lib_api constexpr bool __less(const Derived& other) const noexcept
     {
         return position_ < other.index();
     }
-    CANN_ASC_STL_API constexpr D __distance(const Derived& other) const noexcept
+    asc_stl_lib_api constexpr D __distance(const Derived& other) const noexcept
     {
         return subtract(position_, other.index());
     }
     template <class S = Derived>
-    CANN_ASC_STL_API constexpr S __postfix() noexcept(noexcept(old_position(::asc::std::declval<S&>())))
+    asc_stl_lib_api constexpr S __postfix() noexcept(noexcept(old_position(::asc::std::declval<S&>())))
     {
         return old_position(static_cast<Derived&>(*this));
     }
 
 protected:
-    CANN_ASC_STL_API constexpr logical_position() noexcept = default;
-    CANN_ASC_STL_API constexpr logical_position(bool bound, D position) noexcept : position_(position), bound_(bound)
+    asc_stl_lib_api constexpr logical_position() noexcept = default;
+    asc_stl_lib_api constexpr logical_position(bool bound, D position) noexcept : position_(position), bound_(bound)
     {}
     D position_ = 0;
     bool bound_ = false;

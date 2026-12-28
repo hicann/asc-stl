@@ -47,7 +47,7 @@ template <class T>
 inline constexpr bool same_type<T, T> = true;
 struct tuple_probe {};
 struct address_probe {
-    CANN_ASC_STL_API address_probe* operator&() noexcept  // NOLINT(runtime/operator)
+    asc_stl_lib_api address_probe* operator&() noexcept  // NOLINT(runtime/operator)
     {
         return nullptr;
     }
@@ -83,7 +83,7 @@ static_assert(asc::std::ratio_less_v<asc::std::milli, asc::std::centi>);
 static_assert(asc::std::atto::den == 1000000000000000000LL);
 static_assert(asc::std::exa::num == 1000000000000000000LL);
 
-CANN_ASC_STL_API int evaluate() noexcept
+asc_stl_lib_api int evaluate() noexcept
 {
     int value = 7;
     if (asc::std::addressof(asc::std::as_const(value)) != asc::std::addressof(value))

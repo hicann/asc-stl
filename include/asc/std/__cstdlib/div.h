@@ -47,14 +47,14 @@
 #if asc_stl_lib_detail_hosted()
 #include <cstdlib>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 using ::div_t;
 using ::ldiv_t;
 using ::lldiv_t;
 #else   // ^^^ asc_stl_lib_detail_hosted() ^^^ / vvv asc_stl_lib_detail_freestanding() vvv
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct div_t {
     int quot;
@@ -72,7 +72,7 @@ struct lldiv_t {
 };
 #endif  // asc_stl_lib_detail_freestanding()
 
-CANN_ASC_STL_API constexpr div_t div(int numerator, int denominator) noexcept
+asc_stl_lib_api constexpr div_t div(int numerator, int denominator) noexcept
 {
     div_t result{};
     asc_stl_lib_detail_assert(denominator != 0, "division by zero");
@@ -83,7 +83,7 @@ CANN_ASC_STL_API constexpr div_t div(int numerator, int denominator) noexcept
     return result;
 }
 
-CANN_ASC_STL_API constexpr ldiv_t ldiv(long numerator, long denominator) noexcept
+asc_stl_lib_api constexpr ldiv_t ldiv(long numerator, long denominator) noexcept
 {
     ldiv_t result{};
     asc_stl_lib_detail_assert(denominator != 0, "division by zero");
@@ -94,12 +94,12 @@ CANN_ASC_STL_API constexpr ldiv_t ldiv(long numerator, long denominator) noexcep
     return result;
 }
 
-CANN_ASC_STL_API constexpr ldiv_t div(long numerator, long denominator) noexcept
+asc_stl_lib_api constexpr ldiv_t div(long numerator, long denominator) noexcept
 {
     return ::asc::std::ldiv(numerator, denominator);
 }
 
-CANN_ASC_STL_API constexpr lldiv_t lldiv(long long numerator, long long denominator) noexcept
+asc_stl_lib_api constexpr lldiv_t lldiv(long long numerator, long long denominator) noexcept
 {
     lldiv_t result{};
     asc_stl_lib_detail_assert(denominator != 0, "division by zero");
@@ -110,11 +110,11 @@ CANN_ASC_STL_API constexpr lldiv_t lldiv(long long numerator, long long denomina
     return result;
 }
 
-CANN_ASC_STL_API constexpr lldiv_t div(long long numerator, long long denominator) noexcept
+asc_stl_lib_api constexpr lldiv_t div(long long numerator, long long denominator) noexcept
 {
     return ::asc::std::lldiv(numerator, denominator);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cstdlib_div_h

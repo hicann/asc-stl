@@ -71,7 +71,7 @@
 #endif
 #endif  // asc_stl_lib_detail_pragma_unroll_full
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct __byteswap_allowed {
@@ -85,7 +85,7 @@ struct __byteswap_allowed<bool> {
 //! @brief Generic byte-order swap fallback: rebuilds the value with a per-byte
 //! shift loop (constexpr, any width).
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr _Tp __byteswap_generic(_Tp __val) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr _Tp __byteswap_generic(_Tp __val) noexcept
 {
     constexpr auto __shift = numeric_limits<uint8_t>::digits;
     _Tp __result{};
@@ -98,7 +98,7 @@ template <class _Tp>
     return __result;
 }
 
-[[nodiscard]] CANN_ASC_STL_API constexpr uint16_t __byteswap_impl(uint16_t __val) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr uint16_t __byteswap_impl(uint16_t __val) noexcept
 {
 #if defined(asc_stl_lib_builtin_bswap16)
     return asc_stl_lib_builtin_bswap16(__val);
@@ -107,7 +107,7 @@ template <class _Tp>
 #endif
 }
 
-[[nodiscard]] CANN_ASC_STL_API constexpr uint32_t __byteswap_impl(uint32_t __val) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr uint32_t __byteswap_impl(uint32_t __val) noexcept
 {
 #if defined(asc_stl_lib_builtin_bswap32)
     return asc_stl_lib_builtin_bswap32(__val);
@@ -116,7 +116,7 @@ template <class _Tp>
 #endif
 }
 
-[[nodiscard]] CANN_ASC_STL_API constexpr uint64_t __byteswap_impl(uint64_t __val) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr uint64_t __byteswap_impl(uint64_t __val) noexcept
 {
 #if defined(asc_stl_lib_builtin_bswap32)
     // Host: two 32-bit builtin swaps plus a half-word swap (avoids version
@@ -132,7 +132,7 @@ template <class _Tp>
 }
 
 #if asc_stl_lib_detail_has_int128()
-[[nodiscard]] CANN_ASC_STL_API constexpr __uint128_t __byteswap_impl(__uint128_t __val) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr __uint128_t __byteswap_impl(__uint128_t __val) noexcept
 {
     // CCE has no bswap128 builtin: decompose into two already-verified 64-bit
     // swaps (the base numeric_limits has no int128 specialization; the swapped
@@ -147,7 +147,7 @@ template <class _Tp>
 //! representation); single-byte types are the identity, and bool and
 //! non-integral types do not participate (bool is explicitly excluded).
 template <class Integer, enable_if_t<__byteswap_allowed<remove_cv_t<Integer>>::value, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr Integer byteswap(Integer value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr Integer byteswap(Integer value) noexcept
 {
     if constexpr (sizeof(Integer) == 1) {
         return value;
@@ -166,6 +166,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr Integer byteswap(Integer value)
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_bit_byteswap_h

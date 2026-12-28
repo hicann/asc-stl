@@ -29,10 +29,10 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _InputIterator, class _OutputIterator, class _UnaryOperation>
-CANN_ASC_STL_API constexpr _OutputIterator transform(
+asc_stl_lib_api constexpr _OutputIterator transform(
     _InputIterator __first, _InputIterator __last, _OutputIterator __result, _UnaryOperation __unary_op)
 {
     for (; __first != __last; ++__first, (void)++__result) {
@@ -42,7 +42,7 @@ CANN_ASC_STL_API constexpr _OutputIterator transform(
 }
 
 template <class _InputIterator1, class _InputIterator2, class _OutputIterator, class _BinaryOperation>
-CANN_ASC_STL_API constexpr _OutputIterator transform(  // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr _OutputIterator transform(  // NOLINT(build/include_what_you_use)
     _InputIterator1 __first1, _InputIterator1 __last1, _InputIterator2 __first2, _OutputIterator __result,
     _BinaryOperation __binary_op)
 {
@@ -52,6 +52,6 @@ CANN_ASC_STL_API constexpr _OutputIterator transform(  // NOLINT(build/include_w
     return __result;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_transform_h

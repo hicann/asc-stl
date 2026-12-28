@@ -36,7 +36,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __reverse_alg_detail {
 
@@ -72,7 +72,7 @@ using __iterator_traits_category_or_concept_t = typename __iterator_category_or_
 }  // namespace __reverse_alg_detail
 
 template <class _AlgPolicy, class _BidirectionalIterator>
-CANN_ASC_STL_API constexpr void __reverse_impl(
+asc_stl_lib_api constexpr void __reverse_impl(
     _BidirectionalIterator __first, _BidirectionalIterator __last, bidirectional_iterator_tag)
 {
     while (__first != __last) {
@@ -85,7 +85,7 @@ CANN_ASC_STL_API constexpr void __reverse_impl(
 }
 
 template <class _AlgPolicy, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void __reverse_impl(
+asc_stl_lib_api constexpr void __reverse_impl(
     _RandomAccessIterator __first, _RandomAccessIterator __last, random_access_iterator_tag)
 {
     if (__first != __last) {
@@ -96,20 +96,20 @@ CANN_ASC_STL_API constexpr void __reverse_impl(
 }
 
 template <class _AlgPolicy, class _BidirectionalIterator, class _Sentinel>
-CANN_ASC_STL_API constexpr void __reverse(_BidirectionalIterator __first, _Sentinel __last)
+asc_stl_lib_api constexpr void __reverse(_BidirectionalIterator __first, _Sentinel __last)
 {
     using _IterCategory = __reverse_alg_detail::__iterator_traits_category_or_concept_t<_BidirectionalIterator>;
     ::asc::std::__reverse_impl<_AlgPolicy>(::asc::std::move(__first), ::asc::std::move(__last), _IterCategory());
 }
 
 template <class _BidirectionalIterator>
-CANN_ASC_STL_API constexpr void reverse(_BidirectionalIterator __first, _BidirectionalIterator __last)
+asc_stl_lib_api constexpr void reverse(_BidirectionalIterator __first, _BidirectionalIterator __last)
 {
     ::asc::std::__reverse<__classic_algorithm_iterator_operations>(  // NOLINT(build/include_what_you_use)
                                                                      // NOLINTNEXTLINE(build/include_what_you_use)
         ::asc::std::move(__first), ::asc::std::move(__last));
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_reverse_h

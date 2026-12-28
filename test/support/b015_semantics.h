@@ -50,7 +50,7 @@ struct accepts_popcount<T, decltype(void(asc::std::popcount(asc::std::declval<T>
 
 static_assert(accepts_popcount<unsigned>::value && !accepts_popcount<int>::value);
 
-CANN_ASC_STL_API int evaluate_bit_algorithms() noexcept
+asc_stl_lib_api int evaluate_bit_algorithms() noexcept
 {
     int failures = 0;
     unsigned int values[] = {0U, 1U, 8U, 15U};
@@ -69,7 +69,7 @@ CANN_ASC_STL_API int evaluate_bit_algorithms() noexcept
     return failures;
 }
 
-CANN_ASC_STL_API int evaluate_functional_strings() noexcept
+asc_stl_lib_api int evaluate_functional_strings() noexcept
 {
     int failures = 0;
     failures += asc::std::plus<int>{}(2, 3) != 5;
@@ -87,7 +87,7 @@ CANN_ASC_STL_API int evaluate_functional_strings() noexcept
 }
 
 #if !asc_stl_lib_detail_device_compilation()
-CANN_ASC_STL_HOST_API int evaluate_execution_policy() noexcept
+asc_stl_lib_host_api int evaluate_execution_policy() noexcept
 {
     int failures = 0;
     const auto requirements =
@@ -106,7 +106,7 @@ CANN_ASC_STL_HOST_API int evaluate_execution_policy() noexcept
 #endif
 
 #if !asc_stl_lib_detail_simd_compilation()
-CANN_ASC_STL_HOST_SIMT_API int evaluate_complex_math() noexcept
+asc_stl_lib_host_simt_api int evaluate_complex_math() noexcept
 {
     int failures = 0;
     const asc::std::complex<float> value(1.0F, 0.5F);
@@ -123,7 +123,7 @@ CANN_ASC_STL_HOST_SIMT_API int evaluate_complex_math() noexcept
 }
 #endif
 
-CANN_ASC_STL_API int evaluate_common() noexcept
+asc_stl_lib_api int evaluate_common() noexcept
 {
     int failures = evaluate_bit_algorithms();
     failures += evaluate_functional_strings();

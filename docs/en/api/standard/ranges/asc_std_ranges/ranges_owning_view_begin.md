@@ -93,7 +93,7 @@ Each thread reads one record with four initialized physical slots. Clamp the uns
 #include <asc/std/utility>
 
 namespace row_owning_view_begin {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Block = asc::std::array<int, 4>;
     asc::std::ranges::owning_view<Block> view(Block{data[0], data[1], data[2], data[3]});

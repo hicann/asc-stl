@@ -55,7 +55,7 @@ Use an index sequence to select only channels zero and two. One thread handles e
 #include <asc/std/cstddef>
 
 template<asc::std::size_t... J>
-CANN_ASC_STL_API int sum_index_sequence(const int* row, asc::std::index_sequence<J...>)
+asc_stl_lib_api int sum_index_sequence(const int* row, asc::std::index_sequence<J...>)
 {
     return (0 + ... + row[J]);
 }

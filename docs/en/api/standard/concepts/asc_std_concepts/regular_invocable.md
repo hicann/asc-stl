@@ -69,11 +69,11 @@ A one-dimensional grid processes paired integer inputs. The generic helper check
 
 namespace concept_regular_invocable {
 struct Positive {
-    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
+    asc_stl_lib_api bool operator()(int value) const noexcept { return value > 0; }
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::regular_invocable<Positive, T>);
     return Positive{}(x) ? x : T(0);
@@ -99,11 +99,11 @@ Control code selects a gain from two metadata fields per channel. Scale eight co
 
 namespace concept_regular_invocable {
 struct Positive {
-    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
+    asc_stl_lib_api bool operator()(int value) const noexcept { return value > 0; }
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::regular_invocable<Positive, T>);
     return Positive{}(x) ? x : T(0);

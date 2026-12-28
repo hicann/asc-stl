@@ -30,29 +30,29 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__system_error/errc.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct from_chars_result {
     const char* ptr;
     errc ec;
 
-    CANN_ASC_STL_API constexpr explicit operator bool() const noexcept
+    asc_stl_lib_api constexpr explicit operator bool() const noexcept
     {
         return ec == errc{};
     }
 
-    friend CANN_ASC_STL_API constexpr bool operator==(
+    friend asc_stl_lib_api constexpr bool operator==(
         const from_chars_result& left, const from_chars_result& right) noexcept
     {
         return left.ptr == right.ptr && left.ec == right.ec;
     }
-    friend CANN_ASC_STL_API constexpr bool operator!=(
+    friend asc_stl_lib_api constexpr bool operator!=(
         const from_chars_result& left, const from_chars_result& right) noexcept
     {
         return !(left == right);
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_charconv_from_chars_result_h

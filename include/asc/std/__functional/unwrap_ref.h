@@ -30,7 +30,7 @@
 #include <asc/std/__fwd/reference_wrapper.h>
 #include <asc/std/__type_traits/decay.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct __unwrap_reference {
@@ -57,6 +57,6 @@ struct unwrap_ref_decay : unwrap_reference<decay_t<T>> {};
 template <class T>
 using unwrap_ref_decay_t = typename unwrap_ref_decay<T>::type;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_unwrap_ref_h

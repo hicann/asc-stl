@@ -20,30 +20,30 @@
 #include <asc/std/complex>
 
 namespace asc_stl_test_complex {
-CANN_ASC_STL_API bool near_principal(float actual, float expected)
+asc_stl_lib_api bool near_principal(float actual, float expected)
 {
     // Allow twelve binary32 epsilons for the elementary operations in the principal-value formula.
     const float scale = ::asc::std::fabs(expected) > 1.0F ? ::asc::std::fabs(expected) : 1.0F;
     return ::asc::std::fabs(actual - expected) <= 12 * ::asc::std::numeric_limits<float>::epsilon() * scale;
 }
 
-CANN_ASC_STL_API bool near_parts(const ::asc::std::complex<float>& actual, float real, float imag)
+asc_stl_lib_api bool near_parts(const ::asc::std::complex<float>& actual, float real, float imag)
 {
     return near_principal(actual.real(), real) && near_principal(actual.imag(), imag);
 }
 
 // Keep each principal-value evaluation shared by the interior and branch-cut probes.
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool asinh_near(float x, float y, float real, float imag)
+asc_stl_lib_api asc_stl_lib_detail_no_inline bool asinh_near(float x, float y, float real, float imag)
 {
     return near_parts(::asc::std::asinh(::asc::std::complex<float>(x, y)), real, imag);
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool acosh_near(float x, float y, float real, float imag)
+asc_stl_lib_api asc_stl_lib_detail_no_inline bool acosh_near(float x, float y, float real, float imag)
 {
     return near_parts(::asc::std::acosh(::asc::std::complex<float>(x, y)), real, imag);
 }
 
-CANN_ASC_STL_API int check_inverse_hyperbolic(float two)
+asc_stl_lib_api int check_inverse_hyperbolic(float two)
 {
     // The expected principal values are rounded from independent binary64 evaluations.
     const float half = two * 0.25F;
@@ -82,7 +82,7 @@ CANN_ASC_STL_API int check_inverse_hyperbolic(float two)
     return 0;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int axis_boundaries(float two)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int axis_boundaries(float two)
 {
     namespace s = ::asc::std;
     using z = s::complex<float>;
@@ -108,7 +108,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int axis_boundaries(float two)
     return 0;
 }
 
-CANN_ASC_STL_API int check_imaginary_arithmetic(float two)
+asc_stl_lib_api int check_imaginary_arithmetic(float two)
 {
     namespace s = ::asc::std;
     using z = s::complex<float>;
@@ -123,7 +123,7 @@ CANN_ASC_STL_API int check_imaginary_arithmetic(float two)
     return 0;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check_special_values(float two)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int check_special_values(float two)
 {
     namespace s = ::asc::std;
     using z = s::complex<float>;
@@ -154,7 +154,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check_special_values(float two
     return 0;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool check_exp_axes(int seed)
+asc_stl_lib_api asc_stl_lib_detail_no_inline bool check_exp_axes(int seed)
 {
     namespace s = ::asc::std;
     using z = s::complex<float>;
@@ -170,7 +170,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool check_exp_axes(int seed)
     return true;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool check_sqrt_cut(float negative)
+asc_stl_lib_api asc_stl_lib_detail_no_inline bool check_sqrt_cut(float negative)
 {
     namespace s = ::asc::std;
     using z = s::complex<float>;
@@ -178,13 +178,25 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool check_sqrt_cut(float negative
     return upper == z(0, 2) && lower == z(0, -2);
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_large_quotients(float two)
 {
-    static_assert(asc::std::is_same_v<asc::std::complex<float>::value_type, float>);
-    static_assert(!asc::std::is_same_v<asc::std::complex<float>::value_type, double>);
+    using z = ::asc::std::complex<float>;
+    // Both Smith branches overflow an intermediate sum although the quotient is finite.
+    const float large = 0x1.8p127F;
+    const z equal_scale = z(large, large) / z(two * 0.5F, 1.0F);
+    const z imag_scale = z(large, large) / z(two * 0.25F, 1.0F);
+    if (equal_scale != z(large, 0) || !near_principal(imag_scale.real() / large, 1.2F) ||
+        !near_principal(imag_scale.imag() / large, -0.4F))
+        return 16;
+    return 0;
+}
+
+asc_stl_lib_api asc_stl_lib_detail_no_inline int check_complex_arithmetic(float two)
+{
     namespace s = ::asc::std;
     using z = s::complex<float>;
-    const float two = static_cast<float>(seed - 5);
+    if (two == 0.0F)
+        return 1;
     const z a(two, -1), b(1, two);
     if (a + b != z(3, 1) || a - b != z(1, -3) || a * b != z(4, 3) || a / b != z(0, -1))
         return 1;
@@ -195,14 +207,17 @@ CANN_ASC_STL_API int check(int seed = 7)
     const float ten = 5 * two;
     if (ten / z(2 * two, two) != z(2, -1) || ten / z(-two, 2 * two) != z(-1, -2))
         return 15;
-    // Both Smith branches overflow an intermediate sum although the quotient is finite.
-    const float large = 0x1.8p127F;
-    const z equal_scale = z(large, large) / z(two * 0.5F, 1.0F);
-    const z imag_scale = z(large, large) / z(two * 0.25F, 1.0F);
-    if (equal_scale != z(large, 0) || !near_principal(imag_scale.real() / large, 1.2F) ||
-        !near_principal(imag_scale.imag() / large, -0.4F))
-        return 16;
-    z value{};
+    return check_large_quotients(two);
+}
+
+template <class AType, class BType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_compound_arithmetic(
+    AType& a, BType& b, float two, asc::std::complex<float>& value)
+{
+    namespace s = ::asc::std;
+    using z = s::complex<float>;
+    if (two == 0.0F)
+        return 4;
     value = a;
     value += b;
     value -= b;
@@ -229,8 +244,13 @@ CANN_ASC_STL_API int check(int seed = 7)
         return 5;
     static_assert(s::tuple_size<z>::value == 2 && s::is_same_v<s::tuple_element_t<1, z>, float>);
     static_assert(s::is_same_v<decltype(s::get<0>(s::declval<const z&&>())), const float&&>);
-    if (!check_exp_axes(seed))
-        return 38;
+    return 0;
+}
+
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_component_access(asc::std::complex<float>& value, float two)
+{
+    namespace s = ::asc::std;
+    using z = s::complex<float>;
     z scaled(3, 4);
     scaled *= s::get<0>(scaled);
     if (scaled != z(9, 12) || !s::signbit(s::conj(-two).imag()))
@@ -239,10 +259,13 @@ CANN_ASC_STL_API int check(int seed = 7)
     const z frozen = value;
     if (s::get<1>(frozen) != two || s::get<0>(z(two, 4)) != two || s::get<1>(static_cast<const z&&>(frozen)) != two)
         return 6;
-    if (s::conj(a) != z(2, 1) || s::conj(two) != z(2, 0) || s::norm(a) != 5 || s::norm(two) != 4 ||
-        s::polar(two) != z(2, 0) || s::polar(two, 0.0F) != z(2, 0) || s::abs(z(3, 4)) != 5 || s::arg(z(1, 0)) != 0 ||
-        s::arg(two) != 0 || s::proj(two) != z(2, 0))
-        return 7;
+    return 0;
+}
+
+asc_stl_lib_api asc_stl_lib_detail_no_inline int check_complex_phase(float two)
+{
+    namespace s = ::asc::std;
+    using z = s::complex<float>;
     const float pi = 0x1.921fb6p+1F;
     const float infinity = s::numeric_limits<float>::infinity();
     if (s::signbit(s::arg(two)) || s::signbit(s::arg(0.0F)) || s::arg(0.0F) != 0.0F || s::arg(infinity) != 0.0F ||
@@ -253,6 +276,11 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (!s::isinf(reflected.real()) || s::signbit(reflected.real()) || reflected.imag() != 0 ||
         !s::signbit(reflected.imag()))
         return 8;
+    return 0;
+}
+
+asc_stl_lib_api asc_stl_lib_detail_no_inline int check_principal_values(float two)
+{
     if (!check_sqrt_cut(-two * two))
         return 9;
     if (const int failure = axis_boundaries(two))
@@ -260,6 +288,32 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (const int failure = check_special_values(two))
         return failure;
     return check_inverse_hyperbolic(two);
+}
+
+asc_stl_lib_api int check(int seed = 7)
+{
+    static_assert(asc::std::is_same_v<asc::std::complex<float>::value_type, float>);
+    static_assert(!asc::std::is_same_v<asc::std::complex<float>::value_type, double>);
+    namespace s = ::asc::std;
+    using z = s::complex<float>;
+    const float two = static_cast<float>(seed - 5);
+    const z a(two, -1), b(1, two);
+    if (const int failure = check_complex_arithmetic(two))
+        return failure;
+    z value{};
+    if (const int failure = check_compound_arithmetic(a, b, two, value))
+        return failure;
+    if (!check_exp_axes(seed))
+        return 38;
+    if (const int failure = check_component_access(value, two))
+        return failure;
+    if (s::conj(a) != z(2, 1) || s::conj(two) != z(2, 0) || s::norm(a) != 5 || s::norm(two) != 4 ||
+        s::polar(two) != z(2, 0) || s::polar(two, 0.0F) != z(2, 0) || s::abs(z(3, 4)) != 5 || s::arg(z(1, 0)) != 0 ||
+        s::arg(two) != 0 || s::proj(two) != z(2, 0))
+        return 7;
+    if (const int failure = check_complex_phase(two))
+        return failure;
+    return check_principal_values(two);
 }
 }  // namespace asc_stl_test_complex
 

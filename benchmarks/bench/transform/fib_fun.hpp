@@ -20,7 +20,7 @@
 
 struct BenchFibonacci {
     template <class T>
-    CANN_ASC_STL_API std::uint32_t operator()(T n) const
+    asc_stl_lib_api std::uint32_t operator()(T n) const
     {
         // Indexing: 0 and 1 map to zero, 2 maps to one.
         if (n <= 1)

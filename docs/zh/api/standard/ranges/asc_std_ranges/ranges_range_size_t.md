@@ -58,7 +58,7 @@ using range_size_t = decltype(::asc::std::ranges::size(::asc::std::declval<R&>()
 #include <asc/std/ranges>
 
 namespace row_range_size_t {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Row = asc::std::ranges::subrange<int*>;
     Row view(data, data + length);

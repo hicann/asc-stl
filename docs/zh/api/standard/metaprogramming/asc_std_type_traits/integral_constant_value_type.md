@@ -56,7 +56,7 @@ using value_type = T;
 
 namespace traits_integral_constant_value_type {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Width = asc::std::integral_constant<unsigned, 4>;
     Width::value_type offset = 4 * static_cast<unsigned>(x);

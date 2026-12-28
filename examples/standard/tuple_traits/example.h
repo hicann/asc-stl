@@ -27,7 +27,7 @@ namespace example {
 
 // Keep the supported input domain explicit; widening is not a general overflow check.
 template <class T, asc::std::size_t Size>
-CANN_ASC_STL_API auto summarize(const asc::std::array<T, Size>& values)
+asc_stl_lib_api auto summarize(const asc::std::array<T, Size>& values)
 {
     static_assert(asc::std::is_same_v<T, int> || asc::std::is_same_v<T, float>);
     using accumulator = asc::std::conditional_t<asc::std::is_integral_v<T>, long long, float>;
@@ -38,7 +38,7 @@ CANN_ASC_STL_API auto summarize(const asc::std::array<T, Size>& values)
     return asc::std::tuple<accumulator, unsigned int>(sum, static_cast<unsigned int>(Size));
 }
 
-CANN_ASC_STL_API Result evaluate(const Input& input)
+asc_stl_lib_api Result evaluate(const Input& input)
 {
     const asc::std::array<int, 3> integers{input.integers[0], input.integers[1], input.integers[2]};
     const asc::std::array<float, 3> fractions{input.fractions[0], input.fractions[1], input.fractions[2]};

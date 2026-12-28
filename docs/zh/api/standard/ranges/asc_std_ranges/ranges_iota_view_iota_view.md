@@ -165,7 +165,7 @@ constexpr iota_view(iterator first, Bound2 last) noexcept;
 #include <asc/std/ranges>
 
 namespace row_iota_view_iota_view {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     asc::std::ranges::iota_view<int, int> view(0, static_cast<int>(length));
     int result = 0;

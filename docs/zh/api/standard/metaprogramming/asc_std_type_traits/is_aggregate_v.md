@@ -59,7 +59,7 @@ inline constexpr bool is_aggregate_v = is_aggregate<T>::value;
 namespace traits_is_aggregate_v {
 struct Channel final { int bias; };
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_aggregate_v<Channel>);
     const Channel channel{y};

@@ -34,7 +34,7 @@ namespace asc::detail {
 
 #if !asc_stl_lib_detail_simt_compilation()
 template <class T>
-CANN_ASC_STL_DEVICE_API T ub_reduce_add_impl(ub_span<const T> input) noexcept
+asc_stl_lib_device_api T ub_reduce_add_impl(ub_span<const T> input) noexcept
 {
     T result{};
     for (__SIZE_TYPE__ index = 0; index < input.size(); ++index) {
@@ -44,7 +44,7 @@ CANN_ASC_STL_DEVICE_API T ub_reduce_add_impl(ub_span<const T> input) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_DEVICE_API T ub_reduce_min_impl(ub_span<const T> input) noexcept
+asc_stl_lib_device_api T ub_reduce_min_impl(ub_span<const T> input) noexcept
 {
     // The registered contract declares the min/max input nonempty; an empty
     // span is still handled defensively (value-initialized result, matching
@@ -62,7 +62,7 @@ CANN_ASC_STL_DEVICE_API T ub_reduce_min_impl(ub_span<const T> input) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_DEVICE_API T ub_reduce_max_impl(ub_span<const T> input) noexcept
+asc_stl_lib_device_api T ub_reduce_max_impl(ub_span<const T> input) noexcept
 {
     // Empty input: same defensive contract as ub_reduce_min_impl.
     if (input.size() == 0) {
@@ -82,7 +82,7 @@ CANN_ASC_STL_DEVICE_API T ub_reduce_max_impl(ub_span<const T> input) noexcept
 // directions here because every element is read before the same-index write.
 // Matching sizes are a precondition. Retain the defensive bound for unchecked builds.
 template <class T>
-CANN_ASC_STL_DEVICE_API void ub_inclusive_scan_add_impl(ub_span<T> output, ub_span<const T> input) noexcept
+asc_stl_lib_device_api void ub_inclusive_scan_add_impl(ub_span<T> output, ub_span<const T> input) noexcept
 {
     asc_stl_lib_detail_precondition(input.size() == output.size(), "UB scan ranges must have equal length");
     const __SIZE_TYPE__ count = input.size() < output.size() ? input.size() : output.size();
@@ -94,7 +94,7 @@ CANN_ASC_STL_DEVICE_API void ub_inclusive_scan_add_impl(ub_span<T> output, ub_sp
 }
 
 template <class T>
-CANN_ASC_STL_DEVICE_API void ub_exclusive_scan_add_impl(ub_span<T> output, ub_span<const T> input) noexcept
+asc_stl_lib_device_api void ub_exclusive_scan_add_impl(ub_span<T> output, ub_span<const T> input) noexcept
 {
     asc_stl_lib_detail_precondition(input.size() == output.size(), "UB scan ranges must have equal length");
     const __SIZE_TYPE__ count = input.size() < output.size() ? input.size() : output.size();

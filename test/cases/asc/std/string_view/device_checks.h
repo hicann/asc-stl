@@ -22,7 +22,19 @@
 #include "comparison_checks.h"
 
 namespace asc_stl_test_string_view {
-CANN_ASC_STL_API int check(int seed = 7)
+template <class VType, class EmptyType, class DataType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_view_access(VType& v, EmptyType& empty, DataType& data)
+{
+    using view = asc::std::string_view;
+    if (!empty.empty() || v.empty() || v.length() != 4 || v.size() != 4 || v.max_size() < v.size() ||
+        v.begin() != v.cbegin() || v.end() != v.cend() || v.rbegin() != v.crbegin() || v.rend() != v.crend() ||
+        *v.rbegin() != v.back() || v[1] != 0 || !v.starts_with('a') || !v.starts_with("a") ||
+        !v.starts_with(view(data, 2)) || !v.ends_with('a') || !v.ends_with("ba") || !v.ends_with(empty))
+        return 1;
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed = 7)
 {
     if (int result = check_comparison(seed))
         return 20 + result;
@@ -30,11 +42,8 @@ CANN_ASC_STL_API int check(int seed = 7)
     const char data[] = {'a', 0, static_cast<char>('[' + seed), 'a', 0};
     view v(data, 4);
     view empty;
-    if (!empty.empty() || v.empty() || v.length() != 4 || v.size() != 4 || v.max_size() < v.size() ||
-        v.begin() != v.cbegin() || v.end() != v.cend() || v.rbegin() != v.crbegin() || v.rend() != v.crend() ||
-        *v.rbegin() != v.back() || v[1] != 0 || !v.starts_with('a') || !v.starts_with("a") ||
-        !v.starts_with(view(data, 2)) || !v.ends_with('a') || !v.ends_with("ba") || !v.ends_with(empty))
-        return 1;
+    if (const int failure = check_view_access(v, empty, data))
+        return failure;
     if (v.find(view(data + 1, 2)) != 1 || v.rfind('a') != 3 || v.find("", 5) != view::npos || v.rfind("", 8) != 4 ||
         v.find_first_of("bx") != 2 || v.find_last_of("a") != 3 || v.find_first_not_of("a") != 1 ||
         v.find_last_not_of("a") != 2 || empty.find('a') != view::npos)

@@ -22,7 +22,7 @@
 
 namespace asc_stl_test_source_location {
 
-CANN_ASC_STL_API int check()
+asc_stl_lib_api int check()
 {
     using location = asc::std::source_location;
     constexpr location default_site{};

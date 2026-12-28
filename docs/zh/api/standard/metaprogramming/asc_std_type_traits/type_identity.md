@@ -55,7 +55,7 @@ template<class T> struct type_identity;
 
 namespace traits_type_identity {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Output = typename asc::std::type_identity<T>::type;
     const Output value = x < y ? x : y;

@@ -69,7 +69,7 @@ default_searcher(ForwardIterator first, ForwardIterator last, BinaryPredicate pr
 #include <asc/std/functional>
 
 namespace functional_default_searcher_default_searcher {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const unsigned word = static_cast<unsigned>(x);
     unsigned tags[4];

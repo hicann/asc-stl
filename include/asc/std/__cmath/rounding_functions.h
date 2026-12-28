@@ -47,7 +47,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Rounding/nearest-integer family, three-layer dispatch: the primary float
 // name and the suffix aliases route through the backend — pure SIMT TUs go to
@@ -61,7 +61,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 // SIMT rounding can return +0 for negative fractions. Keep the backend's
 // rounding decision and restore the input sign only for a zero result.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API constexpr float __restore_rounded_zero(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api constexpr float __restore_rounded_zero(
     float value, float rounded) noexcept
 {
 #if asc_stl_lib_detail_simt_compilation()
@@ -74,7 +74,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API constexpr float __restore_round
 
 //! @brief Smallest integer value not less than @p value. Zero returns
 //! directly with its sign preserved (-0.0 -> -0.0).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float ceil(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float ceil(
     float value) noexcept
 {
     if (value == 0.0F)
@@ -83,7 +83,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
     return ::asc::std::__restore_rounded_zero(value, rounded);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float ceilf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float ceilf(
     float value) noexcept
 {
     return ::asc::std::ceil(value);
@@ -92,14 +92,14 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! @brief Extended floating point (half/bfloat16/fp8 family) ceil: transits
 //! through float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp ceil(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp ceil(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::ceil(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Largest integer value not greater than @p value. Zero returns
 //! directly with its sign preserved (-0.0 -> -0.0).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float floor(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float floor(
     float value) noexcept
 {
     if (value == 0.0F)
@@ -107,7 +107,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
     return asc_stl_lib_detail_float_math_call(floorf, __builtin_floorf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float floorf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float floorf(
     float value) noexcept
 {
     if (value == 0.0F)
@@ -116,14 +116,14 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp floor(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp floor(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::floor(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Rounds toward zero. Zero returns directly with its sign preserved
 //! (-0.0 -> -0.0).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float trunc(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float trunc(
     float value) noexcept
 {
     if (value == 0.0F)
@@ -132,21 +132,21 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
     return ::asc::std::__restore_rounded_zero(value, rounded);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float truncf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float truncf(
     float value) noexcept
 {
     return ::asc::std::trunc(value);
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp trunc(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp trunc(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::trunc(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Rounds to nearest, halfway cases away from zero (round(2.5) = 3,
 //! round(-2.5) = -3).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float round(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float round(
     float value) noexcept
 {
     if (value == 0.0F)
@@ -155,21 +155,21 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
     return ::asc::std::__restore_rounded_zero(value, rounded);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float roundf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float roundf(
     float value) noexcept
 {
     return ::asc::std::round(value);
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp round(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp round(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::round(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Rounds to nearest according to the current rounding mode (even by
 //! default).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float rint(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float rint(
     float value) noexcept
 {
     if (value == 0.0F)
@@ -178,21 +178,21 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
     return ::asc::std::__restore_rounded_zero(value, rounded);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float rintf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float rintf(
     float value) noexcept
 {
     return ::asc::std::rint(value);
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp rint(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp rint(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::rint(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Rounds to nearest (same as rint) but does not raise the inexact
 //! floating-point exception.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float nearbyint(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float nearbyint(
     float value) noexcept
 {
     if (value == 0.0F)
@@ -201,14 +201,14 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
     return ::asc::std::__restore_rounded_zero(value, rounded);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float nearbyintf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float nearbyintf(
     float value) noexcept
 {
     return ::asc::std::nearbyint(value);
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp nearbyint(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp nearbyint(
     Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::nearbyint(::asc::std::__fp_cast<float>(value)));
@@ -216,41 +216,40 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 
 //! @brief Rounds according to the current rounding mode and converts to
 //! long.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr long lrint(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr long lrint(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(lrintf, __builtin_lrintf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr long lrintf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr long lrintf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(lrintf, __builtin_lrintf, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr long lrint(
-    Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr long lrint(Tp value) noexcept
 {
     return ::asc::std::lrint(::asc::std::__fp_cast<float>(value));
 }
 
 //! @brief Rounds to nearest (halfway cases away from zero) and converts to
 //! long.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr long lround(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr long lround(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(lroundf, __builtin_lroundf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr long lroundf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr long lroundf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(lroundf, __builtin_lroundf, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr long lround(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr long lround(
     Tp value) noexcept
 {
     return ::asc::std::lround(::asc::std::__fp_cast<float>(value));
@@ -258,20 +257,20 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 
 //! @brief Rounds according to the current rounding mode and converts to
 //! long long.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr long long llrint(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr long long llrint(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(llrintf, __builtin_llrintf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr long long llrintf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr long long llrintf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(llrintf, __builtin_llrintf, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr long long llrint(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr long long llrint(
     Tp value) noexcept
 {
     return ::asc::std::llrint(::asc::std::__fp_cast<float>(value));
@@ -279,20 +278,20 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 
 //! @brief Rounds to nearest (halfway cases away from zero) and converts to
 //! long long.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr long long llround(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr long long llround(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(llroundf, __builtin_llroundf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr long long llroundf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr long long llroundf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(llroundf, __builtin_llroundf, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr long long llround(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr long long llround(
     Tp value) noexcept
 {
     return ::asc::std::llround(::asc::std::__fp_cast<float>(value));
@@ -304,232 +303,232 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 // standard: integral arguments are promoted to double, computed and returned
 // as double.
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double ceil(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double ceil(double value) noexcept
 {
     return __builtin_ceil(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double ceil(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double ceil(long double value) noexcept
 {
     return __builtin_ceill(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double ceill(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double ceill(long double value) noexcept
 {
     return __builtin_ceill(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double ceil(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double ceil(Tp value) noexcept
 {
     return ::asc::std::ceil(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double floor(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double floor(double value) noexcept
 {
     return __builtin_floor(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double floor(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double floor(long double value) noexcept
 {
     return __builtin_floorl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double floorl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double floorl(long double value) noexcept
 {
     return __builtin_floorl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double floor(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double floor(Tp value) noexcept
 {
     return ::asc::std::floor(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double trunc(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double trunc(double value) noexcept
 {
     return __builtin_trunc(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double trunc(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double trunc(long double value) noexcept
 {
     return __builtin_truncl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double truncl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double truncl(long double value) noexcept
 {
     return __builtin_truncl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double trunc(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double trunc(Tp value) noexcept
 {
     return ::asc::std::trunc(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double round(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double round(double value) noexcept
 {
     return __builtin_round(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double round(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double round(long double value) noexcept
 {
     return __builtin_roundl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double roundl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double roundl(long double value) noexcept
 {
     return __builtin_roundl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double round(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double round(Tp value) noexcept
 {
     return ::asc::std::round(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double rint(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double rint(double value) noexcept
 {
     return __builtin_rint(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double rint(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double rint(long double value) noexcept
 {
     return __builtin_rintl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double rintl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double rintl(long double value) noexcept
 {
     return __builtin_rintl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double rint(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double rint(Tp value) noexcept
 {
     return ::asc::std::rint(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double nearbyint(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double nearbyint(double value) noexcept
 {
     return __builtin_nearbyint(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double nearbyint(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double nearbyint(long double value) noexcept
 {
     return __builtin_nearbyintl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double nearbyintl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double nearbyintl(long double value) noexcept
 {
     return __builtin_nearbyintl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double nearbyint(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double nearbyint(Tp value) noexcept
 {
     return ::asc::std::nearbyint(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long lrint(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long lrint(double value) noexcept
 {
     return __builtin_lrint(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long lrint(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long lrint(long double value) noexcept
 {
     return __builtin_lrintl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long lrintl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long lrintl(long double value) noexcept
 {
     return __builtin_lrintl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long lrint(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long lrint(Tp value) noexcept
 {
     return ::asc::std::lrint(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long lround(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long lround(double value) noexcept
 {
     return __builtin_lround(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long lround(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long lround(long double value) noexcept
 {
     return __builtin_lroundl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long lroundl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long lroundl(long double value) noexcept
 {
     return __builtin_lroundl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long lround(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long lround(Tp value) noexcept
 {
     return ::asc::std::lround(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long long llrint(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long long llrint(double value) noexcept
 {
     return __builtin_llrint(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long long llrint(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long long llrint(long double value) noexcept
 {
     return __builtin_llrintl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long long llrintl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long long llrintl(long double value) noexcept
 {
     return __builtin_llrintl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long long llrint(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long long llrint(Tp value) noexcept
 {
     return ::asc::std::llrint(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long long llround(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long long llround(double value) noexcept
 {
     return __builtin_llround(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long long llround(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long long llround(long double value) noexcept
 {
     return __builtin_llroundl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long long llroundl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long long llroundl(long double value) noexcept
 {
     return __builtin_llroundl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long long llround(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long long llround(Tp value) noexcept
 {
     return ::asc::std::llround(static_cast<double>(value));
 }
@@ -537,29 +536,29 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long long llround(Tp value
 // nexttoward: simt_api has no counterpart (absent from the SIMT API
 // documentation), so it is host-only; the second parameter is long double
 // per the C99 contract.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr float nexttoward(float value, long double toward) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr float nexttoward(float value, long double toward) noexcept
 {
     return __builtin_nexttowardf(value, toward);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr float nexttowardf(float value, long double toward) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr float nexttowardf(float value, long double toward) noexcept
 {
     return __builtin_nexttowardf(value, toward);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double nexttoward(double value, long double toward) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double nexttoward(double value, long double toward) noexcept
 {
     return __builtin_nexttoward(value, toward);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double nexttoward(
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double nexttoward(
     long double value, long double toward) noexcept
 {
     return __builtin_nexttowardl(value, toward);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double nexttowardl(
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double nexttowardl(
     long double value, long double toward) noexcept
 {
     return __builtin_nexttowardl(value, toward);
@@ -568,6 +567,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double nexttowardl(
 
 #endif  // !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_rounding_functions_h

@@ -35,7 +35,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/convert_to_integral.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Internal probe: does iterator_traits<_Iterator>::iterator_category exist and
 // derive from random_access_iterator_tag? The probe stays SFINAE-friendly;
@@ -49,7 +49,7 @@ inline constexpr bool
         is_base_of_v<random_access_iterator_tag, typename iterator_traits<_Iterator>::iterator_category>;
 
 template <class InputIterator, class Size, class OutputIterator>
-CANN_ASC_STL_API constexpr OutputIterator copy_n(InputIterator first, Size count, OutputIterator result)
+asc_stl_lib_api constexpr OutputIterator copy_n(InputIterator first, Size count, OutputIterator result)
 {
     using _IntegralSize = decltype(::asc::std::__convert_to_integral(count));
     _IntegralSize __n = static_cast<_IntegralSize>(count);
@@ -74,6 +74,6 @@ CANN_ASC_STL_API constexpr OutputIterator copy_n(InputIterator first, Size count
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_copy_n_h

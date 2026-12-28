@@ -16,7 +16,7 @@
 
 #include <asc/utility>
 
-CANN_ASC_STL_API void invalid_zero_step()
+asc_stl_lib_api void invalid_zero_step()
 {
     asc::static_for<0, 0, 0>(0);
 }

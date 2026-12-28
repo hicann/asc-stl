@@ -57,7 +57,7 @@ template<class T> struct is_unsigned;
 
 namespace traits_is_unsigned {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_unsigned<T>::value);
     return x & y;

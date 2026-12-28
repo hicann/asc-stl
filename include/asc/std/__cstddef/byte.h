@@ -30,7 +30,7 @@
 #include <asc/std/__concepts/concept_macros.h>
 #include <asc/std/__type_traits/is_integral.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <bool, class T = void>
 struct __byte_enable_if {};
@@ -42,79 +42,79 @@ struct __byte_enable_if<true, T> {
 
 enum class byte : unsigned char {};
 
-CANN_ASC_STL_API constexpr byte operator|(byte lhs, byte rhs) noexcept
+asc_stl_lib_api constexpr byte operator|(byte lhs, byte rhs) noexcept
 {
     return static_cast<byte>(
         static_cast<unsigned char>(static_cast<unsigned int>(lhs) | static_cast<unsigned int>(rhs)));
 }
 
-CANN_ASC_STL_API constexpr byte& operator|=(byte& lhs, byte rhs) noexcept
+asc_stl_lib_api constexpr byte& operator|=(byte& lhs, byte rhs) noexcept
 {
     return lhs = lhs | rhs;
 }
 
-CANN_ASC_STL_API constexpr byte operator&(byte lhs, byte rhs) noexcept
+asc_stl_lib_api constexpr byte operator&(byte lhs, byte rhs) noexcept
 {
     return static_cast<byte>(
         static_cast<unsigned char>(static_cast<unsigned int>(lhs) & static_cast<unsigned int>(rhs)));
 }
 
-CANN_ASC_STL_API constexpr byte& operator&=(byte& lhs, byte rhs) noexcept
+asc_stl_lib_api constexpr byte& operator&=(byte& lhs, byte rhs) noexcept
 {
     return lhs = lhs & rhs;
 }
 
-CANN_ASC_STL_API constexpr byte operator^(byte lhs, byte rhs) noexcept
+asc_stl_lib_api constexpr byte operator^(byte lhs, byte rhs) noexcept
 {
     return static_cast<byte>(
         static_cast<unsigned char>(static_cast<unsigned int>(lhs) ^ static_cast<unsigned int>(rhs)));
 }
 
-CANN_ASC_STL_API constexpr byte& operator^=(byte& lhs, byte rhs) noexcept
+asc_stl_lib_api constexpr byte& operator^=(byte& lhs, byte rhs) noexcept
 {
     return lhs = lhs ^ rhs;
 }
 
-CANN_ASC_STL_API constexpr byte operator~(byte value) noexcept
+asc_stl_lib_api constexpr byte operator~(byte value) noexcept
 {
     return static_cast<byte>(static_cast<unsigned char>(~static_cast<unsigned int>(value)));
 }
 
 template <class Integer>
-CANN_ASC_STL_API constexpr auto operator<<=(byte& lhs, Integer shift) noexcept ->
+asc_stl_lib_api constexpr auto operator<<=(byte& lhs, Integer shift) noexcept ->
     typename __byte_enable_if<is_integral_v<Integer>, byte&>::type
 {
     return lhs = lhs << shift;
 }
 
 template <class Integer>
-CANN_ASC_STL_API constexpr auto operator<<(byte lhs, Integer shift) noexcept ->
+asc_stl_lib_api constexpr auto operator<<(byte lhs, Integer shift) noexcept ->
     typename __byte_enable_if<is_integral_v<Integer>, byte>::type
 {
     return static_cast<byte>(static_cast<unsigned char>(static_cast<unsigned int>(lhs) << shift));
 }
 
 template <class Integer>
-CANN_ASC_STL_API constexpr auto operator>>=(byte& lhs, Integer shift) noexcept ->
+asc_stl_lib_api constexpr auto operator>>=(byte& lhs, Integer shift) noexcept ->
     typename __byte_enable_if<is_integral_v<Integer>, byte&>::type
 {
     return lhs = lhs >> shift;
 }
 
 template <class Integer>
-CANN_ASC_STL_API constexpr auto operator>>(byte lhs, Integer shift) noexcept ->
+asc_stl_lib_api constexpr auto operator>>(byte lhs, Integer shift) noexcept ->
     typename __byte_enable_if<is_integral_v<Integer>, byte>::type
 {
     return static_cast<byte>(static_cast<unsigned char>(static_cast<unsigned int>(lhs) >> shift));
 }
 
 template <class Integer>
-CANN_ASC_STL_API constexpr auto to_integer(byte value) noexcept ->
+asc_stl_lib_api constexpr auto to_integer(byte value) noexcept ->
     typename __byte_enable_if<is_integral_v<Integer>, Integer>::type
 {
     return static_cast<Integer>(value);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cstddef_byte_h

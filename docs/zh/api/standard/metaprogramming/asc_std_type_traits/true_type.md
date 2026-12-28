@@ -55,7 +55,7 @@ using true_type = integral_constant<bool, true>;
 
 namespace traits_true_type {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using UseBias = asc::std::true_type;
     if constexpr (UseBias::value) {

@@ -61,7 +61,7 @@ inline constexpr bool is_scalar_v = is_scalar<T>::value;
 
 namespace traits_is_scalar_v {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_scalar_v<T>);
     return x - y;

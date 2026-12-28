@@ -33,7 +33,7 @@ namespace asc_stl_work_queue_runtime {
 // The caller initializes the complete cursor before launch; the device code
 // never writes it, so no plain store can race the atomic cursor advance.
 template <class VisitsPointer, class CursorPointer>
-CANN_ASC_STL_API void evaluate(VisitsPointer visits, CursorPointer cursor, unsigned items, unsigned grain)
+asc_stl_lib_api void evaluate(VisitsPointer visits, CursorPointer cursor, unsigned items, unsigned grain)
 {
 #if asc_stl_lib_detail_simt_compilation()
     const unsigned lane = static_cast<unsigned>(threadIdx.x) & 31u;
@@ -72,7 +72,7 @@ CANN_ASC_STL_API void evaluate(VisitsPointer visits, CursorPointer cursor, unsig
 }
 
 template <class ResultPointer, class CursorPointer>
-CANN_ASC_STL_API void evaluate_uint64_boundary(ResultPointer result, CursorPointer cursor)
+asc_stl_lib_api void evaluate_uint64_boundary(ResultPointer result, CursorPointer cursor)
 {
     constexpr __UINT64_TYPE__ high_bit = static_cast<__UINT64_TYPE__>(1) << 63;
     asc::work_chunk<__UINT64_TYPE__> chunk{};

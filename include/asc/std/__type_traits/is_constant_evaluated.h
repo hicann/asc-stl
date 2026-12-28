@@ -30,9 +30,9 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__version/features.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_constant_evaluated() noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool is_constant_evaluated() noexcept
 {
 #if defined(asc_stl_lib_detail_builtin_is_constant_evaluated)
     return asc_stl_lib_detail_builtin_is_constant_evaluated();
@@ -44,7 +44,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_constant_evaluated() no
 // Conservative variant for call sites where assuming constant evaluation is the
 // safe default: when the compiler has no way to tell, assume we are in a
 // constant-evaluated context.
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __default_is_constant_evaluated() noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool __default_is_constant_evaluated() noexcept
 {
 #if defined(asc_stl_lib_detail_builtin_is_constant_evaluated)
     return asc_stl_lib_detail_builtin_is_constant_evaluated();
@@ -53,6 +53,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __default_is_constant_eval
 #endif
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_constant_evaluated_h

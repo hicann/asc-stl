@@ -69,11 +69,11 @@ R 是二元判定函数的类型，T、U 是元素类型。检查使用 (T,T)、
 
 namespace concept_strict_weak_order {
 struct Less {
-    CANN_ASC_STL_API bool operator()(int a, int b) const noexcept { return a < b; }
+    asc_stl_lib_api bool operator()(int a, int b) const noexcept { return a < b; }
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::strict_weak_order<Less, T, T>);
     return Less{}(x, y) ? x : y;
@@ -99,11 +99,11 @@ __global__ void apply_strict_weak_order(const int* left, const int* right,
 
 namespace concept_strict_weak_order {
 struct Less {
-    CANN_ASC_STL_API bool operator()(int a, int b) const noexcept { return a < b; }
+    asc_stl_lib_api bool operator()(int a, int b) const noexcept { return a < b; }
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::strict_weak_order<Less, T, T>);
     return Less{}(x, y) ? x : y;

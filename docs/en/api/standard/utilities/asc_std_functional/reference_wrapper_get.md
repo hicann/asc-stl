@@ -65,7 +65,7 @@ The wrapper borrows data local to the current thread. The referent lives for eve
 #include <asc/std/functional>
 
 namespace functional_reference_wrapper_get {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     int value = x;
     asc::std::reference_wrapper<int> state(value);

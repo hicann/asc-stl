@@ -40,7 +40,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, class U>
 inline constexpr bool __integral_constant_like_convertible = convertible_to<T, U>;
@@ -61,6 +61,6 @@ inline constexpr bool __integral_constant_like_impl<_Tp,
 template <class _Tp>
 asc_stl_lib_detail_concept __integral_constant_like = __integral_constant_like_impl<_Tp>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_integral_constant_like_h

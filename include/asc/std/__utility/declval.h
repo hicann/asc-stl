@@ -30,15 +30,15 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/void_t.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-CANN_ASC_STL_API T&& __declval(int);
+asc_stl_lib_api T&& __declval(int);
 template <class T>
-CANN_ASC_STL_API T __declval(long);
+asc_stl_lib_api T __declval(long);
 template <class T>
-CANN_ASC_STL_API decltype(__declval<T>(0)) declval() noexcept;
+asc_stl_lib_api decltype(__declval<T>(0)) declval() noexcept;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_declval_h

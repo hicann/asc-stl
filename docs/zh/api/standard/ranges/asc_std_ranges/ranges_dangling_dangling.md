@@ -87,9 +87,9 @@ template<class ...Args> constexpr dangling(Args&&... args) noexcept;
 #include <asc/std/array>
 
 namespace row_dangling_dangling {
-struct Positive { CANN_ASC_STL_API bool operator()(int v) const { return v > 0; } };
+struct Positive { asc_stl_lib_api bool operator()(int v) const { return v > 0; } };
 
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Row = asc::std::ranges::subrange<int*>;
     Row view(data, data + length);

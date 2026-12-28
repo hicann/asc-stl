@@ -48,7 +48,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Copies the sign of @p y onto the magnitude of @p x.
 //!
@@ -61,7 +61,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! recombine through the compiler's bit-exact copysign builtin, which is
 //! the same magnitude-of-x / sign-of-y bit operation.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_arithmetic_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto copysign(Tp x, Tp y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr auto copysign(Tp x, Tp y) noexcept
 {
     if constexpr (is_integral_v<Tp>) {
 #if asc_stl_lib_detail_device_compilation()
@@ -109,18 +109,18 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto copysign(Tp x, Tp y) noexc
     }
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr float copysignf(float x, float y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr float copysignf(float x, float y) noexcept
 {
     return ::asc::std::copysign(x, y);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr long double copysignl(long double x, long double y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr long double copysignl(long double x, long double y) noexcept
 {
     return ::asc::std::copysign(x, y);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_copysign_h

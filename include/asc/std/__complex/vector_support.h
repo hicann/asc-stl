@@ -34,7 +34,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Tp>
 inline constexpr bool __is_complex_float_v = is_floating_point_v<Tp> || __is_extended_floating_point_v<Tp>;
@@ -71,19 +71,19 @@ struct __ab_results {
 };
 
 template <class Tp, ::asc::std::enable_if_t<!__has_vector_type_v<Tp>, int> = 0>
-CANN_ASC_STL_API constexpr __abcd_results<Tp> __complex_calculate_partials(Tp a, Tp b, Tp c, Tp d) noexcept
+asc_stl_lib_api constexpr __abcd_results<Tp> __complex_calculate_partials(Tp a, Tp b, Tp c, Tp d) noexcept
 {
     return {a * c, b * d, a * d, b * c};
 }
 
 template <class Tp, ::asc::std::enable_if_t<!__has_vector_type_v<Tp>, int> = 0>
-CANN_ASC_STL_API constexpr __ab_results<Tp> __complex_piecewise_mul(Tp x1, Tp y1, Tp x2, Tp y2) noexcept
+asc_stl_lib_api constexpr __ab_results<Tp> __complex_piecewise_mul(Tp x1, Tp y1, Tp x2, Tp y2) noexcept
 {
     return {x1 * x2, y1 * y2};
 }
 
 template <class Tp, ::asc::std::enable_if_t<__has_vector_type_v<Tp>, int> = 0>
-CANN_ASC_STL_API constexpr __abcd_results<Tp> __complex_calculate_partials(Tp a, Tp b, Tp c, Tp d) noexcept
+asc_stl_lib_api constexpr __abcd_results<Tp> __complex_calculate_partials(Tp a, Tp b, Tp c, Tp d) noexcept
 {
     __abcd_results<Tp> ret;
 
@@ -105,7 +105,7 @@ CANN_ASC_STL_API constexpr __abcd_results<Tp> __complex_calculate_partials(Tp a,
 }
 
 template <class Tp, ::asc::std::enable_if_t<__has_vector_type_v<Tp>, int> = 0>
-CANN_ASC_STL_API constexpr __ab_results<Tp> __complex_piecewise_mul(Tp x1, Tp y1, Tp x2, Tp y2) noexcept
+asc_stl_lib_api constexpr __ab_results<Tp> __complex_piecewise_mul(Tp x1, Tp y1, Tp x2, Tp y2) noexcept
 {
     __ab_results<Tp> ret;
 
@@ -122,6 +122,6 @@ CANN_ASC_STL_API constexpr __ab_results<Tp> __complex_piecewise_mul(Tp x1, Tp y1
     return ret;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_complex_vector_support_h

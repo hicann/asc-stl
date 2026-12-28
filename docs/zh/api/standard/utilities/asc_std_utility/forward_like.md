@@ -82,7 +82,7 @@ template<class T, class U>
 struct PendingTile { int width; };
 
 template<class Owner>
-CANN_ASC_STL_API decltype(auto) tile_width(Owner&& owner)
+asc_stl_lib_api decltype(auto) tile_width(Owner&& owner)
 {
     return asc::std::forward_like<Owner>(owner.width);
 }

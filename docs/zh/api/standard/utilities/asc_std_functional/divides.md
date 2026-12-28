@@ -54,7 +54,7 @@ template<class T = void> struct divides;
 #include <asc/std/functional>
 
 namespace functional_divides {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::divides<int> operation{};
     return y == 0 ? 0 : operation(x, y);

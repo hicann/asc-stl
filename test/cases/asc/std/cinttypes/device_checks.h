@@ -22,7 +22,7 @@
 
 namespace asc_stl_test_cinttypes {
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     static_assert(
         asc::std::is_same_v<asc::std::intmax_t, long> && !asc::std::is_same_v<asc::std::intmax_t, unsigned long>);

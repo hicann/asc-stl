@@ -30,7 +30,7 @@
 #include <asc/algorithm>
 #include <asc/execution.policy.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Adapter entry that lets the asc::parallel::* asynchronous algorithm
 // frontends (registered under the asc/algorithm facade, defined in
@@ -46,6 +46,6 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // decision deferred to the facade owners, and non-clang builds pay the
 // include cost while the frontends themselves compile away.
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_device_policy_h

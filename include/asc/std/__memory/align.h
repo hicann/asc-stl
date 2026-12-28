@@ -34,9 +34,9 @@
 #include <asc/std/cstddef>
 #include <asc/std/cstdint>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
-CANN_ASC_STL_API void* align(size_t alignment, size_t size, void*& pointer, size_t& space) noexcept
+asc_stl_lib_api void* align(size_t alignment, size_t size, void*& pointer, size_t& space) noexcept
 {
     if (!__is_valid_alignment(alignment) || pointer == nullptr || space < size) {
         return nullptr;
@@ -56,6 +56,6 @@ CANN_ASC_STL_API void* align(size_t alignment, size_t size, void*& pointer, size
     return __runtime_assume_aligned(pointer, alignment);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_align_h

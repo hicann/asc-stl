@@ -25,7 +25,53 @@ struct element {
     element* operator&() = delete;  // NOLINT(runtime/operator)
 };
 
-CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+template <class AType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_bidirectional_insertion(AType& a, int seed)
+{
+    if (!a.empty() || a.begin() != a.end())
+        return 1;
+    const int first = seed - 6;
+    a.push_back(first);
+    a.push_back(2);
+    a.push_front(first);
+    a.push_front(0);
+    const auto& c = a;
+    if (&a.emplace_back(3) != &a.back() || &a.emplace_front(-1) != &a.front() || c.front() != -1 || c.back() != 3 ||
+        c.size() != 6)
+        return 2;
+    auto it = a.end();
+    if (*--it != 3 || *--it != 2 || *it++ != 2 || *it != 3)
+        return 3;
+    return 0;
+}
+
+template <class StateType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_single_node_release(StateType& state, int seed)
+{
+    using allocator = asc_stl_test::inline_arena_allocator<int>;
+    using table = asc::std::list<int, allocator>;
+    const int before = state.deallocations;
+    {
+        table one{allocator(&state)};
+        int& entry = one.emplace_front(seed);
+        const table& view = one;
+        if (one.size() != 1 || &entry != &view.front() || &entry != &view.back() || &*one.begin() != &entry ||
+            &*--one.end() != &entry)
+            return 8;
+        one.pop_back();
+        if (!one.empty() || one.begin() != one.end() || state.deallocations != before + 1)
+            return 9;
+        one.emplace_back(seed + 1);
+        one.pop_front();
+        one.clear();
+        if (!one.empty() || state.deallocations != before + 2)
+            return 10;
+        one.emplace_back(seed);
+    }
+    return state.deallocations == before + 3 && state.allocations == state.deallocations ? 0 : 11;
+}
+
+asc_stl_lib_host_simt_api int check(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<int>;
     using table = asc::std::list<int, allocator>;
@@ -40,23 +86,11 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     auto& state = asc_stl_test::start_inline_arena(workspace);
     {
         table a{allocator(&state)};
-        if (!a.empty() || a.begin() != a.end())
-            return 1;
-        const int first = seed - 6;
-        a.push_back(first);
-        a.push_back(2);
-        a.push_front(first);
-        a.push_front(0);
-        const auto& c = a;
-        if (&a.emplace_back(3) != &a.back() || &a.emplace_front(-1) != &a.front() || c.front() != -1 || c.back() != 3 ||
-            c.size() != 6)
-            return 2;
-        auto it = a.end();
-        if (*--it != 3 || *--it != 2 || *it++ != 2 || *it != 3)
-            return 3;
+        if (const int failure = check_bidirectional_insertion(a, seed))
+            return failure;
         a.pop_front();
         a.pop_back();
-        it = a.end();
+        auto it = a.end();
         --it;
         if (*it-- != 2 || *it.operator->() != 1)
             return 4;
@@ -84,25 +118,7 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         if (elements.begin().operator->() != asc::std::addressof(item))
             return 14;
     }
-    const int before = state.deallocations;
-    {
-        table one{allocator(&state)};
-        int& entry = one.emplace_front(seed);
-        const table& view = one;
-        if (one.size() != 1 || &entry != &view.front() || &entry != &view.back() || &*one.begin() != &entry ||
-            &*--one.end() != &entry)
-            return 8;
-        one.pop_back();
-        if (!one.empty() || one.begin() != one.end() || state.deallocations != before + 1)
-            return 9;
-        one.emplace_back(seed + 1);
-        one.pop_front();
-        one.clear();
-        if (!one.empty() || state.deallocations != before + 2)
-            return 10;
-        one.emplace_back(seed);
-    }
-    return state.deallocations == before + 3 && state.allocations == state.deallocations ? 0 : 11;
+    return check_single_node_release(state, seed);
 }
 }  // namespace asc_stl_test_list
 

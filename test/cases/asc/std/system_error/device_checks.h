@@ -31,7 +31,7 @@ struct is_error_code_enum<::asc_stl_test_system_error::application_code> : true_
 
 namespace asc_stl_test_system_error {
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     using asc::std::errc;
     static_assert(asc::std::is_error_condition_enum<errc>{}());

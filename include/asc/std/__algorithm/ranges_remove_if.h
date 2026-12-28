@@ -40,13 +40,13 @@
 #include <asc/std/__ranges/subrange.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 struct __remove_if_fn {
     asc_stl_lib_detail_template(class I, class S, class Pred, class Proj = identity)
     asc_stl_lib_detail_requires(permutable<I>&& sentinel_for<S, I>&& indirect_unary_predicate<Pred, projected<I, Proj>>)
-    CANN_ASC_STL_API constexpr subrange<I> operator()(I first, S last, Pred pred, Proj projection = {}) const
+    asc_stl_lib_api constexpr subrange<I> operator()(I first, S last, Pred pred, Proj projection = {}) const
     {
         while (first != last && !::asc::std::invoke(pred, ::asc::std::invoke(projection, *first))) {
             ++first;
@@ -66,7 +66,7 @@ struct __remove_if_fn {
     asc_stl_lib_detail_template(class R, class Pred, class Proj = identity)
     asc_stl_lib_detail_requires(
         forward_range<R>&& permutable<iterator_t<R>>&& indirect_unary_predicate<Pred, projected<iterator_t<R>, Proj>>)
-    CANN_ASC_STL_API constexpr borrowed_subrange_t<R> operator()(R&& range, Pred pred, Proj projection = {}) const
+    asc_stl_lib_api constexpr borrowed_subrange_t<R> operator()(R&& range, Pred pred, Proj projection = {}) const
     {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), ::asc::std::move(pred),
             ::asc::std::move(projection));  // NOLINT(build/include_what_you_use)
@@ -76,6 +76,6 @@ inline constexpr __remove_if_fn remove_if{};
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_remove_if_h

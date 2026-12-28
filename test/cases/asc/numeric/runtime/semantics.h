@@ -28,7 +28,7 @@ struct result {
 };
 
 template <class T>
-CANN_ASC_STL_API T decode(numeric_word value)
+asc_stl_lib_api T decode(numeric_word value)
 {
     if constexpr (asc::std::numeric_limits<T>::is_signed) {
         constexpr T low = asc::std::numeric_limits<T>::min();
@@ -41,14 +41,14 @@ CANN_ASC_STL_API T decode(numeric_word value)
 }
 
 template <class To, class From>
-CANN_ASC_STL_API result convert(From value)
+asc_stl_lib_api result convert(From value)
 {
     const auto actual = asc::overflow_cast<To>(value);
     return {static_cast<numeric_word>(actual.value_or(0)), !actual.has_value(), true};
 }
 
 template <class T>
-CANN_ASC_STL_API result destination(T value, unsigned type)
+asc_stl_lib_api result destination(T value, unsigned type)
 {
     switch (type) {
         case 0:
@@ -75,7 +75,7 @@ CANN_ASC_STL_API result destination(T value, unsigned type)
 }
 
 template <class T>
-CANN_ASC_STL_API result evaluate(unsigned operation, numeric_word raw_left, numeric_word raw_right, unsigned to)
+asc_stl_lib_api result evaluate(unsigned operation, numeric_word raw_left, numeric_word raw_right, unsigned to)
 {
     const T left = decode<T>(raw_left), right = decode<T>(raw_right);
     if (operation == 4)
@@ -91,7 +91,7 @@ CANN_ASC_STL_API result evaluate(unsigned operation, numeric_word raw_left, nume
     return {static_cast<numeric_word>(actual.value_or(0)), !actual.has_value(), ordinary && aliases};
 }
 
-CANN_ASC_STL_API result dispatch(unsigned type, unsigned operation, numeric_word left, numeric_word right, unsigned to)
+asc_stl_lib_api result dispatch(unsigned type, unsigned operation, numeric_word left, numeric_word right, unsigned to)
 {
     switch (type) {
         case 0:

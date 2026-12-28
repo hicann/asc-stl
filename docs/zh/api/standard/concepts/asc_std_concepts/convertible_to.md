@@ -69,7 +69,7 @@ From 是源表达式的类型，To 是目标类型。模板参数顺序决定转
 
 namespace concept_convertible_to {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::convertible_to<short, T>);
     const short unpacked = static_cast<short>(x);

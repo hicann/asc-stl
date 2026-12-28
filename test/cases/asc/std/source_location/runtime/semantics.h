@@ -22,7 +22,7 @@
 
 namespace asc_stl_source_location_runtime {
 
-CANN_ASC_STL_API void evaluate(asc::std::uint32_t* output)
+asc_stl_lib_api void evaluate(asc::std::uint32_t* output)
 {
     output[0] = 0x13579BDFU;
 #line 321 "asc_stl_source_location_device.asc"

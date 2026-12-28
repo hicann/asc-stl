@@ -39,7 +39,7 @@
 #include <asc/std/__type_traits/remove_cvref.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __is_construct {
 struct __nat {};
@@ -84,21 +84,21 @@ struct __is_invalid_lvalue_to_rvalue_cast<ToRef&&, FromRef&> {
 // for non-reference-compatible types and keeps classes with explicit
 // conversion operators detectable.
 template <class To>
-CANN_ASC_STL_API void __constructible_eat(To);
+asc_stl_lib_api void __constructible_eat(To);
 
 // The __test_nary/__test_unary catch-alls __test(...) are not
 // portable to CCE aicore, so the negative overloads take long: the int
 // overloads still win exactly when the construction expression is well-formed
 // and the conversion fallback covers the rest.
 template <class Tp, class... Args, class = decltype(Tp(asc::std::declval<Args>()...))>
-CANN_ASC_STL_API true_type __constructible_test_nary(int);
+asc_stl_lib_api true_type __constructible_test_nary(int);
 template <class, class...>
-CANN_ASC_STL_API false_type __constructible_test_nary(long);
+asc_stl_lib_api false_type __constructible_test_nary(long);
 
 template <class Tp, class A0, class = decltype(::new Tp(asc::std::declval<A0>()))>
-CANN_ASC_STL_API is_destructible<Tp> __constructible_test_unary(int);
+asc_stl_lib_api is_destructible<Tp> __constructible_test_unary(int);
 template <class, class>
-CANN_ASC_STL_API false_type __constructible_test_unary(long);
+asc_stl_lib_api false_type __constructible_test_unary(long);
 
 // The usual three-rank __test_cast probe ends in a __test(...) catch-all.
 // The cast detection is instead a two-stage partial-specialization probe over
@@ -171,6 +171,6 @@ inline constexpr bool is_constructible_v = is_constructible<Tp, Args...>::value;
 
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_constructible_h

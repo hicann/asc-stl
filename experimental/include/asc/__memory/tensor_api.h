@@ -114,7 +114,7 @@ inline constexpr bool compatible_span_tensor =
 }  // namespace detail
 }  // namespace asc
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 namespace __span_detail {
 template <class E, class L>
 struct tensor_access<te::global_tensor<E, L>,
@@ -131,7 +131,7 @@ struct tensor_access<te::local_tensor<E, L>,
 
 template <class Tensor>
 asc_stl_lib_host_device span(const Tensor&) -> span<typename __span_detail::tensor_access<Tensor>::element_type>;
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 namespace asc {
 template <class T, asc::std::size_t Extent, asc::std::enable_if_t<detail::span_tensor_element<T>, int> = 0>

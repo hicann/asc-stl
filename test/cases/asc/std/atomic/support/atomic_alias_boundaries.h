@@ -27,7 +27,7 @@
 namespace asc_stl_test_atomic {
 
 template <class A, class T>
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline bool check_atomic_alias(void* workspace)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_no_inline bool check_atomic_alias(void* workspace)
 {
     namespace s = asc::std;
     static_assert(s::is_same_v<A, s::atomic<T>> && s::is_same_v<typename A::value_type, T>);
@@ -43,25 +43,9 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline bool check_atomic_alias(
     return matched;
 }
 
-CANN_ASC_STL_HOST_SIMT_API int check_aliases(void* workspace)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_character_aliases(void* workspace)
 {
     namespace s = asc::std;
-    static_assert(asc_stl_lib_atomic_bool_lock_free == 2 && s::atomic<bool>::is_always_lock_free);
-    static_assert(asc_stl_lib_atomic_char16_t_lock_free == 2 && s::atomic<char16_t>::is_always_lock_free);
-    static_assert(asc_stl_lib_atomic_char32_t_lock_free == 2 && s::atomic<char32_t>::is_always_lock_free);
-    static_assert(asc_stl_lib_atomic_char8_t_lock_free == 2);
-    static_assert(asc_stl_lib_atomic_char_lock_free == 2 && s::atomic<char>::is_always_lock_free);
-    static_assert(asc_stl_lib_atomic_int_lock_free == 2 && s::atomic<int>::is_always_lock_free);
-    static_assert(asc_stl_lib_atomic_llong_lock_free == 2 && s::atomic<long long>::is_always_lock_free);
-    static_assert(asc_stl_lib_atomic_long_lock_free == 2 && s::atomic<long>::is_always_lock_free);
-    static_assert(asc_stl_lib_atomic_pointer_lock_free == 0);
-    static_assert(asc_stl_lib_atomic_short_lock_free == 2 && s::atomic<short>::is_always_lock_free);
-    static_assert(asc_stl_lib_atomic_wchar_t_lock_free == 2 && s::atomic<wchar_t>::is_always_lock_free);
-    static_assert(s::atomic<bool>::is_always_lock_free && s::atomic<s::uint64_t>::is_always_lock_free);
-    static_assert(
-        sizeof(s::atomic<unsigned char>::storage_type) == 4 && sizeof(s::atomic<s::uint64_t>::storage_type) == 8);
-    static_assert(s::is_same_v<s::atomic<signed char>::value_type, signed char> &&
-        !s::is_same_v<s::atomic<signed char>::value_type, s::atomic<signed char>::storage_type>);
     if (!check_atomic_alias<s::atomic_char, char>(workspace))
         return 114;
     if (!check_atomic_alias<s::atomic_char16_t, char16_t>(workspace))
@@ -78,6 +62,12 @@ CANN_ASC_STL_HOST_SIMT_API int check_aliases(void* workspace)
         return 119;
     if (!check_atomic_alias<s::atomic_int64_t, s::int64_t>(workspace))
         return 120;
+    return 0;
+}
+
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_signed_aliases(void* workspace)
+{
+    namespace s = asc::std;
     if (!check_atomic_alias<s::atomic_int8_t, s::int8_t>(workspace))
         return 121;
     if (!check_atomic_alias<s::atomic_int_fast16_t, s::int_fast16_t>(workspace))
@@ -106,6 +96,12 @@ CANN_ASC_STL_HOST_SIMT_API int check_aliases(void* workspace)
         return 133;
     if (!check_atomic_alias<s::atomic_ptrdiff_t, s::ptrdiff_t>(workspace))
         return 134;
+    return 0;
+}
+
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_fundamental_aliases(void* workspace)
+{
+    namespace s = asc::std;
     if (!check_atomic_alias<s::atomic_schar, signed char>(workspace))
         return 135;
     if (!check_atomic_alias<s::atomic_short, short>(workspace))
@@ -116,6 +112,12 @@ CANN_ASC_STL_HOST_SIMT_API int check_aliases(void* workspace)
         return 138;
     if (!check_atomic_alias<s::atomic_uchar, unsigned char>(workspace))
         return 139;
+    return 0;
+}
+
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_unsigned_width_aliases(void* workspace)
+{
+    namespace s = asc::std;
     if (!check_atomic_alias<s::atomic_uint, unsigned int>(workspace))
         return 140;
     if (!check_atomic_alias<s::atomic_uint16_t, s::uint16_t>(workspace))
@@ -140,6 +142,12 @@ CANN_ASC_STL_HOST_SIMT_API int check_aliases(void* workspace)
         return 150;
     if (!check_atomic_alias<s::atomic_uint_least64_t, s::uint_least64_t>(workspace))
         return 151;
+    return 0;
+}
+
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_unsigned_aliases(void* workspace)
+{
+    namespace s = asc::std;
     if (!check_atomic_alias<s::atomic_uint_least8_t, s::uint_least8_t>(workspace))
         return 152;
     if (!check_atomic_alias<s::atomic_uintmax_t, s::uintmax_t>(workspace))
@@ -156,6 +164,38 @@ CANN_ASC_STL_HOST_SIMT_API int check_aliases(void* workspace)
         return 158;
     if (!check_atomic_alias<s::atomic_wchar_t, wchar_t>(workspace))
         return 159;
+    return 0;
+}
+
+asc_stl_lib_host_simt_api int check_aliases(void* workspace)
+{
+    namespace s = asc::std;
+    static_assert(asc_stl_lib_atomic_bool_lock_free == 2 && s::atomic<bool>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_char16_t_lock_free == 2 && s::atomic<char16_t>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_char32_t_lock_free == 2 && s::atomic<char32_t>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_char8_t_lock_free == 2);
+    static_assert(asc_stl_lib_atomic_char_lock_free == 2 && s::atomic<char>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_int_lock_free == 2 && s::atomic<int>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_llong_lock_free == 2 && s::atomic<long long>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_long_lock_free == 2 && s::atomic<long>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_pointer_lock_free == 0);
+    static_assert(asc_stl_lib_atomic_short_lock_free == 2 && s::atomic<short>::is_always_lock_free);
+    static_assert(asc_stl_lib_atomic_wchar_t_lock_free == 2 && s::atomic<wchar_t>::is_always_lock_free);
+    static_assert(s::atomic<bool>::is_always_lock_free && s::atomic<s::uint64_t>::is_always_lock_free);
+    static_assert(
+        sizeof(s::atomic<unsigned char>::storage_type) == 4 && sizeof(s::atomic<s::uint64_t>::storage_type) == 8);
+    static_assert(s::is_same_v<s::atomic<signed char>::value_type, signed char> &&
+        !s::is_same_v<s::atomic<signed char>::value_type, s::atomic<signed char>::storage_type>);
+    if (const int failure = check_character_aliases(workspace))
+        return failure;
+    if (const int failure = check_signed_aliases(workspace))
+        return failure;
+    if (const int failure = check_fundamental_aliases(workspace))
+        return failure;
+    if (const int failure = check_unsigned_width_aliases(workspace))
+        return failure;
+    if (const int failure = check_unsigned_aliases(workspace))
+        return failure;
     static_assert(s::memory_order_relaxed != s::memory_order_seq_cst &&
         s::memory_order_consume != s::memory_order_acquire && s::memory_order_release != s::memory_order_acq_rel);
     return 0;

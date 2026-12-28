@@ -33,16 +33,16 @@ namespace asc_stl_cxx17_container_test {
 
 struct copy_value {
     int value;
-    CANN_ASC_STL_API constexpr explicit copy_value(int input) noexcept : value(input)
+    asc_stl_lib_api constexpr explicit copy_value(int input) noexcept : value(input)
     {}
 };
 
 struct move_value {
     int value;
-    CANN_ASC_STL_API constexpr explicit move_value(int input) noexcept : value(input)
+    asc_stl_lib_api constexpr explicit move_value(int input) noexcept : value(input)
     {}
     move_value(const move_value&) = delete;
-    CANN_ASC_STL_API constexpr move_value(move_value&& other) noexcept : value(other.value)
+    asc_stl_lib_api constexpr move_value(move_value&& other) noexcept : value(other.value)
     {
         other.value = 0;
     }
@@ -52,13 +52,13 @@ template <class T>
 struct fancy_pointer {
     using element_type = T;
     T* value;
-    CANN_ASC_STL_API static constexpr fancy_pointer pointer_to(T& object) noexcept
+    asc_stl_lib_api static constexpr fancy_pointer pointer_to(T& object) noexcept
     {
         return {&object};
     }
 };
 
-CANN_ASC_STL_API constexpr bool evaluate_pointer_constexpr()
+asc_stl_lib_api constexpr bool evaluate_pointer_constexpr()
 {
     int value = 19;
     const auto pointer = asc::std::pointer_traits<fancy_pointer<int>>::pointer_to(value);
@@ -71,12 +71,12 @@ struct member_allocator {
     int* storage;
     int plain_calls = 0;
     int member_calls = 0;
-    CANN_ASC_STL_API int* allocate(asc::std::size_t)
+    asc_stl_lib_api int* allocate(asc::std::size_t)
     {
         ++plain_calls;
         return storage;
     }
-    CANN_ASC_STL_API asc::std::allocation_result<int*> allocate_at_least(Count count)
+    asc_stl_lib_api asc::std::allocation_result<int*> allocate_at_least(Count count)
     {
         ++member_calls;
         return {storage, count + 3};
@@ -87,14 +87,14 @@ struct ordinary_allocator {
     using value_type = int;
     int* storage;
     int calls = 0;
-    CANN_ASC_STL_API int* allocate(asc::std::size_t)
+    asc_stl_lib_api int* allocate(asc::std::size_t)
     {
         ++calls;
         return storage;
     }
 };
 
-CANN_ASC_STL_API int evaluate_to_array()
+asc_stl_lib_api int evaluate_to_array()
 {
     const int source[3] = {2, 5, 9};
     auto copied = asc::std::to_array(source);
@@ -112,7 +112,7 @@ CANN_ASC_STL_API int evaluate_to_array()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_allocation_facilities()
+asc_stl_lib_api int evaluate_allocation_facilities()
 {
     int storage[8] = {};
     member_allocator<> member{storage};
@@ -134,7 +134,7 @@ CANN_ASC_STL_API int evaluate_allocation_facilities()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_format_and_pointer_facilities()
+asc_stl_lib_api int evaluate_format_and_pointer_facilities()
 {
     char buffer[3] = {};
     asc::std::format_to_n_result<char*> result{buffer, 3};
@@ -151,7 +151,7 @@ CANN_ASC_STL_API int evaluate_format_and_pointer_facilities()
     return result.out != buffer || result.size != 3 || !evaluate_pointer_constexpr() ? 6 : 0;
 }
 
-CANN_ASC_STL_API int evaluate_facilities()
+asc_stl_lib_api int evaluate_facilities()
 {
     const int array = evaluate_to_array();
     if (array != 0)
@@ -166,19 +166,19 @@ template <bool Borrowed>
 struct range_view {
     int* first;
     asc::std::size_t count;
-    CANN_ASC_STL_API constexpr int* begin() const noexcept
+    asc_stl_lib_api constexpr int* begin() const noexcept
     {
         return first;
     }
-    CANN_ASC_STL_API constexpr int* end() const noexcept
+    asc_stl_lib_api constexpr int* end() const noexcept
     {
         return first + count;
     }
-    CANN_ASC_STL_API constexpr int* data() const noexcept
+    asc_stl_lib_api constexpr int* data() const noexcept
     {
         return first;
     }
-    CANN_ASC_STL_API constexpr asc::std::size_t size() const noexcept
+    asc_stl_lib_api constexpr asc::std::size_t size() const noexcept
     {
         return count;
     }
@@ -187,33 +187,33 @@ struct range_view {
 struct sized_sentinel {
     int* last{};
 };
-CANN_ASC_STL_API constexpr bool operator==(int* first, sized_sentinel last) noexcept
+asc_stl_lib_api constexpr bool operator==(int* first, sized_sentinel last) noexcept
 {
     return first == last.last;
 }
-CANN_ASC_STL_API constexpr bool operator==(sized_sentinel last, int* first) noexcept
+asc_stl_lib_api constexpr bool operator==(sized_sentinel last, int* first) noexcept
 {
     return first == last;
 }
-CANN_ASC_STL_API constexpr bool operator!=(int* first, sized_sentinel last) noexcept
+asc_stl_lib_api constexpr bool operator!=(int* first, sized_sentinel last) noexcept
 {
     return !(first == last);
 }
-CANN_ASC_STL_API constexpr bool operator!=(sized_sentinel last, int* first) noexcept
+asc_stl_lib_api constexpr bool operator!=(sized_sentinel last, int* first) noexcept
 {
     return !(last == first);
 }
-CANN_ASC_STL_API constexpr asc::std::ptrdiff_t operator-(sized_sentinel last, int* first) noexcept
+asc_stl_lib_api constexpr asc::std::ptrdiff_t operator-(sized_sentinel last, int* first) noexcept
 {
     return last.last - first;
 }
-CANN_ASC_STL_API constexpr asc::std::ptrdiff_t operator-(int* first, sized_sentinel last) noexcept
+asc_stl_lib_api constexpr asc::std::ptrdiff_t operator-(int* first, sized_sentinel last) noexcept
 {
     return first - last.last;
 }
 
 struct count_sentinel : sized_sentinel {
-    CANN_ASC_STL_API constexpr operator asc::std::size_t() const noexcept
+    asc_stl_lib_api constexpr operator asc::std::size_t() const noexcept
     {
         return 2;
     }
@@ -222,19 +222,19 @@ struct count_sentinel : sized_sentinel {
 struct unsized_sentinel {
     int* last{};
 };
-CANN_ASC_STL_API constexpr bool operator==(int* first, unsized_sentinel last) noexcept
+asc_stl_lib_api constexpr bool operator==(int* first, unsized_sentinel last) noexcept
 {
     return first == last.last;
 }
-CANN_ASC_STL_API constexpr bool operator==(unsized_sentinel last, int* first) noexcept
+asc_stl_lib_api constexpr bool operator==(unsized_sentinel last, int* first) noexcept
 {
     return first == last;
 }
-CANN_ASC_STL_API constexpr bool operator!=(int* first, unsized_sentinel last) noexcept
+asc_stl_lib_api constexpr bool operator!=(int* first, unsized_sentinel last) noexcept
 {
     return !(first == last);
 }
-CANN_ASC_STL_API constexpr bool operator!=(unsized_sentinel last, int* first) noexcept
+asc_stl_lib_api constexpr bool operator!=(unsized_sentinel last, int* first) noexcept
 {
     return !(last == first);
 }
@@ -257,7 +257,7 @@ inline constexpr bool enable_borrowed_range<asc_stl_cxx17_container_test::range_
 
 namespace asc_stl_cxx17_container_test {
 
-CANN_ASC_STL_API constexpr bool evaluate_span_constraints()
+asc_stl_lib_api constexpr bool evaluate_span_constraints()
 {
     using asc::std::is_constructible_v;
     using asc::std::span;
@@ -281,7 +281,7 @@ CANN_ASC_STL_API constexpr bool evaluate_span_constraints()
     return true;
 }
 
-CANN_ASC_STL_API constexpr bool evaluate_span_slicing(asc::std::size_t count)
+asc_stl_lib_api constexpr bool evaluate_span_slicing(asc::std::size_t count)
 {
     using asc::std::span;
     int values[] = {1, 2, 3, 4};
@@ -298,7 +298,7 @@ CANN_ASC_STL_API constexpr bool evaluate_span_slicing(asc::std::size_t count)
         middle[1] == 3 && suffix.size() == 3 && suffix[0] == 7 && end.empty() && end.data() == values + 4;
 }
 
-CANN_ASC_STL_API int evaluate_span_deduction()
+asc_stl_lib_api int evaluate_span_deduction()
 {
     int values[4] = {3, 5, 7, 11};
     range_view<false> range{values, 4};
@@ -329,7 +329,7 @@ CANN_ASC_STL_API int evaluate_span_deduction()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_span_construction()
+asc_stl_lib_api int evaluate_span_construction()
 {
     int values[4] = {3, 5, 7, 11};
     range_view<false> range{values, 4};
@@ -352,7 +352,7 @@ CANN_ASC_STL_API int evaluate_span_construction()
     return values[0] != 19 ? 4 : 0;
 }
 
-CANN_ASC_STL_API int evaluate()
+asc_stl_lib_api int evaluate()
 {
     const int facilities = evaluate_facilities();
     if (facilities != 0)

@@ -48,7 +48,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Finite check through the storage representation: inspect only the
 //! exponent field — all-ones means NaN or infinity, everything else (zero,
@@ -56,7 +56,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! semantics, constexpr and free of floating-point arithmetic on every
 //! compilation path, host and AI-core alike.
 template <class Tp>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __isfinite_impl(Tp x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool __isfinite_impl(Tp x) noexcept
 {
     static_assert(is_floating_point_v<Tp>, "Only standard floating-point types are supported");
     return (::asc::std::__fp_get_storage(x) & __fp_exp_mask_of_v<Tp>) != __fp_exp_mask_of_v<Tp>;
@@ -64,18 +64,18 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __isfinite_impl(Tp x) noex
 
 //! @brief Reports whether @p x is a finite value (zero, subnormal or normal —
 //! not NaN, not infinity).
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isfinite(float x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isfinite(float x) noexcept
 {
     return ::asc::std::__isfinite_impl(x);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isfinite(double x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isfinite(double x) noexcept
 {
     return ::asc::std::__isfinite_impl(x);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isfinite(long double x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isfinite(long double x) noexcept
 {
     return ::asc::std::__isfinite_impl(x);
 }
@@ -85,7 +85,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isfinite(long double x) no
 //! FP8 encodings are classified directly in their original format; other
 //! extended formats use the supported float conversion.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isfinite(Tp x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isfinite(Tp x) noexcept
 {
     if constexpr (__fp_format_of_v<Tp> == __fp_format::__fp8_e4m3 || __fp_format_of_v<Tp> == __fp_format::__fp8_e5m2 ||
         __fp_format_of_v<Tp> == __fp_format::__fp8_e8m0) {
@@ -97,11 +97,11 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isfinite(Tp x) noexcept
 }
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isfinite(Tp) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isfinite(Tp) noexcept
 {
     return true;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_isfinite_h

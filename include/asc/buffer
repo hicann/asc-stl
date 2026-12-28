@@ -59,7 +59,7 @@ asc_stl_lib_host execution_status make_pinned_buffer(pinned_buffer<T>& output,
 
 namespace detail {
 
-CANN_ASC_STL_HOST_API constexpr ::asc::std::size_t buffer_request_alignment(
+asc_stl_lib_host_api constexpr ::asc::std::size_t buffer_request_alignment(
     ::asc::std::size_t element_alignment, ::asc::std::size_t maximum_alignment) noexcept
 {
     return element_alignment == 0 || element_alignment > maximum_alignment ? 0 : element_alignment;
@@ -70,7 +70,7 @@ CANN_ASC_STL_HOST_API constexpr ::asc::std::size_t buffer_request_alignment(
 // stream-ordered device-to-device copies; the number of submitted copies
 // grows with log2(element_count) and every operation is visible on the
 // recorded stream.
-CANN_ASC_STL_HOST_API execution_status device_buffer_fill(
+asc_stl_lib_host_api execution_status device_buffer_fill(
     stream_ref stream, void* data, const void* value, ::asc::std::size_t element_size, ::asc::std::size_t count)
 {
     if (count == 0) {
@@ -96,7 +96,7 @@ CANN_ASC_STL_HOST_API execution_status device_buffer_fill(
 // Reset a moved-from ownership record through plain field writes: the
 // backend state's own constructors carry device execution-space attributes
 // that a host-context reset must not call in pure SIMT compilation.
-CANN_ASC_STL_HOST_API void reset_moved_from(detail::buffer_state& state) noexcept
+asc_stl_lib_host_api void reset_moved_from(detail::buffer_state& state) noexcept
 {
     state.data = nullptr;
     state.bytes = 0;

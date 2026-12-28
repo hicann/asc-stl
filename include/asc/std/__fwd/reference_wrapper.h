@@ -50,7 +50,7 @@ class reference_wrapper;
 
 // asc::std:: forward declarations
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 class reference_wrapper;
@@ -60,6 +60,6 @@ inline constexpr bool __is_asc_std_reference_wrapper_v = false;
 template <class T>
 inline constexpr bool __is_asc_std_reference_wrapper_v<reference_wrapper<T>> = true;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_reference_wrapper_h

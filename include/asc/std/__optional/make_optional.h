@@ -40,28 +40,28 @@
 #include <initializer_list>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-CANN_ASC_STL_API constexpr optional<decay_t<T>> make_optional(T&& value)
+asc_stl_lib_api constexpr optional<decay_t<T>> make_optional(T&& value)
 {
     return optional<decay_t<T>>(::asc::std::forward<T>(value));  // NOLINT(build/include_what_you_use)
 }
 #if !asc_stl_lib_detail_device_compilation()
 template <class T, class... Args>
-CANN_ASC_STL_API constexpr optional<T> make_optional(Args&&... args)
+asc_stl_lib_api constexpr optional<T> make_optional(Args&&... args)
 {
     return optional<T>(in_place, ::asc::std::forward<Args>(args)...);  // NOLINT(build/include_what_you_use)
 }
 #endif
 #if !asc_stl_lib_detail_device_compilation()
 template <class T, class U, class... Args, enable_if_t<!is_reference_v<T>, int> = 0>
-CANN_ASC_STL_API constexpr optional<T> make_optional(::std::initializer_list<U> il, Args&&... args)
+asc_stl_lib_api constexpr optional<T> make_optional(::std::initializer_list<U> il, Args&&... args)
 {
     return optional<T>(in_place, il, ::asc::std::forward<Args>(args)...);  // NOLINT(build/include_what_you_use)
 }
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_optional_make_optional_h

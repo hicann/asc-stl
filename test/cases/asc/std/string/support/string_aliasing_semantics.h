@@ -34,7 +34,7 @@ template <class StatePointer>
 using arena_test_allocator = asc_stl_string_arena_test::inline_arena_allocator<StatePointer>;
 
 template <class StringPointer, class StatePointer>
-CANN_ASC_STL_API int check_self_append(StringPointer text, StatePointer memory, int before_growth)
+asc_stl_lib_api int check_self_append(StringPointer text, StatePointer memory, int before_growth)
 {
     if (text->size() != 48 || memory->allocations != before_growth + 1)
         return 1;
@@ -48,8 +48,7 @@ CANN_ASC_STL_API int check_self_append(StringPointer text, StatePointer memory, 
 }
 
 template <class StringPointer, class StatePointer>
-CANN_ASC_STL_API int check_suffix_append(
-    StringPointer text, StatePointer memory, int before_append, const char* address)
+asc_stl_lib_api int check_suffix_append(StringPointer text, StatePointer memory, int before_append, const char* address)
 {
     if (text->size() != 56 || text->data() != address || memory->allocations != before_append)
         return 4;
@@ -61,7 +60,7 @@ CANN_ASC_STL_API int check_suffix_append(
 }
 
 template <class StringPointer>
-CANN_ASC_STL_API int check_suffix_assignment(StringPointer text, const char* address)
+asc_stl_lib_api int check_suffix_assignment(StringPointer text, const char* address)
 {
     if (text->size() != 32 || text->data() != address || (*text)[0] != 'a' || (*text)[24] != 'q' ||
         (*text)[31] != 'x' || text->c_str()[32] != '\0')
@@ -70,7 +69,7 @@ CANN_ASC_STL_API int check_suffix_assignment(StringPointer text, const char* add
 }
 
 template <class StringPointer>
-CANN_ASC_STL_API int check_self_assignment(StringPointer text)
+asc_stl_lib_api int check_self_assignment(StringPointer text)
 {
     if (text->size() != 32 || (*text)[0] != 'a' || (*text)[31] != 'x')
         return 7;
@@ -78,7 +77,7 @@ CANN_ASC_STL_API int check_self_assignment(StringPointer text)
 }
 
 template <class StringPointer>
-CANN_ASC_STL_API int check_empty_assignment(StringPointer text)
+asc_stl_lib_api int check_empty_assignment(StringPointer text)
 {
     if (!text->empty() || text->c_str()[0] != '\0')
         return 8;
@@ -86,14 +85,14 @@ CANN_ASC_STL_API int check_empty_assignment(StringPointer text)
 }
 
 template <class StringPointer, class StatePointer>
-CANN_ASC_STL_API int check_small_assignment(StringPointer small, StatePointer memory, int before)
+asc_stl_lib_api int check_small_assignment(StringPointer small, StatePointer memory, int before)
 {
     if (small->size() != 5 || (*small)[0] != 'b' || (*small)[4] != 'c' || memory->allocations != before)
         return 9;
     return 0;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int evaluate()
+asc_stl_lib_api asc_stl_lib_detail_no_inline int evaluate()
 {
     storage memory;
     using allocator_type = arena_test_allocator<decltype(&memory)>;

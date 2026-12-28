@@ -27,7 +27,7 @@
 #pragma system_header
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __execution_detail {
 // Static self-description of the execution policy tags: every tag carries its
@@ -75,6 +75,6 @@ inline constexpr unsequenced_policy unseq{};
 
 }  // namespace execution
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_execution_execution_policy_h

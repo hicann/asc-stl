@@ -29,7 +29,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__floating_point/format.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // __fp_is_signed_v
 
@@ -230,6 +230,6 @@ inline constexpr bool __fp_has_nans_v<__fp_format::__fp6_e3m2> = false;
 template <>
 inline constexpr bool __fp_has_nans_v<__fp_format::__fp4_e2m1> = false;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_floating_point_properties_h

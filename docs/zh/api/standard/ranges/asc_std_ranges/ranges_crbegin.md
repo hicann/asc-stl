@@ -72,7 +72,7 @@ crbegin(range);
 #include <asc/std/ranges>
 
 namespace row_crbegin {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Row = asc::std::ranges::subrange<int*>;
     Row view(data, data + length);

@@ -34,7 +34,7 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/cstdint>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Safely convert a URNG draw value to float.
 //!
@@ -47,7 +47,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! rounding boundaries, zero differences), host semantics are unchanged, and
 //! the device path produces correct results.
 template <class Draw>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr float __asc_random_draw_to_float(Draw draw) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr float __asc_random_draw_to_float(Draw draw) noexcept
 {
     const uint32_t value = static_cast<uint32_t>(draw);
     return static_cast<float>(static_cast<float>(value >> 8)) * 256.0f + static_cast<float>(value & 0xFFu);
@@ -57,7 +57,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr float __asc_random_draw_to_floa
 //! with unsigned draws of at most 32 bits takes the safe decomposition; the
 //! rest (host double, wider engine values) convert directly.
 template <class RealType, class Draw>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr RealType __asc_random_draw_to_real(Draw draw) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr RealType __asc_random_draw_to_real(Draw draw) noexcept
 {
     if constexpr (is_same_v<RealType, float> && __asc_random_is_valid_uinttype<Draw> && sizeof(Draw) <= 4) {
         return ::asc::std::__asc_random_draw_to_float(draw);
@@ -88,7 +88,7 @@ struct __generate_canonical_result<float> {
 //! that rounds up to exactly 1 is clamped to 1 - epsilon/2, the largest
 //! representable value below 1, preserving the half-open [0, 1) contract.
 template <class RealType, size_t Bits, class UniformRandomBitGenerator>
-CANN_ASC_STL_API constexpr typename __generate_canonical_result<RealType>::type generate_canonical(
+asc_stl_lib_api constexpr typename __generate_canonical_result<RealType>::type generate_canonical(
     UniformRandomBitGenerator& generator) noexcept
 {
     static_assert(UniformRandomBitGenerator::min() < UniformRandomBitGenerator::max(),
@@ -109,6 +109,6 @@ CANN_ASC_STL_API constexpr typename __generate_canonical_result<RealType>::type 
     return result < RealType(1) ? result : RealType(1) - static_cast<RealType>(__FLT_EPSILON__) / RealType(2);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_random_generate_canonical_h

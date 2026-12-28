@@ -33,7 +33,7 @@
 #define asc_stl_lib_detail_builtin_remove_const(...) __remove_const(__VA_ARGS__)
 #endif  // asc_stl_lib_detail_has_builtin(__remove_const)
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if defined(asc_stl_lib_detail_builtin_remove_const) && !defined(asc_stl_lib_detail_use_remove_const_fallback)
 template <class _Tp>
@@ -61,6 +61,6 @@ using remove_const_t = typename remove_const<_Tp>::type;
 #endif  // defined(asc_stl_lib_detail_builtin_remove_const) &&
         // !defined(asc_stl_lib_detail_use_remove_const_fallback)
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_remove_const_h

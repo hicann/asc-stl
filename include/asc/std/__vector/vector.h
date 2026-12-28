@@ -53,9 +53,9 @@ public:
     using iterator = T*;
     using const_iterator = const T*;
 
-    CANN_ASC_STL_API explicit vector(const Allocator& allocator) noexcept : allocator_(allocator)
+    asc_stl_lib_api explicit vector(const Allocator& allocator) noexcept : allocator_(allocator)
     {}
-    CANN_ASC_STL_API vector(vector&& other) noexcept
+    asc_stl_lib_api vector(vector&& other) noexcept
         : allocator_(other.allocator_), data_(other.data_), size_(other.size_), capacity_(other.capacity_)
     {
         other.data_ = nullptr;
@@ -64,7 +64,7 @@ public:
     }
     vector(const vector&) = delete;
     vector& operator=(const vector&) = delete;
-    CANN_ASC_STL_API vector& operator=(vector&& other) noexcept
+    asc_stl_lib_api vector& operator=(vector&& other) noexcept
     {
         if (this != &other) {
             release();
@@ -78,83 +78,83 @@ public:
         }
         return *this;
     }
-    CANN_ASC_STL_API ~vector()
+    asc_stl_lib_api ~vector()
     {
         release();
     }
 
-    CANN_ASC_STL_API allocator_type get_allocator() const noexcept
+    asc_stl_lib_api allocator_type get_allocator() const noexcept
     {
         return allocator_;
     }
-    CANN_ASC_STL_API bool empty() const noexcept
+    asc_stl_lib_api bool empty() const noexcept
     {
         return size_ == 0;
     }
-    CANN_ASC_STL_API size_type size() const noexcept
+    asc_stl_lib_api size_type size() const noexcept
     {
         return size_;
     }
-    CANN_ASC_STL_API size_type capacity() const noexcept
+    asc_stl_lib_api size_type capacity() const noexcept
     {
         return capacity_;
     }
-    CANN_ASC_STL_API pointer data() noexcept
+    asc_stl_lib_api pointer data() noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API const_pointer data() const noexcept
+    asc_stl_lib_api const_pointer data() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API iterator begin() noexcept
+    asc_stl_lib_api iterator begin() noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API const_iterator begin() const noexcept
+    asc_stl_lib_api const_iterator begin() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API iterator end() noexcept
+    asc_stl_lib_api iterator end() noexcept
     {
         return data_ + size_;
     }
-    CANN_ASC_STL_API const_iterator end() const noexcept
+    asc_stl_lib_api const_iterator end() const noexcept
     {
         return data_ + size_;
     }
-    CANN_ASC_STL_API reference operator[](size_type index) noexcept
+    asc_stl_lib_api reference operator[](size_type index) noexcept
     {
         asc_stl_lib_detail_assert(index < size(), "vector::operator[]: index out of range");
         return data_[index];
     }
-    CANN_ASC_STL_API const_reference operator[](size_type index) const noexcept
+    asc_stl_lib_api const_reference operator[](size_type index) const noexcept
     {
         asc_stl_lib_detail_assert(index < size(), "vector::operator[]: index out of range");
         return data_[index];
     }
-    CANN_ASC_STL_API reference front() noexcept
+    asc_stl_lib_api reference front() noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "vector::front: empty container");
         return data_[0];
     }
-    CANN_ASC_STL_API const_reference front() const noexcept
+    asc_stl_lib_api const_reference front() const noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "vector::front: empty container");
         return data_[0];
     }
-    CANN_ASC_STL_API reference back() noexcept
+    asc_stl_lib_api reference back() noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "vector::back: empty container");
         return data_[size_ - 1];
     }
-    CANN_ASC_STL_API const_reference back() const noexcept
+    asc_stl_lib_api const_reference back() const noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "vector::back: empty container");
         return data_[size_ - 1];
     }
 
-    CANN_ASC_STL_API void reserve(size_type requested)
+    asc_stl_lib_api void reserve(size_type requested)
     {
         if (requested <= capacity_)
             return;
@@ -187,42 +187,42 @@ public:
         data_ = replacement;
         capacity_ = requested;
     }
-    CANN_ASC_STL_API void push_back(const T& value)
+    asc_stl_lib_api void push_back(const T& value)
     {
         emplace_back(value);
     }
-    CANN_ASC_STL_API void push_back(T&& value)
+    asc_stl_lib_api void push_back(T&& value)
     {
         emplace_back(static_cast<T&&>(value));
     }
     template <class... Args>
-    CANN_ASC_STL_API reference emplace_back(Args&&... args)
+    asc_stl_lib_api reference emplace_back(Args&&... args)
     {
         if (size_ == capacity_)
             return grow_and_emplace(static_cast<Args&&>(args)...);
         ::new (static_cast<void*>(data_ + size_)) T(static_cast<Args&&>(args)...);
         return data_[size_++];
     }
-    CANN_ASC_STL_API void pop_back()
+    asc_stl_lib_api void pop_back()
     {
         asc_stl_lib_detail_assert(!empty(), "vector::pop_back: empty container");
         --size_;
         data_[size_].~T();
     }
-    CANN_ASC_STL_API void clear() noexcept
+    asc_stl_lib_api void clear() noexcept
     {
         while (size_ != 0)
             pop_back();
     }
 
 private:
-    CANN_ASC_STL_API static constexpr size_type max_size() noexcept
+    asc_stl_lib_api static constexpr size_type max_size() noexcept
     {
         // Conservative upper bound on the element count this vector can index;
         // doubling past it would wrap the capacity computation.
         return static_cast<size_type>(-1) / sizeof(T);
     }
-    CANN_ASC_STL_API void raise_allocation_failure() const
+    asc_stl_lib_api void raise_allocation_failure() const
     {
 #if !asc_stl_lib_detail_device_compilation()
         throw ::std::bad_alloc();
@@ -230,7 +230,7 @@ private:
         ::asc::std::terminate();
 #endif
     }
-    CANN_ASC_STL_API void raise_length_failure() const
+    asc_stl_lib_api void raise_length_failure() const
     {
 #if !asc_stl_lib_detail_device_compilation()
         throw ::std::length_error("asc::std::vector: requested capacity exceeds max_size()");
@@ -238,7 +238,7 @@ private:
         ::asc::std::terminate();
 #endif
     }
-    CANN_ASC_STL_API size_type next_capacity() const
+    asc_stl_lib_api size_type next_capacity() const
     {
         const size_type requested = size_ + 1;
         const size_type doubled = capacity_ == 0 ? static_cast<size_type>(2) : capacity_ * 2;
@@ -250,7 +250,7 @@ private:
         return next;
     }
     template <class... Args>
-    CANN_ASC_STL_API reference grow_and_emplace(Args&&... args)
+    asc_stl_lib_api reference grow_and_emplace(Args&&... args)
     {
         const size_type next = next_capacity();
         pointer replacement = allocator_.allocate(next);
@@ -284,7 +284,7 @@ private:
         size_ = previous_size + 1;
         return data_[previous_size];
     }
-    CANN_ASC_STL_API void release() noexcept
+    asc_stl_lib_api void release() noexcept
     {
         clear();
         if (data_ != nullptr)

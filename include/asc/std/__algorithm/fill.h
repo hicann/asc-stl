@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/is_convertible.h>
 #include <asc/std/__type_traits/void_t.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __fill_detail {
 
@@ -88,7 +88,7 @@ inline constexpr bool __has_member_iterator_concept<Iter, void_t<typename Iter::
 // deduce the effective category from the maximum of iterator_concept and
 // iterator_category, mirroring __iterator_traits_category_or_concept.
 template <class Iter>
-CANN_ASC_STL_API constexpr auto __iterator_traits_category_or_concept() noexcept
+asc_stl_lib_api constexpr auto __iterator_traits_category_or_concept() noexcept
 {
     if constexpr (!__has_member_iterator_concept<Iter>) {
         return typename iterator_traits<Iter>::iterator_category{};
@@ -113,7 +113,7 @@ using __iterator_traits_category_or_concept_t = decltype(__iterator_traits_categ
 }  // namespace __fill_detail
 
 template <class _ForwardIterator, class _Tp>
-CANN_ASC_STL_API constexpr void __fill(
+asc_stl_lib_api constexpr void __fill(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value_, forward_iterator_tag)
 {
     for (; __first != __last; ++__first) {
@@ -122,19 +122,19 @@ CANN_ASC_STL_API constexpr void __fill(
 }
 
 template <class _RandomAccessIterator, class _Tp>
-CANN_ASC_STL_API constexpr void __fill(
+asc_stl_lib_api constexpr void __fill(
     _RandomAccessIterator __first, _RandomAccessIterator __last, const _Tp& __value_, random_access_iterator_tag)
 {
     ::asc::std::fill_n(__first, __last - __first, __value_);
 }
 
 template <class _ForwardIterator, class _Tp>
-CANN_ASC_STL_API constexpr void fill(_ForwardIterator __first, _ForwardIterator __last, const _Tp& __value_)
+asc_stl_lib_api constexpr void fill(_ForwardIterator __first, _ForwardIterator __last, const _Tp& __value_)
 {
     ::asc::std::__fill(
         __first, __last, __value_, __fill_detail::__iterator_traits_category_or_concept_t<_ForwardIterator>());
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_fill_h

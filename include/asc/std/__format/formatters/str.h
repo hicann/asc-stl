@@ -31,10 +31,10 @@
 #include <asc/std/__format/format_string.h>
 #include <asc/std/__format/output_buffer.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __format_detail {
-CANN_ASC_STL_API constexpr void write_text(output_buffer& buffer, input_pointer text) noexcept
+asc_stl_lib_api constexpr void write_text(output_buffer& buffer, input_pointer text) noexcept
 {
     while (*text != '\0') {
         buffer.put(*text++);
@@ -45,7 +45,7 @@ CANN_ASC_STL_API constexpr void write_text(output_buffer& buffer, input_pointer 
 // validator only checks the format string, never run-time arguments, so a
 // null pointer writes nothing here instead of being dereferenced (on the
 // device the resulting UB would be unobservable).
-CANN_ASC_STL_API constexpr void write_argument(output_buffer& buffer, const char* value, unsigned int, bool) noexcept
+asc_stl_lib_api constexpr void write_argument(output_buffer& buffer, const char* value, unsigned int, bool) noexcept
 {
     if (value == nullptr) {
         return;
@@ -55,14 +55,14 @@ CANN_ASC_STL_API constexpr void write_argument(output_buffer& buffer, const char
     }
 }
 
-CANN_ASC_STL_API constexpr void write_argument(
+asc_stl_lib_api constexpr void write_argument(
     output_buffer& buffer, char* value, unsigned int base, bool upper) noexcept
 {
     write_argument(buffer, static_cast<const char*>(value), base, upper);
 }
 
 template <__SIZE_TYPE__ Size>
-CANN_ASC_STL_API constexpr void write_argument(
+asc_stl_lib_api constexpr void write_argument(
     output_buffer& buffer, const char (&value)[Size], unsigned int, bool) noexcept
 {
     for (__SIZE_TYPE__ index = 0; index + 1 < Size; ++index) {
@@ -71,6 +71,6 @@ CANN_ASC_STL_API constexpr void write_argument(
 }
 }  // namespace __format_detail
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_format_formatters_str_h

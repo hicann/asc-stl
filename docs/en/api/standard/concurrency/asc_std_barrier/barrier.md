@@ -75,7 +75,7 @@ Launch one one-dimensional block of 32 threads. Use separate global storage of a
 struct PublishTotal {
     const int* partials;
     int* total;
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept
+    asc_stl_lib_host_simt_api void operator()() noexcept
     {
         *total = partials[0] + partials[1];
     }

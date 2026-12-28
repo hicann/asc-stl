@@ -45,57 +45,57 @@ private:
 public:
     using size_type = __SIZE_TYPE__;
     using iterator = typename table_type::iterator;
-    CANN_ASC_STL_API explicit unordered_map(const Allocator& allocator) : table_(Hash{}, Equal{}, allocator)
+    asc_stl_lib_api explicit unordered_map(const Allocator& allocator) : table_(Hash{}, Equal{}, allocator)
     {}
     unordered_map(const unordered_map&) = delete;
     unordered_map& operator=(const unordered_map&) = delete;
-    CANN_ASC_STL_API unordered_map(unordered_map&&) noexcept = default;
+    asc_stl_lib_api unordered_map(unordered_map&&) noexcept = default;
     // BiSheng 9.3 can lose the size of a lane-private map when it inlines
     // this assignment and a subsequent operator[] insertion into the same kernel.
 #if asc_stl_lib_detail_simt_compilation()
     asc_stl_lib_detail_no_inline
 #endif
-        CANN_ASC_STL_API unordered_map&
+        asc_stl_lib_api unordered_map&
         operator=(unordered_map&&) noexcept = default;
-    CANN_ASC_STL_API bool empty() const noexcept
+    asc_stl_lib_api bool empty() const noexcept
     {
         return table_.empty();
     }
-    CANN_ASC_STL_API size_type size() const noexcept
+    asc_stl_lib_api size_type size() const noexcept
     {
         return table_.size();
     }
-    CANN_ASC_STL_API size_type bucket_count() const noexcept
+    asc_stl_lib_api size_type bucket_count() const noexcept
     {
         return table_.bucket_count();
     }
-    CANN_ASC_STL_API iterator begin() noexcept
+    asc_stl_lib_api iterator begin() noexcept
     {
         return table_.begin();
     }
-    CANN_ASC_STL_API iterator end() noexcept
+    asc_stl_lib_api iterator end() noexcept
     {
         return table_.end();
     }
-    CANN_ASC_STL_API pair<iterator, bool> insert(const value_type& value)
+    asc_stl_lib_api pair<iterator, bool> insert(const value_type& value)
     {
         __arena_pair<iterator, bool> result = table_.insert(value);
         return pair<iterator, bool>(result.first, result.second);  // NOLINT(build/include_what_you_use)
     }
-    CANN_ASC_STL_API pair<iterator, bool> insert(value_type&& value)
+    asc_stl_lib_api pair<iterator, bool> insert(value_type&& value)
     {
         __arena_pair<iterator, bool> result = table_.insert(static_cast<value_type&&>(value));
         return pair<iterator, bool>(result.first, result.second);  // NOLINT(build/include_what_you_use)
     }
-    CANN_ASC_STL_API iterator find(const Key& key) noexcept
+    asc_stl_lib_api iterator find(const Key& key) noexcept
     {
         return table_.find(key);
     }
-    CANN_ASC_STL_API size_type count(const Key& key) noexcept
+    asc_stl_lib_api size_type count(const Key& key) noexcept
     {
         return table_.count(key);
     }
-    CANN_ASC_STL_API T& operator[](const Key& key)
+    asc_stl_lib_api T& operator[](const Key& key)
     {
         iterator found = find(key);
         if (found != end())
@@ -105,7 +105,7 @@ public:
             asc::std::terminate();
         return inserted.first->second;
     }
-    CANN_ASC_STL_API void clear() noexcept
+    asc_stl_lib_api void clear() noexcept
     {
         table_.clear();
     }

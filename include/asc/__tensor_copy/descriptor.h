@@ -53,7 +53,7 @@ namespace detail {
 // Avoid division-based overflow tests that some BiSheng versions lower to
 // an unavailable __multi3 helper. Each product below has two 32-bit factors.
 // The result is written only when the full unsigned 64-bit product fits.
-CANN_ASC_STL_API constexpr bool tensor_copy_checked_multiply(
+asc_stl_lib_api constexpr bool tensor_copy_checked_multiply(
     unsigned long long left, unsigned long long right, unsigned long long& result) noexcept
 {
     const unsigned long long left_low = static_cast<__UINT32_TYPE__>(left);
@@ -107,7 +107,7 @@ private:
     // from the base - into span, with wrap detection on both the multiply and
     // the accumulate.  Shared by validate() so a standalone validation
     // verdict covers the same stride arithmetic the transfer paths apply.
-    CANN_ASC_STL_API asc_stl_lib_detail_tensor_validate_optnone constexpr bool accumulate_stride_span(
+    asc_stl_lib_api asc_stl_lib_detail_tensor_validate_optnone constexpr bool accumulate_stride_span(
         unsigned long long& span, unsigned long long count, size_type stride) const noexcept
     {
         const unsigned long long reach = count - 1;
@@ -126,33 +126,33 @@ private:
 public:
     constexpr tensor_copy_descriptor() noexcept = default;
 
-    CANN_ASC_STL_API constexpr size_type extent(unsigned dimension) const noexcept
+    asc_stl_lib_api constexpr size_type extent(unsigned dimension) const noexcept
     {
         return dimension < Rank ? extents_[dimension] : size_type(0);
     }
-    CANN_ASC_STL_API constexpr size_type source_stride(unsigned dimension) const noexcept
+    asc_stl_lib_api constexpr size_type source_stride(unsigned dimension) const noexcept
     {
         return dimension < Rank ? source_strides_[dimension] : size_type(0);
     }
-    CANN_ASC_STL_API constexpr size_type destination_stride(unsigned dimension) const noexcept
+    asc_stl_lib_api constexpr size_type destination_stride(unsigned dimension) const noexcept
     {
         return dimension < Rank ? destination_strides_[dimension] : size_type(0);
     }
-    CANN_ASC_STL_API constexpr size_type left_padding(unsigned dimension) const noexcept
+    asc_stl_lib_api constexpr size_type left_padding(unsigned dimension) const noexcept
     {
         return dimension < Rank ? left_padding_[dimension] : size_type(0);
     }
-    CANN_ASC_STL_API constexpr size_type right_padding(unsigned dimension) const noexcept
+    asc_stl_lib_api constexpr size_type right_padding(unsigned dimension) const noexcept
     {
         return dimension < Rank ? right_padding_[dimension] : size_type(0);
     }
 
-    CANN_ASC_STL_API constexpr unsigned rank() const noexcept
+    asc_stl_lib_api constexpr unsigned rank() const noexcept
     {
         return Rank;
     }
 
-    CANN_ASC_STL_API asc_stl_lib_detail_tensor_validate_optnone constexpr tensor_copy_status validate() const noexcept
+    asc_stl_lib_api asc_stl_lib_detail_tensor_validate_optnone constexpr tensor_copy_status validate() const noexcept
     {
         unsigned long long elements = 1;
         unsigned long long source_span = 1;
@@ -187,7 +187,7 @@ public:
         return tensor_copy_status::success;
     }
 
-    CANN_ASC_STL_API constexpr unsigned long long required_elements() const noexcept
+    asc_stl_lib_api constexpr unsigned long long required_elements() const noexcept
     {
         unsigned long long elements = 1;
         for (unsigned dimension = 0; dimension < Rank; ++dimension) {
@@ -207,7 +207,7 @@ public:
     // UB stage must be sized and pitched for.  The byte width - four times
     // larger for float - is what tensor_copy_required_alignment reports; the
     // two same-named results must not be mixed up at a call site.
-    CANN_ASC_STL_API constexpr size_type required_alignment() const noexcept
+    asc_stl_lib_api constexpr size_type required_alignment() const noexcept
     {
         // The padded innermost row length decides the destination alignment the
         // caller must provide for the UB stage. Overflow reports as zero,
@@ -219,7 +219,7 @@ public:
     }
 
     // Unchecked builds retain the defensive no-op on a bad dimension.
-    CANN_ASC_STL_API constexpr void set_dimension(unsigned dimension, size_type extent_value, size_type source_stride,
+    asc_stl_lib_api constexpr void set_dimension(unsigned dimension, size_type extent_value, size_type source_stride,
         size_type destination_stride, size_type left_pad, size_type right_pad) noexcept
     {
         asc_stl_lib_detail_shared_precondition(dimension < Rank, "tensor copy dimension out of range");
@@ -234,7 +234,7 @@ public:
 };
 
 template <unsigned Rank>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr tensor_copy_descriptor<Rank> make_tensor_copy_descriptor(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr tensor_copy_descriptor<Rank> make_tensor_copy_descriptor(
     const unsigned int (&extents)[Rank], const unsigned int (&source_strides)[Rank],
     const unsigned int (&destination_strides)[Rank], const unsigned int (&left_padding)[Rank],
     const unsigned int (&right_padding)[Rank]) noexcept
@@ -248,21 +248,21 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr tensor_copy_descriptor<Rank> ma
 }
 
 template <unsigned Rank>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr tensor_copy_status validate_tensor_copy_descriptor(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr tensor_copy_status validate_tensor_copy_descriptor(
     const tensor_copy_descriptor<Rank>& descriptor) noexcept
 {
     return descriptor.validate();
 }
 
 template <unsigned Rank>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr unsigned long long tensor_copy_required_elements(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr unsigned long long tensor_copy_required_elements(
     const tensor_copy_descriptor<Rank>& descriptor) noexcept
 {
     return descriptor.required_elements();
 }
 
 template <class T, unsigned Rank>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr unsigned int tensor_copy_required_alignment(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr unsigned int tensor_copy_required_alignment(
     const tensor_copy_descriptor<Rank>& descriptor) noexcept
 {
     // Byte width of the member above, computed in 64 bits because the padded

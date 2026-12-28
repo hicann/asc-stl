@@ -57,7 +57,7 @@ template<class T> struct is_placeholder;
 #include <asc/std/type_traits>
 
 namespace functional_is_placeholder {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto add_bias = asc::std::bind(asc::std::plus<int>{}, asc::std::placeholders::_1, y);
     using Slot = asc::std::remove_cv_t<decltype(asc::std::placeholders::_1)>;

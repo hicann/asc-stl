@@ -86,7 +86,7 @@ Each thread reads one record with four initialized physical slots. Clamp the uns
 #include <asc/std/tuple>
 
 namespace row_zip_view_end {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Row = asc::std::ranges::subrange<int*>;
     Row samples(data, data + length);

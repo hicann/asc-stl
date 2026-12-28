@@ -35,27 +35,27 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr tuple_element_t<Index, tuple<Types...>>& get(tuple<Types...>& value) noexcept
+asc_stl_lib_api constexpr tuple_element_t<Index, tuple<Types...>>& get(tuple<Types...>& value) noexcept
 {
     return value.template __get<Index>();
 }
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr const tuple_element_t<Index, tuple<Types...>>& get(const tuple<Types...>& value) noexcept
+asc_stl_lib_api constexpr const tuple_element_t<Index, tuple<Types...>>& get(const tuple<Types...>& value) noexcept
 {
     return value.template __get<Index>();
 }
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr tuple_element_t<Index, tuple<Types...>>&& get(tuple<Types...>&& value) noexcept
+asc_stl_lib_api constexpr tuple_element_t<Index, tuple<Types...>>&& get(tuple<Types...>&& value) noexcept
 {
     // __get() already preserves the element's reference category. Moving a
     // tuple<int&> element here would incorrectly turn int& into int&&.
     return ::asc::std::move(value).template __get<Index>();
 }
 template <size_t Index, class... Types>
-CANN_ASC_STL_API constexpr const tuple_element_t<Index, tuple<Types...>>&& get(const tuple<Types...>&& value) noexcept
+asc_stl_lib_api constexpr const tuple_element_t<Index, tuple<Types...>>&& get(const tuple<Types...>&& value) noexcept
 {
     return ::asc::std::move(value).template __get<Index>();
 }
@@ -86,27 +86,27 @@ struct __tuple_type_index {
     static constexpr size_t value = __tuple_first_index<T, Types...>::value;
 };
 template <class T, class... Types>
-CANN_ASC_STL_API constexpr T& get(tuple<Types...>& value) noexcept
+asc_stl_lib_api constexpr T& get(tuple<Types...>& value) noexcept
 {
     return ::asc::std::get<__tuple_type_index<T, Types...>::value>(value);
 }
 template <class T, class... Types>
-CANN_ASC_STL_API constexpr const T& get(const tuple<Types...>& value) noexcept
+asc_stl_lib_api constexpr const T& get(const tuple<Types...>& value) noexcept
 {
     return ::asc::std::get<__tuple_type_index<T, Types...>::value>(value);
 }
 template <class T, class... Types>
-CANN_ASC_STL_API constexpr T&& get(tuple<Types...>&& value) noexcept
+asc_stl_lib_api constexpr T&& get(tuple<Types...>&& value) noexcept
 {
     return ::asc::std::get<__tuple_type_index<T, Types...>::value>(::asc::std::move(value));
 }
 template <class T, class... Types>
-CANN_ASC_STL_API constexpr const T&& get(const tuple<Types...>&& value) noexcept  // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr const T&& get(const tuple<Types...>&& value) noexcept  // NOLINT(build/include_what_you_use)
 {
     return ::asc::std::get<__tuple_type_index<T, Types...>::value>(
         ::asc::std::move(value));  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_get_h

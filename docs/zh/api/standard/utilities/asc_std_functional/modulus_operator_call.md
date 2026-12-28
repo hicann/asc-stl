@@ -100,7 +100,7 @@ template <class T1, class T2>
 #include <asc/std/functional>
 
 namespace functional_modulus_operator_call {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     return y == 0 ? 0 : asc::std::modulus<int>{}(x, y);
 }

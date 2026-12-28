@@ -65,7 +65,7 @@ Each thread reads one record with four initialized physical slots. Clamp the uns
 
 namespace row_empty_view_end {
 template<class It, class End>
-CANN_ASC_STL_API int moment(It first, End last)
+asc_stl_lib_api int moment(It first, End last)
 {
     int total = 0;
     int weight = 1;
@@ -75,7 +75,7 @@ CANN_ASC_STL_API int moment(It first, End last)
     return total;
 }
 
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     asc::std::ranges::empty_view<int> view;
     return length == 0 ? moment(view.begin(), view.end()) : moment(data, data + length);

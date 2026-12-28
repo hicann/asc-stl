@@ -56,7 +56,7 @@ using type = T;
 
 namespace traits_remove_const_type {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Sample = typename asc::std::remove_const<const T>::type;
     Sample baseline = y;

@@ -71,7 +71,7 @@
 #endif
 #endif  // asc_stl_lib_detail_constexpr_cxx20
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct __optional_construct_from_invoke_tag {};
 
@@ -87,46 +87,46 @@ struct __optional_destruct_base<T, false> {
         unsigned char empty_;
         __stored_type value_;
 
-        CANN_ASC_STL_API constexpr __storage() noexcept : empty_()
+        asc_stl_lib_api constexpr __storage() noexcept : empty_()
         {}
         template <class... Args>
-        CANN_ASC_STL_API constexpr __storage(in_place_t, Args&&... args) noexcept(
+        asc_stl_lib_api constexpr __storage(in_place_t, Args&&... args) noexcept(
             is_nothrow_constructible_v<value_type, Args...>)
             : value_(::asc::std::forward<Args>(args)...)
         {}
         template <class Fun, class... Args>
-        CANN_ASC_STL_API constexpr __storage(__optional_construct_from_invoke_tag, Fun&& fun, Args&&... args)
+        asc_stl_lib_api constexpr __storage(__optional_construct_from_invoke_tag, Fun&& fun, Args&&... args)
             : value_(::asc::std::invoke(::asc::std::forward<Fun>(fun), ::asc::std::forward<Args>(args)...))
         {}
-        CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 ~__storage() noexcept
+        asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 ~__storage() noexcept
         {}
     };
     __storage storage_;
     bool engaged_;
 
-    CANN_ASC_STL_API constexpr __optional_destruct_base() noexcept : storage_(), engaged_(false)
+    asc_stl_lib_api constexpr __optional_destruct_base() noexcept : storage_(), engaged_(false)
     {}
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr explicit __optional_destruct_base(in_place_t, Args&&... args) noexcept(
+    asc_stl_lib_api constexpr explicit __optional_destruct_base(in_place_t, Args&&... args) noexcept(
         is_nothrow_constructible_v<value_type, Args...>)
         : storage_(in_place_t{}, ::asc::std::forward<Args>(args)...), engaged_(true)
     {}
 
     template <class Fun, class... Args>
-    CANN_ASC_STL_API constexpr __optional_destruct_base(__optional_construct_from_invoke_tag, Fun&& fun, Args&&... args)
+    asc_stl_lib_api constexpr __optional_destruct_base(__optional_construct_from_invoke_tag, Fun&& fun, Args&&... args)
         : storage_(__optional_construct_from_invoke_tag{}, ::asc::std::forward<Fun>(fun),
               ::asc::std::forward<Args>(args)...),
           engaged_(true)
     {}
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 ~__optional_destruct_base()
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 ~__optional_destruct_base()
     {
         if (engaged_) {
             storage_.value_.~__stored_type();
         }
     }
 
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 void reset() noexcept
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 void reset() noexcept
     {
         if (engaged_) {
             storage_.value_.~__stored_type();
@@ -144,38 +144,38 @@ struct __optional_destruct_base<T, true> {
         unsigned char empty_;
         __stored_type value_;
 
-        CANN_ASC_STL_API constexpr __storage() noexcept : empty_()
+        asc_stl_lib_api constexpr __storage() noexcept : empty_()
         {}
         template <class... Args>
-        CANN_ASC_STL_API constexpr __storage(in_place_t, Args&&... args) noexcept(
+        asc_stl_lib_api constexpr __storage(in_place_t, Args&&... args) noexcept(
             is_nothrow_constructible_v<value_type, Args...>)
             : value_(::asc::std::forward<Args>(args)...)
         {}
         template <class Fun, class... Args>
-        CANN_ASC_STL_API constexpr __storage(__optional_construct_from_invoke_tag, Fun&& fun, Args&&... args)
+        asc_stl_lib_api constexpr __storage(__optional_construct_from_invoke_tag, Fun&& fun, Args&&... args)
             : value_(::asc::std::invoke(::asc::std::forward<Fun>(fun), ::asc::std::forward<Args>(args)...))
         {}
     };
     __storage storage_;
     bool engaged_;
 
-    CANN_ASC_STL_API constexpr __optional_destruct_base() noexcept : storage_(), engaged_(false)
+    asc_stl_lib_api constexpr __optional_destruct_base() noexcept : storage_(), engaged_(false)
     {}
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr explicit __optional_destruct_base(in_place_t, Args&&... args) noexcept(
+    asc_stl_lib_api constexpr explicit __optional_destruct_base(in_place_t, Args&&... args) noexcept(
         is_nothrow_constructible_v<value_type, Args...>)
         : storage_(in_place_t{}, ::asc::std::forward<Args>(args)...), engaged_(true)
     {}
 
     template <class Fun, class... Args>
-    CANN_ASC_STL_API constexpr __optional_destruct_base(__optional_construct_from_invoke_tag, Fun&& fun, Args&&... args)
+    asc_stl_lib_api constexpr __optional_destruct_base(__optional_construct_from_invoke_tag, Fun&& fun, Args&&... args)
         : storage_(__optional_construct_from_invoke_tag{}, ::asc::std::forward<Fun>(fun),
               ::asc::std::forward<Args>(args)...),
           engaged_(true)
     {}
 
-    CANN_ASC_STL_API constexpr void reset() noexcept
+    asc_stl_lib_api constexpr void reset() noexcept
     {
         if (engaged_) {
             engaged_ = false;
@@ -189,48 +189,48 @@ struct __optional_storage_base : __optional_destruct_base<T> {
 
     using value_type = T;
 
-    CANN_ASC_STL_API constexpr bool has_value() const noexcept
+    asc_stl_lib_api constexpr bool has_value() const noexcept
     {
         return this->engaged_;
     }
 
-    CANN_ASC_STL_API constexpr value_type& __get() & noexcept
+    asc_stl_lib_api constexpr value_type& __get() & noexcept
     {
         return this->storage_.value_;
     }
-    CANN_ASC_STL_API constexpr const value_type& __get() const& noexcept
+    asc_stl_lib_api constexpr const value_type& __get() const& noexcept
     {
         return this->storage_.value_;
     }
-    CANN_ASC_STL_API constexpr value_type&& __get() && noexcept
+    asc_stl_lib_api constexpr value_type&& __get() && noexcept
     {
         return ::asc::std::move(this->storage_.value_);
     }
-    CANN_ASC_STL_API constexpr const value_type&& __get() const&& noexcept
+    asc_stl_lib_api constexpr const value_type&& __get() const&& noexcept
     {
         return ::asc::std::move(this->storage_.value_);
     }
 
-    CANN_ASC_STL_API constexpr void __set_engaged(bool engaged) noexcept
+    asc_stl_lib_api constexpr void __set_engaged(bool engaged) noexcept
     {
         this->engaged_ = engaged;
     }
     template <class... Args>
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 void __construct(Args&&... args)
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 void __construct(Args&&... args)
     {
         ::asc::std::__construct_at(::asc::std::addressof(this->storage_.value_), ::asc::std::forward<Args>(args)...);
         this->engaged_ = true;
     }
 
     template <class That>
-    CANN_ASC_STL_API constexpr void __construct_from(That&& opt)
+    asc_stl_lib_api constexpr void __construct_from(That&& opt)
     {
         if (opt.has_value()) {
             __construct(::asc::std::forward<That>(opt).__get());
         }
     }
     template <class That>
-    CANN_ASC_STL_API constexpr void __assign_from(That&& opt)
+    asc_stl_lib_api constexpr void __assign_from(That&& opt)
     {
         if (this->engaged_ == opt.has_value()) {
             if (this->engaged_) {
@@ -264,7 +264,7 @@ struct __optional_copy_base<T, __smf_availability::__available> : __optional_sto
     // This ctor shouldn't need to initialize the base explicitly, but g++ 9 considers it to be uninitialized
     // during constexpr evaluation if it isn't initialized explicitly. This can be replaced with the pattern
     // below, in __optional_move_base, once g++ 9 falls off our support matrix.
-    CANN_ASC_STL_API constexpr __optional_copy_base(const __optional_copy_base& opt) noexcept(
+    asc_stl_lib_api constexpr __optional_copy_base(const __optional_copy_base& opt) noexcept(
         is_nothrow_copy_constructible_v<T>)
         : __base()
     {
@@ -302,7 +302,7 @@ struct __optional_move_base<T, __smf_availability::__available> : __optional_cop
 
     asc_stl_lib_detail_hide_from_abi __optional_move_base(const __optional_move_base&) = default;
 
-    CANN_ASC_STL_API constexpr __optional_move_base(__optional_move_base&& opt) noexcept(
+    asc_stl_lib_api constexpr __optional_move_base(__optional_move_base&& opt) noexcept(
         is_nothrow_move_constructible_v<T>)
     {
         this->__construct_from(::asc::std::move(opt));
@@ -341,7 +341,7 @@ struct __optional_copy_assign_base<T, __smf_availability::__available> : __optio
     asc_stl_lib_detail_hide_from_abi __optional_copy_assign_base(const __optional_copy_assign_base&) = default;
     asc_stl_lib_detail_hide_from_abi __optional_copy_assign_base(__optional_copy_assign_base&&) = default;
 
-    CANN_ASC_STL_API constexpr __optional_copy_assign_base& operator=(const __optional_copy_assign_base& opt)
+    asc_stl_lib_api constexpr __optional_copy_assign_base& operator=(const __optional_copy_assign_base& opt)
     {
         this->__assign_from(opt);
         return *this;
@@ -382,7 +382,7 @@ struct __optional_move_assign_base<T, __smf_availability::__available> : __optio
     asc_stl_lib_detail_hide_from_abi __optional_move_assign_base& operator=(
         const __optional_move_assign_base&) = default;
 
-    CANN_ASC_STL_API constexpr __optional_move_assign_base& operator=(__optional_move_assign_base&& opt) noexcept(
+    asc_stl_lib_api constexpr __optional_move_assign_base& operator=(__optional_move_assign_base&& opt) noexcept(
         is_nothrow_move_assignable_v<T> && is_nothrow_move_constructible_v<T>)
     {
         this->__assign_from(::asc::std::move(opt));  // NOLINT(build/include_what_you_use)
@@ -408,7 +408,7 @@ struct __optional_base : __optional_move_assign_base<T> {
     asc_stl_lib_detail_delegate_constructors(__optional_base, __optional_move_assign_base, T);
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr T& construct(Args&&... args)
+    asc_stl_lib_api constexpr T& construct(Args&&... args)
     {
         ::asc::std::__construct_at(  // NOLINT(build/include_what_you_use)
             &this->storage_.value_,
@@ -418,6 +418,6 @@ struct __optional_base : __optional_move_assign_base<T> {
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_optional_optional_base_h

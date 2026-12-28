@@ -23,7 +23,7 @@
 namespace asc_stl_test_cmath::scalar_boundaries {
 namespace s = ::asc::std;
 
-CANN_ASC_STL_API bool near(float actual, float expected)
+asc_stl_lib_api bool near(float actual, float expected)
 {
     return s::fabs(actual - expected) <= 0.00002F;
 }
@@ -42,7 +42,7 @@ static_assert(s::is_same_v<decltype(s::acos(1)), float>);
 constexpr unsigned case_count = 133;
 
 template <class Tanh>
-CANN_ASC_STL_API int check_tanh(Tanh evaluate, float one, unsigned offset)
+asc_stl_lib_api int check_tanh(Tanh evaluate, float one, unsigned offset)
 {
     const float inf = s::bit_cast<float>(0x7f800000U + offset);
     if (evaluate(-inf) != -one || evaluate(inf) != one)
@@ -68,7 +68,7 @@ CANN_ASC_STL_API int check_tanh(Tanh evaluate, float one, unsigned offset)
 }
 
 // A nonzero result identifies the first failing expectation within this case.
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check(unsigned which, float one)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int check(unsigned which, float one)
 {
     // Hardware passes one through device memory. Offset zero preserves the target bit
     // patterns while requiring instructions to classify and transform runtime inputs.

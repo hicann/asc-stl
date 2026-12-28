@@ -23,7 +23,7 @@
 namespace asc_stl_test_cstdlib {
 
 template <class T>
-CANN_ASC_STL_API bool signed_arithmetic(T value)
+asc_stl_lib_api bool signed_arithmetic(T value)
 {
     const auto negative = asc::std::div(-value, T{3});
     const auto opposite = asc::std::div(value, T{-3});
@@ -33,7 +33,7 @@ CANN_ASC_STL_API bool signed_arithmetic(T value)
         both.rem == -1 && zero.quot == 0 && zero.rem == 0 && asc::std::abs(-value) == value && asc::std::abs(T{0}) == 0;
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     if (!signed_arithmetic(seed) || !signed_arithmetic(static_cast<long>(seed)) ||
         !signed_arithmetic(static_cast<long long>(seed)))

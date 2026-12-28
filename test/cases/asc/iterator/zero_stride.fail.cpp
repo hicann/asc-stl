@@ -15,7 +15,7 @@
  */
 
 #include <asc/iterator>
-CANN_ASC_STL_API void rejected()
+asc_stl_lib_api void rejected()
 {
     constexpr auto bad = asc::make_strided_iterator(static_cast<int*>(nullptr), 0, 0);
     (void)bad;

@@ -23,10 +23,10 @@ namespace asc_stl_copy_test {
 
 struct move_only {
     int value;
-    CANN_ASC_STL_API constexpr explicit move_only(int input) : value(input)
+    asc_stl_lib_api constexpr explicit move_only(int input) : value(input)
     {}
-    CANN_ASC_STL_API move_only(move_only&&) = default;
-    CANN_ASC_STL_API move_only& operator=(move_only&&) = default;
+    asc_stl_lib_api move_only(move_only&&) = default;
+    asc_stl_lib_api move_only& operator=(move_only&&) = default;
 };
 
 struct construct_only {
@@ -41,8 +41,8 @@ struct assign_only {
 
 struct custom_assignment {
     int value;
-    CANN_ASC_STL_API custom_assignment(const custom_assignment&) = default;
-    CANN_ASC_STL_API custom_assignment& operator=(const custom_assignment& other)
+    asc_stl_lib_api custom_assignment(const custom_assignment&) = default;
+    asc_stl_lib_api custom_assignment& operator=(const custom_assignment& other)
     {
         value = other.value;
         return *this;
@@ -59,28 +59,28 @@ struct payload {
     counts& operations;
     int value;
 
-    CANN_ASC_STL_API payload(counts& counter, int input) noexcept : operations(counter), value(input)
+    asc_stl_lib_api payload(counts& counter, int input) noexcept : operations(counter), value(input)
     {
         ++operations.live;
     }
-    CANN_ASC_STL_API payload(const payload& other) noexcept : payload(other.operations, other.value)
+    asc_stl_lib_api payload(const payload& other) noexcept : payload(other.operations, other.value)
     {
         ++operations.copies;
     }
-    CANN_ASC_STL_API payload& operator=(const payload& other) noexcept
+    asc_stl_lib_api payload& operator=(const payload& other) noexcept
     {
         value = other.value;
         ++operations.assignments;
         return *this;
     }
-    CANN_ASC_STL_API ~payload()
+    asc_stl_lib_api ~payload()
     {
         --operations.live;
     }
 };
 
 template <template <class> class Wrapper>
-CANN_ASC_STL_API constexpr bool check_traits()
+asc_stl_lib_api constexpr bool check_traits()
 {
     using M = Wrapper<move_only>;
     static_assert(!asc::std::is_copy_constructible_v<M> && !asc::std::is_copy_assignable_v<M>);

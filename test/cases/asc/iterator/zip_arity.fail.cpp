@@ -15,7 +15,7 @@
  */
 
 #include <asc/iterator>
-CANN_ASC_STL_API void rejected()
+asc_stl_lib_api void rejected()
 {
     int a = 0, b = 0;
     auto output = asc::make_zip_iterator(&a, &b);

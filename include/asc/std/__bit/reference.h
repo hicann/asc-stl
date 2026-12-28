@@ -80,7 +80,7 @@
 #endif
 #endif  // asc_stl_lib_detail_bit_ref_gcc_pre9
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Cp>
 class __bit_const_reference;
@@ -104,18 +104,18 @@ class __bit_reference {
 public:
     using __container = typename _Cp::__self;
 
-    CANN_ASC_STL_API constexpr __bit_reference(const __bit_reference&) = default;
+    asc_stl_lib_api constexpr __bit_reference(const __bit_reference&) = default;
 
-    CANN_ASC_STL_API constexpr operator bool() const noexcept
+    asc_stl_lib_api constexpr operator bool() const noexcept
     {
         return static_cast<bool>(*__seg_ & __mask_);
     }
-    CANN_ASC_STL_API constexpr bool operator~() const noexcept
+    asc_stl_lib_api constexpr bool operator~() const noexcept
     {
         return !static_cast<bool>(*this);
     }
 
-    CANN_ASC_STL_API constexpr __bit_reference& operator=(bool x) noexcept
+    asc_stl_lib_api constexpr __bit_reference& operator=(bool x) noexcept
     {
         if (x) {
             *__seg_ |= __mask_;
@@ -126,7 +126,7 @@ public:
     }
 
 #if asc_stl_lib_detail_std_ver >= 2023
-    CANN_ASC_STL_API constexpr const __bit_reference& operator=(bool x) const noexcept
+    asc_stl_lib_api constexpr const __bit_reference& operator=(bool x) const noexcept
     {
         if (x) {
             *__seg_ |= __mask_;
@@ -137,21 +137,21 @@ public:
     }
 #endif  // asc_stl_lib_detail_std_ver >= 2023
 
-    CANN_ASC_STL_API constexpr __bit_reference& operator=(const __bit_reference& x) noexcept
+    asc_stl_lib_api constexpr __bit_reference& operator=(const __bit_reference& x) noexcept
     {
         return operator=(static_cast<bool>(x));
     }
 
-    CANN_ASC_STL_API constexpr void flip() noexcept
+    asc_stl_lib_api constexpr void flip() noexcept
     {
         *__seg_ ^= __mask_;
     }
-    CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> operator&() const noexcept  // NOLINT(runtime/operator)
+    asc_stl_lib_api constexpr __bit_iterator<_Cp, false> operator&() const noexcept  // NOLINT(runtime/operator)
     {
         return __bit_iterator<_Cp, false>(__seg_, static_cast<unsigned>(countr_zero(__mask_)));
     }
 
-    CANN_ASC_STL_API friend constexpr void swap(__bit_reference<_Cp> x, __bit_reference<_Cp> y) noexcept
+    asc_stl_lib_api friend constexpr void swap(__bit_reference<_Cp> x, __bit_reference<_Cp> y) noexcept
     {
         bool t = x;
         x = y;
@@ -159,21 +159,21 @@ public:
     }
 
     template <class _Dp>
-    CANN_ASC_STL_API friend constexpr void swap(__bit_reference<_Cp> x, __bit_reference<_Dp> y) noexcept
+    asc_stl_lib_api friend constexpr void swap(__bit_reference<_Cp> x, __bit_reference<_Dp> y) noexcept
     {
         bool t = x;
         x = y;
         y = t;
     }
 
-    CANN_ASC_STL_API friend constexpr void swap(__bit_reference<_Cp> x, bool& y) noexcept
+    asc_stl_lib_api friend constexpr void swap(__bit_reference<_Cp> x, bool& y) noexcept
     {
         bool t = x;
         x = y;
         y = t;
     }
 
-    CANN_ASC_STL_API friend constexpr void swap(bool& x, __bit_reference<_Cp> y) noexcept
+    asc_stl_lib_api friend constexpr void swap(bool& x, __bit_reference<_Cp> y) noexcept
     {
         bool t = x;
         x = y;
@@ -181,7 +181,7 @@ public:
     }
 
 private:
-    CANN_ASC_STL_API constexpr explicit __bit_reference(__storage_pointer s, __storage_type m) noexcept
+    asc_stl_lib_api constexpr explicit __bit_reference(__storage_pointer s, __storage_type m) noexcept
         : __seg_(s), __mask_(m)
     {}
 };
@@ -200,24 +200,24 @@ class __bit_const_reference {
 public:
     using __container = typename _Cp::__self;
 
-    CANN_ASC_STL_API __bit_const_reference(const __bit_const_reference&) = default;
+    asc_stl_lib_api __bit_const_reference(const __bit_const_reference&) = default;
 
-    CANN_ASC_STL_API constexpr __bit_const_reference(const __bit_reference<_Cp>& x) noexcept
+    asc_stl_lib_api constexpr __bit_const_reference(const __bit_reference<_Cp>& x) noexcept
         : __seg_(x.__seg_), __mask_(x.__mask_)
     {}
 
-    CANN_ASC_STL_API constexpr operator bool() const noexcept
+    asc_stl_lib_api constexpr operator bool() const noexcept
     {
         return static_cast<bool>(*__seg_ & __mask_);
     }
 
-    CANN_ASC_STL_API constexpr __bit_iterator<_Cp, true> operator&() const noexcept  // NOLINT(runtime/operator)
+    asc_stl_lib_api constexpr __bit_iterator<_Cp, true> operator&() const noexcept  // NOLINT(runtime/operator)
     {
         return __bit_iterator<_Cp, true>(__seg_, static_cast<unsigned>(countr_zero(__mask_)));
     }
 
 private:
-    CANN_ASC_STL_API constexpr explicit __bit_const_reference(__storage_pointer s, __storage_type m) noexcept
+    asc_stl_lib_api constexpr explicit __bit_const_reference(__storage_pointer s, __storage_type m) noexcept
         : __seg_(s), __mask_(m)
     {}
 
@@ -227,7 +227,7 @@ private:
 // fill_n
 
 template <bool _FillVal, class _Cp>
-CANN_ASC_STL_API constexpr void __fill_n_impl(__bit_iterator<_Cp, false> first, typename _Cp::size_type n)
+asc_stl_lib_api constexpr void __fill_n_impl(__bit_iterator<_Cp, false> first, typename _Cp::size_type n)
 {
     using _It = __bit_iterator<_Cp, false>;
     using __storage_type = typename _It::__storage_type;
@@ -265,7 +265,7 @@ CANN_ASC_STL_API constexpr void __fill_n_impl(__bit_iterator<_Cp, false> first, 
 }
 
 template <class _Cp>
-CANN_ASC_STL_API constexpr void fill_n(__bit_iterator<_Cp, false> first, typename _Cp::size_type n, bool value)
+asc_stl_lib_api constexpr void fill_n(__bit_iterator<_Cp, false> first, typename _Cp::size_type n, bool value)
 {
     if (n > 0) {
         if (value) {
@@ -279,7 +279,7 @@ CANN_ASC_STL_API constexpr void fill_n(__bit_iterator<_Cp, false> first, typenam
 // fill
 
 template <class _Cp>
-CANN_ASC_STL_API constexpr void fill(__bit_iterator<_Cp, false> first, __bit_iterator<_Cp, false> last, bool value)
+asc_stl_lib_api constexpr void fill(__bit_iterator<_Cp, false> first, __bit_iterator<_Cp, false> last, bool value)
 {
     fill_n(first, static_cast<typename _Cp::size_type>(last - first), value);
 }
@@ -287,7 +287,7 @@ CANN_ASC_STL_API constexpr void fill(__bit_iterator<_Cp, false> first, __bit_ite
 // copy
 
 template <class _Cp, bool _IsConst>
-CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_aligned(
+asc_stl_lib_api constexpr __bit_iterator<_Cp, false> __copy_aligned(
     __bit_iterator<_Cp, _IsConst> first, __bit_iterator<_Cp, _IsConst> last, __bit_iterator<_Cp, false> result)
 {
     using _In = __bit_iterator<_Cp, _IsConst>;
@@ -332,7 +332,7 @@ CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_aligned(
 }
 
 template <class _Cp, bool _IsConst>
-CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_unaligned(
+asc_stl_lib_api constexpr __bit_iterator<_Cp, false> __copy_unaligned(
     __bit_iterator<_Cp, _IsConst> first, __bit_iterator<_Cp, _IsConst> last, __bit_iterator<_Cp, false> result)
 {
     using _In = __bit_iterator<_Cp, _IsConst>;
@@ -406,7 +406,7 @@ CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_unaligned(
 }
 
 template <class _Cp, bool _IsConst>
-CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> copy(
+asc_stl_lib_api constexpr __bit_iterator<_Cp, false> copy(
     __bit_iterator<_Cp, _IsConst> first, __bit_iterator<_Cp, _IsConst> last, __bit_iterator<_Cp, false> result)
 {
     if (first.__ctz_ == result.__ctz_) {
@@ -418,7 +418,7 @@ CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> copy(
 // copy_backward
 
 template <class _Cp, bool _IsConst>
-CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_backward_aligned(
+asc_stl_lib_api constexpr __bit_iterator<_Cp, false> __copy_backward_aligned(
     __bit_iterator<_Cp, _IsConst> first, __bit_iterator<_Cp, _IsConst> last, __bit_iterator<_Cp, false> result)
 {
     using _In = __bit_iterator<_Cp, _IsConst>;
@@ -485,7 +485,7 @@ CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_backward_aligned(
 asc_stl_lib_detail_diag_push asc_stl_lib_detail_diag_suppress_msvc(4146)  // unary minus applied to unsigned type
 
     template <class _Cp, bool _IsConst>
-    CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> __copy_backward_unaligned(
+    asc_stl_lib_api constexpr __bit_iterator<_Cp, false> __copy_backward_unaligned(
         __bit_iterator<_Cp, _IsConst> first, __bit_iterator<_Cp, _IsConst> last, __bit_iterator<_Cp, false> result)
 {
     using _In = __bit_iterator<_Cp, _IsConst>;
@@ -577,7 +577,7 @@ asc_stl_lib_detail_diag_push asc_stl_lib_detail_diag_suppress_msvc(4146)  // una
 asc_stl_lib_detail_diag_pop
 
     template <class _Cp, bool _IsConst>
-    CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> copy_backward(
+    asc_stl_lib_api constexpr __bit_iterator<_Cp, false> copy_backward(
         __bit_iterator<_Cp, _IsConst> first, __bit_iterator<_Cp, _IsConst> last, __bit_iterator<_Cp, false> result)
 {
     if (last.__ctz_ == result.__ctz_) {
@@ -589,7 +589,7 @@ asc_stl_lib_detail_diag_pop
 // move
 
 template <class _Cp, bool _IsConst>
-CANN_ASC_STL_API __bit_iterator<_Cp, false> move(
+asc_stl_lib_api __bit_iterator<_Cp, false> move(
     __bit_iterator<_Cp, _IsConst> first, __bit_iterator<_Cp, _IsConst> last, __bit_iterator<_Cp, false> result)
 {
     return copy(first, last, result);
@@ -598,7 +598,7 @@ CANN_ASC_STL_API __bit_iterator<_Cp, false> move(
 // move_backward
 
 template <class _Cp, bool _IsConst>
-CANN_ASC_STL_API __bit_iterator<_Cp, false> move_backward(
+asc_stl_lib_api __bit_iterator<_Cp, false> move_backward(
     __bit_iterator<_Cp, _IsConst> first, __bit_iterator<_Cp, _IsConst> last, __bit_iterator<_Cp, false> result)
 {
     return copy_backward(first, last, result);
@@ -607,7 +607,7 @@ CANN_ASC_STL_API __bit_iterator<_Cp, false> move_backward(
 // swap_ranges
 
 template <class _Cl, class _Cr>
-CANN_ASC_STL_API __bit_iterator<_Cr, false> __swap_ranges_aligned(
+asc_stl_lib_api __bit_iterator<_Cr, false> __swap_ranges_aligned(
     __bit_iterator<_Cl, false> first, __bit_iterator<_Cl, false> last, __bit_iterator<_Cr, false> result)
 {
     using _I1 = __bit_iterator<_Cl, false>;
@@ -655,7 +655,7 @@ CANN_ASC_STL_API __bit_iterator<_Cr, false> __swap_ranges_aligned(
 }
 
 template <class _Cl, class _Cr>
-CANN_ASC_STL_API __bit_iterator<_Cr, false> __swap_ranges_unaligned(
+asc_stl_lib_api __bit_iterator<_Cr, false> __swap_ranges_unaligned(
     __bit_iterator<_Cl, false> first, __bit_iterator<_Cl, false> last, __bit_iterator<_Cr, false> result)
 {
     using _I1 = __bit_iterator<_Cl, false>;
@@ -748,7 +748,7 @@ CANN_ASC_STL_API __bit_iterator<_Cr, false> __swap_ranges_unaligned(
 }
 
 template <class _Cl, class _Cr>
-CANN_ASC_STL_API __bit_iterator<_Cr, false> swap_ranges(
+asc_stl_lib_api __bit_iterator<_Cr, false> swap_ranges(
     __bit_iterator<_Cl, false> first1, __bit_iterator<_Cl, false> last1, __bit_iterator<_Cr, false> first2)
 {
     if (first1.__ctz_ == first2.__ctz_) {
@@ -772,17 +772,17 @@ struct __bit_array {
     difference_type __size_;
     __storage_type __word_[_Np];
 
-    CANN_ASC_STL_API constexpr static difference_type capacity()
+    asc_stl_lib_api constexpr static difference_type capacity()
     {
         return static_cast<difference_type>(_Np * __bits_per_word);
     }
-    CANN_ASC_STL_API constexpr explicit __bit_array(difference_type s) : __size_(s), __word_()
+    asc_stl_lib_api constexpr explicit __bit_array(difference_type s) : __size_(s), __word_()
     {}
-    CANN_ASC_STL_API constexpr iterator begin()
+    asc_stl_lib_api constexpr iterator begin()
     {
         return iterator(pointer_traits<__storage_pointer>::pointer_to(__word_[0]), 0);
     }
-    CANN_ASC_STL_API constexpr iterator end()
+    asc_stl_lib_api constexpr iterator end()
     {
         return iterator(pointer_traits<__storage_pointer>::pointer_to(__word_[0]) + __size_ / __bits_per_word,
             static_cast<unsigned>(__size_ % __bits_per_word));
@@ -790,7 +790,7 @@ struct __bit_array {
 };
 
 template <class _Cp>
-CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> rotate(
+asc_stl_lib_api constexpr __bit_iterator<_Cp, false> rotate(
     __bit_iterator<_Cp, false> first, __bit_iterator<_Cp, false> middle, __bit_iterator<_Cp, false> last)
 {
     using _I1 = __bit_iterator<_Cp, false>;
@@ -832,7 +832,7 @@ CANN_ASC_STL_API constexpr __bit_iterator<_Cp, false> rotate(
 // equal
 
 template <class _Cp, bool _IC1, bool _IC2>
-CANN_ASC_STL_API constexpr bool __equal_unaligned(
+asc_stl_lib_api constexpr bool __equal_unaligned(
     __bit_iterator<_Cp, _IC1> first1, __bit_iterator<_Cp, _IC1> last1, __bit_iterator<_Cp, _IC2> first2)
 {
     using _It = __bit_iterator<_Cp, _IC1>;
@@ -921,7 +921,7 @@ CANN_ASC_STL_API constexpr bool __equal_unaligned(
 }
 
 template <class _Cp, bool _IC1, bool _IC2>
-CANN_ASC_STL_API constexpr bool __equal_aligned(
+asc_stl_lib_api constexpr bool __equal_aligned(
     __bit_iterator<_Cp, _IC1> first1, __bit_iterator<_Cp, _IC1> last1, __bit_iterator<_Cp, _IC2> first2)
 {
     using _It = __bit_iterator<_Cp, _IC1>;
@@ -972,7 +972,7 @@ CANN_ASC_STL_API constexpr bool __equal_aligned(
 }
 
 template <class _Cp, bool _IC1, bool _IC2>
-CANN_ASC_STL_API constexpr bool equal(
+asc_stl_lib_api constexpr bool equal(
     __bit_iterator<_Cp, _IC1> first1, __bit_iterator<_Cp, _IC1> last1, __bit_iterator<_Cp, _IC2> first2)
 {
     if (first1.__ctz_ == first2.__ctz_) {
@@ -1001,22 +1001,22 @@ private:
     unsigned __ctz_;
 
 public:
-    CANN_ASC_STL_API constexpr __bit_iterator() noexcept : __seg_(nullptr), __ctz_(0)
+    asc_stl_lib_api constexpr __bit_iterator() noexcept : __seg_(nullptr), __ctz_(0)
     {}
 
     constexpr __bit_iterator(const __bit_iterator<_Cp, _IsConst>& it) = default;
 
     template <bool _OtherIsConst, class = enable_if_t<_IsConst == true && _OtherIsConst == false>>
-    CANN_ASC_STL_API constexpr __bit_iterator(const __bit_iterator<_Cp, _OtherIsConst>& it) noexcept
+    asc_stl_lib_api constexpr __bit_iterator(const __bit_iterator<_Cp, _OtherIsConst>& it) noexcept
         : __seg_(it.__seg_), __ctz_(it.__ctz_)
     {}
 
-    CANN_ASC_STL_API constexpr reference operator*() const noexcept
+    asc_stl_lib_api constexpr reference operator*() const noexcept
     {
         return reference(__seg_, __storage_type(1) << __ctz_);
     }
 
-    CANN_ASC_STL_API constexpr __bit_iterator& operator++()
+    asc_stl_lib_api constexpr __bit_iterator& operator++()
     {
         if (__ctz_ != __bits_per_word - 1) {
             ++__ctz_;
@@ -1027,14 +1027,14 @@ public:
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr __bit_iterator operator++(int)
+    asc_stl_lib_api constexpr __bit_iterator operator++(int)
     {
         __bit_iterator tmp = *this;
         ++(*this);
         return tmp;
     }
 
-    CANN_ASC_STL_API constexpr __bit_iterator& operator--()
+    asc_stl_lib_api constexpr __bit_iterator& operator--()
     {
         if (__ctz_ != 0) {
             --__ctz_;
@@ -1045,14 +1045,14 @@ public:
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr __bit_iterator operator--(int)
+    asc_stl_lib_api constexpr __bit_iterator operator--(int)
     {
         __bit_iterator tmp = *this;
         --(*this);
         return tmp;
     }
 
-    CANN_ASC_STL_API constexpr __bit_iterator& operator+=(difference_type n)
+    asc_stl_lib_api constexpr __bit_iterator& operator+=(difference_type n)
     {
         if (n >= 0) {
             __seg_ += (n + __ctz_) / __bits_per_word;
@@ -1065,31 +1065,31 @@ public:
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr __bit_iterator& operator-=(difference_type n)
+    asc_stl_lib_api constexpr __bit_iterator& operator-=(difference_type n)
     {
         return *this += -n;
     }
 
-    CANN_ASC_STL_API constexpr __bit_iterator operator+(difference_type n) const
+    asc_stl_lib_api constexpr __bit_iterator operator+(difference_type n) const
     {
         __bit_iterator t(*this);
         t += n;
         return t;
     }
 
-    CANN_ASC_STL_API constexpr __bit_iterator operator-(difference_type n) const
+    asc_stl_lib_api constexpr __bit_iterator operator-(difference_type n) const
     {
         __bit_iterator t(*this);
         t -= n;
         return t;
     }
 
-    CANN_ASC_STL_API constexpr friend __bit_iterator operator+(difference_type n, const __bit_iterator& it)
+    asc_stl_lib_api constexpr friend __bit_iterator operator+(difference_type n, const __bit_iterator& it)
     {
         return it + n;
     }
 
-    CANN_ASC_STL_API constexpr friend difference_type operator-(const __bit_iterator& x, const __bit_iterator& y)
+    asc_stl_lib_api constexpr friend difference_type operator-(const __bit_iterator& x, const __bit_iterator& y)
     {
 #if asc_stl_lib_detail_bit_ref_gcc_pre9 && __GNUC__ >= 8
         // workaround for GCC 8 being really bad at tracking one-past-the-end pointers at constexpr
@@ -1100,43 +1100,43 @@ public:
         return (x.__seg_ - y.__seg_) * __bits_per_word + x.__ctz_ - y.__ctz_;
     }
 
-    CANN_ASC_STL_API constexpr reference operator[](difference_type n) const
+    asc_stl_lib_api constexpr reference operator[](difference_type n) const
     {
         return *(*this + n);
     }
 
-    CANN_ASC_STL_API constexpr friend bool operator==(const __bit_iterator& x, const __bit_iterator& y)
+    asc_stl_lib_api constexpr friend bool operator==(const __bit_iterator& x, const __bit_iterator& y)
     {
         return x.__seg_ == y.__seg_ && x.__ctz_ == y.__ctz_;
     }
 
-    CANN_ASC_STL_API constexpr friend bool operator!=(const __bit_iterator& x, const __bit_iterator& y)
+    asc_stl_lib_api constexpr friend bool operator!=(const __bit_iterator& x, const __bit_iterator& y)
     {
         return !(x == y);
     }
 
-    CANN_ASC_STL_API constexpr friend bool operator<(const __bit_iterator& x, const __bit_iterator& y)
+    asc_stl_lib_api constexpr friend bool operator<(const __bit_iterator& x, const __bit_iterator& y)
     {
         return x.__seg_ < y.__seg_ || (x.__seg_ == y.__seg_ && x.__ctz_ < y.__ctz_);
     }
 
-    CANN_ASC_STL_API constexpr friend bool operator>(const __bit_iterator& x, const __bit_iterator& y)
+    asc_stl_lib_api constexpr friend bool operator>(const __bit_iterator& x, const __bit_iterator& y)
     {
         return y < x;
     }
 
-    CANN_ASC_STL_API constexpr friend bool operator<=(const __bit_iterator& x, const __bit_iterator& y)
+    asc_stl_lib_api constexpr friend bool operator<=(const __bit_iterator& x, const __bit_iterator& y)
     {
         return !(y < x);
     }
 
-    CANN_ASC_STL_API constexpr friend bool operator>=(const __bit_iterator& x, const __bit_iterator& y)
+    asc_stl_lib_api constexpr friend bool operator>=(const __bit_iterator& x, const __bit_iterator& y)
     {
         return !(x < y);
     }
 
 private:
-    CANN_ASC_STL_API constexpr explicit __bit_iterator(__storage_pointer s, unsigned ctz) noexcept
+    asc_stl_lib_api constexpr explicit __bit_iterator(__storage_pointer s, unsigned ctz) noexcept
         : __seg_(s), __ctz_(ctz)
     {}
 
@@ -1148,55 +1148,55 @@ private:
     template <class _Dp>
     friend struct __bit_array;
     template <bool _FillVal, class _Dp>
-    CANN_ASC_STL_API constexpr friend void __fill_n_impl(__bit_iterator<_Dp, false> first, typename _Dp::size_type n);
+    asc_stl_lib_api constexpr friend void __fill_n_impl(__bit_iterator<_Dp, false> first, typename _Dp::size_type n);
 
     template <class _Dp, bool _IC>
-    CANN_ASC_STL_API constexpr friend __bit_iterator<_Dp, false> __copy_aligned(
+    asc_stl_lib_api constexpr friend __bit_iterator<_Dp, false> __copy_aligned(
         __bit_iterator<_Dp, _IC> first, __bit_iterator<_Dp, _IC> last, __bit_iterator<_Dp, false> result);
     template <class _Dp, bool _IC>
-    CANN_ASC_STL_API constexpr friend __bit_iterator<_Dp, false> __copy_unaligned(
+    asc_stl_lib_api constexpr friend __bit_iterator<_Dp, false> __copy_unaligned(
         __bit_iterator<_Dp, _IC> first, __bit_iterator<_Dp, _IC> last, __bit_iterator<_Dp, false> result);
     template <class _Dp, bool _IC>
-    CANN_ASC_STL_API constexpr friend __bit_iterator<_Dp, false> copy(
+    asc_stl_lib_api constexpr friend __bit_iterator<_Dp, false> copy(
         __bit_iterator<_Dp, _IC> first, __bit_iterator<_Dp, _IC> last, __bit_iterator<_Dp, false> result);
     template <class _Dp, bool _IC>
-    CANN_ASC_STL_API constexpr friend __bit_iterator<_Dp, false> __copy_backward_aligned(
+    asc_stl_lib_api constexpr friend __bit_iterator<_Dp, false> __copy_backward_aligned(
         __bit_iterator<_Dp, _IC> first, __bit_iterator<_Dp, _IC> last, __bit_iterator<_Dp, false> result);
     template <class _Dp, bool _IC>
-    CANN_ASC_STL_API constexpr friend __bit_iterator<_Dp, false> __copy_backward_unaligned(
+    asc_stl_lib_api constexpr friend __bit_iterator<_Dp, false> __copy_backward_unaligned(
         __bit_iterator<_Dp, _IC> first, __bit_iterator<_Dp, _IC> last, __bit_iterator<_Dp, false> result);
     template <class _Dp, bool _IC>
-    CANN_ASC_STL_API constexpr friend __bit_iterator<_Dp, false> copy_backward(
+    asc_stl_lib_api constexpr friend __bit_iterator<_Dp, false> copy_backward(
         __bit_iterator<_Dp, _IC> first, __bit_iterator<_Dp, _IC> last, __bit_iterator<_Dp, false> result);
     template <class _Cl2, class _Cr2>
-    CANN_ASC_STL_API friend __bit_iterator<_Cr2, false> __swap_ranges_aligned(
+    asc_stl_lib_api friend __bit_iterator<_Cr2, false> __swap_ranges_aligned(
         __bit_iterator<_Cl2, false>, __bit_iterator<_Cl2, false>, __bit_iterator<_Cr2, false>);
     template <class _Cl2, class _Cr2>
-    CANN_ASC_STL_API friend __bit_iterator<_Cr2, false> __swap_ranges_unaligned(
+    asc_stl_lib_api friend __bit_iterator<_Cr2, false> __swap_ranges_unaligned(
         __bit_iterator<_Cl2, false>, __bit_iterator<_Cl2, false>, __bit_iterator<_Cr2, false>);
     template <class _Cl2, class _Cr2>
-    CANN_ASC_STL_API friend __bit_iterator<_Cr2, false> swap_ranges(
+    asc_stl_lib_api friend __bit_iterator<_Cr2, false> swap_ranges(
         __bit_iterator<_Cl2, false>, __bit_iterator<_Cl2, false>, __bit_iterator<_Cr2, false>);
     template <class _Dp>
-    CANN_ASC_STL_API constexpr friend __bit_iterator<_Dp, false> rotate(
+    asc_stl_lib_api constexpr friend __bit_iterator<_Dp, false> rotate(
         __bit_iterator<_Dp, false>, __bit_iterator<_Dp, false>, __bit_iterator<_Dp, false>);
     template <class _Dp, bool _IC1, bool _IC2>
-    CANN_ASC_STL_API constexpr friend bool __equal_aligned(
+    asc_stl_lib_api constexpr friend bool __equal_aligned(
         __bit_iterator<_Dp, _IC1>, __bit_iterator<_Dp, _IC1>, __bit_iterator<_Dp, _IC2>);
     template <class _Dp, bool _IC1, bool _IC2>
-    CANN_ASC_STL_API constexpr friend bool __equal_unaligned(
+    asc_stl_lib_api constexpr friend bool __equal_unaligned(
         __bit_iterator<_Dp, _IC1>, __bit_iterator<_Dp, _IC1>, __bit_iterator<_Dp, _IC2>);
     template <class _Dp, bool _IC1, bool _IC2>
-    CANN_ASC_STL_API constexpr friend bool equal(
+    asc_stl_lib_api constexpr friend bool equal(
         __bit_iterator<_Dp, _IC1>, __bit_iterator<_Dp, _IC1>, __bit_iterator<_Dp, _IC2>);
     template <bool _ToFind, class _Dp, bool _IC>
-    CANN_ASC_STL_API constexpr friend __bit_iterator<_Dp, _IC> __find_bool(
+    asc_stl_lib_api constexpr friend __bit_iterator<_Dp, _IC> __find_bool(
         __bit_iterator<_Dp, _IC>, typename _Dp::size_type);
     template <bool _ToCount, class _Dp, bool _IC>
-    CANN_ASC_STL_API constexpr friend typename __bit_iterator<_Dp, _IC>::difference_type __count_bool(
+    asc_stl_lib_api constexpr friend typename __bit_iterator<_Dp, _IC>::difference_type __count_bool(
         __bit_iterator<_Dp, _IC>, typename _Dp::size_type);
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_bit_reference_h

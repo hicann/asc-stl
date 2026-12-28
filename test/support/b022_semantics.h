@@ -51,7 +51,7 @@ namespace asc_stl_b022_test {
 
 struct greater_than {
     int bound;
-    CANN_ASC_STL_API constexpr bool operator()(int value) const
+    asc_stl_lib_api constexpr bool operator()(int value) const
     {
         return value > bound;
     }
@@ -59,7 +59,7 @@ struct greater_than {
 
 struct counting_false_predicate {
     int* calls;
-    CANN_ASC_STL_API constexpr bool operator()(int) const
+    asc_stl_lib_api constexpr bool operator()(int) const
     {
         ++*calls;
         return false;
@@ -68,9 +68,9 @@ struct counting_false_predicate {
 
 struct counting_functor {
     int calls;
-    CANN_ASC_STL_API constexpr counting_functor() : calls(0)
+    asc_stl_lib_api constexpr counting_functor() : calls(0)
     {}
-    CANN_ASC_STL_API constexpr void operator()(int)  // NOLINT(readability/casting)
+    asc_stl_lib_api constexpr void operator()(int)  // NOLINT(readability/casting)
     {
         ++calls;
     }
@@ -78,13 +78,13 @@ struct counting_functor {
 
 struct generator {
     int base;
-    CANN_ASC_STL_API constexpr int operator()()
+    asc_stl_lib_api constexpr int operator()()
     {
         return base++;
     }
 };
 
-CANN_ASC_STL_API constexpr int evaluate_predicate_algorithms()
+asc_stl_lib_api constexpr int check_predicates_and_copy()
 {
     int failures = 0;
     const int data[] = {1, 2, 3, 4};
@@ -118,28 +118,12 @@ CANN_ASC_STL_API constexpr int evaluate_predicate_algorithms()
     failures += asc::std::copy_if(data, data + 4, copied, greater_than{2}) != copied + 2;
     failures += copied[0] != 3 || copied[1] != 4;
     failures += asc::std::copy_if(data, data, copied, greater_than{0}) != copied;
+    return failures;
+}
 
-    int replaced[6] = {};
-    const int source[] = {1, 2, 3, 2, 5};
-    int working[] = {1, 2, 3, 2, 5};
-    asc::std::replace(working, working, 2, 9);
-    failures += working[1] != 2;
-    asc::std::replace(working, working + 5, 2, 9);
-    failures += working[0] != 1 || working[1] != 9 || working[3] != 9;
-    asc::std::replace_if(working, working + 5, greater_than{8}, 0);
-    failures += working[1] != 0 || working[3] != 0 || working[4] != 5;
-
-    failures += asc::std::replace_copy(source, source + 5, replaced, 2, 7) != replaced + 5;
-    failures += replaced[0] != 1 || replaced[1] != 7 || replaced[3] != 7 || replaced[4] != 5;
-    failures += asc::std::replace_copy_if(source, source + 5, replaced, greater_than{4}, 0) != replaced + 5;
-    failures += replaced[4] != 0 || replaced[2] != 3;
-
-    int removed[5] = {};
-    failures += asc::std::remove_copy(source, source + 5, removed, 2) != removed + 3;
-    failures += removed[0] != 1 || removed[1] != 3 || removed[2] != 5;
-    failures += asc::std::remove_copy_if(source, source + 5, removed, greater_than{2}) != removed + 3;
-    failures += removed[0] != 1 || removed[1] != 2 || removed[2] != 2;
-
+asc_stl_lib_api constexpr int check_reversal_and_transform()
+{
+    int failures = 0;
     const int to_reverse[] = {1, 2, 3, 4};
     int reversed[4] = {};
     failures += asc::std::reverse_copy(to_reverse, to_reverse + 4, reversed) != reversed + 4;
@@ -163,7 +147,36 @@ CANN_ASC_STL_API constexpr int evaluate_predicate_algorithms()
     return failures;
 }
 
-CANN_ASC_STL_API constexpr int evaluate_reordering_algorithms()
+asc_stl_lib_api constexpr int evaluate_predicate_algorithms()
+{
+    int failures = 0;
+    failures += check_predicates_and_copy();
+    int replaced[6] = {};
+    const int source[] = {1, 2, 3, 2, 5};
+    int working[] = {1, 2, 3, 2, 5};
+    asc::std::replace(working, working, 2, 9);
+    failures += working[1] != 2;
+    asc::std::replace(working, working + 5, 2, 9);
+    failures += working[0] != 1 || working[1] != 9 || working[3] != 9;
+    asc::std::replace_if(working, working + 5, greater_than{8}, 0);
+    failures += working[1] != 0 || working[3] != 0 || working[4] != 5;
+
+    failures += asc::std::replace_copy(source, source + 5, replaced, 2, 7) != replaced + 5;
+    failures += replaced[0] != 1 || replaced[1] != 7 || replaced[3] != 7 || replaced[4] != 5;
+    failures += asc::std::replace_copy_if(source, source + 5, replaced, greater_than{4}, 0) != replaced + 5;
+    failures += replaced[4] != 0 || replaced[2] != 3;
+
+    int removed[5] = {};
+    failures += asc::std::remove_copy(source, source + 5, removed, 2) != removed + 3;
+    failures += removed[0] != 1 || removed[1] != 3 || removed[2] != 5;
+    failures += asc::std::remove_copy_if(source, source + 5, removed, greater_than{2}) != removed + 3;
+    failures += removed[0] != 1 || removed[1] != 2 || removed[2] != 2;
+
+    failures += check_reversal_and_transform();
+    return failures;
+}
+
+asc_stl_lib_api constexpr int evaluate_reordering_algorithms()
 {
     int failures = 0;
     int rotated[] = {1, 2, 3, 4, 5};
@@ -208,7 +221,7 @@ CANN_ASC_STL_API constexpr int evaluate_reordering_algorithms()
     return failures;
 }
 
-CANN_ASC_STL_API constexpr int evaluate_ccomplex()
+asc_stl_lib_api constexpr int evaluate_ccomplex()
 {
     int failures = 0;
     asc::std::complex<float> value(3.0f, 4.0f);
@@ -221,7 +234,44 @@ CANN_ASC_STL_API constexpr int evaluate_ccomplex()
     return failures;
 }
 
-CANN_ASC_STL_API int evaluate_atomic()
+#if !asc_stl_lib_detail_device_compilation()
+asc_stl_lib_api int evaluate_atomic_types()
+{
+    int failures = 0;
+    asc::std::atomic<char> narrow{3};
+    failures += narrow.fetch_add(1) != 3 || narrow.load() != 4;
+    asc::std::atomic<unsigned short> wide{65535};
+    failures += wide.fetch_add(1) != 65535 || wide.load() != 0;
+    asc::std::atomic_bool flag_value{true};
+    failures += !flag_value.load();
+    failures += !flag_value.exchange(false);
+
+    asc::std::atomic<long long> counter{1};
+    failures += counter.fetch_add(2) != 1 || counter.load() != 3;
+    int referenced = 10;
+    asc::std::atomic_ref<int> reference(referenced);
+    failures += reference.fetch_sub(1) != 10 || reference.load() != 9;
+    return failures;
+}
+
+asc_stl_lib_api int evaluate_atomic_flag()
+{
+    int failures = 0;
+    asc::std::atomic_flag flag = asc_stl_lib_atomic_flag_init;
+    failures += flag.test_and_set();
+    failures += !flag.test();
+    failures += !flag.test_and_set();
+    flag.clear();
+    failures += flag.test();
+    failures += asc::std::atomic_flag_test_and_set(&flag);
+    asc::std::atomic_flag_clear_explicit(&flag, asc::std::memory_order_release);
+    failures += asc::std::atomic_flag_test(&flag);
+    return failures;
+}
+
+#endif
+
+asc_stl_lib_api int evaluate_atomic()
 {
 #if !asc_stl_lib_detail_device_compilation()
     int failures = 0;
@@ -254,30 +304,8 @@ CANN_ASC_STL_API int evaluate_atomic()
     asc::std::atomic_init(&value, 1);
     failures += value.load() != 1;
 
-    asc::std::atomic<char> narrow{3};
-    failures += narrow.fetch_add(1) != 3 || narrow.load() != 4;
-    asc::std::atomic<unsigned short> wide{65535};
-    failures += wide.fetch_add(1) != 65535 || wide.load() != 0;
-    asc::std::atomic_bool flag_value{true};
-    failures += !flag_value.load();
-    failures += !flag_value.exchange(false);
-
-    asc::std::atomic<long long> counter{1};
-    failures += counter.fetch_add(2) != 1 || counter.load() != 3;
-    int referenced = 10;
-    asc::std::atomic_ref<int> reference(referenced);
-    failures += reference.fetch_sub(1) != 10 || reference.load() != 9;
-
-    asc::std::atomic_flag flag = asc_stl_lib_atomic_flag_init;
-    failures += flag.test_and_set();
-    failures += !flag.test();
-    failures += !flag.test_and_set();
-    flag.clear();
-    failures += flag.test();
-    failures += asc::std::atomic_flag_test_and_set(&flag);
-    asc::std::atomic_flag_clear_explicit(&flag, asc::std::memory_order_release);
-    failures += asc::std::atomic_flag_test(&flag);
-
+    failures += evaluate_atomic_types();
+    failures += evaluate_atomic_flag();
     asc::std::atomic_thread_fence(asc::std::memory_order_relaxed);
     asc::std::atomic_thread_fence(asc::std::memory_order_release);
     failures += asc::std::kill_dependency(3) != 3;
@@ -291,7 +319,7 @@ CANN_ASC_STL_API int evaluate_atomic()
 #endif
 }
 
-CANN_ASC_STL_API int evaluate_semaphore()
+asc_stl_lib_api int evaluate_semaphore()
 {
 #if !asc_stl_lib_detail_device_compilation()
     int failures = 0;
@@ -318,7 +346,7 @@ CANN_ASC_STL_API int evaluate_semaphore()
 #endif
 }
 
-CANN_ASC_STL_API int evaluate_all()
+asc_stl_lib_api int evaluate_all()
 {
     int failures = (evaluate_predicate_algorithms() != 0 ? 1 : 0) | (evaluate_reordering_algorithms() != 0 ? 2 : 0) |
         (evaluate_ccomplex() != 0 ? 4 : 0);
@@ -328,7 +356,7 @@ CANN_ASC_STL_API int evaluate_all()
     return failures;
 }
 
-CANN_ASC_STL_API constexpr int evaluate_reordering_only()
+asc_stl_lib_api constexpr int evaluate_reordering_only()
 {
     return evaluate_reordering_algorithms() != 0 ? 2 : 0;
 }

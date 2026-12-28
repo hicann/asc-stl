@@ -30,7 +30,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <bool... Predicates>
 inline constexpr bool __fold_and_v = (Predicates && ...);
@@ -41,6 +41,6 @@ using __fold_and = bool_constant<static_cast<bool>((Predicates && ...))>;
 template <bool... Predicates>
 using __fold_or = bool_constant<static_cast<bool>((Predicates || ...))>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_fold_h

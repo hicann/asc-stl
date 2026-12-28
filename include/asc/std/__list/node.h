@@ -27,7 +27,7 @@
 #pragma system_header
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace detail {
 
@@ -45,13 +45,13 @@ struct list_node : list_link<T> {
     T value;
 
     template <class... Args>
-    CANN_ASC_STL_HOST_SIMT_API list_node(list_link<T>* before, list_link<T>* after, Args&&... args)
+    asc_stl_lib_host_simt_api list_node(list_link<T>* before, list_link<T>* after, Args&&... args)
         : list_link<T>{before, after}, value(static_cast<Args&&>(args)...)
     {}
 };
 
 }  // namespace detail
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_list_node_h

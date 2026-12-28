@@ -41,13 +41,13 @@ using asc_stl_b027_test::less_int;
 using int_allocator = arena_allocator<int>;
 
 struct constant_hash {
-    CANN_ASC_STL_API __SIZE_TYPE__ operator()(int) const noexcept
+    asc_stl_lib_api __SIZE_TYPE__ operator()(int) const noexcept
     {
         return 0;
     }
 };
 
-CANN_ASC_STL_HOST_SIMT_API int evaluate_sequences(arena_state& state, int seed)
+asc_stl_lib_host_simt_api int evaluate_sequences(arena_state& state, int seed)
 {
     const int_allocator allocator(&state);
     ast::vector<int, int_allocator> vector(allocator);
@@ -84,7 +84,7 @@ CANN_ASC_STL_HOST_SIMT_API int evaluate_sequences(arena_state& state, int seed)
     return !other.empty() || other.begin() != other.end() ? 7 : 0;
 }
 
-CANN_ASC_STL_HOST_SIMT_API int evaluate_ordered_set(arena_state& state, int seed)
+asc_stl_lib_host_simt_api int evaluate_ordered_set(arena_state& state, int seed)
 {
     const int_allocator allocator(&state);
     using tree = ast::set<int, less_int, int_allocator>;
@@ -106,7 +106,7 @@ CANN_ASC_STL_HOST_SIMT_API int evaluate_ordered_set(arena_state& state, int seed
     return replacement.empty() && replacement.begin() == replacement.end() ? 0 : 4;
 }
 
-CANN_ASC_STL_HOST_SIMT_API int evaluate_unordered_set(arena_state& state, int seed)
+asc_stl_lib_host_simt_api int evaluate_unordered_set(arena_state& state, int seed)
 {
     const int_allocator allocator(&state);
     using set_type = ast::unordered_set<int, constant_hash, equal_int, int_allocator>;
@@ -125,7 +125,7 @@ CANN_ASC_STL_HOST_SIMT_API int evaluate_unordered_set(arena_state& state, int se
     return replacement.empty() && replacement.begin() == replacement.end() ? 0 : 4;
 }
 
-CANN_ASC_STL_HOST_SIMT_API int evaluate_unordered_map(arena_state& state, int seed)
+asc_stl_lib_host_simt_api int evaluate_unordered_map(arena_state& state, int seed)
 {
     using pair = ast::__arena_pair<const int, int>;
     using pair_allocator = arena_allocator<pair>;
@@ -145,7 +145,7 @@ CANN_ASC_STL_HOST_SIMT_API int evaluate_unordered_map(arena_state& state, int se
     return replacement.empty() && replacement.begin() == replacement.end() ? 0 : 2;
 }
 
-CANN_ASC_STL_HOST_SIMT_API int evaluate_scoped_allocator(arena_state& state)
+asc_stl_lib_host_simt_api int evaluate_scoped_allocator(arena_state& state)
 {
     ast::scoped_allocator_adaptor<int_allocator> scoped{int_allocator(&state)};
     ast::scoped_allocator_adaptor<int_allocator> copied(scoped);
@@ -156,7 +156,7 @@ CANN_ASC_STL_HOST_SIMT_API int evaluate_scoped_allocator(arena_state& state)
     return copied.outer_allocator().state == &state ? 0 : 4;
 }
 
-CANN_ASC_STL_API int evaluate_adaptors(int seed)
+asc_stl_lib_api int evaluate_adaptors(int seed)
 {
     using sequence = asc_stl_test::fixed_sequence<int, 8>;
     ast::queue<int, sequence> queue, other_queue;

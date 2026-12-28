@@ -35,7 +35,7 @@ template <class Function>
 class zip_function {
     Function function_;
     template <class Self, class Tuple, ::asc::std::size_t... N>
-    CANN_ASC_STL_API static constexpr auto call(Self&& self, Tuple&& tuple, ::asc::std::index_sequence<N...>) noexcept(
+    asc_stl_lib_api static constexpr auto call(Self&& self, Tuple&& tuple, ::asc::std::index_sequence<N...>) noexcept(
         noexcept(::asc::std::invoke(::asc::std::forward<Self>(self).function_,
             detail::iterator_detail::tuple_get<N>(::asc::std::forward<Tuple>(tuple))...)))
         -> decltype(::asc::std::invoke(::asc::std::forward<Self>(self).function_,
@@ -46,17 +46,17 @@ class zip_function {
     }
 
 public:
-    CANN_ASC_STL_API constexpr zip_function() = default;
+    asc_stl_lib_api constexpr zip_function() = default;
     template <class F,
         ::asc::std::enable_if_t<!::asc::std::is_same_v<::asc::std::remove_cvref_t<F>, zip_function> &&
                 ::asc::std::is_constructible_v<Function, F>,
             int> = 0>
-    CANN_ASC_STL_API constexpr explicit zip_function(F&& function) noexcept(
+    asc_stl_lib_api constexpr explicit zip_function(F&& function) noexcept(
         ::asc::std::is_nothrow_constructible_v<Function, F>)
         : function_(::asc::std::forward<F>(function))
     {}
     template <class Tuple, ::asc::std::enable_if_t<detail::iterator_detail::tuple_shape<Tuple>::valid, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Tuple&& tuple) & noexcept(
+    asc_stl_lib_api constexpr auto operator()(Tuple&& tuple) & noexcept(
         noexcept(call(*this, ::asc::std::forward<Tuple>(tuple),
             ::asc::std::make_index_sequence<detail::iterator_detail::tuple_shape<Tuple>::size>{})))
         -> decltype(call(*this, ::asc::std::forward<Tuple>(tuple),
@@ -66,7 +66,7 @@ public:
             ::asc::std::make_index_sequence<detail::iterator_detail::tuple_shape<Tuple>::size>{});
     }
     template <class Tuple, ::asc::std::enable_if_t<detail::iterator_detail::tuple_shape<Tuple>::valid, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Tuple&& tuple) const& noexcept(
+    asc_stl_lib_api constexpr auto operator()(Tuple&& tuple) const& noexcept(
         noexcept(call(*this, ::asc::std::forward<Tuple>(tuple),
             ::asc::std::make_index_sequence<detail::iterator_detail::tuple_shape<Tuple>::size>{})))
         -> decltype(call(*this, ::asc::std::forward<Tuple>(tuple),
@@ -76,7 +76,7 @@ public:
             ::asc::std::make_index_sequence<detail::iterator_detail::tuple_shape<Tuple>::size>{});
     }
     template <class Tuple, ::asc::std::enable_if_t<detail::iterator_detail::tuple_shape<Tuple>::valid, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Tuple&& tuple) && noexcept(
+    asc_stl_lib_api constexpr auto operator()(Tuple&& tuple) && noexcept(
         noexcept(call(::asc::std::move(*this), ::asc::std::forward<Tuple>(tuple),
             ::asc::std::make_index_sequence<detail::iterator_detail::tuple_shape<Tuple>::size>{})))
         -> decltype(call(::asc::std::move(*this), ::asc::std::forward<Tuple>(tuple),
@@ -86,7 +86,7 @@ public:
             ::asc::std::make_index_sequence<detail::iterator_detail::tuple_shape<Tuple>::size>{});
     }
     template <class Tuple, ::asc::std::enable_if_t<detail::iterator_detail::tuple_shape<Tuple>::valid, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Tuple&& tuple) const&& noexcept(
+    asc_stl_lib_api constexpr auto operator()(Tuple&& tuple) const&& noexcept(
         noexcept(call(::asc::std::move(*this), ::asc::std::forward<Tuple>(tuple),
             ::asc::std::make_index_sequence<detail::iterator_detail::tuple_shape<Tuple>::size>{})))
         -> decltype(call(::asc::std::move(*this), ::asc::std::forward<Tuple>(tuple),
@@ -98,7 +98,7 @@ public:
 };
 
 template <class F, ::asc::std::enable_if_t<::asc::std::is_constructible_v<::asc::std::decay_t<F>, F>, int> = 0>
-CANN_ASC_STL_API constexpr zip_function<::asc::std::decay_t<F>> make_zip_function(F&& function) noexcept(
+asc_stl_lib_api constexpr zip_function<::asc::std::decay_t<F>> make_zip_function(F&& function) noexcept(
     ::asc::std::is_nothrow_constructible_v<::asc::std::decay_t<F>, F>)
 {
     return zip_function<::asc::std::decay_t<F>>(::asc::std::forward<F>(function));
@@ -110,8 +110,7 @@ template <class F, class... I,
     ::asc::std::enable_if_t<(detail::iterator_detail::readable<I>::value && ...) &&
             detail::iterator_detail::valid_read<zip_function<::asc::std::decay_t<F>>, zip_iterator<I...>>::value,
         int> = 0>
-CANN_ASC_STL_API constexpr zip_transform_iterator<::asc::std::decay_t<F>, I...> make_zip_transform_iterator(
-    F&& function,
+asc_stl_lib_api constexpr zip_transform_iterator<::asc::std::decay_t<F>, I...> make_zip_transform_iterator(F&& function,
     I... current) noexcept(noexcept(make_transform_iterator(make_zip_iterator(::asc::std::move(current)...),
     make_zip_function(::asc::std::forward<F>(function)))))
 {

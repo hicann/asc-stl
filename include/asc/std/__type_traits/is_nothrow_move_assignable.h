@@ -31,7 +31,7 @@
 #include <asc/std/__type_traits/add_rvalue_reference.h>
 #include <asc/std/__type_traits/is_nothrow_assignable.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Tp>
 struct is_nothrow_move_assignable
@@ -40,6 +40,6 @@ struct is_nothrow_move_assignable
 template <class Tp>
 inline constexpr bool is_nothrow_move_assignable_v = is_nothrow_move_assignable<Tp>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_nothrow_move_assignable_h

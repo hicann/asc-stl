@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__type_traits/remove_cvref.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class It, class Proj, class = void>
 struct projected;
@@ -43,7 +43,7 @@ struct projected<It, Proj, void_t<indirect_result_t<Proj&, It>>> {
     using value_type = remove_cvref_t<indirect_result_t<Proj&, It>>;
     // This declaration participates in Device unevaluated expressions too.
     // Pure SIMT still requires the execution-space annotation during lookup.
-    CANN_ASC_STL_API indirect_result_t<Proj&, It> operator*() const;
+    asc_stl_lib_api indirect_result_t<Proj&, It> operator*() const;
 };
 
 template <class It, class Proj>
@@ -51,6 +51,6 @@ struct incrementable_traits<projected<It, Proj>> {
     using difference_type = iter_difference_t<It>;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_projected_h

@@ -74,7 +74,7 @@ counted(iterator, count);
 #include <asc/std/ranges>
 
 namespace row_views_counted {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     auto view = asc::std::ranges::views::counted(data, static_cast<int>(length));
     int result = 0;

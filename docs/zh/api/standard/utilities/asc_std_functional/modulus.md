@@ -54,7 +54,7 @@ template<class T = void> struct modulus;
 #include <asc/std/functional>
 
 namespace functional_modulus {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::modulus<int> operation{};
     return y == 0 ? 0 : operation(x, y);

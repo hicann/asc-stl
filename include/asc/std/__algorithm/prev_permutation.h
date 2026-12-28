@@ -35,14 +35,14 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Policy-based core returning the last iterator plus whether a previous permutation existed, kept
 // as the extension point for the ranges flavour. The sentinel is converted to an iterator up
 // front; the classic policy's `next(__first, __last)` degenerates to the sentinel itself for
 // iterator sentinels.
 template <class _AlgPolicy, class _Compare, class _BidirectionalIterator, class _Sentinel>
-CANN_ASC_STL_API constexpr pair<_BidirectionalIterator, bool> __prev_permutation(
+asc_stl_lib_api constexpr pair<_BidirectionalIterator, bool> __prev_permutation(
     _BidirectionalIterator __first, _Sentinel __last, _Compare&& __comp)
 {
     using _Result = pair<_BidirectionalIterator, bool>;
@@ -75,7 +75,7 @@ CANN_ASC_STL_API constexpr pair<_BidirectionalIterator, bool> __prev_permutation
 }
 
 template <class _BidirectionalIterator, class _Compare>
-CANN_ASC_STL_API constexpr bool prev_permutation(
+asc_stl_lib_api constexpr bool prev_permutation(
     _BidirectionalIterator __first, _BidirectionalIterator __last, _Compare __comp)
 {
     return ::asc::std::__prev_permutation<
@@ -87,11 +87,11 @@ CANN_ASC_STL_API constexpr bool prev_permutation(
 }
 
 template <class _BidirectionalIterator>
-CANN_ASC_STL_API constexpr bool prev_permutation(_BidirectionalIterator __first, _BidirectionalIterator __last)
+asc_stl_lib_api constexpr bool prev_permutation(_BidirectionalIterator __first, _BidirectionalIterator __last)
 {
     return ::asc::std::prev_permutation(__first, __last, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_prev_permutation_h

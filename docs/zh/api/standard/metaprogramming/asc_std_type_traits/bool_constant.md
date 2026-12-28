@@ -56,7 +56,7 @@ using bool_constant = integral_constant<bool, B>;
 
 namespace traits_bool_constant {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using UseBias = asc::std::bool_constant<true>;
     if constexpr (UseBias::value) {

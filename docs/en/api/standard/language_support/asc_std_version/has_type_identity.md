@@ -49,7 +49,7 @@ Use the width to deduce the template argument and convert the threshold to that 
 
 #if asc_stl_lib_has_type_identity
 template <class T>
-CANN_ASC_STL_API T capped_width(T width, asc::std::type_identity_t<T> limit)
+asc_stl_lib_api T capped_width(T width, asc::std::type_identity_t<T> limit)
 {
     return width < limit ? width : limit;
 }

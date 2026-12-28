@@ -32,7 +32,7 @@
 #include <asc/std/__cstddef/types.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Tp>
 inline constexpr bool is_array_v = false;
@@ -44,6 +44,6 @@ inline constexpr bool is_array_v<_Tp[_Np]> = true;
 template <class _Tp>
 struct is_array : bool_constant<is_array_v<_Tp>> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_array_h

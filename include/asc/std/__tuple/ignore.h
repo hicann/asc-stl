@@ -29,7 +29,7 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Deliberately assignment-only. The dev tree additionally carries a variadic
 // constructor so ignore can double as a value placeholder in structured
@@ -39,13 +39,13 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // device alike.
 struct __ignore_t {
     template <class T>
-    CANN_ASC_STL_API constexpr const __ignore_t& operator=(T&&) const noexcept
+    asc_stl_lib_api constexpr const __ignore_t& operator=(T&&) const noexcept
     {
         return *this;
     }
 };
 inline constexpr __ignore_t ignore{};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_ignore_h

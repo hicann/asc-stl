@@ -33,7 +33,7 @@
 #include <asc/std/__iterator/concepts.h>
 #include <asc/std/__type_traits/enable_if.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_concepts()
 template <input_or_output_iterator Iter, sentinel_for<Iter> Sent>
@@ -46,6 +46,6 @@ template <class Iter, class Sent,
 class common_iterator;
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_common_iterator_h

@@ -40,12 +40,12 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/limits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // The pure-SIMT math API exposes a native reciprocal sqrt; Host and
 // unsupported precisions keep the mathematically equivalent 1/sqrt path.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T __internal_rsqrt(T value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api T __internal_rsqrt(T value) noexcept
 {
     if constexpr (is_same_v<T, float>) {
 #if asc_stl_lib_detail_simt_compilation()
@@ -64,7 +64,7 @@ struct __scale_factors {
 };
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API __scale_factors<T> __select_scale(T x_abs_sq) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api __scale_factors<T> __select_scale(T x_abs_sq) noexcept
 {
     using uint_t = __fp_storage_of_t<T>;
 
@@ -149,7 +149,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API __scale_factors<T> __select_sca
 // hypot, and conjugate cancellation terms that avoid the catastrophic loss
 // of (|z| +- re)/2 for either sign of the real part.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> sqrt(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> sqrt(const complex<T>& value) noexcept
 {
     const T re = value.real();
     const T im = value.imag();
@@ -211,6 +211,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> sqrt(const complex<T
     return complex<T>{ans_re, ::asc::std::copysign(ans_im, im)};
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_complex_roots_h

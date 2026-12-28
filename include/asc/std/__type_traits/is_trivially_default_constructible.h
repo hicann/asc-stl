@@ -30,7 +30,7 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/__type_traits/is_trivially_constructible.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct is_trivially_default_constructible : bool_constant<__is_trivially_constructible(T)> {};
@@ -38,6 +38,6 @@ struct is_trivially_default_constructible : bool_constant<__is_trivially_constru
 template <class T>
 inline constexpr bool is_trivially_default_constructible_v = __is_trivially_constructible(T);
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_trivially_default_constructible_h

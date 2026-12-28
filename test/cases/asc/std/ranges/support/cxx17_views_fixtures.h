@@ -24,20 +24,20 @@ namespace asc_stl_cxx17_views_test {
 
 struct reconstructible {
     int value;
-    CANN_ASC_STL_API constexpr explicit reconstructible(int input) noexcept : value(input)
+    asc_stl_lib_api constexpr explicit reconstructible(int input) noexcept : value(input)
     {}
-    CANN_ASC_STL_API constexpr reconstructible(const reconstructible&) noexcept = default;
-    CANN_ASC_STL_API constexpr reconstructible(reconstructible&&) noexcept = default;
+    asc_stl_lib_api constexpr reconstructible(const reconstructible&) noexcept = default;
+    asc_stl_lib_api constexpr reconstructible(reconstructible&&) noexcept = default;
     reconstructible& operator=(const reconstructible&) = delete;
     reconstructible& operator=(reconstructible&&) = delete;
 };
 
 struct move_reconstructible {
     int value;
-    CANN_ASC_STL_API constexpr explicit move_reconstructible(int input) noexcept : value(input)
+    asc_stl_lib_api constexpr explicit move_reconstructible(int input) noexcept : value(input)
     {}
     move_reconstructible(const move_reconstructible&) = delete;
-    CANN_ASC_STL_API move_reconstructible(move_reconstructible&& other) : value(other.value)
+    asc_stl_lib_api move_reconstructible(move_reconstructible&& other) : value(other.value)
     {
         other.value = -1;
     }
@@ -65,92 +65,92 @@ struct cursor {
     using reference = int&;
     int* position = nullptr;
     int* increments = nullptr;
-    CANN_ASC_STL_API constexpr cursor() = default;
-    CANN_ASC_STL_API constexpr cursor(int* value, int* count) : position(value), increments(count)
+    asc_stl_lib_api constexpr cursor() = default;
+    asc_stl_lib_api constexpr cursor(int* value, int* count) : position(value), increments(count)
     {}
-    CANN_ASC_STL_API constexpr int& operator*() const
+    asc_stl_lib_api constexpr int& operator*() const
     {
         return *position;
     }
-    CANN_ASC_STL_API constexpr int* operator->() const
+    asc_stl_lib_api constexpr int* operator->() const
     {
         return position;
     }
-    CANN_ASC_STL_API constexpr cursor& operator++()
+    asc_stl_lib_api constexpr cursor& operator++()
     {
         ++position;
         if (increments != nullptr)
             ++*increments;
         return *this;
     }
-    CANN_ASC_STL_API constexpr cursor operator++(int)
+    asc_stl_lib_api constexpr cursor operator++(int)
     {
         auto old = *this;
         ++*this;
         return old;
     }
-    CANN_ASC_STL_API constexpr cursor& operator--()
+    asc_stl_lib_api constexpr cursor& operator--()
     {
         --position;
         return *this;
     }
-    CANN_ASC_STL_API constexpr cursor operator--(int)
+    asc_stl_lib_api constexpr cursor operator--(int)
     {
         auto old = *this;
         --*this;
         return old;
     }
-    CANN_ASC_STL_API constexpr cursor& operator+=(difference_type n)
+    asc_stl_lib_api constexpr cursor& operator+=(difference_type n)
     {
         position += n;
         return *this;
     }
-    CANN_ASC_STL_API constexpr cursor& operator-=(difference_type n)
+    asc_stl_lib_api constexpr cursor& operator-=(difference_type n)
     {
         position -= n;
         return *this;
     }
-    CANN_ASC_STL_API constexpr int& operator[](difference_type n) const
+    asc_stl_lib_api constexpr int& operator[](difference_type n) const
     {
         return position[n];
     }
-    CANN_ASC_STL_API friend constexpr cursor operator+(cursor value, difference_type n)
+    asc_stl_lib_api friend constexpr cursor operator+(cursor value, difference_type n)
     {
         return value += n;
     }
-    CANN_ASC_STL_API friend constexpr cursor operator+(difference_type n, cursor value)
+    asc_stl_lib_api friend constexpr cursor operator+(difference_type n, cursor value)
     {
         return value += n;
     }
-    CANN_ASC_STL_API friend constexpr cursor operator-(cursor value, difference_type n)
+    asc_stl_lib_api friend constexpr cursor operator-(cursor value, difference_type n)
     {
         return value -= n;
     }
-    CANN_ASC_STL_API friend constexpr difference_type operator-(cursor left, cursor right)
+    asc_stl_lib_api friend constexpr difference_type operator-(cursor left, cursor right)
     {
         return left.position - right.position;
     }
-    CANN_ASC_STL_API friend constexpr bool operator==(cursor left, cursor right)
+    asc_stl_lib_api friend constexpr bool operator==(cursor left, cursor right)
     {
         return left.position == right.position;
     }
-    CANN_ASC_STL_API friend constexpr bool operator!=(cursor left, cursor right)
+    asc_stl_lib_api friend constexpr bool operator!=(cursor left, cursor right)
     {
         return !(left == right);
     }
-    CANN_ASC_STL_API friend constexpr bool operator<(cursor left, cursor right)
+    asc_stl_lib_api friend constexpr bool operator<(cursor left, cursor right)
     {
         return left.position < right.position;
     }
-    CANN_ASC_STL_API friend constexpr bool operator>(cursor left, cursor right)
+    asc_stl_lib_api friend constexpr bool operator>(cursor left, cursor right)
     {
         return right < left;
     }
-    CANN_ASC_STL_API friend constexpr bool operator<=(cursor left, cursor right)
+    asc_stl_lib_api friend constexpr bool operator<=(cursor left, cursor right)
     {
         return !(right < left);
     }
-    CANN_ASC_STL_API friend constexpr bool operator>=(cursor left, cursor right)
+    asc_stl_lib_api friend constexpr bool operator>=(cursor left, cursor right)
     {
         return !(left < right);
     }
@@ -159,19 +159,19 @@ struct cursor {
 template <class Iterator>
 struct unsized_end {
     int* position = nullptr;
-    CANN_ASC_STL_API friend constexpr bool operator==(const Iterator& value, unsized_end last)
+    asc_stl_lib_api friend constexpr bool operator==(const Iterator& value, unsized_end last)
     {
         return value.position == last.position;
     }
-    CANN_ASC_STL_API friend constexpr bool operator==(unsized_end last, const Iterator& value)
+    asc_stl_lib_api friend constexpr bool operator==(unsized_end last, const Iterator& value)
     {
         return value == last;
     }
-    CANN_ASC_STL_API friend constexpr bool operator!=(const Iterator& value, unsized_end last)
+    asc_stl_lib_api friend constexpr bool operator!=(const Iterator& value, unsized_end last)
     {
         return !(value == last);
     }
-    CANN_ASC_STL_API friend constexpr bool operator!=(unsized_end last, const Iterator& value)
+    asc_stl_lib_api friend constexpr bool operator!=(unsized_end last, const Iterator& value)
     {
         return !(value == last);
     }
@@ -183,11 +183,11 @@ struct noncommon_range {
     int* first;
     int* last;
     int* increments;
-    CANN_ASC_STL_API constexpr iterator begin() const
+    asc_stl_lib_api constexpr iterator begin() const
     {
         return {first, increments};
     }
-    CANN_ASC_STL_API constexpr unsized_end<iterator> end() const
+    asc_stl_lib_api constexpr unsized_end<iterator> end() const
     {
         return {last};
     }
@@ -202,35 +202,35 @@ struct input_cursor {
     using reference = int&;
     int* values = nullptr;
     int* position = nullptr;
-    CANN_ASC_STL_API int& operator*() const
+    asc_stl_lib_api int& operator*() const
     {
         return values[*position];
     }
-    CANN_ASC_STL_API input_cursor& operator++()
+    asc_stl_lib_api input_cursor& operator++()
     {
         ++*position;
         return *this;
     }
-    CANN_ASC_STL_API void operator++(int)
+    asc_stl_lib_api void operator++(int)
     {
         ++*this;
     }
 };
 struct input_end {
     int count;
-    CANN_ASC_STL_API friend bool operator==(input_cursor value, input_end last)
+    asc_stl_lib_api friend bool operator==(input_cursor value, input_end last)
     {
         return *value.position == last.count;
     }
-    CANN_ASC_STL_API friend bool operator==(input_end last, input_cursor value)
+    asc_stl_lib_api friend bool operator==(input_end last, input_cursor value)
     {
         return value == last;
     }
-    CANN_ASC_STL_API friend bool operator!=(input_cursor value, input_end last)
+    asc_stl_lib_api friend bool operator!=(input_cursor value, input_end last)
     {
         return !(value == last);
     }
-    CANN_ASC_STL_API friend bool operator!=(input_end last, input_cursor value)
+    asc_stl_lib_api friend bool operator!=(input_end last, input_cursor value)
     {
         return !(value == last);
     }
@@ -239,11 +239,11 @@ struct single_pass_range {
     int* values;
     int* position;
     int count;
-    CANN_ASC_STL_API input_cursor begin() const
+    asc_stl_lib_api input_cursor begin() const
     {
         return {values, position};
     }
-    CANN_ASC_STL_API input_end end() const
+    asc_stl_lib_api input_end end() const
     {
         return {count};
     }
@@ -251,7 +251,7 @@ struct single_pass_range {
 
 struct count_even {
     int* calls = nullptr;
-    CANN_ASC_STL_API bool operator()(int value) const
+    asc_stl_lib_api bool operator()(int value) const
     {
         ++*calls;
         return value % 2 == 0;
@@ -259,40 +259,40 @@ struct count_even {
 };
 struct count_less_than_three {
     int* calls = nullptr;
-    CANN_ASC_STL_API bool operator()(int value) const
+    asc_stl_lib_api bool operator()(int value) const
     {
         ++*calls;
         return value < 3;
     }
 };
 struct non_const_twice {
-    CANN_ASC_STL_API constexpr int operator()(int value)
+    asc_stl_lib_api constexpr int operator()(int value)
     {
         return value * 2;
     }
 };
 struct nonassign_operation {
     int amount;
-    CANN_ASC_STL_API constexpr explicit nonassign_operation(int value) noexcept : amount(value)
+    asc_stl_lib_api constexpr explicit nonassign_operation(int value) noexcept : amount(value)
     {}
-    CANN_ASC_STL_API constexpr nonassign_operation(const nonassign_operation&) noexcept = default;
-    CANN_ASC_STL_API constexpr nonassign_operation(nonassign_operation&&) noexcept = default;
+    asc_stl_lib_api constexpr nonassign_operation(const nonassign_operation&) noexcept = default;
+    asc_stl_lib_api constexpr nonassign_operation(nonassign_operation&&) noexcept = default;
     nonassign_operation& operator=(const nonassign_operation&) = delete;
     nonassign_operation& operator=(nonassign_operation&&) = delete;
-    CANN_ASC_STL_API constexpr int operator()(int value) const
+    asc_stl_lib_api constexpr int operator()(int value) const
     {
         return value + amount;
     }
 };
 struct nonassign_predicate {
     int threshold;
-    CANN_ASC_STL_API constexpr explicit nonassign_predicate(int value) noexcept : threshold(value)
+    asc_stl_lib_api constexpr explicit nonassign_predicate(int value) noexcept : threshold(value)
     {}
-    CANN_ASC_STL_API constexpr nonassign_predicate(const nonassign_predicate&) noexcept = default;
-    CANN_ASC_STL_API constexpr nonassign_predicate(nonassign_predicate&&) noexcept = default;
+    asc_stl_lib_api constexpr nonassign_predicate(const nonassign_predicate&) noexcept = default;
+    asc_stl_lib_api constexpr nonassign_predicate(nonassign_predicate&&) noexcept = default;
     nonassign_predicate& operator=(const nonassign_predicate&) = delete;
     nonassign_predicate& operator=(nonassign_predicate&&) = delete;
-    CANN_ASC_STL_API constexpr bool operator()(int value) const
+    asc_stl_lib_api constexpr bool operator()(int value) const
     {
         return value < threshold;
     }
@@ -305,23 +305,23 @@ struct move_only_cursor {
     using reference = int&;
     using pointer = int*;
     int* position = nullptr;
-    CANN_ASC_STL_API constexpr move_only_cursor() = default;
-    CANN_ASC_STL_API constexpr explicit move_only_cursor(int* value) : position(value)
+    asc_stl_lib_api constexpr move_only_cursor() = default;
+    asc_stl_lib_api constexpr explicit move_only_cursor(int* value) : position(value)
     {}
     move_only_cursor(const move_only_cursor&) = delete;
-    CANN_ASC_STL_API constexpr move_only_cursor(move_only_cursor&&) = default;
+    asc_stl_lib_api constexpr move_only_cursor(move_only_cursor&&) = default;
     move_only_cursor& operator=(const move_only_cursor&) = delete;
-    CANN_ASC_STL_API constexpr move_only_cursor& operator=(move_only_cursor&&) = default;
-    CANN_ASC_STL_API constexpr int& operator*() const
+    asc_stl_lib_api constexpr move_only_cursor& operator=(move_only_cursor&&) = default;
+    asc_stl_lib_api constexpr int& operator*() const
     {
         return *position;
     }
-    CANN_ASC_STL_API constexpr move_only_cursor& operator++()
+    asc_stl_lib_api constexpr move_only_cursor& operator++()
     {
         ++position;
         return *this;
     }
-    CANN_ASC_STL_API constexpr void operator++(int)
+    asc_stl_lib_api constexpr void operator++(int)
     {
         ++*this;
     }
@@ -334,11 +334,11 @@ struct item {
 
 struct invalid_argument {};
 struct void_operation {
-    CANN_ASC_STL_API void operator()(int) const
+    asc_stl_lib_api void operator()(int) const
     {}
 };
 struct immovable_value {
-    CANN_ASC_STL_API immovable_value() = default;
+    asc_stl_lib_api immovable_value() = default;
     immovable_value(const immovable_value&) = delete;
     immovable_value(immovable_value&&) = delete;
     immovable_value& operator=(const immovable_value&) = delete;
@@ -346,10 +346,10 @@ struct immovable_value {
 };
 
 struct explicit_copy_operation {
-    CANN_ASC_STL_API constexpr explicit_copy_operation() = default;
-    CANN_ASC_STL_API constexpr explicit explicit_copy_operation(const explicit_copy_operation&) = default;
-    CANN_ASC_STL_API constexpr explicit_copy_operation(explicit_copy_operation&&) = default;
-    CANN_ASC_STL_API constexpr int operator()(int value) const
+    asc_stl_lib_api constexpr explicit_copy_operation() = default;
+    asc_stl_lib_api constexpr explicit explicit_copy_operation(const explicit_copy_operation&) = default;
+    asc_stl_lib_api constexpr explicit_copy_operation(explicit_copy_operation&&) = default;
+    asc_stl_lib_api constexpr int operator()(int value) const
     {
         return value + 1;
     }
@@ -357,29 +357,29 @@ struct explicit_copy_operation {
 
 struct move_only_count {
     int value;
-    CANN_ASC_STL_API constexpr explicit move_only_count(int input) : value(input)
+    asc_stl_lib_api constexpr explicit move_only_count(int input) : value(input)
     {}
     move_only_count(const move_only_count&) = delete;
-    CANN_ASC_STL_API constexpr move_only_count(move_only_count&&) = default;
-    CANN_ASC_STL_API constexpr operator __PTRDIFF_TYPE__() const noexcept
+    asc_stl_lib_api constexpr move_only_count(move_only_count&&) = default;
+    asc_stl_lib_api constexpr operator __PTRDIFF_TYPE__() const noexcept
     {
         return value;
     }
 };
 struct mutable_count {
     int value;
-    CANN_ASC_STL_API constexpr explicit mutable_count(int input) : value(input)
+    asc_stl_lib_api constexpr explicit mutable_count(int input) : value(input)
     {}
-    CANN_ASC_STL_API constexpr operator __PTRDIFF_TYPE__() & noexcept
+    asc_stl_lib_api constexpr operator __PTRDIFF_TYPE__() & noexcept
     {
         return value;
     }
 };
 struct rvalue_count {
     int value;
-    CANN_ASC_STL_API constexpr explicit rvalue_count(int input) : value(input)
+    asc_stl_lib_api constexpr explicit rvalue_count(int input) : value(input)
     {}
-    CANN_ASC_STL_API constexpr operator __PTRDIFF_TYPE__() && noexcept
+    asc_stl_lib_api constexpr operator __PTRDIFF_TYPE__() && noexcept
     {
         return value;
     }

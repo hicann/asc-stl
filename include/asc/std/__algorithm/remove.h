@@ -31,10 +31,10 @@
 #include <asc/std/__algorithm/find.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _ForwardIterator, class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr _ForwardIterator remove(
+[[nodiscard]] asc_stl_lib_api constexpr _ForwardIterator remove(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value_)
 {
     __first = ::asc::std::find(__first, __last, __value_);
@@ -50,6 +50,6 @@ template <class _ForwardIterator, class _Tp>
     return __first;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_remove_h

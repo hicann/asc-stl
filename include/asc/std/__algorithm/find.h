@@ -30,10 +30,10 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__functional/invoke.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Iter, class _Sent, class _Tp, class _Proj>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Iter __find_impl(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _Iter __find_impl(
     _Iter __first, _Sent __last, const _Tp& __value, _Proj& __proj)
 {
     for (; __first != __last; ++__first)
@@ -43,7 +43,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Iter __find_impl(
 }
 
 template <class _InputIterator, class _Tp>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _InputIterator find(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _InputIterator find(
     _InputIterator __first, _InputIterator __last, const _Tp& __value)
 {
     for (; __first != __last; ++__first)
@@ -52,6 +52,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _InputIterator find(
     return __first;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_find_h

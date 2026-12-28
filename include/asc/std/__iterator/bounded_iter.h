@@ -60,7 +60,7 @@
 #define asc_stl_lib_detail_hide_from_abi inline
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // File-local equivalent of the traversal probe gating this wrapper, kept here
 // because the shared probe is not exposed by the iterator traits header. Both
@@ -123,7 +123,7 @@ struct __bounded_iter {
     asc_stl_lib_detail_hide_from_abi __bounded_iter(__bounded_iter&&) = default;
 
     template <class _OtherIterator, class = enable_if_t<is_convertible_v<_OtherIterator, _Iterator>>>
-    CANN_ASC_STL_API constexpr __bounded_iter(__bounded_iter<_OtherIterator> const& __other) noexcept
+    asc_stl_lib_api constexpr __bounded_iter(__bounded_iter<_OtherIterator> const& __other) noexcept
         : __current_(__other.__current_), __begin_(__other.__begin_), __end_(__other.__end_)
     {}
 
@@ -141,7 +141,7 @@ private:
     //
     // Since it is non-standard for iterators to have this constructor, __bounded_iter must
     // be created via `::asc::std::__make_bounded_iter`.
-    CANN_ASC_STL_API constexpr explicit __bounded_iter(_Iterator __current, _Iterator __begin, _Iterator __end)
+    asc_stl_lib_api constexpr explicit __bounded_iter(_Iterator __current, _Iterator __begin, _Iterator __end)
         : __current_(__current), __begin_(__begin), __end_(__end)
     {
         asc_stl_lib_detail_assert(
@@ -149,27 +149,27 @@ private:
     }
 
     template <class _It>
-    CANN_ASC_STL_API friend constexpr __bounded_iter<_It> __make_bounded_iter(_It, _It, _It);
+    asc_stl_lib_api friend constexpr __bounded_iter<_It> __make_bounded_iter(_It, _It, _It);
 
 public:
     // Dereference and indexing operations.
     //
     // These operations check that the iterator is dereferenceable, that is within [begin, end).
-    CANN_ASC_STL_API constexpr reference operator*() const noexcept
+    asc_stl_lib_api constexpr reference operator*() const noexcept
     {
         asc_stl_lib_detail_assert(
             __in_bounds(__current_), "__bounded_iter::operator*: Attempt to dereference an out-of-range iterator");
         return *__current_;
     }
 
-    CANN_ASC_STL_API constexpr pointer operator->() const noexcept
+    asc_stl_lib_api constexpr pointer operator->() const noexcept
     {
         asc_stl_lib_detail_assert(
             __in_bounds(__current_), "__bounded_iter::operator->: Attempt to dereference an out-of-range iterator");
         return ::asc::std::to_address(__current_);
     }
 
-    CANN_ASC_STL_API constexpr reference operator[](difference_type __n) const noexcept
+    asc_stl_lib_api constexpr reference operator[](difference_type __n) const noexcept
     {
         asc_stl_lib_detail_assert(
             __n >= __begin_ - __current_ && __n < __end_ - __current_, "__bounded_iter::operator[]: invalid index");
@@ -180,42 +180,42 @@ public:
     //
     // These operations do not check that the resulting iterator is within the bounds, since that
     // would make it impossible to create a past-the-end iterator.
-    CANN_ASC_STL_API constexpr __bounded_iter& operator++() noexcept
+    asc_stl_lib_api constexpr __bounded_iter& operator++() noexcept
     {
         ++__current_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr __bounded_iter operator++(int) noexcept
+    asc_stl_lib_api constexpr __bounded_iter operator++(int) noexcept
     {
         __bounded_iter __tmp(*this);
         ++*this;
         return __tmp;
     }
 
-    CANN_ASC_STL_API constexpr __bounded_iter& operator--() noexcept
+    asc_stl_lib_api constexpr __bounded_iter& operator--() noexcept
     {
         --__current_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr __bounded_iter operator--(int) noexcept
+    asc_stl_lib_api constexpr __bounded_iter operator--(int) noexcept
     {
         __bounded_iter __tmp(*this);
         --*this;
         return __tmp;
     }
-    CANN_ASC_STL_API constexpr __bounded_iter& operator+=(difference_type __n) noexcept
+    asc_stl_lib_api constexpr __bounded_iter& operator+=(difference_type __n) noexcept
     {
         __current_ += __n;
         return *this;
     }
-    CANN_ASC_STL_API constexpr friend __bounded_iter operator+(
+    asc_stl_lib_api constexpr friend __bounded_iter operator+(
         __bounded_iter const& __self, difference_type __n) noexcept
     {
         __bounded_iter __tmp(__self);
         __tmp += __n;
         return __tmp;
     }
-    CANN_ASC_STL_API constexpr friend __bounded_iter operator+(
+    asc_stl_lib_api constexpr friend __bounded_iter operator+(
         difference_type __n, __bounded_iter const& __self) noexcept
     {
         __bounded_iter __tmp(__self);
@@ -223,19 +223,19 @@ public:
         return __tmp;
     }
 
-    CANN_ASC_STL_API constexpr __bounded_iter& operator-=(difference_type __n) noexcept
+    asc_stl_lib_api constexpr __bounded_iter& operator-=(difference_type __n) noexcept
     {
         __current_ -= __n;
         return *this;
     }
-    CANN_ASC_STL_API constexpr friend __bounded_iter operator-(
+    asc_stl_lib_api constexpr friend __bounded_iter operator-(
         __bounded_iter const& __self, difference_type __n) noexcept
     {
         __bounded_iter __tmp(__self);
         __tmp -= __n;
         return __tmp;
     }
-    CANN_ASC_STL_API constexpr friend difference_type operator-(
+    asc_stl_lib_api constexpr friend difference_type operator-(
         __bounded_iter const& __x, __bounded_iter const& __y) noexcept
     {
         return __x.__current_ - __y.__current_;
@@ -247,34 +247,34 @@ public:
     // The valid range for each iterator is also not considered as part of the comparison,
     // i.e. two iterators pointing to the same location will be considered equal even
     // if they have different validity ranges.
-    CANN_ASC_STL_API constexpr friend bool operator==(__bounded_iter const& __x, __bounded_iter const& __y) noexcept
+    asc_stl_lib_api constexpr friend bool operator==(__bounded_iter const& __x, __bounded_iter const& __y) noexcept
     {
         return __x.__current_ == __y.__current_;
     }
-    CANN_ASC_STL_API constexpr friend bool operator!=(__bounded_iter const& __x, __bounded_iter const& __y) noexcept
+    asc_stl_lib_api constexpr friend bool operator!=(__bounded_iter const& __x, __bounded_iter const& __y) noexcept
     {
         return __x.__current_ != __y.__current_;
     }
-    CANN_ASC_STL_API constexpr friend bool operator<(__bounded_iter const& __x, __bounded_iter const& __y) noexcept
+    asc_stl_lib_api constexpr friend bool operator<(__bounded_iter const& __x, __bounded_iter const& __y) noexcept
     {
         return __x.__current_ < __y.__current_;
     }
-    CANN_ASC_STL_API constexpr friend bool operator>(__bounded_iter const& __x, __bounded_iter const& __y) noexcept
+    asc_stl_lib_api constexpr friend bool operator>(__bounded_iter const& __x, __bounded_iter const& __y) noexcept
     {
         return __x.__current_ > __y.__current_;
     }
-    CANN_ASC_STL_API constexpr friend bool operator<=(__bounded_iter const& __x, __bounded_iter const& __y) noexcept
+    asc_stl_lib_api constexpr friend bool operator<=(__bounded_iter const& __x, __bounded_iter const& __y) noexcept
     {
         return __x.__current_ <= __y.__current_;
     }
-    CANN_ASC_STL_API constexpr friend bool operator>=(__bounded_iter const& __x, __bounded_iter const& __y) noexcept
+    asc_stl_lib_api constexpr friend bool operator>=(__bounded_iter const& __x, __bounded_iter const& __y) noexcept
     {
         return __x.__current_ >= __y.__current_;
     }
 
 private:
     // Return whether the given iterator is in the bounds of this __bounded_iter.
-    CANN_ASC_STL_API constexpr bool __in_bounds(_Iterator const& __iter) const
+    asc_stl_lib_api constexpr bool __in_bounds(_Iterator const& __iter) const
     {
         return __iter >= __begin_ && __iter < __end_;
     }
@@ -288,7 +288,7 @@ private:
 };
 
 template <class _It>
-CANN_ASC_STL_API constexpr __bounded_iter<_It> __make_bounded_iter(_It __it, _It __begin, _It __end)
+asc_stl_lib_api constexpr __bounded_iter<_It> __make_bounded_iter(_It __it, _It __begin, _It __end)
 {
     return __bounded_iter<_It>(::asc::std::move(__it), ::asc::std::move(__begin),
         ::asc::std::move(__end));  // NOLINT(build/include_what_you_use)
@@ -307,12 +307,12 @@ struct pointer_traits<__bounded_iter<_Iterator>> {
     using element_type = typename pointer_traits<_Iterator>::element_type;
     using difference_type = typename pointer_traits<_Iterator>::difference_type;
 
-    CANN_ASC_STL_API constexpr static element_type* to_address(pointer __it) noexcept
+    asc_stl_lib_api constexpr static element_type* to_address(pointer __it) noexcept
     {
         return ::asc::std::to_address(__it.__current_);
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_bounded_iter_h

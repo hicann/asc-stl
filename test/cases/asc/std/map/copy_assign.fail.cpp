@@ -17,7 +17,7 @@
 #include <asc/std/map>
 
 #include "../../../../support/b028_allocator.h"
-CANN_ASC_STL_HOST_SIMT_API void test_copy_assign()
+asc_stl_lib_host_simt_api void test_copy_assign()
 {
     unsigned char storage[512]{};
     asc_stl_b028_test::arena_state state{storage, sizeof(storage), 0, 0, 0};

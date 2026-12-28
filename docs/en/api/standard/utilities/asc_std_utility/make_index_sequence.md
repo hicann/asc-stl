@@ -55,7 +55,7 @@ Generate indices zero, one and two from the field count and sum all channels. On
 #include <asc/std/cstddef>
 
 template<asc::std::size_t... J>
-CANN_ASC_STL_API int sum_make_index_sequence(const int* row, asc::std::index_sequence<J...>)
+asc_stl_lib_api int sum_make_index_sequence(const int* row, asc::std::index_sequence<J...>)
 {
     return (0 + ... + row[J]);
 }

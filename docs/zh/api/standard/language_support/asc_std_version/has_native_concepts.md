@@ -52,7 +52,7 @@ template <asc::std::integral T>
 #else
 template <class T>
 #endif
-CANN_ASC_STL_API T guarded_pitch(T width)
+asc_stl_lib_api T guarded_pitch(T width)
 {
 #if !asc_stl_lib_has_native_concepts && asc_stl_lib_has_concept_predicates
     static_assert(asc::std::integral<T>);

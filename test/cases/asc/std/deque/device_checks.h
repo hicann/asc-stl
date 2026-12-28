@@ -22,7 +22,76 @@
 #include "../../../../support/inline_arena_allocator.h"
 
 namespace asc_stl_test_deque {
-CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+template <class AType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_double_ended_insertion(AType& a, int first)
+{
+    a.push_back(first);
+    a.push_back(2);
+    a.push_front(first);
+    a.push_front(0);
+    const auto& c = a;
+    int& back = a.emplace_back(3);
+    if (&back != &a.back())
+        return 2;
+    int& front = a.emplace_front(-1);
+    if (&front != &a.front() || c.front() != -1 || c.back() != 3 || c.size() != 6)
+        return 2;
+    return 0;
+}
+
+template <class AType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_tail_positions(AType& a)
+{
+    auto tail = a.end();
+    const auto old_tail = tail--;
+    if (old_tail != a.end() || tail != 5 + a.begin() || *tail != 3 || -5 + tail != a.begin())
+        return 14;
+    auto it = a.end();
+    const int last = *--it;
+    const int previous = *--it;
+    const int before_increment = *it++;
+    if (last != 3 || previous != 2 || before_increment != 2 || *it != 3)
+        return 3;
+    return 0;
+}
+
+template <class AType, class CType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_wrapped_storage(
+    AType& a, const CType& c, int first, int seed)
+{
+    for (int i = 0; i < 16; ++i)
+        a.push_back(first + i);
+    if (a.size() != 16 || a.end() - a.begin() != 16 || c.front() != first || c.back() != first + 15)
+        return 8;
+    for (int i = 0; i < 16; ++i)
+        if (c[i] != first + i || *(a.begin() + i) != c[i])
+            return 9;
+    a.pop_front();
+    int& new_back = a.emplace_back(-seed);
+    if (&new_back != &a.back() || a.size() != 16 || a.front() != first + 1 || a.back() != -seed)
+        return 10;
+    a.pop_back();
+    int& new_front = a.emplace_front(-seed);
+    if (&new_front != &a.front() || a.front() != -seed || c[15] != first + 15)
+        return 11;
+    return 0;
+}
+
+template <class AType, class CType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_iterator_order(AType& a, const CType& c)
+{
+    a.pop_front();
+    a.pop_back();
+    if (a.end() - a.begin() != 4 || a[0] != 0 || c[3] != 2 || !(a.begin() < a.end()) || !(a.end() > a.begin()) ||
+        !(a.end() >= a.begin()) || !(a.begin() <= a.begin()) || (a.end() - 1)[-1] != 1 || *(a.begin() + 3) != 2)
+        return 4;
+    a.clear();
+    if (!a.empty() || a.begin() != a.end())
+        return 6;
+    return 0;
+}
+
+asc_stl_lib_host_simt_api int check(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<int>;
     using table = asc::std::deque<int, allocator>;
@@ -40,51 +109,16 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         if (!a.empty() || a.begin() != a.end())
             return 1;
         const int first = seed - 6;
-        a.push_back(first);
-        a.push_back(2);
-        a.push_front(first);
-        a.push_front(0);
+        if (const int failure = check_double_ended_insertion(a, first))
+            return failure;
         const auto& c = a;
-        int& back = a.emplace_back(3);
-        if (&back != &a.back())
-            return 2;
-        int& front = a.emplace_front(-1);
-        if (&front != &a.front() || c.front() != -1 || c.back() != 3 || c.size() != 6)
-            return 2;
-        auto tail = a.end();
-        const auto old_tail = tail--;
-        if (old_tail != a.end() || tail != 5 + a.begin() || *tail != 3 || -5 + tail != a.begin())
-            return 14;
-        auto it = a.end();
-        const int last = *--it;
-        const int previous = *--it;
-        const int before_increment = *it++;
-        if (last != 3 || previous != 2 || before_increment != 2 || *it != 3)
-            return 3;
-        a.pop_front();
-        a.pop_back();
-        if (a.end() - a.begin() != 4 || a[0] != 0 || c[3] != 2 || !(a.begin() < a.end()) || !(a.end() > a.begin()) ||
-            !(a.end() >= a.begin()) || !(a.begin() <= a.begin()) || (a.end() - 1)[-1] != 1 || *(a.begin() + 3) != 2)
-            return 4;
-        a.clear();
-        if (!a.empty() || a.begin() != a.end())
-            return 6;
+        if (const int failure = check_tail_positions(a))
+            return failure;
+        if (const int failure = check_iterator_order(a, c))
+            return failure;
         // Fill all four blocks, then reuse the slot freed at each end.
-        for (int i = 0; i < 16; ++i)
-            a.push_back(first + i);
-        if (a.size() != 16 || a.end() - a.begin() != 16 || c.front() != first || c.back() != first + 15)
-            return 8;
-        for (int i = 0; i < 16; ++i)
-            if (c[i] != first + i || *(a.begin() + i) != c[i])
-                return 9;
-        a.pop_front();
-        int& new_back = a.emplace_back(-seed);
-        if (&new_back != &a.back() || a.size() != 16 || a.front() != first + 1 || a.back() != -seed)
-            return 10;
-        a.pop_back();
-        int& new_front = a.emplace_front(-seed);
-        if (&new_front != &a.front() || a.front() != -seed || c[15] != first + 15)
-            return 11;
+        if (const int failure = check_wrapped_storage(a, c, first, seed))
+            return failure;
         a.clear();
         a.clear();
         a.push_front(-seed);

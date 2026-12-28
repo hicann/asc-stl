@@ -56,12 +56,12 @@ Constrain the generic entry point with its transparency marker. Combine an int i
 
 namespace functional_multiplies_is_transparent {
 template<class Op, class = typename Op::is_transparent>
-CANN_ASC_STL_API int apply_mixed(Op op, int value, short parameter)
+asc_stl_lib_api int apply_mixed(Op op, int value, short parameter)
 {
     return static_cast<int>(op(value, parameter));
 }
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     return apply_mixed(asc::std::multiplies<void>{}, x, static_cast<short>(y));
 }

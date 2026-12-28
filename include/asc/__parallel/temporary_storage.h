@@ -41,12 +41,12 @@ namespace asc::detail {
 // partials) must route through this gate instead of introducing runtime
 // allocation on the submit path.
 
-CANN_ASC_STL_HOST_API execution_status validate_parallel_policy(device_policy policy) noexcept
+asc_stl_lib_host_api execution_status validate_parallel_policy(device_policy policy) noexcept
 {
     return policy.stream() ? execution_status{} : execution_status{execution_errc::invalid_argument};
 }
 
-CANN_ASC_STL_HOST_API execution_status require_temporary_storage(device_policy policy, __SIZE_TYPE__ bytes) noexcept
+asc_stl_lib_host_api execution_status require_temporary_storage(device_policy policy, __SIZE_TYPE__ bytes) noexcept
 {
     execution_status status = validate_parallel_policy(policy);
     if (!status.success()) {
@@ -62,7 +62,7 @@ CANN_ASC_STL_HOST_API execution_status require_temporary_storage(device_policy p
 // Returns space for count elements starting at or after the byte offset.
 // On success, next_offset can be used as the start of the following region.
 template <class T>
-CANN_ASC_STL_HOST_API T* temporary_storage_pointer(device_policy policy, __SIZE_TYPE__ offset = 0,
+asc_stl_lib_host_api T* temporary_storage_pointer(device_policy policy, __SIZE_TYPE__ offset = 0,
     __SIZE_TYPE__ count = 1, __SIZE_TYPE__* next_offset = nullptr) noexcept
 {
     temporary_storage_ref storage = policy.temporary_storage();

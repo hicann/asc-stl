@@ -62,7 +62,7 @@ class tuple;
 
 // asc::std:: forward declarations
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class... Types>
 class tuple;
@@ -76,6 +76,6 @@ inline constexpr bool __is_asc_std_tuple = false;
 template <class... Types>
 inline constexpr bool __is_asc_std_tuple<tuple<Types...>> = true;  // NOLINT(build/include_what_you_use)
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_tuple_h

@@ -27,12 +27,12 @@
 #pragma system_header
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __lock_detail {
 
 template <class Mutex>
-CANN_ASC_STL_API int __try_lock_impl(int index, Mutex& mutex)
+asc_stl_lib_api int __try_lock_impl(int index, Mutex& mutex)
 {
     // The base case must report its own index: returning a constant 0 here
     // mislabeled every failure past the second mutex.
@@ -40,7 +40,7 @@ CANN_ASC_STL_API int __try_lock_impl(int index, Mutex& mutex)
 }
 
 template <class Mutex, class... Mutexes>
-CANN_ASC_STL_API int __try_lock_impl(int index, Mutex& mutex, Mutexes&... mutexes)
+asc_stl_lib_api int __try_lock_impl(int index, Mutex& mutex, Mutexes&... mutexes)
 {
     if (!mutex.try_lock())
         return index;
@@ -53,7 +53,7 @@ CANN_ASC_STL_API int __try_lock_impl(int index, Mutex& mutex, Mutexes&... mutexe
 }  // namespace __lock_detail
 
 template <class... Mutexes>
-CANN_ASC_STL_API int try_lock(Mutexes&... mutexes)
+asc_stl_lib_api int try_lock(Mutexes&... mutexes)
 {
     // The registered semantics cover "two or more" explicitly non-throwing
     // Device Lockable mutexes (std::try_lock likewise has no single-mutex
@@ -62,6 +62,6 @@ CANN_ASC_STL_API int try_lock(Mutexes&... mutexes)
     return __lock_detail::__try_lock_impl(0, mutexes...);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mutex_try_lock_h

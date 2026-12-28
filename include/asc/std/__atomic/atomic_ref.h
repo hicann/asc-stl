@@ -30,7 +30,7 @@
 #include <asc/std/__atomic/backend.h>
 #include <asc/std/__atomic/memory_order.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __atomic_ref_detail {
 
@@ -80,7 +80,7 @@ asc_stl_lib_simt_api void fence_after(memory_order order, T* address) noexcept
 
 #endif
 
-CANN_ASC_STL_API constexpr memory_order failure_order(memory_order order) noexcept
+asc_stl_lib_api constexpr memory_order failure_order(memory_order order) noexcept
 {
     return order == memory_order_release ? memory_order_relaxed :
         order == memory_order_acq_rel    ? memory_order_acquire :
@@ -294,6 +294,6 @@ private:
     T* address_{};
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_atomic_atomic_ref_h

@@ -47,7 +47,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Classification through the storage representation: the exponent
 //! field alone separates normal numbers from everything else — an all-zero
@@ -59,7 +59,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! compiler's bit-exact isnormal builtin, which performs the same
 //! exponent-field check.
 template <class Tp>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __isnormal_impl(Tp x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool __isnormal_impl(Tp x) noexcept
 {
     static_assert(
         is_floating_point_v<Tp> || __is_extended_floating_point_v<Tp>, "Only floating-point types are supported");
@@ -79,18 +79,18 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __isnormal_impl(Tp x) noex
 //! @brief Reports whether @p x is a normal number: non-zero, not subnormal,
 //! not infinity and not NaN. Constexpr on every path, host and device alike,
 //! built from the floating-point storage surface.
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnormal(float x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isnormal(float x) noexcept
 {
     return ::asc::std::__isnormal_impl(x);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnormal(double x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isnormal(double x) noexcept
 {
     return ::asc::std::__isnormal_impl(x);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnormal(long double x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isnormal(long double x) noexcept
 {
     return ::asc::std::__isnormal_impl(x);
 }
@@ -100,7 +100,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnormal(long double x) no
 //! classify through the same exponent-field check; no per-format overloads
 //! are needed, the extended floating-point surface covers them.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnormal(Tp x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isnormal(Tp x) noexcept
 {
     return ::asc::std::__isnormal_impl(x);
 }
@@ -108,11 +108,11 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnormal(Tp x) noexcept
 //! @brief Integral values are never subnormal, infinite or NaN: they are
 //! normal exactly when non-zero.
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnormal(Tp x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isnormal(Tp x) noexcept
 {
     return x != 0;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_isnormal_h

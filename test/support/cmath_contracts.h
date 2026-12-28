@@ -89,7 +89,7 @@ static_assert(asc::integer_sqrt(18446744065119617024ULL) == 4294967294ULL);
 static_assert(asc::mul_hi(~0ULL, ~0ULL) == ~0ULL - 1);
 
 template <class T>
-CANN_ASC_STL_API constexpr int typed_contract(T value) noexcept
+asc_stl_lib_api constexpr int typed_contract(T value) noexcept
 {
     static_assert(::asc::std::is_same_v<decltype(asc::ceil_div(value, value)), T>);
     static_assert(::asc::std::is_same_v<decltype(asc::floor_div(value, value)), T>);
@@ -110,7 +110,7 @@ CANN_ASC_STL_API constexpr int typed_contract(T value) noexcept
 
 // Inputs are loaded from GM by the runtime kernel. Expected values are exact
 // integer constants, independently computed with Python arbitrary precision.
-CANN_ASC_STL_API constexpr int evaluate(unsigned long long maximum, long long negative) noexcept
+asc_stl_lib_api constexpr int evaluate(unsigned long long maximum, long long negative) noexcept
 {
     const int seven = static_cast<int>(maximum & 7ULL);
     int failures = typed_contract(static_cast<signed char>(seven));

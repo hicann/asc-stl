@@ -56,7 +56,7 @@ using type = remove_volatile_t<remove_const_t<T>>;
 
 namespace traits_remove_cv_type {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Sample = typename asc::std::remove_cv<const volatile T>::type;
     Sample baseline = y;

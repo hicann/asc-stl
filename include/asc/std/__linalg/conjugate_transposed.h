@@ -34,7 +34,7 @@
 namespace asc::std::linalg {
 
 template <class Element, class Extents, class Layout, class Accessor>
-CANN_ASC_STL_API constexpr auto conjugate_transposed(mdspan<Element, Extents, Layout, Accessor> input)
+asc_stl_lib_api constexpr auto conjugate_transposed(mdspan<Element, Extents, Layout, Accessor> input)
 {
     return conjugated(transposed(input));
 }

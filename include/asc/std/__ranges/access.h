@@ -44,7 +44,7 @@
 #include <asc/std/__utility/auto_cast.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -58,7 +58,7 @@ template <class T>
 void begin(const T&) = delete;
 
 template <class T>
-CANN_ASC_STL_API constexpr auto __adl_begin(T& value) noexcept(noexcept(begin(value))) -> decltype(begin(value))
+asc_stl_lib_api constexpr auto __adl_begin(T& value) noexcept(noexcept(begin(value))) -> decltype(begin(value))
 {
     return begin(value);
 }
@@ -88,24 +88,24 @@ struct __has_adl_begin<T,
 struct __begin_fn {
 #if !defined(__GNUC__) || defined(__clang__) || __GNUC__ >= 11
     template <class T, size_t = sizeof(T)>
-    CANN_ASC_STL_API constexpr T* operator()(T (&array)[]) const noexcept
+    asc_stl_lib_api constexpr T* operator()(T (&array)[]) const noexcept
     {
         return array;
     }
 #endif
     template <class T, size_t N, size_t = sizeof(T)>
-    CANN_ASC_STL_API constexpr T* operator()(T (&array)[N]) const noexcept
+    asc_stl_lib_api constexpr T* operator()(T (&array)[N]) const noexcept
     {
         return array;
     }
     template <class T, enable_if_t<__has_member_begin<T>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const noexcept(
+    asc_stl_lib_api constexpr auto operator()(T&& value) const noexcept(
         noexcept(static_cast<decay_t<decltype(value.begin())>>(value.begin()))) -> decay_t<decltype(value.begin())>
     {
         return static_cast<decay_t<decltype(value.begin())>>(value.begin());
     }
     template <class T, enable_if_t<!__has_member_begin<T>::value && __has_adl_begin<T>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const
+    asc_stl_lib_api constexpr auto operator()(T&& value) const
         noexcept(noexcept(static_cast<decay_t<decltype(__adl_begin(value))>>(
             __adl_begin(value)))) -> decay_t<decltype(__adl_begin(value))>
     {
@@ -135,7 +135,7 @@ template <class T>
 void end(const T&) = delete;
 
 template <class T>
-CANN_ASC_STL_API constexpr auto __adl_end(T& value) noexcept(noexcept(end(value))) -> decltype(end(value))
+asc_stl_lib_api constexpr auto __adl_end(T& value) noexcept(noexcept(end(value))) -> decltype(end(value))
 {
     return end(value);
 }
@@ -162,18 +162,18 @@ struct __has_adl_end<T,
 
 struct __end_fn {
     template <class T, size_t N, size_t = sizeof(T)>
-    CANN_ASC_STL_API constexpr T* operator()(T (&array)[N]) const noexcept
+    asc_stl_lib_api constexpr T* operator()(T (&array)[N]) const noexcept
     {
         return array + N;
     }
     template <class T, enable_if_t<__has_member_end<T>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const
+    asc_stl_lib_api constexpr auto operator()(T&& value) const
         noexcept(noexcept(static_cast<decay_t<decltype(value.end())>>(value.end()))) -> decay_t<decltype(value.end())>
     {
         return static_cast<decay_t<decltype(value.end())>>(value.end());
     }
     template <class T, enable_if_t<!__has_member_end<T>::value && __has_adl_end<T>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const noexcept(noexcept(
+    asc_stl_lib_api constexpr auto operator()(T&& value) const noexcept(noexcept(
         static_cast<decay_t<decltype(__adl_end(value))>>(__adl_end(value)))) -> decay_t<decltype(__adl_end(value))>
     {
         return static_cast<decay_t<decltype(__adl_end(value))>>(__adl_end(value));
@@ -191,7 +191,7 @@ using __end_cpo = __end_detail::__end_fn;
 
 struct __cbegin_fn {
     template <class T, enable_if_t<is_lvalue_reference_v<T&&>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const
+    asc_stl_lib_api constexpr auto operator()(T&& value) const
         noexcept(noexcept(__begin_cpo{}(static_cast<const remove_reference_t<T>&>(
             value)))) -> decltype(__begin_cpo{}(static_cast<const remove_reference_t<T>&>(value)))
     {
@@ -199,7 +199,7 @@ struct __cbegin_fn {
     }
 
     template <class T, enable_if_t<is_rvalue_reference_v<T&&>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const noexcept(noexcept(
+    asc_stl_lib_api constexpr auto operator()(T&& value) const noexcept(noexcept(
         __begin_cpo{}(static_cast<const T&&>(value)))) -> decltype(__begin_cpo{}(static_cast<const T&&>(value)))
     {
         return __begin_cpo{}(static_cast<const T&&>(value));
@@ -207,7 +207,7 @@ struct __cbegin_fn {
 };
 struct __cend_fn {
     template <class T, enable_if_t<is_lvalue_reference_v<T&&>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const
+    asc_stl_lib_api constexpr auto operator()(T&& value) const
         noexcept(noexcept(__end_cpo{}(static_cast<const remove_reference_t<T>&>(
             value)))) -> decltype(__end_cpo{}(static_cast<const remove_reference_t<T>&>(value)))
     {
@@ -215,7 +215,7 @@ struct __cend_fn {
     }
 
     template <class T, enable_if_t<is_rvalue_reference_v<T&&>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const noexcept(
+    asc_stl_lib_api constexpr auto operator()(T&& value) const noexcept(
         noexcept(__end_cpo{}(static_cast<const T&&>(value)))) -> decltype(__end_cpo{}(static_cast<const T&&>(value)))
     {
         return __end_cpo{}(static_cast<const T&&>(value));
@@ -226,6 +226,6 @@ inline constexpr __cend_fn cend{};
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_access_h

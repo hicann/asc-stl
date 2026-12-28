@@ -22,12 +22,12 @@
 
 namespace asc_stl_test_shared_mutex {
 struct mutex {
-    CANN_ASC_STL_API void unlock_shared()
+    asc_stl_lib_api void unlock_shared()
     {}
 };
 }  // namespace asc_stl_test_shared_mutex
 namespace asc_stl_test_shared_mutex {
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check(int seed)
 {
     namespace s = asc::std;
     using lock = s::shared_lock<mutex>;

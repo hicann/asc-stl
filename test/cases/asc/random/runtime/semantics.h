@@ -23,7 +23,7 @@
 namespace asc_stl_random_runtime {
 
 template <class Output>
-CANN_ASC_STL_API void evaluate(Output output, asc::std::uint64_t seed, unsigned long long skip)
+asc_stl_lib_api void evaluate(Output output, asc::std::uint64_t seed, unsigned long long skip)
 {
     asc::pcg64 engine(seed);
     engine.discard(skip);

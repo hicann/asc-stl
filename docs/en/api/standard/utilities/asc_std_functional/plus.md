@@ -54,7 +54,7 @@ Apply the function object independently to each sample. Inputs and parameters ha
 #include <asc/std/functional>
 
 namespace functional_plus {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::plus<int> operation{};
     return operation(x, y);
@@ -78,7 +78,7 @@ Control code applies the function object or adapter to two integer parameters pe
 #include <asc/std/functional>
 
 namespace functional_plus {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::plus<int> operation{};
     return operation(x, y);

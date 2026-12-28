@@ -30,10 +30,10 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/__type_traits/is_default_constructible.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Tp>
-CANN_ASC_STL_API void __test_implicit_default_constructible(Tp);
+asc_stl_lib_api void __test_implicit_default_constructible(Tp);
 
 template <class Tp, class = void, class = typename is_default_constructible<Tp>::type>
 struct __is_implicitly_default_constructible : false_type {};
@@ -46,6 +46,6 @@ template <class Tp>
 struct __is_implicitly_default_constructible<Tp,
     decltype(asc::std::__test_implicit_default_constructible<Tp const&>({})), false_type> : false_type {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_implicitly_default_constructible_h

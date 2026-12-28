@@ -46,7 +46,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Inverse hyperbolic family, three-layer dispatch: the primary float name
 // and the suffix aliases route through the backend — pure SIMT TUs go to the
@@ -58,13 +58,13 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // float precision and round-trips in its original format.
 
 //! @brief Inverse hyperbolic cosine, domain [1, +inf), range [0, +inf).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float acosh(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float acosh(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(acoshf, __builtin_acoshf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float acoshf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float acoshf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(acoshf, __builtin_acoshf, (value));
@@ -73,45 +73,45 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! @brief Extended floating point (half/bfloat16/fp8 family) acosh: transits
 //! through float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp acosh(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp acosh(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::acosh(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Inverse hyperbolic sine, domain (-inf, +inf), range (-inf, +inf).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float asinh(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float asinh(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(asinhf, __builtin_asinhf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float asinhf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float asinhf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(asinhf, __builtin_asinhf, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp asinh(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp asinh(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::asinh(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Inverse hyperbolic tangent, domain (-1, 1), range (-inf, +inf).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float atanh(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float atanh(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(atanhf, __builtin_atanhf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float atanhf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float atanhf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(atanhf, __builtin_atanhf, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp atanh(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp atanh(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::atanh(::asc::std::__fp_cast<float>(value)));
 }
@@ -122,77 +122,77 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 // standard: integral arguments are promoted to double, computed and returned
 // as double.
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double acosh(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double acosh(double value) noexcept
 {
     return __builtin_acosh(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double acosh(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double acosh(long double value) noexcept
 {
     return __builtin_acoshl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double acoshl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double acoshl(long double value) noexcept
 {
     return __builtin_acoshl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double acosh(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double acosh(Tp value) noexcept
 {
     return ::asc::std::acosh(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double asinh(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double asinh(double value) noexcept
 {
     return __builtin_asinh(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double asinh(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double asinh(long double value) noexcept
 {
     return __builtin_asinhl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double asinhl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double asinhl(long double value) noexcept
 {
     return __builtin_asinhl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double asinh(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double asinh(Tp value) noexcept
 {
     return ::asc::std::asinh(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double atanh(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double atanh(double value) noexcept
 {
     return __builtin_atanh(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double atanh(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double atanh(long double value) noexcept
 {
     return __builtin_atanhl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double atanhl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double atanhl(long double value) noexcept
 {
     return __builtin_atanhl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double atanh(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double atanh(Tp value) noexcept
 {
     return ::asc::std::atanh(static_cast<double>(value));
 }
 
 #endif  // !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_inverse_hyperbolic_functions_h

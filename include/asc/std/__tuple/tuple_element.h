@@ -30,7 +30,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__cstddef/types.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <size_t Index, class T>
 struct tuple_element;
@@ -49,6 +49,6 @@ struct tuple_element<Index, const volatile T> {
     using type = const volatile tuple_element_t<Index, T>;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_tuple_element_h

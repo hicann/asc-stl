@@ -118,71 +118,71 @@ class zip_view : public view_interface<zip_view<FirstView, SecondView>> {
         using pointer = void;
         using iterator_concept = __zip_detail::__zip_concept<first_iterator, second_iterator>;
         using iterator_category = __zip_detail::__zip_category<first_iterator, second_iterator>;
-        CANN_ASC_STL_API constexpr iterator() = default;
-        CANN_ASC_STL_API constexpr iterator(first_iterator first, second_iterator second)
+        asc_stl_lib_api constexpr iterator() = default;
+        asc_stl_lib_api constexpr iterator(first_iterator first, second_iterator second)
             : first_(first), second_(second)
         {}
-        CANN_ASC_STL_API constexpr auto operator*() const
+        asc_stl_lib_api constexpr auto operator*() const
         {
             return ::asc::std::tuple<decltype(*first_), decltype(*second_)>(*first_, *second_);
         }
-        CANN_ASC_STL_API constexpr iterator& operator++()
+        asc_stl_lib_api constexpr iterator& operator++()
         {
             ++first_;
             ++second_;
             return *this;
         }
-        CANN_ASC_STL_API constexpr iterator operator++(int)
+        asc_stl_lib_api constexpr iterator operator++(int)
         {
             auto copy = *this;
             ++*this;
             return copy;
         }
-        CANN_ASC_STL_API constexpr iterator& operator--()
+        asc_stl_lib_api constexpr iterator& operator--()
         {
             --first_;
             --second_;
             return *this;
         }
-        CANN_ASC_STL_API constexpr iterator operator--(int)
+        asc_stl_lib_api constexpr iterator operator--(int)
         {
             auto copy = *this;
             --*this;
             return copy;
         }
-        CANN_ASC_STL_API constexpr iterator& operator+=(difference_type amount)
+        asc_stl_lib_api constexpr iterator& operator+=(difference_type amount)
         {
             first_ += amount;
             second_ += amount;
             return *this;
         }
-        CANN_ASC_STL_API constexpr iterator& operator-=(difference_type amount)
+        asc_stl_lib_api constexpr iterator& operator-=(difference_type amount)
         {
             first_ -= amount;
             second_ -= amount;
             return *this;
         }
-        CANN_ASC_STL_API constexpr auto operator[](difference_type amount) const
+        asc_stl_lib_api constexpr auto operator[](difference_type amount) const
         {
             return ::asc::std::tuple<decltype(first_[amount]), decltype(second_[amount])>(
                 first_[amount], second_[amount]);
         }
-        friend CANN_ASC_STL_API constexpr iterator operator+(iterator value, difference_type amount)
+        friend asc_stl_lib_api constexpr iterator operator+(iterator value, difference_type amount)
         {
             value += amount;
             return value;
         }
-        friend CANN_ASC_STL_API constexpr iterator operator+(difference_type amount, iterator value)
+        friend asc_stl_lib_api constexpr iterator operator+(difference_type amount, iterator value)
         {
             value += amount;
             return value;
         }
-        friend CANN_ASC_STL_API constexpr iterator operator-(iterator value, difference_type amount)
+        friend asc_stl_lib_api constexpr iterator operator-(iterator value, difference_type amount)
         {
             value -= amount;
             return value;
         }
-        friend CANN_ASC_STL_API constexpr difference_type operator-(const iterator& left, const iterator& right)
+        friend asc_stl_lib_api constexpr difference_type operator-(const iterator& left, const iterator& right)
         {
             return left.first_ - right.first_;
         }
@@ -191,27 +191,27 @@ class zip_view : public view_interface<zip_view<FirstView, SecondView>> {
         // (end() == begin() + min(sizes)), so the lanes never diverge and
         // comparing the first lane is sufficient. Iterators originating from
         // different zip_view objects are not comparable by contract.
-        friend CANN_ASC_STL_API constexpr bool operator==(const iterator& left, const iterator& right)
+        friend asc_stl_lib_api constexpr bool operator==(const iterator& left, const iterator& right)
         {
             return left.first_ == right.first_;
         }
-        friend CANN_ASC_STL_API constexpr bool operator!=(const iterator& left, const iterator& right)
+        friend asc_stl_lib_api constexpr bool operator!=(const iterator& left, const iterator& right)
         {
             return !(left == right);
         }
-        friend CANN_ASC_STL_API constexpr bool operator<(const iterator& left, const iterator& right)
+        friend asc_stl_lib_api constexpr bool operator<(const iterator& left, const iterator& right)
         {
             return left.first_ < right.first_;
         }
-        friend CANN_ASC_STL_API constexpr bool operator<=(const iterator& left, const iterator& right)
+        friend asc_stl_lib_api constexpr bool operator<=(const iterator& left, const iterator& right)
         {
             return !(right < left);
         }
-        friend CANN_ASC_STL_API constexpr bool operator>(const iterator& left, const iterator& right)
+        friend asc_stl_lib_api constexpr bool operator>(const iterator& left, const iterator& right)
         {
             return right < left;
         }
-        friend CANN_ASC_STL_API constexpr bool operator>=(const iterator& left, const iterator& right)
+        friend asc_stl_lib_api constexpr bool operator>=(const iterator& left, const iterator& right)
         {
             return !(left < right);
         }
@@ -222,11 +222,11 @@ class zip_view : public view_interface<zip_view<FirstView, SecondView>> {
     };
 
 public:
-    CANN_ASC_STL_API constexpr zip_view() = default;
-    CANN_ASC_STL_API constexpr zip_view(FirstView first, SecondView second)
+    asc_stl_lib_api constexpr zip_view() = default;
+    asc_stl_lib_api constexpr zip_view(FirstView first, SecondView second)
         : first_(::asc::std::move(first)), second_(::asc::std::move(second))
     {}
-    CANN_ASC_STL_API constexpr iterator begin()
+    asc_stl_lib_api constexpr iterator begin()
     {
         static_assert(is_convertible<__zip_detail::__zip_concept<first_iterator, second_iterator>,
                           random_access_iterator_tag>::value,
@@ -234,7 +234,7 @@ public:
             "(registered contract: two-way random-access zip)");
         return {ranges::begin(first_), ranges::begin(second_)};
     }
-    CANN_ASC_STL_API constexpr iterator begin() const
+    asc_stl_lib_api constexpr iterator begin() const
     {
         static_assert(is_convertible<__zip_detail::__zip_concept<first_iterator, second_iterator>,
                           random_access_iterator_tag>::value,
@@ -247,29 +247,28 @@ public:
             "iterator types are identical to the non-const ones");
         return {ranges::begin(first_), ranges::begin(second_)};
     }
-    CANN_ASC_STL_API constexpr iterator end()
+    asc_stl_lib_api constexpr iterator end()
     {
         static_assert(
             __zip_detail::__is_sized_range<FirstView>::value && __zip_detail::__is_sized_range<SecondView>::value,
             "asc::std::ranges::zip_view requires sized underlying views (registered contract)");
         return begin() + static_cast<__PTRDIFF_TYPE__>(size());
     }
-    CANN_ASC_STL_API constexpr iterator end() const
+    asc_stl_lib_api constexpr iterator end() const
     {
         static_assert(
             __zip_detail::__is_sized_range<FirstView>::value && __zip_detail::__is_sized_range<SecondView>::value,
             "asc::std::ranges::zip_view requires sized underlying views (registered contract)");
         return begin() + static_cast<__PTRDIFF_TYPE__>(size());
     }
-    CANN_ASC_STL_API constexpr __SIZE_TYPE__ size() noexcept(
-        noexcept(ranges::size(::asc::std::declval<FirstView&>())) &&
+    asc_stl_lib_api constexpr __SIZE_TYPE__ size() noexcept(noexcept(ranges::size(::asc::std::declval<FirstView&>())) &&
         noexcept(ranges::size(::asc::std::declval<SecondView&>())))
     {
         const auto left = ranges::size(first_);
         const auto right = ranges::size(second_);
         return left < right ? left : right;
     }
-    CANN_ASC_STL_API constexpr __SIZE_TYPE__ size() const
+    asc_stl_lib_api constexpr __SIZE_TYPE__ size() const
         noexcept(noexcept(ranges::size(::asc::std::declval<const FirstView&>())) &&
             noexcept(ranges::size(::asc::std::declval<const SecondView&>())))
     {
@@ -285,7 +284,7 @@ private:
 namespace views {
 struct __zip_fn {
     template <class First, class Second>
-    CANN_ASC_STL_API constexpr auto operator()(First&& first, Second&& second) const
+    asc_stl_lib_api constexpr auto operator()(First&& first, Second&& second) const
     {
         auto left = views::all(::asc::std::forward<First>(first));
         auto right = views::all(::asc::std::forward<Second>(second));

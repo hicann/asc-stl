@@ -59,7 +59,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 
 namespace traits_aligned_union_alignment_value {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Storage = asc::std::aligned_union<sizeof(T), T, float>;
     alignas(Storage::alignment_value) unsigned char bytes[sizeof(T)];

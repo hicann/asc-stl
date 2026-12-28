@@ -58,7 +58,7 @@ inline constexpr bool is_null_pointer_v = is_null_pointer<T>::value;
 
 namespace traits_is_null_pointer_v {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_null_pointer_v<decltype(nullptr)>);
     const T* bias = x == 0 ? nullptr : &y;

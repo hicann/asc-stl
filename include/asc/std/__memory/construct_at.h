@@ -51,7 +51,7 @@
 #ifndef asc_stl_lib_detail_placement_new_declared
 #define asc_stl_lib_detail_placement_new_declared
 #if asc_stl_lib_detail_simd_compilation()
-CANN_ASC_STL_DEVICE_API void* operator new(__SIZE_TYPE__, void* address) noexcept
+asc_stl_lib_device_api void* operator new(__SIZE_TYPE__, void* address) noexcept
 {
     return address;
 }
@@ -60,7 +60,7 @@ void* operator new(__SIZE_TYPE__, void* address) noexcept;
 #endif
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __detail {
 // Probe helpers used only in unevaluated contexts (inlined here because no
@@ -103,7 +103,7 @@ inline constexpr bool __can_optimize_construct_at = sizeof...(Args) == 1 && is_t
 }  // namespace __detail
 
 template <class T, class... Args>
-CANN_ASC_STL_API constexpr T* construct_at(T* location, Args&&... args)
+asc_stl_lib_api constexpr T* construct_at(T* location, Args&&... args)
 {
     asc_stl_lib_detail_assert(location != nullptr, "null pointer given to construct_at");
     // Keep the assignment optimization for trivial, non-narrowing single-source
@@ -121,13 +121,13 @@ CANN_ASC_STL_API constexpr T* construct_at(T* location, Args&&... args)
 }
 
 template <class T, class... Args>
-CANN_ASC_STL_API constexpr T* __construct_at(T* location, Args&&... args)
+asc_stl_lib_api constexpr T* __construct_at(T* location, Args&&... args)
 {
     return ::asc::std::construct_at(location, ::asc::std::forward<Args>(args)...);
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr void __destroy_at([[maybe_unused]] T* location)
+asc_stl_lib_api constexpr void __destroy_at([[maybe_unused]] T* location)
 {
     asc_stl_lib_detail_assert(location != nullptr, "null pointer given to __destroy_at");
     if constexpr (is_array_v<T>) {
@@ -140,7 +140,7 @@ CANN_ASC_STL_API constexpr void __destroy_at([[maybe_unused]] T* location)
 }
 
 template <class ForwardIter>
-CANN_ASC_STL_API constexpr ForwardIter __destroy(ForwardIter first, ForwardIter last)
+asc_stl_lib_api constexpr ForwardIter __destroy(ForwardIter first, ForwardIter last)
 {
     for (; first != last; ++first) {
         ::asc::std::__destroy_at(::asc::std::addressof(*first));
@@ -149,7 +149,7 @@ CANN_ASC_STL_API constexpr ForwardIter __destroy(ForwardIter first, ForwardIter 
 }
 
 template <class BidirectionalIter>
-CANN_ASC_STL_API constexpr BidirectionalIter __reverse_destroy(BidirectionalIter first, BidirectionalIter last)
+asc_stl_lib_api constexpr BidirectionalIter __reverse_destroy(BidirectionalIter first, BidirectionalIter last)
 {
     while (last != first) {
         --last;
@@ -159,21 +159,21 @@ CANN_ASC_STL_API constexpr BidirectionalIter __reverse_destroy(BidirectionalIter
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr void destroy_at([[maybe_unused]] T* location)
+asc_stl_lib_api constexpr void destroy_at([[maybe_unused]] T* location)
 {
     asc_stl_lib_detail_assert(location != nullptr, "null pointer given to destroy_at");
     ::asc::std::__destroy_at(location);
 }
 
 template <class ForwardIter>
-CANN_ASC_STL_API constexpr void destroy(ForwardIter first, ForwardIter last)
+asc_stl_lib_api constexpr void destroy(ForwardIter first, ForwardIter last)
 {
     (void)::asc::std::__destroy(::asc::std::move(first),  // NOLINT(build/include_what_you_use)
         ::asc::std::move(last));                          // NOLINT(build/include_what_you_use)
 }
 
 template <class ForwardIter, class Size>
-CANN_ASC_STL_API constexpr ForwardIter destroy_n(ForwardIter first, Size count)
+asc_stl_lib_api constexpr ForwardIter destroy_n(ForwardIter first, Size count)
 {
     for (; count > 0; --count, ++first) {
         ::asc::std::__destroy_at(::asc::std::addressof(*first));
@@ -181,6 +181,6 @@ CANN_ASC_STL_API constexpr ForwardIter destroy_n(ForwardIter first, Size count)
     return first;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_construct_at_h

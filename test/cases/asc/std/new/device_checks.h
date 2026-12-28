@@ -25,7 +25,7 @@ namespace asc_stl_test_new {
 struct record {
     const int value;
 };
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     static_assert(asc::std::is_enum_v<asc::std::align_val_t>);
     static_assert(asc::std::is_same_v<decltype(asc::std::destroying_delete), const asc::std::destroying_delete_t>);

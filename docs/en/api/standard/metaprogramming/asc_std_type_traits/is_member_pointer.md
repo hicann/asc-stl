@@ -58,7 +58,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 namespace traits_is_member_pointer {
 struct Channel { int bias; };
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     constexpr auto field = &Channel::bias;
     static_assert(asc::std::is_member_pointer<decltype(field)>::value);

@@ -47,29 +47,29 @@ struct fixed_allocator {
     unsigned deallocations;
     bool selected = false;
 
-    CANN_ASC_STL_API value_type* allocate(size_type count)
+    asc_stl_lib_api value_type* allocate(size_type count)
     {
         if (count != 1)
             return nullptr;
         ++allocations;
         return storage;
     }
-    CANN_ASC_STL_API void deallocate(value_type* pointer, size_type count) noexcept
+    asc_stl_lib_api void deallocate(value_type* pointer, size_type count) noexcept
     {
         if (pointer == storage && count == 1)
             ++deallocations;
     }
-    CANN_ASC_STL_API size_type max_size() const noexcept
+    asc_stl_lib_api size_type max_size() const noexcept
     {
         return 1;
     }
-    CANN_ASC_STL_API fixed_allocator select_on_container_copy_construction() const noexcept
+    asc_stl_lib_api fixed_allocator select_on_container_copy_construction() const noexcept
     {
         return {storage, 0, 0, true};
     }
 };
 
-CANN_ASC_STL_API int allocator_contract(int seed)
+asc_stl_lib_api int allocator_contract(int seed)
 {
     namespace s = asc::std;
     using payload = asc_stl_copy_test::payload;
@@ -122,7 +122,7 @@ CANN_ASC_STL_API int allocator_contract(int seed)
 
 struct misleading_address {
     int value;
-    CANN_ASC_STL_API misleading_address* operator&() noexcept  // NOLINT(runtime/operator)
+    asc_stl_lib_api misleading_address* operator&() noexcept  // NOLINT(runtime/operator)
     {
         return nullptr;
     }
@@ -135,7 +135,7 @@ static_assert(!asc::std::uses_allocator<allocator_aware, int>::value);
 static_assert(
     asc::std::uses_allocator_v<allocator_aware, fixed_allocator> && !asc::std::uses_allocator_v<int, fixed_allocator>);
 
-CANN_ASC_STL_API int pointer_contract(int seed)
+asc_stl_lib_api int pointer_contract(int seed)
 {
     namespace s = asc::std;
     using traits = s::pointer_traits<misleading_address*>;
@@ -162,7 +162,7 @@ CANN_ASC_STL_API int pointer_contract(int seed)
     return replaced ? 0 : 20;
 }
 
-CANN_ASC_STL_API int empty_ranges(int seed)
+asc_stl_lib_api int empty_ranges(int seed)
 {
     namespace s = asc::std;
     int src = seed, sentinel = -17;
@@ -185,7 +185,7 @@ CANN_ASC_STL_API int empty_ranges(int seed)
     return sentinel == -17 && src == seed ? 0 : 24;
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check_alignment_offsets()
 {
     alignas(16) unsigned char storage[32]{};
     for (unsigned offset = 0; offset < 8; ++offset) {
@@ -202,9 +202,12 @@ CANN_ASC_STL_API int check(int seed = 7)
             }
         }
     }
-    alignas(int) unsigned char raw[3 * sizeof(int)];
-    auto* dst = reinterpret_cast<int*>(raw);
-    int src[] = {3, -1, seed};
+    return 0;
+}
+
+template <class DstType, class SrcType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_copy_and_fill(DstType& dst, SrcType& src)
+{
     if (asc::std::uninitialized_copy(src, src + 3, dst) != dst + 3 || dst[1] != -1)
         return 3;
     if (asc::std::destroy_n(dst, 3) != dst + 3 || asc::std::uninitialized_copy_n(src, -2, dst) != dst)
@@ -216,6 +219,12 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (asc::std::uninitialized_fill_n(dst, 3, 13) != dst + 3 || dst[1] != 13)
         return 6;
     asc::std::destroy(dst, dst + 3);
+    return 0;
+}
+
+template <class DstType, class SrcType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_default_construction(DstType& dst, SrcType& src)
+{
     asc::std::uninitialized_default_construct(dst, dst + 3);
     asc::std::destroy(dst, dst + 3);
     if (asc::std::uninitialized_default_construct_n(dst, 3) != dst + 3)
@@ -231,6 +240,20 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (asc::std::uninitialized_move(src, src + 3, dst) != dst + 3 || dst[1] != -1)
         return 10;
     asc::std::destroy(dst, dst + 3);
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed = 7)
+{
+    if (const int failure = check_alignment_offsets())
+        return failure;
+    alignas(int) unsigned char raw[3 * sizeof(int)];
+    auto* dst = reinterpret_cast<int*>(raw);
+    int src[] = {3, -1, seed};
+    if (const int failure = check_copy_and_fill(dst, src))
+        return failure;
+    if (const int failure = check_default_construction(dst, src))
+        return failure;
     auto last = asc::std::uninitialized_move_n(src, 3, dst);
     if (last.first != src + 3 || last.second != dst + 3 || dst[2] != seed)
         return 11;

@@ -27,7 +27,7 @@ namespace asc_stl_test_limits {
 // numeric_limits counts one past that exponent for its radix-two bounds.
 template <class T, class Bits, unsigned Fraction, int LeastPower, int GreatestPower, int MinDecimal, int MaxDecimal,
     bool Signed, bool Infinity, bool Iec>
-CANN_ASC_STL_API bool check_format(int seed, unsigned min_bits, unsigned max_bits, unsigned epsilon_bits,
+asc_stl_lib_api bool check_format(int seed, unsigned min_bits, unsigned max_bits, unsigned epsilon_bits,
     unsigned round_bits, unsigned infinity_bits, unsigned quiet_bits, unsigned signaling_bits)
 {
     namespace s = ::asc::std;
@@ -52,7 +52,7 @@ CANN_ASC_STL_API bool check_format(int seed, unsigned min_bits, unsigned max_bit
         raw(l::signaling_NaN()) == signaling_bits;
 }
 
-CANN_ASC_STL_API int extended_limits(int seed)
+asc_stl_lib_api int extended_limits(int seed)
 {
 #if asc_stl_lib_detail_has_half()
     if (!check_format<half, unsigned short, 10, -14, 15, -4, 4, true, true, true>(

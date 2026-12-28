@@ -81,7 +81,7 @@ T去除cv/ref后不能为本ref_view特化；输入必须可隐式转换并实�
 #include <asc/std/ranges>
 
 namespace row_ref_view_ref_view {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Row = asc::std::ranges::subrange<int*>;
     Row row(data, data + length);

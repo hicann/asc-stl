@@ -33,7 +33,7 @@
 #include <asc/std/__utility/cmp.h>
 #include <asc/std/limits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Saturation compares the exact integer domains through the cmp helpers and
 // numeric_limits instead of a floating-point intermediate: every compared
@@ -42,7 +42,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // well-defined. All paths are plain constexpr arithmetic, valid in Host,
 // ordinary AICore and pure SIMT alike.
 template <class To, class From>
-CANN_ASC_STL_API constexpr To saturating_cast(From value) noexcept
+asc_stl_lib_api constexpr To saturating_cast(From value) noexcept
 {
     static_assert(__is_integer_v<To> && __is_integer_v<From>, "saturating_cast requires integer types");
     if (::asc::std::cmp_less(value, numeric_limits<To>::min())) {  // NOLINT(build/include_what_you_use)
@@ -54,6 +54,6 @@ CANN_ASC_STL_API constexpr To saturating_cast(From value) noexcept
     return static_cast<To>(value);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_saturating_cast_h

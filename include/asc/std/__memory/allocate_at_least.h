@@ -35,7 +35,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // [allocator.globals]: count uses the second template parameter (defaulting
 // to size_t), staying compatible with the standard allocation_result and with
@@ -58,7 +58,7 @@ struct has_member<Alloc,
 }  // namespace __allocate_at_least_detail
 
 template <class Alloc>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr allocation_result<typename allocator_traits<Alloc>::pointer>
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr allocation_result<typename allocator_traits<Alloc>::pointer>
 allocate_at_least(Alloc& __alloc, ::asc::std::size_t __n)
 {
     if constexpr (__allocate_at_least_detail::has_member<Alloc>::value) {
@@ -69,11 +69,11 @@ allocate_at_least(Alloc& __alloc, ::asc::std::size_t __n)
 }
 
 template <class Alloc>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto __allocate_at_least(Alloc& __alloc, ::asc::std::size_t __n)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr auto __allocate_at_least(Alloc& __alloc, ::asc::std::size_t __n)
 {
     return ::asc::std::allocate_at_least(__alloc, __n);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_allocate_at_least_h

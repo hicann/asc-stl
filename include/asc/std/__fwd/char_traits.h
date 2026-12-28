@@ -50,7 +50,7 @@ struct char_traits;
 
 // asc::std:: forward declarations
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct char_traits;
@@ -81,6 +81,6 @@ inline constexpr bool __is_asc_std_char_traits_v = false;
 template <class T>
 inline constexpr bool __is_asc_std_char_traits_v<char_traits<T>> = true;  // NOLINT(build/include_what_you_use)
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_char_traits_h

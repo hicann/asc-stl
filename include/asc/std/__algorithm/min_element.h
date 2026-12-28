@@ -36,10 +36,10 @@
 #include <asc/std/__type_traits/is_callable.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class ForwardIterator, class Compare>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ForwardIterator min_element(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr ForwardIterator min_element(
     ForwardIterator first, ForwardIterator last, Compare compare)
 {
     if (first == last) {
@@ -55,12 +55,11 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ForwardIterator min_element(
 }
 
 template <class ForwardIterator>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ForwardIterator min_element(
-    ForwardIterator first, ForwardIterator last)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr ForwardIterator min_element(ForwardIterator first, ForwardIterator last)
 {
     return ::asc::std::min_element(first, last, __less{});  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_min_element_h

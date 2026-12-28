@@ -21,7 +21,7 @@
 #include <asc/std/array>
 
 namespace asc_stl_test_version {
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api void check_core_features()
 {
     static_assert(asc_stl_lib_as_const == 201510L);
     static_assert(asc_stl_lib_bitops == 201907L);
@@ -44,6 +44,10 @@ CANN_ASC_STL_API int check(int seed)
     static_assert(asc_stl_lib_to_array == 201907L);
     static_assert(asc_stl_lib_to_underlying == 202102L);
     static_assert(asc_stl_lib_unreachable == 202202L);
+}
+
+asc_stl_lib_api void check_optional_features()
+{
 #if defined(asc_stl_lib_launder)
     static_assert(asc_stl_lib_launder == 201606L);
 #endif
@@ -68,6 +72,12 @@ CANN_ASC_STL_API int check(int seed)
 #if defined(asc_stl_lib_source_location)
     static_assert(asc_stl_lib_source_location == 201907L);
 #endif
+}
+
+asc_stl_lib_api int check(int seed)
+{
+    check_core_features();
+    check_optional_features();
     static_assert(asc_stl_lib_apply == 201603L);
     static_assert(asc_stl_lib_bool_constant == 201505L);
     static_assert(asc_stl_lib_bounded_array_traits == 201902L);

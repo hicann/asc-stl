@@ -53,7 +53,7 @@ template<class Range> using all_t = decltype(::asc::std::ranges::views::all(decl
 #include <asc/std/ranges>
 
 namespace row_views_all_t {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Row = asc::std::ranges::subrange<int*>;
     Row row(data, data + length);

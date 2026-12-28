@@ -32,13 +32,13 @@
 #include <asc/std/__format/output_buffer.h>
 #include <asc/std/__format/validation.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __format_detail {
 // Generic integral lane; bool, char, the character-sized integer types and
 // pointers route to the dedicated write_argument overloads instead.
 template <class T>
-CANN_ASC_STL_API constexpr void write_argument(output_buffer& buffer, T value, unsigned int base, bool upper) noexcept
+asc_stl_lib_api constexpr void write_argument(output_buffer& buffer, T value, unsigned int base, bool upper) noexcept
 {
     static_assert(is_format_integer<T>::value,
         "ASC-STL format supports the standard integer types up to 64 bits; bool and char use their default "
@@ -51,6 +51,6 @@ CANN_ASC_STL_API constexpr void write_argument(output_buffer& buffer, T value, u
 }
 }  // namespace __format_detail
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_format_formatters_int_h

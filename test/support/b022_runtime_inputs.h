@@ -25,7 +25,7 @@ namespace asc_stl_b022_runtime_inputs {
 enum : unsigned { reordered_begin = 52, heap_begin = 57, seed_slot = 62 };
 
 #if !asc_stl_lib_detail_device_compilation()
-CANN_ASC_STL_HOST_API void initialize(int* storage)
+asc_stl_lib_host_api void initialize(int* storage)
 {
     for (unsigned index = 0; index < 5; ++index)
         storage[reordered_begin + index] = static_cast<int>(index) + 1;
@@ -37,7 +37,7 @@ CANN_ASC_STL_HOST_API void initialize(int* storage)
     storage[seed_slot] = 0;
 }
 
-CANN_ASC_STL_HOST_API bool unchanged(const int* storage)
+asc_stl_lib_host_api bool unchanged(const int* storage)
 {
     for (unsigned index = 0; index < 5; ++index) {
         if (storage[reordered_begin + index] != static_cast<int>(index) + 1)

@@ -19,6 +19,7 @@
 
 #include <asc/std/array>
 #include <asc/std/ranges>
+#include <asc/std/span>
 #include <asc/std/tuple>
 #include <asc/std/type_traits>
 #include <asc/std/utility>
@@ -30,19 +31,19 @@ namespace s = ::asc::std;
 
 struct sentinel {
     int* stop = nullptr;
-    CANN_ASC_STL_API friend bool operator==(int* i, sentinel s)
+    asc_stl_lib_api friend bool operator==(int* i, sentinel s)
     {
         return i == s.stop;
     }
-    CANN_ASC_STL_API friend bool operator==(sentinel s, int* i)
+    asc_stl_lib_api friend bool operator==(sentinel s, int* i)
     {
         return i == s;
     }
-    CANN_ASC_STL_API friend bool operator!=(int* i, sentinel s)
+    asc_stl_lib_api friend bool operator!=(int* i, sentinel s)
     {
         return !(i == s);
     }
-    CANN_ASC_STL_API friend bool operator!=(sentinel s, int* i)
+    asc_stl_lib_api friend bool operator!=(sentinel s, int* i)
     {
         return !(s == i);
     }
@@ -50,13 +51,13 @@ struct sentinel {
 
 struct threshold {
     int limit = 0;
-    CANN_ASC_STL_API bool operator()(int item) const
+    asc_stl_lib_api bool operator()(int item) const
     {
         return item < limit;
     }
 };
 struct minus_one {
-    CANN_ASC_STL_API int operator()(int item) const
+    asc_stl_lib_api int operator()(int item) const
     {
         return item - 1;
     }
@@ -64,17 +65,31 @@ struct minus_one {
 struct tagged_range : r::view_base {
     int* first = nullptr;
     int* last = nullptr;
-    CANN_ASC_STL_API int* begin() const
+    asc_stl_lib_api int* begin() const
     {
         return first;
     }
-    CANN_ASC_STL_API int* end() const
+    asc_stl_lib_api int* end() const
     {
         return last;
     }
 };
 
-CANN_ASC_STL_API int subranges(int seed)
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_subrange_access(int (&values)[3], int seed)
+{
+    using base = r::subrange<int*, int*>;
+    base contiguous(values, values + 3);
+    r::view_interface<base>& api = contiguous;
+    const r::view_interface<base>& capi = contiguous;
+    if (api.empty() || capi.empty() || api.size() != 3 || capi.size() != 3 || api.data() != values ||
+        capi.data() != values || &api.front() != values || &capi.front() != values || &api.back() != values + 2 ||
+        &capi.back() != values + 2)
+        return 6;
+    api[2] = seed + 1;
+    return capi[0] == seed && capi[2] == seed + 1 ? 0 : 7;
+}
+
+asc_stl_lib_api int subranges(int seed)
 {
     int values[] = {seed, -seed, 0};
     using stored = r::subrange<int*, sentinel, r::subrange_kind::sized>;
@@ -97,19 +112,41 @@ CANN_ASC_STL_API int subranges(int seed)
     section.advance(8).advance(-1);
     if (section.size() != 1 || section.begin() != values + 2 || section.end().stop != values + 3)
         return 5;
-    using base = r::subrange<int*, int*>;
-    base contiguous(values, values + 3);
-    r::view_interface<base>& api = contiguous;
-    const r::view_interface<base>& capi = contiguous;
-    if (api.empty() || capi.empty() || api.size() != 3 || capi.size() != 3 || api.data() != values ||
-        capi.data() != values || &api.front() != values || &capi.front() != values || &api.back() != values + 2 ||
-        &capi.back() != values + 2)
-        return 6;
-    api[2] = seed + 1;
-    return capi[0] == seed && capi[2] == seed + 1 ? 0 : 7;
+    return check_subrange_access(values, seed);
 }
 
-CANN_ASC_STL_API int prefixes(int seed)
+template <class InputType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_while_prefix(int (&values)[2], InputType& input, int seed)
+{
+    using base = r::subrange<int*, int*>;
+    using empty = r::empty_view<int>;
+    r::take_while_view<empty, threshold> default_while;
+    r::take_while_view<base, threshold> reject(input, threshold{seed}), accept(input, threshold{seed + 2});
+    const auto& ca = accept;
+    if (default_while.begin() != default_while.end() || reject.begin() != reject.end() || ca.begin() != values ||
+        ca.begin() + 1 == ca.end() || ca.begin() + 2 != ca.end() || reject.pred()(seed) || !ca.pred()(seed + 1) ||
+        ca.base().begin() != values || s::move(accept).base().end() != values + 2)
+        return 2;
+    return 0;
+}
+
+template <class InputType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_mapped_prefix(int (&values)[2], InputType& input, int seed)
+{
+    using base = r::subrange<int*, int*>;
+    using empty = r::empty_view<int>;
+    r::transform_view<empty, minus_one> default_transform;
+    r::transform_view<base, minus_one> mapped(input, minus_one{});
+    const auto& cx = mapped;
+    if (default_transform.begin() != default_transform.end() || default_transform.size() != 0 ||
+        *mapped.begin() != seed - 1 || cx.begin()[1] != seed || cx.end() - cx.begin() != 2 ||
+        mapped.end() - mapped.begin() != 2 || mapped.size() != 2 || cx.size() != 2 || cx.base().begin() != values ||
+        s::move(mapped).base().end() != values + 2)
+        return 3;
+    return 0;
+}
+
+asc_stl_lib_api int prefixes(int seed)
 {
     int values[] = {seed, seed + 1};
     using base = r::subrange<int*, int*>;
@@ -122,25 +159,43 @@ CANN_ASC_STL_API int prefixes(int seed)
         many.end() != values + 2 || cm.end() != values + 2 || cm.size() != 2 || cm.base().begin() != values ||
         s::move(many).base().end() != values + 2)
         return 1;
-    r::take_while_view<empty, threshold> default_while;
-    r::take_while_view<base, threshold> reject(input, threshold{seed}), accept(input, threshold{seed + 2});
-    const auto& ca = accept;
-    if (default_while.begin() != default_while.end() || reject.begin() != reject.end() || ca.begin() != values ||
-        ca.begin() + 1 == ca.end() || ca.begin() + 2 != ca.end() || reject.pred()(seed) || !ca.pred()(seed + 1) ||
-        ca.base().begin() != values || s::move(accept).base().end() != values + 2)
+    if (const int failure = check_while_prefix(values, input, seed))
+        return failure;
+    return check_mapped_prefix(values, input, seed);
+}
+
+template <class RefType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_prefix_adaptors(RefType& ref, int seed)
+{
+    auto dropped = r::views::drop(ref, 3);
+    auto kept = r::views::take(ref, 0);
+    auto suffix = ref | r::views::drop_while(threshold{seed + 1});
+    auto prefix = ref | r::views::take_while(threshold{-seed});
+    auto rejected = ref | r::views::filter(threshold{-seed});
+    if (!dropped.empty() || !kept.empty() || suffix.begin() != suffix.end() || prefix.begin() != prefix.end() ||
+        rejected.begin() != rejected.end())
         return 2;
-    r::transform_view<empty, minus_one> default_transform;
-    r::transform_view<base, minus_one> mapped(input, minus_one{});
-    const auto& cx = mapped;
-    if (default_transform.begin() != default_transform.end() || default_transform.size() != 0 ||
-        *mapped.begin() != seed - 1 || cx.begin()[1] != seed || cx.end() - cx.begin() != 2 ||
-        mapped.end() - mapped.begin() != 2 || mapped.size() != 2 || cx.size() != 2 || cx.base().begin() != values ||
-        s::move(mapped).base().end() != values + 2)
-        return 3;
     return 0;
 }
 
-CANN_ASC_STL_API int adaptors(int seed)
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_zip_adaptors(
+    r::ref_view<s::array<int, 2>>& ref, r::single_view<int>& one, s::span<int>& empty, int seed)
+{
+    using single = r::single_view<int>;
+    r::zip_view<single, single> defaults;
+    if (defaults.size() != 1 || s::get<0>(*defaults.begin()) != 0 || s::get<1>(*defaults.begin()) != 0)
+        return 4;
+    r::ref_view<single> single_ref(one);
+    r::zip_view<r::ref_view<s::array<int, 2>>, decltype(single_ref)> two_one(ref, single_ref);
+    const auto& zipped = two_one;
+    if (two_one.size() != 1 || zipped.size() != 1 || zipped.end() - zipped.begin() != 1 ||
+        two_one.begin() == two_one.end() || s::get<0>(*zipped.begin()) != seed || s::get<1>(*zipped.begin()) != seed)
+        return 5;
+    auto zero = r::views::zip(ref, empty);
+    return zero.size() == 0 && zero.begin() == zero.end() ? 0 : 6;
+}
+
+asc_stl_lib_api int adaptors(int seed)
 {
     using raw = s::array<int, 2>;
     static_assert(r::view<tagged_range> && !r::view<raw> && !r::view<r::view_base>);
@@ -155,14 +210,8 @@ CANN_ASC_STL_API int adaptors(int seed)
     if (&ref.base() != &values || owned.front() != seed + 1 || common.begin() != values.data() ||
         common.end() != values.data() + 2 || empty.begin() != empty.end())
         return 1;
-    auto dropped = r::views::drop(ref, 3);
-    auto kept = r::views::take(ref, 0);
-    auto suffix = ref | r::views::drop_while(threshold{seed + 1});
-    auto prefix = ref | r::views::take_while(threshold{-seed});
-    auto rejected = ref | r::views::filter(threshold{-seed});
-    if (!dropped.empty() || !kept.empty() || suffix.begin() != suffix.end() || prefix.begin() != prefix.end() ||
-        rejected.begin() != rejected.end())
-        return 2;
+    if (const int failure = check_prefix_adaptors(ref, seed))
+        return failure;
     auto reversed = r::views::reverse(ref);
     auto mapped = ref | r::views::transform(minus_one{});
     auto iota = r::views::iota(seed, seed);
@@ -171,21 +220,10 @@ CANN_ASC_STL_API int adaptors(int seed)
     if (*reversed.begin() != -seed || mapped[1] != -seed - 1 || iota.begin() != iota.end() ||
         repeat.begin() != repeat.end() || one.end() - one.begin() != 1 || *one.begin() != seed)
         return 3;
-    using single = r::single_view<int>;
-    r::zip_view<single, single> defaults;
-    if (defaults.size() != 1 || s::get<0>(*defaults.begin()) != 0 || s::get<1>(*defaults.begin()) != 0)
-        return 4;
-    r::ref_view<single> single_ref(one);
-    r::zip_view<decltype(ref), decltype(single_ref)> two_one(ref, single_ref);
-    const auto& zipped = two_one;
-    if (two_one.size() != 1 || zipped.size() != 1 || zipped.end() - zipped.begin() != 1 ||
-        two_one.begin() == two_one.end() || s::get<0>(*zipped.begin()) != seed || s::get<1>(*zipped.begin()) != seed)
-        return 5;
-    auto zero = r::views::zip(ref, empty);
-    return zero.size() == 0 && zero.begin() == zero.end() ? 0 : 6;
+    return check_zip_adaptors(ref, one, empty, seed);
 }
 
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check(int seed)
 {
     if (int status = subranges(seed))
         return status;

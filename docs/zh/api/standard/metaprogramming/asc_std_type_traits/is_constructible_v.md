@@ -58,7 +58,7 @@ inline constexpr bool is_constructible_v = is_constructible<T, Args...>::value;
 
 namespace traits_is_constructible_v {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_constructible_v<T, short>);
     T candidate(x);

@@ -45,12 +45,12 @@
 #endif
 #endif  // asc_stl_lib_detail_assume
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Counts the set bits in @p value (Kernighan's bit-clearing method:
 //! clears the lowest set bit on each iteration).
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, int> popcount(T value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr __unsigned_integer_result_t<T, int> popcount(T value) noexcept
 {
     int __count = 0;
     while (value != 0) {
@@ -62,6 +62,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, 
     return __count;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_bit_popcount_h

@@ -29,7 +29,7 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Value, class Error>
 class expected;
@@ -46,6 +46,6 @@ inline constexpr bool __is_asc_std_expected_nonvoid_v = __is_asc_std_expected_v<
 template <class Error>
 inline constexpr bool __is_asc_std_expected_nonvoid_v<expected<void, Error>> = false;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_expected_h

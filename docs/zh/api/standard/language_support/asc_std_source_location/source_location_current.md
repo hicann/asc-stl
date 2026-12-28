@@ -87,7 +87,7 @@
 #include <asc/std/source_location>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_API unsigned stride_error_line(
+asc_stl_lib_api unsigned stride_error_line(
     asc::std::source_location site = asc::std::source_location::current())
 {
     return site.line();

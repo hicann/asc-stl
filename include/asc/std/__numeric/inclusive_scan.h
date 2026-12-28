@@ -34,7 +34,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __detail {
 
@@ -47,7 +47,7 @@ using __scan_with_lvalue = decltype(__detail::__scan_accept_result<T>(
     ::asc::std::declval<BinaryOperation&>()(::asc::std::declval<T&>(), *::asc::std::declval<InputIterator&>())));
 
 template <class T, class InputIterator, class BinaryOperation>
-CANN_ASC_STL_API constexpr void __inclusive_scan_step(T& acc, InputIterator& first, BinaryOperation& binary_op)
+asc_stl_lib_api constexpr void __inclusive_scan_step(T& acc, InputIterator& first, BinaryOperation& binary_op)
 {
     if constexpr (_IsValidExpansion<__scan_with_lvalue, T, InputIterator, BinaryOperation>::value) {
         acc = binary_op(acc, *first);
@@ -60,7 +60,7 @@ CANN_ASC_STL_API constexpr void __inclusive_scan_step(T& acc, InputIterator& fir
 }  // namespace __detail
 
 template <class InputIterator, class OutputIterator, class BinaryOperation>
-CANN_ASC_STL_API constexpr OutputIterator inclusive_scan(
+asc_stl_lib_api constexpr OutputIterator inclusive_scan(
     InputIterator first, InputIterator last, OutputIterator result, BinaryOperation binary_op)
 {
     if (first == last) {
@@ -77,13 +77,13 @@ CANN_ASC_STL_API constexpr OutputIterator inclusive_scan(
 }
 
 template <class InputIterator, class OutputIterator>
-CANN_ASC_STL_API constexpr OutputIterator inclusive_scan(InputIterator first, InputIterator last, OutputIterator result)
+asc_stl_lib_api constexpr OutputIterator inclusive_scan(InputIterator first, InputIterator last, OutputIterator result)
 {
     return ::asc::std::inclusive_scan(first, last, result, ::asc::std::plus<>());
 }
 
 template <class InputIterator, class OutputIterator, class T, class BinaryOperation>
-CANN_ASC_STL_API constexpr OutputIterator inclusive_scan(
+asc_stl_lib_api constexpr OutputIterator inclusive_scan(
     InputIterator first, InputIterator last, OutputIterator result, BinaryOperation binary_op, T init)
 {
     for (; first != last; ++first, ++result) {
@@ -93,6 +93,6 @@ CANN_ASC_STL_API constexpr OutputIterator inclusive_scan(
     return result;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_inclusive_scan_h

@@ -66,12 +66,12 @@
 #include <cstring>
 #endif  // asc_stl_lib_detail_hosted()
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // __asc_strcpy
 
 template <class _CharT>
-CANN_ASC_STL_API constexpr _CharT* __asc_strcpy_impl_constexpr(
+asc_stl_lib_api constexpr _CharT* __asc_strcpy_impl_constexpr(
     _CharT* asc_stl_lib_detail_restrict __dst, const _CharT* asc_stl_lib_detail_restrict __src) noexcept
 {
     _CharT* __dst_it = __dst;
@@ -82,7 +82,7 @@ CANN_ASC_STL_API constexpr _CharT* __asc_strcpy_impl_constexpr(
 
 #if asc_stl_lib_detail_hosted()
 template <class _CharT>
-CANN_ASC_STL_HOST_API _CharT* __asc_strcpy_impl_host(
+asc_stl_lib_host_api _CharT* __asc_strcpy_impl_host(
     _CharT* asc_stl_lib_detail_restrict __dst, const _CharT* asc_stl_lib_detail_restrict __src) noexcept
 {
     if constexpr (sizeof(_CharT) == 1) {
@@ -95,7 +95,7 @@ CANN_ASC_STL_HOST_API _CharT* __asc_strcpy_impl_host(
 #endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
-CANN_ASC_STL_API constexpr _CharT* __asc_strcpy(
+asc_stl_lib_api constexpr _CharT* __asc_strcpy(
     _CharT* asc_stl_lib_detail_restrict __dst, const _CharT* asc_stl_lib_detail_restrict __src) noexcept
 {
     asc_stl_lib_detail_if_not_consteval_default
@@ -110,7 +110,7 @@ CANN_ASC_STL_API constexpr _CharT* __asc_strcpy(
 // __asc_strncpy
 
 template <class _CharT>
-CANN_ASC_STL_API constexpr _CharT* __asc_strncpy_impl_constexpr(
+asc_stl_lib_api constexpr _CharT* __asc_strncpy_impl_constexpr(
     _CharT* asc_stl_lib_detail_restrict __dst, const _CharT* asc_stl_lib_detail_restrict __src, size_t __n) noexcept
 {
     _CharT* __dst_it = __dst;
@@ -127,7 +127,7 @@ CANN_ASC_STL_API constexpr _CharT* __asc_strncpy_impl_constexpr(
 
 #if asc_stl_lib_detail_hosted()
 template <class _CharT>
-CANN_ASC_STL_HOST_API _CharT* __asc_strncpy_impl_host(
+asc_stl_lib_host_api _CharT* __asc_strncpy_impl_host(
     _CharT* asc_stl_lib_detail_restrict __dst, const _CharT* asc_stl_lib_detail_restrict __src, size_t __n) noexcept
 {
     if constexpr (sizeof(_CharT) == 1) {
@@ -140,7 +140,7 @@ CANN_ASC_STL_HOST_API _CharT* __asc_strncpy_impl_host(
 #endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
-CANN_ASC_STL_API constexpr _CharT* __asc_strncpy(
+asc_stl_lib_api constexpr _CharT* __asc_strncpy(
     _CharT* asc_stl_lib_detail_restrict __dst, const _CharT* asc_stl_lib_detail_restrict __src, size_t __n) noexcept
 {
     asc_stl_lib_detail_if_not_consteval_default
@@ -155,7 +155,7 @@ CANN_ASC_STL_API constexpr _CharT* __asc_strncpy(
 // __asc_strlen
 
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_API constexpr size_t __asc_strlen_impl_constexpr(const _CharT* __ptr) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr size_t __asc_strlen_impl_constexpr(const _CharT* __ptr) noexcept
 {
     size_t __len = 0;
     while (*__ptr++ != _CharT('\0')) {
@@ -166,7 +166,7 @@ template <class _CharT>
 
 #if asc_stl_lib_detail_hosted()
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_HOST_API size_t __asc_strlen_impl_host(const _CharT* __ptr) noexcept
+[[nodiscard]] asc_stl_lib_host_api size_t __asc_strlen_impl_host(const _CharT* __ptr) noexcept
 {
     if constexpr (sizeof(_CharT) == 1) {
         return ::strlen(reinterpret_cast<const char*>(__ptr));
@@ -177,7 +177,7 @@ template <class _CharT>
 #endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_API constexpr size_t __asc_strlen(const _CharT* __ptr) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr size_t __asc_strlen(const _CharT* __ptr) noexcept
 {
     asc_stl_lib_detail_if_not_consteval_default
     {
@@ -194,7 +194,7 @@ template <class _CharT>
 // unsigned promoted representation, so the result is well defined for values
 // above SCHAR_MAX.
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_API constexpr int __asc_strcmp_impl_constexpr(
+[[nodiscard]] asc_stl_lib_api constexpr int __asc_strcmp_impl_constexpr(
     const _CharT* __lhs, const _CharT* __rhs) noexcept
 {
     using _UCharT = __make_nbit_uint_t<sizeof(_CharT) * CHAR_BIT>;
@@ -214,7 +214,7 @@ template <class _CharT>
 
 #if asc_stl_lib_detail_hosted()
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_HOST_API int __asc_strcmp_impl_host(const _CharT* __lhs, const _CharT* __rhs) noexcept
+[[nodiscard]] asc_stl_lib_host_api int __asc_strcmp_impl_host(const _CharT* __lhs, const _CharT* __rhs) noexcept
 {
     if constexpr (sizeof(_CharT) == 1) {
         return ::strcmp(reinterpret_cast<const char*>(__lhs), reinterpret_cast<const char*>(__rhs));
@@ -225,7 +225,7 @@ template <class _CharT>
 #endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_API constexpr int __asc_strcmp(const _CharT* __lhs, const _CharT* __rhs) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr int __asc_strcmp(const _CharT* __lhs, const _CharT* __rhs) noexcept
 {
     asc_stl_lib_detail_if_not_consteval_default
     {
@@ -239,7 +239,7 @@ template <class _CharT>
 // __asc_strncmp
 
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_API constexpr int __asc_strncmp_impl_constexpr(
+[[nodiscard]] asc_stl_lib_api constexpr int __asc_strncmp_impl_constexpr(
     const _CharT* __lhs, const _CharT* __rhs, size_t __n) noexcept
 {
     using _UCharT = __make_nbit_uint_t<sizeof(_CharT) * CHAR_BIT>;
@@ -263,7 +263,7 @@ template <class _CharT>
 
 #if asc_stl_lib_detail_hosted()
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_HOST_API int __asc_strncmp_impl_host(
+[[nodiscard]] asc_stl_lib_host_api int __asc_strncmp_impl_host(
     const _CharT* __lhs, const _CharT* __rhs, size_t __n) noexcept
 {
     if constexpr (sizeof(_CharT) == 1) {
@@ -275,8 +275,7 @@ template <class _CharT>
 #endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_API constexpr int __asc_strncmp(
-    const _CharT* __lhs, const _CharT* __rhs, size_t __n) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr int __asc_strncmp(const _CharT* __lhs, const _CharT* __rhs, size_t __n) noexcept
 {
     asc_stl_lib_detail_if_not_consteval_default
     {
@@ -290,7 +289,7 @@ template <class _CharT>
 // __asc_strchr
 
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_API constexpr _CharT* __asc_strchr_impl_constexpr(
+[[nodiscard]] asc_stl_lib_api constexpr _CharT* __asc_strchr_impl_constexpr(
     _CharT* __ptr, remove_const_t<_CharT> __c) noexcept
 {
     bool __reached_end = false;
@@ -306,7 +305,7 @@ template <class _CharT>
 
 #if asc_stl_lib_detail_hosted()
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_HOST_API _CharT* __asc_strchr_impl_host(_CharT* __ptr, remove_const_t<_CharT> __c) noexcept
+[[nodiscard]] asc_stl_lib_host_api _CharT* __asc_strchr_impl_host(_CharT* __ptr, remove_const_t<_CharT> __c) noexcept
 {
     if constexpr (sizeof(_CharT) == 1) {
         using _Up = remove_const_t<_CharT>;
@@ -319,7 +318,7 @@ template <class _CharT>
 #endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_API constexpr _CharT* __asc_strchr(_CharT* __ptr, remove_const_t<_CharT> __c) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr _CharT* __asc_strchr(_CharT* __ptr, remove_const_t<_CharT> __c) noexcept
 {
     asc_stl_lib_detail_if_not_consteval_default
     {
@@ -333,7 +332,7 @@ template <class _CharT>
 // __asc_strrchr
 
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_API constexpr _CharT* __asc_strrchr_impl_constexpr(
+[[nodiscard]] asc_stl_lib_api constexpr _CharT* __asc_strrchr_impl_constexpr(
     _CharT* __ptr, remove_const_t<_CharT> __c) noexcept
 {
     if (__c == _CharT('\0')) {
@@ -352,7 +351,7 @@ template <class _CharT>
 
 #if asc_stl_lib_detail_hosted()
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_HOST_API _CharT* __asc_strrchr_impl_host(_CharT* __ptr, remove_const_t<_CharT> __c) noexcept
+[[nodiscard]] asc_stl_lib_host_api _CharT* __asc_strrchr_impl_host(_CharT* __ptr, remove_const_t<_CharT> __c) noexcept
 {
     if constexpr (sizeof(_CharT) == 1) {
         using _Up = remove_const_t<_CharT>;
@@ -365,7 +364,7 @@ template <class _CharT>
 #endif  // asc_stl_lib_detail_hosted()
 
 template <class _CharT>
-[[nodiscard]] CANN_ASC_STL_API constexpr _CharT* __asc_strrchr(_CharT* __ptr, remove_const_t<_CharT> __c) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr _CharT* __asc_strrchr(_CharT* __ptr, remove_const_t<_CharT> __c) noexcept
 {
     asc_stl_lib_detail_if_not_consteval_default
     {
@@ -379,7 +378,7 @@ template <class _CharT>
 // __asc_memchr
 
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr _Tp* __asc_memchr_impl_constexpr(
+[[nodiscard]] asc_stl_lib_api constexpr _Tp* __asc_memchr_impl_constexpr(
     _Tp* __ptr, remove_const_t<_Tp> __c, size_t __n) noexcept
 {
     _Tp* __result = nullptr;
@@ -395,8 +394,7 @@ template <class _Tp>
 
 #if asc_stl_lib_detail_hosted()
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_HOST_API _Tp* __asc_memchr_impl_host(
-    _Tp* __ptr, remove_const_t<_Tp> __c, size_t __n) noexcept
+[[nodiscard]] asc_stl_lib_host_api _Tp* __asc_memchr_impl_host(_Tp* __ptr, remove_const_t<_Tp> __c, size_t __n) noexcept
 {
     if constexpr (sizeof(_Tp) == 1) {
         using _Up = remove_const_t<_Tp>;
@@ -408,7 +406,7 @@ template <class _Tp>
 #endif  // asc_stl_lib_detail_hosted()
 
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr _Tp* __asc_memchr(_Tp* __ptr, remove_const_t<_Tp> __c, size_t __n) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr _Tp* __asc_memchr(_Tp* __ptr, remove_const_t<_Tp> __c, size_t __n) noexcept
 {
     if (__n == 0) {
         return nullptr;
@@ -425,7 +423,7 @@ template <class _Tp>
 // __asc_memmove
 
 template <class _Tp>
-CANN_ASC_STL_API constexpr bool __asc_memmove_backward(const _Tp* __dst, const _Tp* __src, size_t __n) noexcept
+asc_stl_lib_api constexpr bool __asc_memmove_backward(const _Tp* __dst, const _Tp* __src, size_t __n) noexcept
 {
     asc_stl_lib_detail_if_not_consteval_default
     {
@@ -441,7 +439,7 @@ CANN_ASC_STL_API constexpr bool __asc_memmove_backward(const _Tp* __dst, const _
 }
 
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr _Tp* __asc_memmove_impl_constexpr(
+[[nodiscard]] asc_stl_lib_api constexpr _Tp* __asc_memmove_impl_constexpr(
     _Tp* __dst, const _Tp* __src, size_t __n) noexcept
 {
     const auto __dst_copy = __dst;
@@ -463,14 +461,14 @@ template <class _Tp>
 
 #if asc_stl_lib_detail_hosted()
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_HOST_API _Tp* __asc_memmove_impl_host(_Tp* __dst, const _Tp* __src, size_t __n) noexcept
+[[nodiscard]] asc_stl_lib_host_api _Tp* __asc_memmove_impl_host(_Tp* __dst, const _Tp* __src, size_t __n) noexcept
 {
     return reinterpret_cast<_Tp*>(::memmove(__dst, __src, __n * sizeof(_Tp)));
 }
 #endif  // asc_stl_lib_detail_hosted()
 
 template <class _Tp>
-CANN_ASC_STL_API constexpr _Tp* __asc_memmove(_Tp* __dst, const _Tp* __src, size_t __n) noexcept
+asc_stl_lib_api constexpr _Tp* __asc_memmove(_Tp* __dst, const _Tp* __src, size_t __n) noexcept
 {
     if (__n == 0) {
         return __dst;
@@ -493,7 +491,7 @@ CANN_ASC_STL_API constexpr _Tp* __asc_memmove(_Tp* __dst, const _Tp* __src, size
 // Like strcmp, memcmp compares the unsigned representations, matching the C
 // standard library contract instead of the signed character ordering.
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr int __asc_memcmp_impl_constexpr(
+[[nodiscard]] asc_stl_lib_api constexpr int __asc_memcmp_impl_constexpr(
     const _Tp* __lhs, const _Tp* __rhs, size_t __n) noexcept
 {
     using _Up = __make_nbit_uint_t<sizeof(_Tp) * CHAR_BIT>;
@@ -512,7 +510,7 @@ template <class _Tp>
 
 #if asc_stl_lib_detail_hosted()
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_HOST_API int __asc_memcmp_impl_host(const _Tp* __lhs, const _Tp* __rhs, size_t __n) noexcept
+[[nodiscard]] asc_stl_lib_host_api int __asc_memcmp_impl_host(const _Tp* __lhs, const _Tp* __rhs, size_t __n) noexcept
 {
     if constexpr (sizeof(_Tp) == 1) {
         return ::memcmp(__lhs, __rhs, __n);
@@ -523,7 +521,7 @@ template <class _Tp>
 #endif  // asc_stl_lib_detail_hosted()
 
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr int __asc_memcmp(const _Tp* __lhs, const _Tp* __rhs, size_t __n) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr int __asc_memcmp(const _Tp* __lhs, const _Tp* __rhs, size_t __n) noexcept
 {
     if (__n == 0) {
         return 0;
@@ -544,7 +542,7 @@ template <class _Tp>
 // __asc_memcpy
 
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr _Tp* __asc_memcpy_impl_constexpr(
+[[nodiscard]] asc_stl_lib_api constexpr _Tp* __asc_memcpy_impl_constexpr(
     _Tp* asc_stl_lib_detail_restrict __dst, const _Tp* asc_stl_lib_detail_restrict __src, size_t __n) noexcept
 {
     const auto __dst_copy = __dst;
@@ -557,7 +555,7 @@ template <class _Tp>
 
 #if asc_stl_lib_detail_hosted()
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_HOST_API _Tp* __asc_memcpy_impl_host(
+[[nodiscard]] asc_stl_lib_host_api _Tp* __asc_memcpy_impl_host(
     _Tp* asc_stl_lib_detail_restrict __dst, const _Tp* asc_stl_lib_detail_restrict __src, size_t __n) noexcept
 {
     return reinterpret_cast<_Tp*>(::memcpy(__dst, __src, __n * sizeof(_Tp)));
@@ -565,7 +563,7 @@ template <class _Tp>
 #endif  // asc_stl_lib_detail_hosted()
 
 template <class _Tp>
-CANN_ASC_STL_API constexpr _Tp* __asc_memcpy(
+asc_stl_lib_api constexpr _Tp* __asc_memcpy(
     _Tp* asc_stl_lib_detail_restrict __dst, const _Tp* asc_stl_lib_detail_restrict __src, size_t __n) noexcept
 {
     if (__n == 0) {
@@ -583,7 +581,7 @@ CANN_ASC_STL_API constexpr _Tp* __asc_memcpy(
 // __asc_memset
 
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr _Tp* __asc_memset_impl_constexpr(_Tp* __ptr, _Tp __c, size_t __n) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr _Tp* __asc_memset_impl_constexpr(_Tp* __ptr, _Tp __c, size_t __n) noexcept
 {
     const auto __ptr_copy = __ptr;
 
@@ -595,7 +593,7 @@ template <class _Tp>
 
 #if asc_stl_lib_detail_hosted()
 template <class _Tp>
-[[nodiscard]] CANN_ASC_STL_HOST_API _Tp* __asc_memset_impl_host(_Tp* __ptr, _Tp __c, size_t __n) noexcept
+[[nodiscard]] asc_stl_lib_host_api _Tp* __asc_memset_impl_host(_Tp* __ptr, _Tp __c, size_t __n) noexcept
 {
     if constexpr (sizeof(_Tp) == 1) {
         return reinterpret_cast<_Tp*>(::memset(__ptr, static_cast<int>(__c), __n));
@@ -606,7 +604,7 @@ template <class _Tp>
 #endif  // asc_stl_lib_detail_hosted()
 
 template <class _Tp>
-CANN_ASC_STL_API constexpr _Tp* __asc_memset(_Tp* __ptr, _Tp __c, size_t __n) noexcept
+asc_stl_lib_api constexpr _Tp* __asc_memset(_Tp* __ptr, _Tp __c, size_t __n) noexcept
 {
     if (__n == 0) {
         return __ptr;
@@ -626,6 +624,6 @@ CANN_ASC_STL_API constexpr _Tp* __asc_memset(_Tp* __ptr, _Tp __c, size_t __n) no
     return ::asc::std::__asc_memset_impl_constexpr(__ptr, __c, __n);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_string_constexpr_c_functions_h

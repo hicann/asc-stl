@@ -22,21 +22,21 @@
 namespace asc {
 class lane_mask {
 public:
-    CANN_ASC_STL_API constexpr explicit lane_mask(unsigned int value = 0) noexcept : value_(value)
+    asc_stl_lib_api constexpr explicit lane_mask(unsigned int value = 0) noexcept : value_(value)
     {}
-    CANN_ASC_STL_API constexpr unsigned int value() const noexcept
+    asc_stl_lib_api constexpr unsigned int value() const noexcept
     {
         return value_;
     }
-    CANN_ASC_STL_API constexpr explicit operator unsigned int() const noexcept
+    asc_stl_lib_api constexpr explicit operator unsigned int() const noexcept
     {
         return value_;
     }
-    CANN_ASC_STL_API static constexpr lane_mask none() noexcept
+    asc_stl_lib_api static constexpr lane_mask none() noexcept
     {
         return lane_mask{};
     }
-    CANN_ASC_STL_API static constexpr lane_mask all() noexcept
+    asc_stl_lib_api static constexpr lane_mask all() noexcept
     {
         return lane_mask{0xffffffffU};
     }
@@ -70,62 +70,62 @@ public:
         return lane_mask{detail::warp_active_mask() & ~this_lane().value_};
     }
 #endif
-    CANN_ASC_STL_API constexpr bool operator==(lane_mask other) const noexcept
+    asc_stl_lib_api constexpr bool operator==(lane_mask other) const noexcept
     {
         return value_ == other.value_;
     }
-    CANN_ASC_STL_API constexpr bool operator!=(lane_mask other) const noexcept
+    asc_stl_lib_api constexpr bool operator!=(lane_mask other) const noexcept
     {
         return value_ != other.value_;
     }
-    CANN_ASC_STL_API constexpr lane_mask operator&(lane_mask other) const noexcept
+    asc_stl_lib_api constexpr lane_mask operator&(lane_mask other) const noexcept
     {
         return lane_mask{value_ & other.value_};
     }
-    CANN_ASC_STL_API constexpr lane_mask operator|(lane_mask other) const noexcept
+    asc_stl_lib_api constexpr lane_mask operator|(lane_mask other) const noexcept
     {
         return lane_mask{value_ | other.value_};
     }
-    CANN_ASC_STL_API constexpr lane_mask operator^(lane_mask other) const noexcept
+    asc_stl_lib_api constexpr lane_mask operator^(lane_mask other) const noexcept
     {
         return lane_mask{value_ ^ other.value_};
     }
-    CANN_ASC_STL_API constexpr lane_mask operator~() const noexcept
+    asc_stl_lib_api constexpr lane_mask operator~() const noexcept
     {
         return lane_mask{~value_};
     }
-    CANN_ASC_STL_API constexpr lane_mask operator<<(int shift) const noexcept
+    asc_stl_lib_api constexpr lane_mask operator<<(int shift) const noexcept
     {
         asc_stl_lib_detail_shared_precondition(shift >= 0 && shift < 32, "lane mask shift out of range");
         return lane_mask{value_ << shift};
     }
-    CANN_ASC_STL_API constexpr lane_mask operator>>(int shift) const noexcept
+    asc_stl_lib_api constexpr lane_mask operator>>(int shift) const noexcept
     {
         asc_stl_lib_detail_shared_precondition(shift >= 0 && shift < 32, "lane mask shift out of range");
         return lane_mask{value_ >> shift};
     }
-    CANN_ASC_STL_API constexpr lane_mask& operator&=(lane_mask other) noexcept
+    asc_stl_lib_api constexpr lane_mask& operator&=(lane_mask other) noexcept
     {
         value_ &= other.value_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr lane_mask& operator|=(lane_mask other) noexcept
+    asc_stl_lib_api constexpr lane_mask& operator|=(lane_mask other) noexcept
     {
         value_ |= other.value_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr lane_mask& operator^=(lane_mask other) noexcept
+    asc_stl_lib_api constexpr lane_mask& operator^=(lane_mask other) noexcept
     {
         value_ ^= other.value_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr lane_mask& operator<<=(int shift) noexcept
+    asc_stl_lib_api constexpr lane_mask& operator<<=(int shift) noexcept
     {
         asc_stl_lib_detail_shared_precondition(shift >= 0 && shift < 32, "lane mask shift out of range");
         value_ <<= shift;
         return *this;
     }
-    CANN_ASC_STL_API constexpr lane_mask& operator>>=(int shift) noexcept
+    asc_stl_lib_api constexpr lane_mask& operator>>=(int shift) noexcept
     {
         asc_stl_lib_detail_shared_precondition(shift >= 0 && shift < 32, "lane mask shift out of range");
         value_ >>= shift;

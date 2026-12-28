@@ -71,10 +71,10 @@ template<class ...ArgTypes> constexpr invoke_result_t<type&, ArgTypes...> operat
 namespace functional_reference_wrapper_operator_call {
 struct Center {
     int bias;
-    CANN_ASC_STL_API int operator()(int x) const { return x - bias; }
+    asc_stl_lib_api int operator()(int x) const { return x - bias; }
 };
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const Center operation{y};
     const auto borrowed = asc::std::cref(operation);

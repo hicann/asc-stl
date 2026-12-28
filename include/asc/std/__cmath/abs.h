@@ -48,7 +48,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Absolute value of @p x.
 //!
@@ -62,7 +62,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! delivered storage vocabulary (x87 fp80 / binary128 native long double)
 //! clear the sign through the compiler's bit-exact fabs builtin.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_arithmetic_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto fabs(Tp x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr auto fabs(Tp x) noexcept
 {
     if constexpr (is_integral_v<Tp>) {
 #if asc_stl_lib_detail_device_compilation()
@@ -89,13 +89,13 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto fabs(Tp x) noexcept
     }
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr float fabsf(float x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr float fabsf(float x) noexcept
 {
     return ::asc::std::fabs(x);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr long double fabsl(long double x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr long double fabsl(long double x) noexcept
 {
     return ::asc::std::fabs(x);
 }
@@ -104,23 +104,23 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr long double fabsl(long double x
 // Floating-point abs entry points: presence taken from the classic cmath
 // surface, implementation forwarded to the constexpr template fabs above
 // (never the non-constexpr builtin path).
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr float abs(float x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr float abs(float x) noexcept
 {
     return ::asc::std::fabs(x);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr double abs(double x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr double abs(double x) noexcept
 {
     return ::asc::std::fabs(x);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr long double abs(long double x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr long double abs(long double x) noexcept
 {
     return ::asc::std::fabs(x);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_abs_h

@@ -58,7 +58,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 
 namespace traits_extent_v {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     constexpr auto width = asc::std::extent_v<T[2][3], 1>;
     return x * static_cast<T>(width) + y;

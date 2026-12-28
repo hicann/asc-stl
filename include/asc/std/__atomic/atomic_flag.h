@@ -30,7 +30,7 @@
 #include <asc/std/__atomic/backend.h>
 #include <asc/std/__atomic/memory_order.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 class atomic_flag {
 public:
@@ -81,6 +81,6 @@ private:
     unsigned int value_{};
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_atomic_atomic_flag_h

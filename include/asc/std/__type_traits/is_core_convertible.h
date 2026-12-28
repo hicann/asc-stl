@@ -30,7 +30,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class From, class To, class = void>
 struct __is_core_convertible : false_type {};
@@ -38,6 +38,6 @@ template <class From, class To>
 struct __is_core_convertible<From, To, decltype(static_cast<void (*)(To)>(nullptr)(static_cast<From (*)()>(nullptr)()))>
     : true_type {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_core_convertible_h

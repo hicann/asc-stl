@@ -41,7 +41,7 @@
 #include <asc/std/__concepts/totally_ordered.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -52,7 +52,7 @@ namespace ranges {
 struct equal_to {
     asc_stl_lib_detail_template(class _Tp, class _Up)
     asc_stl_lib_detail_requires(equality_comparable_with<_Tp, _Up>)
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(_Tp&& __t, _Up&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(_Tp&& __t, _Up&& __u) const
         noexcept(noexcept(static_cast<bool>(::asc::std::forward<_Tp>(__t) == ::asc::std::forward<_Up>(__u))))
     {
         return ::asc::std::forward<_Tp>(__t) == ::asc::std::forward<_Up>(__u);
@@ -64,7 +64,7 @@ struct equal_to {
 struct not_equal_to {
     asc_stl_lib_detail_template(class _Tp, class _Up)
     asc_stl_lib_detail_requires(equality_comparable_with<_Tp, _Up>)
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(_Tp&& __t, _Up&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(_Tp&& __t, _Up&& __u) const
         noexcept(noexcept(static_cast<bool>(!(::asc::std::forward<_Tp>(__t) == ::asc::std::forward<_Up>(__u)))))
     {
         return !(::asc::std::forward<_Tp>(__t) == ::asc::std::forward<_Up>(__u));
@@ -76,7 +76,7 @@ struct not_equal_to {
 struct less {
     asc_stl_lib_detail_template(class _Tp, class _Up)
     asc_stl_lib_detail_requires(totally_ordered_with<_Tp, _Up>)
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(_Tp&& __t, _Up&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(_Tp&& __t, _Up&& __u) const
         noexcept(noexcept(static_cast<bool>(::asc::std::forward<_Tp>(__t) < ::asc::std::forward<_Up>(__u))))
     {
         return ::asc::std::forward<_Tp>(__t) < ::asc::std::forward<_Up>(__u);
@@ -88,7 +88,7 @@ struct less {
 struct less_equal {
     asc_stl_lib_detail_template(class _Tp, class _Up)
     asc_stl_lib_detail_requires(totally_ordered_with<_Tp, _Up>)
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(_Tp&& __t, _Up&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(_Tp&& __t, _Up&& __u) const
         noexcept(noexcept(static_cast<bool>(!(::asc::std::forward<_Up>(__u) < ::asc::std::forward<_Tp>(__t)))))
     {
         return !(::asc::std::forward<_Up>(__u) < ::asc::std::forward<_Tp>(__t));
@@ -100,7 +100,7 @@ struct less_equal {
 struct greater {
     asc_stl_lib_detail_template(class _Tp, class _Up)
     asc_stl_lib_detail_requires(totally_ordered_with<_Tp, _Up>)
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(_Tp&& __t, _Up&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(_Tp&& __t, _Up&& __u) const
         noexcept(noexcept(static_cast<bool>(::asc::std::forward<_Up>(__u) < ::asc::std::forward<_Tp>(__t))))
     {
         return ::asc::std::forward<_Up>(__u) < ::asc::std::forward<_Tp>(__t);
@@ -112,7 +112,7 @@ struct greater {
 struct greater_equal {
     asc_stl_lib_detail_template(class _Tp, class _Up)
     asc_stl_lib_detail_requires(totally_ordered_with<_Tp, _Up>)
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(_Tp&& __t, _Up&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(_Tp&& __t, _Up&& __u) const
         noexcept(noexcept(static_cast<bool>(!(::asc::std::forward<_Tp>(__t) < ::asc::std::forward<_Up>(__u)))))
     {
         return !(::asc::std::forward<_Tp>(__t) < ::asc::std::forward<_Up>(__u));  // NOLINT(build/include_what_you_use)
@@ -123,6 +123,6 @@ struct greater_equal {
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_ranges_operations_h

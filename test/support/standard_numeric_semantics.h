@@ -28,13 +28,13 @@ namespace asc_stl_standard_numeric_test {
 namespace ast = asc::std;
 
 struct twice {
-    CANN_ASC_STL_API int operator()(int value) const
+    asc_stl_lib_api int operator()(int value) const
     {
         return value * 2;
     }
 };
 
-CANN_ASC_STL_API int evaluate_numeric(int seed)
+asc_stl_lib_api int check_scans_and_reductions(int seed)
 {
     const int input[] = {seed, seed + 1, seed + 2, seed + 3};
     const int weights[] = {1, 0, 1, 0};
@@ -56,13 +56,21 @@ CANN_ASC_STL_API int evaluate_numeric(int seed)
     if (ast::inner_product(input, end, weights, 7) != 2 * seed + 9 || ast::reduce(input, end, 5) != sum + 5 ||
         ast::transform_reduce(input, end, 5, ast::plus<int>{}, twice{}) != 2 * sum + 5)
         return 3;
+    return 0;
+}
 
+asc_stl_lib_api int check_saturating_subtraction(int seed)
+{
     const int smallest = ast::numeric_limits<int>::min();
     const int largest = ast::numeric_limits<int>::max();
     if (ast::saturating_sub(smallest + seed, seed + 1) != smallest ||
         ast::saturating_sub(largest - seed, -seed - 1) != largest || ast::saturating_sub(seed, 1) != seed - 1)
         return 4;
+    return 0;
+}
 
+asc_stl_lib_api int check_bit_operations(int seed)
+{
     const int bit = seed % 8 + 1;
     const unsigned power = 1u << bit;
     const int failures = (ast::bit_ceil(power) != power ? 1 : 0) | (ast::bit_ceil(power + 1) != 2 * power ? 2 : 0) |
@@ -76,7 +84,16 @@ CANN_ASC_STL_API int evaluate_numeric(int seed)
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_random(int seed)
+asc_stl_lib_api int evaluate_numeric(int seed)
+{
+    if (const int failure = check_scans_and_reductions(seed))
+        return failure;
+    if (const int failure = check_saturating_subtraction(seed))
+        return failure;
+    return check_bit_operations(seed);
+}
+
+asc_stl_lib_api int evaluate_engine(int seed)
 {
     using engine = ast::linear_congruential_engine<unsigned, 13, 17, 127>;
     engine generator(static_cast<unsigned>(seed));
@@ -91,7 +108,31 @@ CANN_ASC_STL_API int evaluate_random(int seed)
         expected = (13 * expected + 17) % 127;
     if (generator() != expected || engine::min() != 0 || engine::max() != 126)
         return 2;
+    return 0;
+}
 
+template <class DrawType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int evaluate_real_distribution(DrawType& draw)
+{
+    ast::uniform_real_distribution<float> real(-2.0f, 4.0f);
+    const auto bounds = real.param();
+    const typename decltype(real)::param_type other(-2.0f, 5.0f);
+    const ast::uniform_real_distribution<float> same_distribution(bounds);
+    if (!(real == same_distribution) || real != same_distribution || bounds == other || !(bounds != other) ||
+        real.min() != -2.0f || real.max() != 4.0f || bounds.a() != -2.0f || bounds.b() != 4.0f)
+        return 6;
+    for (int i = 0; i < 16; ++i) {
+        const float value = real(draw);
+        if (!(value >= -2.0f && value < 4.0f))
+            return 7;
+    }
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_random(int seed)
+{
+    if (const int failure = evaluate_engine(seed))
+        return failure;
     ast::minstd_rand draw(static_cast<unsigned>(seed));
     ast::uniform_int_distribution<int> integers(seed, seed);
     if (integers(draw) != seed || integers.min() != seed || integers.max() != seed)
@@ -106,19 +147,7 @@ CANN_ASC_STL_API int evaluate_random(int seed)
         if (value < -seed || value > seed + 3)
             return 5;
     }
-    ast::uniform_real_distribution<float> real(-2.0f, 4.0f);
-    const auto bounds = real.param();
-    const typename decltype(real)::param_type other(-2.0f, 5.0f);
-    const ast::uniform_real_distribution<float> same_distribution(bounds);
-    if (!(real == same_distribution) || real != same_distribution || bounds == other || !(bounds != other) ||
-        real.min() != -2.0f || real.max() != 4.0f || bounds.a() != -2.0f || bounds.b() != 4.0f)
-        return 6;
-    for (int i = 0; i < 16; ++i) {
-        const float value = real(draw);
-        if (!(value >= -2.0f && value < 4.0f))
-            return 7;
-    }
-    return 0;
+    return evaluate_real_distribution(draw);
 }
 
 }  // namespace asc_stl_standard_numeric_test

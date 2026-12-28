@@ -47,7 +47,7 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -68,53 +68,53 @@ private:
 
 public:
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
-    CANN_ASC_STL_API constexpr common_view()
+    asc_stl_lib_api constexpr common_view()
         requires ::asc::std::default_initializable<_View>
     = default;
 #else
     template <bool __asc_enabled = true,
         enable_if_t<__asc_enabled && (::asc::std::default_initializable<_View>), int> = 0>
-    CANN_ASC_STL_API constexpr common_view()
+    asc_stl_lib_api constexpr common_view()
     {}
 #endif
 
-    CANN_ASC_STL_API constexpr explicit common_view(_View __v) noexcept(is_nothrow_move_constructible_v<_View>)
+    asc_stl_lib_api constexpr explicit common_view(_View __v) noexcept(is_nothrow_move_constructible_v<_View>)
         : __base_(::asc::std::move(__v))
     {}
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((::asc::std::copy_constructible<_View2>))
-    CANN_ASC_STL_API constexpr _View base() const& noexcept(::asc::std::is_nothrow_copy_constructible_v<_View2>)
+    asc_stl_lib_api constexpr _View base() const& noexcept(::asc::std::is_nothrow_copy_constructible_v<_View2>)
     {
         return __base_;
     }
 
-    CANN_ASC_STL_API constexpr _View base() && noexcept(::asc::std::is_nothrow_move_constructible_v<_View>)
+    asc_stl_lib_api constexpr _View base() && noexcept(::asc::std::is_nothrow_move_constructible_v<_View>)
     {
         return ::asc::std::move(__base_);  // NOLINT(build/include_what_you_use)
     }
 
-    CANN_ASC_STL_API constexpr auto begin()
+    asc_stl_lib_api constexpr auto begin()
     {
         return common_iterator<iterator_t<_View>, sentinel_t<_View>>{::asc::std::ranges::__begin_cpo{}(__base_)};
     }
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((range<const _View2>))
-    CANN_ASC_STL_API constexpr auto begin() const
+    asc_stl_lib_api constexpr auto begin() const
     {
         return common_iterator<iterator_t<const _View>, sentinel_t<const _View>>{
             ::asc::std::ranges::__begin_cpo{}(__base_)};
     }
 
-    CANN_ASC_STL_API constexpr auto end()
+    asc_stl_lib_api constexpr auto end()
     {
         return common_iterator<iterator_t<_View>, sentinel_t<_View>>{::asc::std::ranges::__end_cpo{}(__base_)};
     }
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((range<const _View2>))
-    CANN_ASC_STL_API constexpr auto end() const
+    asc_stl_lib_api constexpr auto end() const
     {
         return common_iterator<iterator_t<const _View>, sentinel_t<const _View>>{
             ::asc::std::ranges::__end_cpo{}(__base_)};
@@ -122,14 +122,14 @@ public:
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((sized_range<_View2>))
-    CANN_ASC_STL_API constexpr auto size()
+    asc_stl_lib_api constexpr auto size()
     {
         return ::asc::std::ranges::__size_cpo{}(__base_);
     }
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((sized_range<const _View2>))
-    CANN_ASC_STL_API constexpr auto size() const
+    asc_stl_lib_api constexpr auto size() const
     {
         return ::asc::std::ranges::__size_cpo{}(__base_);
     }
@@ -152,7 +152,7 @@ struct __fn : __range_adaptor_closure<__fn> {
     // an extra common_view.
     asc_stl_lib_detail_template(class _Range)
     asc_stl_lib_detail_requires((common_range<_Range>))
-    CANN_ASC_STL_API constexpr all_t<_Range> operator()(_Range&& __range) const
+    asc_stl_lib_api constexpr all_t<_Range> operator()(_Range&& __range) const
         noexcept(noexcept(::asc::std::ranges::views::all(::asc::std::forward<_Range>(__range))))
     {
         return ::asc::std::ranges::views::all(::asc::std::forward<_Range>(__range));
@@ -160,7 +160,7 @@ struct __fn : __range_adaptor_closure<__fn> {
 
     asc_stl_lib_detail_template(class _Range)
     asc_stl_lib_detail_requires(((!common_range<_Range>)))
-    CANN_ASC_STL_API constexpr common_view<all_t<_Range>> operator()(_Range&& __range) const
+    asc_stl_lib_api constexpr common_view<all_t<_Range>> operator()(_Range&& __range) const
     {
         return common_view<all_t<_Range>>(::asc::std::ranges::views::all(
             ::asc::std::forward<_Range>(__range)));  // NOLINT(build/include_what_you_use)
@@ -173,6 +173,6 @@ inline constexpr __common::__fn common{};
 
 }  // namespace ranges::views
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_common_view_h

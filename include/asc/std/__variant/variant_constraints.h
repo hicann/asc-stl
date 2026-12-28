@@ -43,7 +43,7 @@
 #include <asc/std/__type_traits/is_swappable.h>
 #include <asc/std/__variant/variant_match.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, class... Types>
 struct __variant_type_count;
@@ -57,6 +57,6 @@ inline constexpr __SIZE_TYPE__ __variant_type_count_v = __variant_type_count<T, 
 template <class T, class... Types>
 inline constexpr __SIZE_TYPE__ __variant_index_v = __variant_find_exact<remove_cvref_t<T>, Types...>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_variant_variant_constraints_h

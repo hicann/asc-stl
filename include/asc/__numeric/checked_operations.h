@@ -35,14 +35,14 @@ namespace asc {
 
 template <class T>
 asc_stl_lib_nodiscard
-    CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, ::asc::std::optional<T>>
+    asc_stl_lib_api constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, ::asc::std::optional<T>>
     add_overflow(T left, T right) noexcept
 {
     return ::asc::detail::numeric_add(left, right);
 }
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
 add_overflow(T left, T right, T& result) noexcept
 {
     const auto checked = ::asc::add_overflow(left, right);
@@ -52,14 +52,14 @@ add_overflow(T left, T right, T& result) noexcept
 
 template <class T>
 asc_stl_lib_nodiscard
-    CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, ::asc::std::optional<T>>
+    asc_stl_lib_api constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, ::asc::std::optional<T>>
     sub_overflow(T left, T right) noexcept
 {
     return ::asc::detail::numeric_sub(left, right);
 }
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
 sub_overflow(T left, T right, T& result) noexcept
 {
     const auto checked = ::asc::sub_overflow(left, right);
@@ -69,14 +69,14 @@ sub_overflow(T left, T right, T& result) noexcept
 
 template <class T>
 asc_stl_lib_nodiscard
-    CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, ::asc::std::optional<T>>
+    asc_stl_lib_api constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, ::asc::std::optional<T>>
     mul_overflow(T left, T right) noexcept
 {
     return ::asc::detail::numeric_mul(left, right);
 }
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
 mul_overflow(T left, T right, T& result) noexcept
 {
     const auto checked = ::asc::mul_overflow(left, right);
@@ -86,14 +86,14 @@ mul_overflow(T left, T right, T& result) noexcept
 
 template <class T>
 asc_stl_lib_nodiscard
-    CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, ::asc::std::optional<T>>
+    asc_stl_lib_api constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, ::asc::std::optional<T>>
     div_overflow(T left, T right) noexcept
 {
     return ::asc::detail::numeric_div(left, right);
 }
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr ::asc::std::enable_if_t<detail::numeric_integer<T>::value, bool>
 div_overflow(T left, T right, T& result) noexcept
 {
     const auto checked = ::asc::div_overflow(left, right);
@@ -102,7 +102,7 @@ div_overflow(T left, T right, T& result) noexcept
 }
 
 template <class To, class From>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr ::asc::std::enable_if_t<
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr ::asc::std::enable_if_t<
     detail::numeric_integer<To>::value && detail::numeric_integer<From>::value, ::asc::std::optional<To>>
 overflow_cast(From value) noexcept
 {

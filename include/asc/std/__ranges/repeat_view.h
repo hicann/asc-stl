@@ -112,8 +112,8 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
         using reference = const T&;
         using pointer = const T*;
 
-        CANN_ASC_STL_API constexpr iterator() = default;
-        CANN_ASC_STL_API constexpr explicit iterator(const T* value,
+        asc_stl_lib_api constexpr iterator() = default;
+        asc_stl_lib_api constexpr explicit iterator(const T* value,
             conditional_t<is_same_v<Bound, unreachable_sentinel_t>, __PTRDIFF_TYPE__, Bound> bound_sentinel =
                 conditional_t<is_same_v<Bound, unreachable_sentinel_t>, __PTRDIFF_TYPE__,
                     Bound>{}) noexcept(is_nothrow_copy_constructible_v<conditional_t<is_same_v<Bound,
@@ -122,23 +122,23 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
             : value_(value), current_(bound_sentinel)
         {}
 
-        CANN_ASC_STL_API constexpr const T& operator*() const noexcept
+        asc_stl_lib_api constexpr const T& operator*() const noexcept
         {
             asc_stl_lib_detail_assert(value_ != nullptr, "repeat_view: singular iterator");
             return *value_;
         }
-        CANN_ASC_STL_API constexpr iterator& operator++()
+        asc_stl_lib_api constexpr iterator& operator++()
         {
             ++current_;
             return *this;
         }
-        CANN_ASC_STL_API constexpr iterator operator++(int)
+        asc_stl_lib_api constexpr iterator operator++(int)
         {
             auto tmp = *this;
             ++*this;
             return tmp;
         }
-        CANN_ASC_STL_API constexpr iterator& operator--()
+        asc_stl_lib_api constexpr iterator& operator--()
         {
             if constexpr (!is_same_v<Bound, unreachable_sentinel_t>) {
                 asc_stl_lib_detail_assert(current_ > 0, "The value of bound must be greater than or equal to 0");
@@ -146,13 +146,13 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
             --current_;
             return *this;
         }
-        CANN_ASC_STL_API constexpr iterator operator--(int)
+        asc_stl_lib_api constexpr iterator operator--(int)
         {
             auto tmp = *this;
             --*this;
             return tmp;
         }
-        CANN_ASC_STL_API constexpr iterator& operator+=(difference_type value)
+        asc_stl_lib_api constexpr iterator& operator+=(difference_type value)
         {
             if constexpr (!is_same_v<Bound, unreachable_sentinel_t>) {
                 asc_stl_lib_detail_assert(
@@ -161,7 +161,7 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
             current_ += static_cast<decltype(current_)>(value);
             return *this;
         }
-        CANN_ASC_STL_API constexpr iterator& operator-=(difference_type value)
+        asc_stl_lib_api constexpr iterator& operator-=(difference_type value)
         {
             if constexpr (!is_same_v<Bound, unreachable_sentinel_t>) {
                 asc_stl_lib_detail_assert(::asc::std::cmp_less_equal(+value, +current_), "repeat_view: before begin");
@@ -169,50 +169,50 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
             current_ -= static_cast<decltype(current_)>(value);
             return *this;
         }
-        CANN_ASC_STL_API constexpr const T& operator[](difference_type value) const noexcept
+        asc_stl_lib_api constexpr const T& operator[](difference_type value) const noexcept
         {
             return *(*this + value);
         }
-        friend CANN_ASC_STL_API constexpr bool operator==(iterator left, iterator right)
+        friend asc_stl_lib_api constexpr bool operator==(iterator left, iterator right)
         {
             return left.current_ == right.current_;
         }
-        friend CANN_ASC_STL_API constexpr bool operator!=(iterator left, iterator right)
+        friend asc_stl_lib_api constexpr bool operator!=(iterator left, iterator right)
         {
             return !(left == right);
         }
-        friend CANN_ASC_STL_API constexpr bool operator<(iterator left, iterator right)
+        friend asc_stl_lib_api constexpr bool operator<(iterator left, iterator right)
         {
             return left.current_ < right.current_;
         }
-        friend CANN_ASC_STL_API constexpr bool operator<=(iterator left, iterator right)
+        friend asc_stl_lib_api constexpr bool operator<=(iterator left, iterator right)
         {
             return left.current_ <= right.current_;
         }
-        friend CANN_ASC_STL_API constexpr bool operator>(iterator left, iterator right)
+        friend asc_stl_lib_api constexpr bool operator>(iterator left, iterator right)
         {
             return left.current_ > right.current_;
         }
-        friend CANN_ASC_STL_API constexpr bool operator>=(iterator left, iterator right)
+        friend asc_stl_lib_api constexpr bool operator>=(iterator left, iterator right)
         {
             return left.current_ >= right.current_;
         }
-        friend CANN_ASC_STL_API constexpr iterator operator+(iterator iter, difference_type value)
+        friend asc_stl_lib_api constexpr iterator operator+(iterator iter, difference_type value)
         {
             iter += value;
             return iter;
         }
-        friend CANN_ASC_STL_API constexpr iterator operator+(difference_type value, iterator iter)
+        friend asc_stl_lib_api constexpr iterator operator+(difference_type value, iterator iter)
         {
             iter += value;
             return iter;
         }
-        friend CANN_ASC_STL_API constexpr iterator operator-(iterator iter, difference_type value)
+        friend asc_stl_lib_api constexpr iterator operator-(iterator iter, difference_type value)
         {
             iter -= value;
             return iter;
         }
-        friend CANN_ASC_STL_API constexpr difference_type operator-(iterator left, iterator right)
+        friend asc_stl_lib_api constexpr difference_type operator-(iterator left, iterator right)
         {
             return ::asc::std::__counter_difference<difference_type>(left.current_, right.current_);
         }
@@ -224,18 +224,18 @@ class repeat_view : public view_interface<repeat_view<T, Bound>> {
 
 public:
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
-    CANN_ASC_STL_API constexpr repeat_view()
+    asc_stl_lib_api constexpr repeat_view()
         requires default_initializable<T>
     = default;
 #else
     template <bool __asc_enabled = true, enable_if_t<__asc_enabled && (default_initializable<T>), int> = 0>
-    CANN_ASC_STL_API constexpr repeat_view()
+    asc_stl_lib_api constexpr repeat_view()
     {}
 #endif
 
     asc_stl_lib_detail_template(class T2 = T)
     asc_stl_lib_detail_requires(((!same_as<T2, repeat_view> && copy_constructible<T2>)))
-    CANN_ASC_STL_API constexpr explicit repeat_view(const T2& value, Bound bound_sentinel)
+    asc_stl_lib_api constexpr explicit repeat_view(const T2& value, Bound bound_sentinel)
         : value_(in_place_t{}, value), bound_(bound_sentinel)
     {
         if constexpr (!is_same_v<Bound, unreachable_sentinel_t> && is_signed_v<Bound>) {
@@ -243,7 +243,7 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr explicit repeat_view(T&& value, Bound bound_sentinel)
+    asc_stl_lib_api constexpr explicit repeat_view(T&& value, Bound bound_sentinel)
         : value_(in_place_t{}, ::asc::std::move(value)), bound_(bound_sentinel)
     {
         if constexpr (!is_same_v<Bound, unreachable_sentinel_t> && is_signed_v<Bound>) {
@@ -253,7 +253,7 @@ public:
 
     asc_stl_lib_detail_template(class... TArgs, class... BoundArgs)
     asc_stl_lib_detail_requires(((constructible_from<T, TArgs...> && constructible_from<Bound, BoundArgs...>)))
-    CANN_ASC_STL_API constexpr explicit repeat_view(piecewise_construct_t, tuple<TArgs...> value_args,
+    asc_stl_lib_api constexpr explicit repeat_view(piecewise_construct_t, tuple<TArgs...> value_args,
         tuple<BoundArgs...> bound_args)  // NOLINT(build/include_what_you_use)
         : value_(in_place_t{}, ::asc::std::make_from_tuple<T>(::asc::std::move(value_args))),
           bound_(::asc::std::make_from_tuple<Bound>(::asc::std::move(bound_args)))
@@ -264,11 +264,11 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr iterator begin() const
+    asc_stl_lib_api constexpr iterator begin() const
     {
         return iterator(::asc::std::addressof(*value_));
     }
-    CANN_ASC_STL_API constexpr auto end() const noexcept(is_nothrow_copy_constructible_v<Bound>)
+    asc_stl_lib_api constexpr auto end() const noexcept(is_nothrow_copy_constructible_v<Bound>)
     {
         if constexpr (is_same_v<Bound, unreachable_sentinel_t>) {
             return unreachable_sentinel;
@@ -279,7 +279,7 @@ public:
 
     asc_stl_lib_detail_template(class Bound2 = Bound)
     asc_stl_lib_detail_requires(((!same_as<Bound2, unreachable_sentinel_t>)))
-    CANN_ASC_STL_API constexpr auto size() const
+    asc_stl_lib_api constexpr auto size() const
     {
         return ::asc::std::__to_unsigned_like(bound_);
     }
@@ -307,7 +307,7 @@ struct __repeat_fn {
         is_object_v<Stored>&& move_constructible<Stored>&& same_as<Stored, remove_cv_t<Stored>>&& semiregular<Count> &&
         (__integer_like_with_usable_difference_type<Count> || same_as<Count, unreachable_sentinel_t>) &&
         constructible_from<Stored, T> && constructible_from<Count, Bound>)
-    CANN_ASC_STL_API constexpr repeat_view<Stored, Count> operator()(T&& value, Bound&& bound_sentinel) const
+    asc_stl_lib_api constexpr repeat_view<Stored, Count> operator()(T&& value, Bound&& bound_sentinel) const
     {
         return repeat_view<remove_cvref_t<T>, remove_cvref_t<Bound>>(::asc::std::forward<T>(value),
             ::asc::std::forward<Bound>(bound_sentinel));  // NOLINT(build/include_what_you_use)

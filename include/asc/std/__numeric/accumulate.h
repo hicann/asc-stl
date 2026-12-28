@@ -30,10 +30,10 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class InputIterator, class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T accumulate(InputIterator first, InputIterator last, T init)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr T accumulate(InputIterator first, InputIterator last, T init)
 {
     for (; first != last; ++first) {
         init = ::asc::std::move(init) + *first;
@@ -42,7 +42,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T accumulate(InputIterator firs
 }
 
 template <class InputIterator, class T, class BinaryOperation>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T accumulate(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr T accumulate(
     InputIterator first, InputIterator last, T init, BinaryOperation binary_op)
 {
     for (; first != last; ++first) {
@@ -51,6 +51,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T accumulate(
     return init;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_accumulate_h

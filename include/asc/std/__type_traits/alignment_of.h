@@ -31,7 +31,7 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct alignment_of : public integral_constant<::asc::std::size_t, alignof(T)> {};
@@ -39,6 +39,6 @@ struct alignment_of : public integral_constant<::asc::std::size_t, alignof(T)> {
 template <class T>
 inline constexpr ::asc::std::size_t alignment_of_v = alignof(T);
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_alignment_of_h

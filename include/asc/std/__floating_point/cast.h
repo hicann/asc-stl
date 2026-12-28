@@ -53,23 +53,22 @@
 // - fp6/fp4: no scalar types exist (packed spellings only); instantiation
 //   yields an explicit Unsupported static_assert.
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class To, class From>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr To __fp_cast(From value) noexcept;
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr To __fp_cast(From value) noexcept;
 
 namespace __detail {
 
 // Exact BF16 expansion and round-to-nearest-even binary32 narrowing. These
 // helpers use no BF16 scalar conversion instructions. Narrowing quiets NaNs,
 // preserves their sign and retained payload bits, and never maps a NaN to Inf.
-asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast float __bf16_decode(uint16_t bits) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api asc_stl_lib_detail_constexpr_bit_cast float __bf16_decode(uint16_t bits) noexcept
 {
     return ::asc::std::bit_cast<float>(static_cast<uint32_t>(bits) << 16);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast uint16_t __bf16_encode(
-    float value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api asc_stl_lib_detail_constexpr_bit_cast uint16_t __bf16_encode(float value) noexcept
 {
     const uint32_t bits = ::asc::std::bit_cast<uint32_t>(value);
     const uint32_t magnitude = bits & 0x7fffffffu;
@@ -88,7 +87,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast uin
 // ebits/mbits are the fp8 format's field widths; fn_no_inf selects the e4m3
 // no-Inf variant (exponent all ones with the largest mantissa -> NaN, otherwise
 // the largest finite value on the 448 scale).
-asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast float __fp8_decode(
+asc_stl_lib_nodiscard asc_stl_lib_api asc_stl_lib_detail_constexpr_bit_cast float __fp8_decode(
     unsigned char bits, int ebits, int mbits, bool fn_no_inf) noexcept
 {
     const unsigned int sign = (static_cast<unsigned int>(bits) >> (ebits + mbits)) & 1u;
@@ -141,7 +140,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast flo
 }
 
 // Round the significand to a subnormal step, including carry into the first normal binade.
-asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast unsigned char __fp8_subnormal(
+asc_stl_lib_nodiscard asc_stl_lib_api asc_stl_lib_detail_constexpr_bit_cast unsigned char __fp8_subnormal(
     unsigned int sign_field, unsigned int float_mant, int shift_div, int mbits) noexcept
 {
     if (shift_div >= 24) {
@@ -167,7 +166,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast uns
 
 // Round the normal significand, including the implicit leading bit.
 // Leave the carry intact for the exponent adjustment in the encoder.
-asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast unsigned int __fp8_round_significand(
+asc_stl_lib_nodiscard asc_stl_lib_api asc_stl_lib_detail_constexpr_bit_cast unsigned int __fp8_round_significand(
     unsigned int float_mant, int mbits) noexcept
 {
     const unsigned int full = (float_mant | 0x800000u) >> (23 - mbits);  // truncated, implicit leading 1 included
@@ -181,7 +180,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast uns
 }
 
 // float -> fp8 bit pattern (RN-even; NOSAT semantics). constexpr when bit_cast is constexpr.
-asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast unsigned char __fp8_encode(
+asc_stl_lib_nodiscard asc_stl_lib_api asc_stl_lib_detail_constexpr_bit_cast unsigned char __fp8_encode(
     float value, int ebits, int mbits, bool fn_no_inf) noexcept
 {
     const unsigned int float_bits = ::asc::std::bit_cast<unsigned int>(value);
@@ -233,7 +232,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast uns
 }
 
 // e8m0 encoding (exponent-only format, truncation semantics): value -> 2^(floor(log2|v|)).
-asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast unsigned char __e8m0_encode(
+asc_stl_lib_nodiscard asc_stl_lib_api asc_stl_lib_detail_constexpr_bit_cast unsigned char __e8m0_encode(
     float value) noexcept
 {
     const unsigned int float_bits = ::asc::std::bit_cast<unsigned int>(value);
@@ -259,7 +258,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast uns
 
 // Exponent-only E8M0 has finite values 2^(field-127), including field zero.
 // Its minimum 2^-127 is a binary32 subnormal, not a numerical zero.
-asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast float __e8m0_decode(
+asc_stl_lib_nodiscard asc_stl_lib_api asc_stl_lib_detail_constexpr_bit_cast float __e8m0_decode(
     unsigned char field) noexcept
 {
     const unsigned int bits =
@@ -268,7 +267,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast flo
 }
 
 template <class To, class From>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr To __fp_cast_destination(From value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr To __fp_cast_destination(From value) noexcept
 {
     // Conversions to the float pivot need no further format dispatch.
     if constexpr (is_same_v<To, float> && __is_fp_v<From>) {
@@ -303,7 +302,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr To __fp_cast_destination(From v
 }  // namespace __detail
 
 template <class To, class From>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr To __fp_cast(From value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr To __fp_cast(From value) noexcept
 {
     if constexpr (is_same_v<To, From>) {
         return value;
@@ -342,6 +341,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr To __fp_cast(From value) noexce
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_floating_point_cast_h

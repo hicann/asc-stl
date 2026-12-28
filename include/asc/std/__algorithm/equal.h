@@ -32,10 +32,10 @@
 #include <asc/std/__iterator/iterator_traits.h>
 #include <asc/std/__type_traits/add_lvalue_reference.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _InputIterator1, class _InputIterator2, class _BinaryPredicate>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool equal(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool equal(
     _InputIterator1 __first1, _InputIterator1 __last1, _InputIterator2 __first2, _BinaryPredicate __pred)
 {
     bool __result = true;
@@ -49,14 +49,14 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool equal(
 }
 
 template <class _InputIterator1, class _InputIterator2>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool equal(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool equal(
     _InputIterator1 __first1, _InputIterator1 __last1, _InputIterator2 __first2)
 {
     return ::asc::std::equal(__first1, __last1, __first2, __equal_to{});
 }
 
 template <class _BinaryPredicate, class _InputIterator1, class _InputIterator2>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __equal(_InputIterator1 __first1, _InputIterator1 __last1,
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool __equal(_InputIterator1 __first1, _InputIterator1 __last1,
     _InputIterator2 __first2, _InputIterator2 __last2, _BinaryPredicate __pred, input_iterator_tag, input_iterator_tag)
 {
     bool __result = true;
@@ -70,7 +70,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __equal(_InputIterator1 __
 }
 
 template <class _BinaryPredicate, class _RandomAccessIterator1, class _RandomAccessIterator2>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __equal(_RandomAccessIterator1 __first1,
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool __equal(_RandomAccessIterator1 __first1,
     _RandomAccessIterator1 __last1, _RandomAccessIterator2 __first2, _RandomAccessIterator2 __last2,
     _BinaryPredicate __pred, random_access_iterator_tag, random_access_iterator_tag)
 {
@@ -82,7 +82,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __equal(_RandomAccessItera
 }
 
 template <class _InputIterator1, class _InputIterator2, class _BinaryPredicate>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool equal(_InputIterator1 __first1, _InputIterator1 __last1,
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool equal(_InputIterator1 __first1, _InputIterator1 __last1,
     _InputIterator2 __first2, _InputIterator2 __last2, _BinaryPredicate __pred)
 {
     return ::asc::std::__equal<add_lvalue_reference_t<_BinaryPredicate>>(__first1, __last1, __first2, __last2, __pred,
@@ -91,7 +91,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool equal(_InputIterator1 __fi
 }
 
 template <class _InputIterator1, class _InputIterator2>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool equal(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool equal(
     _InputIterator1 __first1, _InputIterator1 __last1, _InputIterator2 __first2, _InputIterator2 __last2)
 {
     return ::asc::std::__equal(__first1, __last1, __first2, __last2, __equal_to{},
@@ -99,6 +99,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool equal(
         typename ::asc::std::iterator_traits<_InputIterator2>::iterator_category());
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_equal_h

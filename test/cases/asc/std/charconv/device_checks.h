@@ -22,7 +22,7 @@
 namespace asc_stl_test_charconv {
 
 template <class T>
-CANN_ASC_STL_API bool matches(T input, int base, const char* expected, int length)
+asc_stl_lib_api bool matches(T input, int base, const char* expected, int length)
 {
     char buffer[70];
     for (char& ch : buffer)
@@ -38,7 +38,7 @@ CANN_ASC_STL_API bool matches(T input, int base, const char* expected, int lengt
     return parsed.ec == asc::std::errc{} && parsed.ptr == expected + length && value == input;
 }
 
-CANN_ASC_STL_API bool character_overloads(int seed)
+asc_stl_lib_api bool character_overloads(int seed)
 {
     namespace s = asc::std;
     if (!matches(static_cast<char>(seed + 28), 36, "z", 1) || !matches(static_cast<signed char>(-seed), 10, "-7", 2) ||
@@ -56,7 +56,7 @@ CANN_ASC_STL_API bool character_overloads(int seed)
         text[1] == '5';
 }
 
-CANN_ASC_STL_API bool result_fields(int seed)
+asc_stl_lib_api bool result_fields(int seed)
 {
     namespace s = asc::std;
     char digits[] = {'L', '?', 'R'};
@@ -71,7 +71,7 @@ CANN_ASC_STL_API bool result_fields(int seed)
         read != s::from_chars_result{digits + 2, s::errc::invalid_argument};
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check_integer_output(int seed)
 {
     namespace s = asc::std;
     if (!matches(0, 2, "0", 1) || !matches(-seed, 2, "-111", 4) || !matches(seed + 28, 36, "z", 1) ||
@@ -83,6 +83,12 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (too_short.ptr != bounded + 2 || too_short.ec != s::errc::value_too_large || bounded[0] != 'a' ||
         bounded[2] != 'c')
         return 2;
+    return 0;
+}
+
+asc_stl_lib_api int check_integer_input(int seed)
+{
+    namespace s = asc::std;
     int value = 123;
     const char invalid[] = "+7";
     const auto none = s::from_chars(invalid, invalid + 2, value);
@@ -98,6 +104,12 @@ CANN_ASC_STL_API int check(int seed = 7)
         return 5;
     if (!character_overloads(seed) || !result_fields(seed))
         return 8;
+    return 0;
+}
+
+asc_stl_lib_api int check_format_flags()
+{
+    namespace s = asc::std;
     auto flags = s::chars_format::fixed;
     flags |= s::chars_format::scientific;
     if (flags != s::chars_format::general || (flags & s::chars_format::hex) != static_cast<s::chars_format>(0))
@@ -105,6 +117,15 @@ CANN_ASC_STL_API int check(int seed = 7)
     flags ^= s::chars_format::scientific;
     flags &= ~s::chars_format::hex;
     return flags == s::chars_format::fixed ? 0 : 7;
+}
+
+asc_stl_lib_api int check(int seed = 7)
+{
+    if (const int failure = check_integer_output(seed))
+        return failure;
+    if (const int failure = check_integer_input(seed))
+        return failure;
+    return check_format_flags();
 }
 
 }  // namespace asc_stl_test_charconv

@@ -40,7 +40,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //  Whether _Tp behaves as the identity projection: identity itself or a reference_wrapper around it.
 //  Inlined here because the identity header of this tree does not provide the trait.
@@ -59,18 +59,18 @@ struct _ProjectedPred {
     _Pred& __pred;  // Can be a unary or a binary predicate.
     _Proj& __proj;
 
-    CANN_ASC_STL_API constexpr _ProjectedPred(_Pred& __pred_arg, _Proj& __proj_arg)
+    asc_stl_lib_api constexpr _ProjectedPred(_Pred& __pred_arg, _Proj& __proj_arg)
         : __pred(__pred_arg), __proj(__proj_arg)
     {}
 
     template <class _Tp>
-    CANN_ASC_STL_API constexpr invoke_result_t<_Pred&, invoke_result_t<_Proj&, _Tp>> operator()(_Tp&& __v) const
+    asc_stl_lib_api constexpr invoke_result_t<_Pred&, invoke_result_t<_Proj&, _Tp>> operator()(_Tp&& __v) const
     {
         return ::asc::std::invoke(__pred, ::asc::std::invoke(__proj, ::asc::std::forward<_Tp>(__v)));
     }
 
     template <class _T1, class _T2>
-    CANN_ASC_STL_API constexpr invoke_result_t<_Pred&, invoke_result_t<_Proj&, _T1>, invoke_result_t<_Proj&, _T2>>
+    asc_stl_lib_api constexpr invoke_result_t<_Pred&, invoke_result_t<_Proj&, _T1>, invoke_result_t<_Proj&, _T2>>
     operator()(_T1&& __lhs, _T2&& __rhs) const
     {
         return ::asc::std::invoke(__pred, ::asc::std::invoke(__proj, ::asc::std::forward<_T1>(__lhs)),
@@ -80,7 +80,7 @@ struct _ProjectedPred {
 
 template <class _Pred, class _Proj,
     enable_if_t<!(!is_member_pointer_v<decay_t<_Pred>> && __is_identity_v<decay_t<_Proj>>), int> = 0>
-CANN_ASC_STL_API constexpr _ProjectedPred<_Pred, _Proj> __make_projected(_Pred& __pred, _Proj& __proj)
+asc_stl_lib_api constexpr _ProjectedPred<_Pred, _Proj> __make_projected(_Pred& __pred, _Proj& __proj)
 {
     return _ProjectedPred<_Pred, _Proj>(__pred, __proj);
 }
@@ -90,11 +90,11 @@ CANN_ASC_STL_API constexpr _ProjectedPred<_Pred, _Proj> __make_projected(_Pred& 
 // the call stack when the comparator is invoked, even in an unoptimized build.
 template <class _Pred, class _Proj,
     enable_if_t<!is_member_pointer_v<decay_t<_Pred>> && __is_identity_v<decay_t<_Proj>>, int> = 0>
-CANN_ASC_STL_API constexpr _Pred& __make_projected(_Pred& __pred, _Proj&)
+asc_stl_lib_api constexpr _Pred& __make_projected(_Pred& __pred, _Proj&)
 {
     return __pred;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_make_projected_h

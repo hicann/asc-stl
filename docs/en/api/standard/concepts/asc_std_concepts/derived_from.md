@@ -70,11 +70,11 @@ A one-dimensional grid processes paired integer inputs. The generic helper check
 namespace concept_derived_from {
 struct BaseWeights { int value; };
 struct KernelWeights : BaseWeights {
-    CANN_ASC_STL_API explicit KernelWeights(int bias) : BaseWeights{bias} {}
+    asc_stl_lib_api explicit KernelWeights(int bias) : BaseWeights{bias} {}
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::derived_from<KernelWeights, BaseWeights>);
     KernelWeights weights{x};

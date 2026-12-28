@@ -40,17 +40,17 @@
 #ifndef asc_stl_lib_guard_std_detail_optional_hash_h
 #define asc_stl_lib_guard_std_detail_optional_hash_h
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct hash<optional<T>> {
-    CANN_ASC_STL_API size_t operator()(const optional<T>& value) const
+    asc_stl_lib_api size_t operator()(const optional<T>& value) const
     {
         return static_cast<bool>(value) ? hash<remove_const_t<T>>{}(*value) : 0;
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_optional_hash_h
 

@@ -69,11 +69,11 @@ A one-dimensional grid processes paired integer inputs. The generic helper check
 
 namespace concept_strict_weak_order {
 struct Less {
-    CANN_ASC_STL_API bool operator()(int a, int b) const noexcept { return a < b; }
+    asc_stl_lib_api bool operator()(int a, int b) const noexcept { return a < b; }
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::strict_weak_order<Less, T, T>);
     return Less{}(x, y) ? x : y;
@@ -99,11 +99,11 @@ Control code selects a gain from two metadata fields per channel. Scale eight co
 
 namespace concept_strict_weak_order {
 struct Less {
-    CANN_ASC_STL_API bool operator()(int a, int b) const noexcept { return a < b; }
+    asc_stl_lib_api bool operator()(int a, int b) const noexcept { return a < b; }
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::strict_weak_order<Less, T, T>);
     return Less{}(x, y) ? x : y;

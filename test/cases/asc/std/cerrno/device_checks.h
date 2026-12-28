@@ -21,7 +21,7 @@
 
 namespace asc_stl_test_cerrno {
 
-CANN_ASC_STL_API int check()
+asc_stl_lib_api int check()
 {
     static_assert(EDOM > 0 && EILSEQ > 0 && ERANGE > 0);
     static_assert(EDOM != EILSEQ && EDOM != ERANGE && EILSEQ != ERANGE);

@@ -29,10 +29,10 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _ForwardIterator, class _Tp>
-CANN_ASC_STL_API constexpr void replace(
+asc_stl_lib_api constexpr void replace(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __old_value, const _Tp& __new_value)
 {
     for (; __first != __last; ++__first) {
@@ -42,6 +42,6 @@ CANN_ASC_STL_API constexpr void replace(
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_replace_h

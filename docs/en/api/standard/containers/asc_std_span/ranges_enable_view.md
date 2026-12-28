@@ -58,7 +58,7 @@ Launch one vector core per output row and set count to the number of output rows
 #include "c_api/asc_simd.h"
 
 template <class View>
-CANN_ASC_STL_API auto row_view(View input, asc::std::size_t row)
+asc_stl_lib_api auto row_view(View input, asc::std::size_t row)
 {
     static_assert(asc::std::ranges::enable_view<View>);
     return input.subspan(row * 8, 8);
@@ -94,7 +94,7 @@ Use a one-dimensional grid with at least `count` threads. Allocate separate inpu
 #include <asc/std/span>
 
 template <class View>
-CANN_ASC_STL_API void clear_reserved(View row)
+asc_stl_lib_api void clear_reserved(View row)
 {
     static_assert(asc::std::ranges::enable_view<View>);
     row.back() = 0;

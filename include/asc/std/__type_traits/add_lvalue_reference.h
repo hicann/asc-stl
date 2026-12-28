@@ -29,7 +29,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/is_referenceable.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Plain GCC host builds reject builtin traits on signature-dependent template
 // parameters in function signatures, so use the library implementation; the
@@ -61,6 +61,6 @@ struct add_lvalue_reference {
     using type = add_lvalue_reference_t<T>;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_add_lvalue_reference_h

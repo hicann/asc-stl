@@ -37,7 +37,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/swap.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __shift_right_detail {
 
@@ -92,7 +92,7 @@ inline constexpr bool __has_member_iterator_concept<Iter, void_t<typename Iter::
 // deduce the effective category from the maximum of iterator_concept and
 // iterator_category, mirroring __iterator_traits_category_or_concept.
 template <class Iter>
-CANN_ASC_STL_API constexpr auto __iterator_traits_category_or_concept() noexcept
+asc_stl_lib_api constexpr auto __iterator_traits_category_or_concept() noexcept
 {
     if constexpr (!__has_member_iterator_concept<Iter>) {
         return typename iterator_traits<Iter>::iterator_category{};
@@ -117,7 +117,7 @@ using __iterator_traits_category_or_concept_t = decltype(__iterator_traits_categ
 }  // namespace __shift_right_detail
 
 template <class _ForwardIterator>
-CANN_ASC_STL_API constexpr _ForwardIterator __shift_right(_ForwardIterator __first, _ForwardIterator __last,
+asc_stl_lib_api constexpr _ForwardIterator __shift_right(_ForwardIterator __first, _ForwardIterator __last,
     typename iterator_traits<_ForwardIterator>::difference_type __n, random_access_iterator_tag)
 {
     decltype(__n) __d = __last - __first;
@@ -129,7 +129,7 @@ CANN_ASC_STL_API constexpr _ForwardIterator __shift_right(_ForwardIterator __fir
 }
 
 template <class _ForwardIterator>
-CANN_ASC_STL_API constexpr _ForwardIterator __shift_right(_ForwardIterator __first, _ForwardIterator __last,
+asc_stl_lib_api constexpr _ForwardIterator __shift_right(_ForwardIterator __first, _ForwardIterator __last,
     typename iterator_traits<_ForwardIterator>::difference_type __n, bidirectional_iterator_tag)
 {
     _ForwardIterator __m = __last;
@@ -143,7 +143,7 @@ CANN_ASC_STL_API constexpr _ForwardIterator __shift_right(_ForwardIterator __fir
 }
 
 template <class _ForwardIterator>
-CANN_ASC_STL_API constexpr _ForwardIterator __shift_right(_ForwardIterator __first, _ForwardIterator __last,
+asc_stl_lib_api constexpr _ForwardIterator __shift_right(_ForwardIterator __first, _ForwardIterator __last,
     typename iterator_traits<_ForwardIterator>::difference_type __n, forward_iterator_tag)
 {
     _ForwardIterator __ret = __first;
@@ -183,7 +183,7 @@ CANN_ASC_STL_API constexpr _ForwardIterator __shift_right(_ForwardIterator __fir
 }
 
 template <class _ForwardIterator>
-CANN_ASC_STL_API constexpr _ForwardIterator shift_right(
+asc_stl_lib_api constexpr _ForwardIterator shift_right(
     _ForwardIterator __first, _ForwardIterator __last, typename iterator_traits<_ForwardIterator>::difference_type __n)
 {
     asc_stl_lib_detail_assert(__n >= 0, "shift_right: count must be nonnegative");
@@ -194,6 +194,6 @@ CANN_ASC_STL_API constexpr _ForwardIterator shift_right(
     return ::asc::std::__shift_right(__first, __last, __n, _IterCategory());
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_shift_right_h

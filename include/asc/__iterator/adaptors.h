@@ -43,24 +43,23 @@ struct iterator_adaptor_state {
     Source source;
     __PTRDIFF_TYPE__ offset;
 
-    CANN_ASC_STL_API constexpr iterator_adaptor_state() noexcept : source(), offset(0)
+    asc_stl_lib_api constexpr iterator_adaptor_state() noexcept : source(), offset(0)
     {}
-    CANN_ASC_STL_API constexpr explicit iterator_adaptor_state(Source source_position) noexcept
+    asc_stl_lib_api constexpr explicit iterator_adaptor_state(Source source_position) noexcept
         : source(source_position), offset(0)
     {}
-    CANN_ASC_STL_API constexpr iterator_adaptor_state(Source source_position, __PTRDIFF_TYPE__ start_offset) noexcept
+    asc_stl_lib_api constexpr iterator_adaptor_state(Source source_position, __PTRDIFF_TYPE__ start_offset) noexcept
         : source(source_position), offset(start_offset)
     {}
 
-    CANN_ASC_STL_API constexpr Source advanced(__PTRDIFF_TYPE__ delta) const noexcept
+    asc_stl_lib_api constexpr Source advanced(__PTRDIFF_TYPE__ delta) const noexcept
     {
         return source + (offset + delta);
     }
 };
 
 // Sentinel distance helper for adaptors paired with a counted bound.
-CANN_ASC_STL_API constexpr __PTRDIFF_TYPE__ adaptor_remaining(
-    __PTRDIFF_TYPE__ position, __PTRDIFF_TYPE__ bound) noexcept
+asc_stl_lib_api constexpr __PTRDIFF_TYPE__ adaptor_remaining(__PTRDIFF_TYPE__ position, __PTRDIFF_TYPE__ bound) noexcept
 {
     return position < bound ? bound - position : 0;
 }

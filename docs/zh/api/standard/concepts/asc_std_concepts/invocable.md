@@ -71,11 +71,11 @@ Fn 可以是函数、函数对象或成员指针。Args... 按调用顺序给出
 
 namespace concept_invocable {
 struct Positive {
-    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
+    asc_stl_lib_api bool operator()(int value) const noexcept { return value > 0; }
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::invocable<Positive, T>);
     return Positive{}(x) ? x : T(0);

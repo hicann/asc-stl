@@ -69,7 +69,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_float128
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct __numeric_type {
@@ -77,23 +77,23 @@ struct __numeric_type {
     // variadic AI Core functions, so it deliberately has no Device annotation.
     static void __test(...);
 #if asc_stl_lib_detail_has_half()
-    CANN_ASC_STL_API static float __test(half);
+    asc_stl_lib_api static float __test(half);
 #endif  // asc_stl_lib_detail_has_half()
 #if asc_stl_lib_detail_has_bfloat16()
-    CANN_ASC_STL_API static float __test(bfloat16_t);
+    asc_stl_lib_api static float __test(bfloat16_t);
 #endif  // asc_stl_lib_detail_has_bfloat16()
-    CANN_ASC_STL_API static float __test(float);
-    CANN_ASC_STL_API static double __test(char);
-    CANN_ASC_STL_API static double __test(int);
-    CANN_ASC_STL_API static double __test(unsigned);
-    CANN_ASC_STL_API static double __test(long);
-    CANN_ASC_STL_API static double __test(unsigned long);
-    CANN_ASC_STL_API static double __test(long long);
-    CANN_ASC_STL_API static double __test(unsigned long long);
-    CANN_ASC_STL_API static double __test(double);
-    CANN_ASC_STL_API static long double __test(long double);
+    asc_stl_lib_api static float __test(float);
+    asc_stl_lib_api static double __test(char);
+    asc_stl_lib_api static double __test(int);
+    asc_stl_lib_api static double __test(unsigned);
+    asc_stl_lib_api static double __test(long);
+    asc_stl_lib_api static double __test(unsigned long);
+    asc_stl_lib_api static double __test(long long);
+    asc_stl_lib_api static double __test(unsigned long long);
+    asc_stl_lib_api static double __test(double);
+    asc_stl_lib_api static long double __test(long double);
 #if asc_stl_lib_detail_has_float128()
-    CANN_ASC_STL_API static __float128 __test(__float128);
+    asc_stl_lib_api static __float128 __test(__float128);
 #endif  // asc_stl_lib_detail_has_float128()
 
     using type = decltype(__test(asc::std::declval<T>()));
@@ -186,6 +186,6 @@ class __promote : public __promote_imp<A1, A2, A3> {};
 template <class A1, class A2 = void, class A3 = void>
 using __promote_t = typename __promote<A1, A2, A3>::type;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_promote_h

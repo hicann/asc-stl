@@ -23,15 +23,15 @@ namespace asc_stl_test_inplace_vector {
 struct reference_entry {
     int& value;
     int* calls;
-    CANN_ASC_STL_API reference_entry(int& i, int* p) noexcept : value(i), calls(p)
+    asc_stl_lib_api reference_entry(int& i, int* p) noexcept : value(i), calls(p)
     {}
-    CANN_ASC_STL_API reference_entry(const reference_entry&) = default;
-    CANN_ASC_STL_API reference_entry& operator=(const reference_entry& b) noexcept
+    asc_stl_lib_api reference_entry(const reference_entry&) = default;
+    asc_stl_lib_api reference_entry& operator=(const reference_entry& b) noexcept
     {
         value = b.value;
         return *this;
     }
-    friend CANN_ASC_STL_API void swap(
+    friend asc_stl_lib_api void swap(
         reference_entry& a, reference_entry& b) noexcept  // NOLINT(build/include_what_you_use)
     {
         ++*a.calls;
@@ -48,7 +48,7 @@ struct fixed_identity {
 };
 
 struct odd {
-    CANN_ASC_STL_API bool operator()(int n) const
+    asc_stl_lib_api bool operator()(int n) const
     {
         return n % 2 != 0;
     }
@@ -56,16 +56,16 @@ struct odd {
 
 struct counted_lifetime {
     int* live;
-    CANN_ASC_STL_API explicit counted_lifetime(int* count) noexcept : live(count)
+    asc_stl_lib_api explicit counted_lifetime(int* count) noexcept : live(count)
     {
         ++*live;
     }
-    CANN_ASC_STL_API ~counted_lifetime()
+    asc_stl_lib_api ~counted_lifetime()
     {
         --*live;
     }
 };
-CANN_ASC_STL_API int lifetime_edges()
+asc_stl_lib_api int lifetime_edges()
 {
     int live = 0;
     {
@@ -87,14 +87,9 @@ CANN_ASC_STL_API int lifetime_edges()
     return live == 0 ? 0 : 4;
 }
 
-CANN_ASC_STL_API int single_slot(int seed)
+template <class ValuesType, class ReadType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_slot_capacity(int seed, ValuesType& values, ReadType& read)
 {
-    using vector_type = asc::std::inplace_vector<int, 1>;
-    vector_type values;
-    const vector_type& read = values;
-    static_assert(vector_type::capacity() == 1 && vector_type::max_size() == 1);
-    if (read.cbegin() != read.cend() || values.begin() != values.end() || values.data() != read.data())
-        return 1;
     const int original = seed;
     const auto inserted = values.try_push_back(original);
     if (!inserted || &*inserted != values.data() || &values.front() != &values.back() || &read.front() != read.data() ||
@@ -102,6 +97,19 @@ CANN_ASC_STL_API int single_slot(int seed)
         return 2;
     if (values.try_push_back(original) || values.try_push_back(seed + 1) || values.size() != 1 || read[0] != seed)
         return 3;
+    return 0;
+}
+
+asc_stl_lib_api int single_slot(int seed)
+{
+    using vector_type = asc::std::inplace_vector<int, 1>;
+    vector_type values;
+    const vector_type& read = values;
+    static_assert(vector_type::capacity() == 1 && vector_type::max_size() == 1);
+    if (read.cbegin() != read.cend() || values.begin() != values.end() || values.data() != read.data())
+        return 1;
+    if (const int failure = check_slot_capacity(seed, values, read))
+        return failure;
     values[0] += 1;
     values.swap(values);
     vector_type* same = &values;
@@ -116,7 +124,7 @@ CANN_ASC_STL_API int single_slot(int seed)
     return 0;
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check_reference_swap(int seed)
 {
     namespace s = asc::std;
     int swaps = 0, left = seed, right = seed + 1;
@@ -127,6 +135,46 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (swaps != 1 || left != seed + 1 || right != seed || ref_left.front().value != left ||
         ref_right.front().value != right)
         return 8;
+    return 0;
+}
+
+asc_stl_lib_api int check_empty_capacity()
+{
+    using empty_only = asc::std::inplace_vector<fixed_identity, 0>;
+    empty_only first;
+    empty_only second(first);
+    first = static_cast<empty_only&&>(second);
+    second.swap(first);
+    if (!second.empty() || first.size() != 0)
+        return 7;
+    asc::std::inplace_vector<int, 0> zero;
+    auto empty_copy = zero;
+    auto empty_moved = static_cast<decltype(zero)&&>(empty_copy);
+    empty_copy = zero;
+    zero = static_cast<decltype(zero)&&>(empty_moved);
+    empty_copy.swap(zero);
+    if (!zero.empty() || zero.capacity() || zero.data() || zero.try_push_back(5) || zero.erase_if(odd{}) != 0)
+        return 1;
+    return 0;
+}
+
+template <class AType, class CType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_sequence_access(AType& a, const CType& c, int one)
+{
+    if (&a.unchecked_push_back(one) != a.data() || &a.unchecked_push_back(2) != a.data() + 1 || !a.try_push_back(one) ||
+        !a.try_emplace_back(4) || a.try_emplace_back(5) || a.try_push_back(6))
+        return 2;
+    if (a.size() != a.max_size() || a.begin() != c.cbegin() || a.end() != c.cend() || c.begin() != c.data() ||
+        c.end() != c.data() + 4 || a.front() != 1 || c.front() != 1 || a.back() != 4 || c.back() != 4 || c[1] != 2)
+        return 3;
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed = 7)
+{
+    namespace s = asc::std;
+    if (const int failure = check_reference_swap(seed))
+        return failure;
     using empty_vector = s::inplace_vector<int, 0>;
     using one_vector = s::inplace_vector<int, 1>;
     static_assert(
@@ -148,30 +196,13 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (const int failure = single_slot(seed))
         return 20 + failure;
     using seq = asc::std::inplace_vector<int, 4>;
-    using empty_only = asc::std::inplace_vector<fixed_identity, 0>;
-    empty_only first;
-    empty_only second(first);
-    first = static_cast<empty_only&&>(second);
-    second.swap(first);
-    if (!second.empty() || first.size() != 0)
-        return 7;
-    asc::std::inplace_vector<int, 0> zero;
-    auto empty_copy = zero;
-    auto empty_moved = static_cast<decltype(zero)&&>(empty_copy);
-    empty_copy = zero;
-    zero = static_cast<decltype(zero)&&>(empty_moved);
-    empty_copy.swap(zero);
-    if (!zero.empty() || zero.capacity() || zero.data() || zero.try_push_back(5) || zero.erase_if(odd{}) != 0)
-        return 1;
+    if (const int failure = check_empty_capacity())
+        return failure;
     seq a;
     const seq& c = a;
     int one = seed - 6;
-    if (&a.unchecked_push_back(one) != a.data() || &a.unchecked_push_back(2) != a.data() + 1 || !a.try_push_back(one) ||
-        !a.try_emplace_back(4) || a.try_emplace_back(5) || a.try_push_back(6))
-        return 2;
-    if (a.size() != a.max_size() || a.begin() != c.cbegin() || a.end() != c.cend() || c.begin() != c.data() ||
-        c.end() != c.data() + 4 || a.front() != 1 || c.front() != 1 || a.back() != 4 || c.back() != 4 || c[1] != 2)
-        return 3;
+    if (const int failure = check_sequence_access(a, c, one))
+        return failure;
     seq b(c);
     seq d(static_cast<seq&&>(b));
     d = c;

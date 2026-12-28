@@ -21,7 +21,7 @@
 
 namespace asc_stl_test_mdspan {
 template <class Layout, class OtherLayout>
-CANN_ASC_STL_API bool convert_rank_one(int n)
+asc_stl_lib_api bool convert_rank_one(int n)
 {
     namespace s = asc::std;
     using fixed = s::extents<int, 7>;
@@ -46,7 +46,7 @@ CANN_ASC_STL_API bool convert_rank_one(int n)
 
 // Keep this independent matrix out of the nested indexing loops. Inlining
 // both into one checked SIMT kernel overwhelms the dav-3510 optimizer.
-CANN_ASC_STL_API int check_accessors(int seed, int (&raw)[28], asc::std::aligned_accessor<int, 32>& aligned,
+asc_stl_lib_api int check_accessors(int seed, int (&raw)[28], asc::std::aligned_accessor<int, 32>& aligned,
     asc::std::aligned_accessor<const int, 16>& weak)
 {
     namespace s = ::asc::std;
@@ -74,7 +74,7 @@ CANN_ASC_STL_API int check_accessors(int seed, int (&raw)[28], asc::std::aligned
 }
 
 template <class Mapping>
-CANN_ASC_STL_API int check_padded_mapping(Mapping& padded)
+asc_stl_lib_api int check_padded_mapping(Mapping& padded)
 {
     auto padded_copy = padded;
     padded_copy = padded;
@@ -85,7 +85,7 @@ CANN_ASC_STL_API int check_padded_mapping(Mapping& padded)
 }
 
 template <class Mapping, class Extents>
-CANN_ASC_STL_API int check_slices(Mapping& padded, Extents& a, int seed)
+asc_stl_lib_api int check_slices(Mapping& padded, Extents& a, int seed)
 {
     namespace s = ::asc::std;
     using zero = s::integral_constant<int, 0>;
@@ -106,14 +106,14 @@ CANN_ASC_STL_API int check_slices(Mapping& padded, Extents& a, int seed)
 }
 
 template <class Extents>
-CANN_ASC_STL_API int check_extent_conversions(const Extents& a, const Extents& b, const Extents& c, const Extents& d)
+asc_stl_lib_api int check_extent_conversions(const Extents& a, const Extents& b, const Extents& c, const Extents& d)
 {
     if (!(a == b && b == c && c == d) || d.rank_dynamic() != 1 || d.static_extent(0) != 3)
         return 3;
     return 0;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int check_layout(int seed)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int check_layout(int seed)
 {
     namespace s = asc::std;
     if (!convert_rank_one<s::layout_left, s::layout_right>(seed) ||

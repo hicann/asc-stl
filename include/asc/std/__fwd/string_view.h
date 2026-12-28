@@ -54,7 +54,7 @@ class basic_string_view;
 
 // asc::std:: forward declarations
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Character, class Traits = char_traits<Character>>  // NOLINT(build/include_what_you_use)
 class basic_string_view;
@@ -82,6 +82,6 @@ inline constexpr bool __is_asc_std_basic_string_view_v<const volatile T> = __is_
 template <class Character, class Traits>
 inline constexpr bool __is_asc_std_basic_string_view_v<basic_string_view<Character, Traits>> = true;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_string_view_h

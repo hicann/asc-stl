@@ -73,7 +73,7 @@ repeat(value, bound);
 #include <asc/std/ranges>
 
 namespace row_views_repeat {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     auto view = asc::std::ranges::views::repeat(data[0], static_cast<int>(length));
     int result = 0;

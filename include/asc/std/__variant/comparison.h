@@ -35,13 +35,13 @@
 #include <asc/std/__variant/variant.h>
 #include <asc/std/__variant/visit.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // The variant, pair and tuple relational surface is owned by the completed
 // definition headers this path aggregates; every operator is the same entity
 // re-exported through the comparison path composed into the public
 // <asc/std/variant> facade.
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_variant_comparison_h

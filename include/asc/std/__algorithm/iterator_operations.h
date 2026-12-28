@@ -47,7 +47,7 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Classic iterator operation set (policy layer for the algorithm family):
 // algorithm templates take this struct as their _AlgPolicy parameter and
@@ -66,14 +66,14 @@ struct __classic_algorithm_iterator_operations {
 
     // advance
     template <class _Iter, class _Distance>
-    CANN_ASC_STL_API static constexpr void advance(_Iter& __iter, _Distance __count)
+    asc_stl_lib_api static constexpr void advance(_Iter& __iter, _Distance __count)
     {
         ::asc::std::advance(__iter, __count);
     }
 
     // distance
     template <class _Iter>
-    CANN_ASC_STL_API static constexpr typename iterator_traits<_Iter>::difference_type distance(
+    asc_stl_lib_api static constexpr typename iterator_traits<_Iter>::difference_type distance(
         _Iter __first, _Iter __last)
     {
         return ::asc::std::distance(__first, __last);  // NOLINT(build/include_what_you_use)
@@ -86,7 +86,7 @@ struct __classic_algorithm_iterator_operations {
     using __move_t = decltype(::asc::std::move(*::asc::std::declval<_Iter&>()));  // NOLINT(build/include_what_you_use)
 
     template <class _Iter>
-    CANN_ASC_STL_API static constexpr void __validate_iter_reference()
+    asc_stl_lib_api static constexpr void __validate_iter_reference()
     {
         static_assert(is_same_v<__deref_t<_Iter>, typename iterator_traits<remove_cvref_t<_Iter>>::reference>,
             "It looks like your iterator's `iterator_traits<It>::reference` does not match the return type of "
@@ -99,7 +99,7 @@ struct __classic_algorithm_iterator_operations {
     // a dangling reference; both branches validate that
     // iterator_traits::reference agrees with *it.
     template <class Iterator, enable_if_t<is_reference_v<__deref_t<Iterator>>, int> = 0>
-    CANN_ASC_STL_API static constexpr __move_t<Iterator> iter_move(Iterator&& iterator) noexcept(
+    asc_stl_lib_api static constexpr __move_t<Iterator> iter_move(Iterator&& iterator) noexcept(
         noexcept(::asc::std::move(*::asc::std::forward<Iterator>(iterator))))
     {
         __validate_iter_reference<Iterator>();
@@ -108,7 +108,7 @@ struct __classic_algorithm_iterator_operations {
     }
 
     template <class Iterator, enable_if_t<!is_reference_v<__deref_t<Iterator>>, int> = 0>
-    CANN_ASC_STL_API static constexpr __deref_t<Iterator> iter_move(Iterator&& iterator) noexcept(
+    asc_stl_lib_api static constexpr __deref_t<Iterator> iter_move(Iterator&& iterator) noexcept(
         noexcept(*::asc::std::forward<Iterator>(iterator)))
     {
         __validate_iter_reference<Iterator>();
@@ -122,14 +122,14 @@ struct __classic_algorithm_iterator_operations {
     // iter_swap (i.e. swap(*a, *b)).
 #if asc_stl_lib_detail_device_compilation()
     template <class Iterator1, class Iterator2>
-    CANN_ASC_STL_API static constexpr void iter_swap(Iterator1 left, Iterator2 right) noexcept(
+    asc_stl_lib_api static constexpr void iter_swap(Iterator1 left, Iterator2 right) noexcept(
         noexcept(::asc::std::iter_swap(left, right)))
     {
         ::asc::std::iter_swap(left, right);
     }
 #else
     template <class Iterator1, class Iterator2>
-    CANN_ASC_STL_API static constexpr void iter_swap(Iterator1 left, Iterator2 right) noexcept(
+    asc_stl_lib_api static constexpr void iter_swap(Iterator1 left, Iterator2 right) noexcept(
         noexcept(::asc::std::ranges::__iter_swap::__iter_swap_fn{}(left, right)))
     {
         ::asc::std::ranges::__iter_swap::__iter_swap_fn{}(left, right);
@@ -139,13 +139,13 @@ struct __classic_algorithm_iterator_operations {
     // next: with a known bound, take the end iterator directly; otherwise
     // advance n steps via asc::std::next
     template <class _Iterator>
-    CANN_ASC_STL_API static constexpr _Iterator next(_Iterator, _Iterator __last)
+    asc_stl_lib_api static constexpr _Iterator next(_Iterator, _Iterator __last)
     {
         return __last;
     }
 
     template <class _Iter>
-    CANN_ASC_STL_API static constexpr remove_cvref_t<_Iter> next(
+    asc_stl_lib_api static constexpr remove_cvref_t<_Iter> next(
         _Iter&& __iter, __difference_type<remove_cvref_t<_Iter>> __count = 1)
     {
         return ::asc::std::next(::asc::std::forward<_Iter>(__iter), __count);  // NOLINT(build/include_what_you_use)
@@ -153,7 +153,7 @@ struct __classic_algorithm_iterator_operations {
 
     // prev
     template <class _Iter>
-    CANN_ASC_STL_API static constexpr remove_cvref_t<_Iter> prev(
+    asc_stl_lib_api static constexpr remove_cvref_t<_Iter> prev(
         _Iter&& __iter, __difference_type<remove_cvref_t<_Iter>> __count = 1)
     {
         return ::asc::std::prev(::asc::std::forward<_Iter>(__iter), __count);  // NOLINT(build/include_what_you_use)
@@ -161,12 +161,12 @@ struct __classic_algorithm_iterator_operations {
 
     // __advance_to: advance directly to a known end point
     template <class _Iter>
-    CANN_ASC_STL_API static constexpr void __advance_to(_Iter& __first, _Iter __last)
+    asc_stl_lib_api static constexpr void __advance_to(_Iter& __first, _Iter __last)
     {
         __first = __last;
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_iterator_operations_h

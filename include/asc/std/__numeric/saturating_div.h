@@ -34,10 +34,10 @@
 #include <asc/std/__type_traits/is_signed.h>
 #include <asc/std/limits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-CANN_ASC_STL_API constexpr T saturating_div(T left, T right) noexcept
+asc_stl_lib_api constexpr T saturating_div(T left, T right) noexcept
 {
     static_assert(__is_integer_v<T>, "saturating_div requires an integer type");
     asc_stl_lib_detail_assert(right != T(0), "division by zero");
@@ -49,6 +49,6 @@ CANN_ASC_STL_API constexpr T saturating_div(T left, T right) noexcept
     return static_cast<T>(left / right);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_saturating_div_h

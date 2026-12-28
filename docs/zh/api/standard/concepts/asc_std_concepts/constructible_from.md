@@ -69,7 +69,7 @@ T 是要构造的类型，Args... 是按构造顺序列出的零个或多个参�
 
 namespace concept_constructible_from {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::constructible_from<T, short>);
     return T(static_cast<short>(x));

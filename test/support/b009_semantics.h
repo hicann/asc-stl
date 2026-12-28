@@ -46,7 +46,7 @@ struct value {
     value(const value&) = delete;
     value& operator=(const value&) = delete;
 };
-CANN_ASC_STL_API constexpr void swap(value& left, value& right) noexcept  // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr void swap(value& left, value& right) noexcept  // NOLINT(build/include_what_you_use)
 {
     int temporary = left.payload;
     left.payload = right.payload;
@@ -56,31 +56,31 @@ CANN_ASC_STL_API constexpr void swap(value& left, value& right) noexcept  // NOL
 
 struct range {
     int values[3] = {1, 2, 3};
-    CANN_ASC_STL_API constexpr int* begin() noexcept
+    asc_stl_lib_api constexpr int* begin() noexcept
     {
         return values;
     }
-    CANN_ASC_STL_API constexpr const int* begin() const noexcept
+    asc_stl_lib_api constexpr const int* begin() const noexcept
     {
         return values;
     }
-    CANN_ASC_STL_API constexpr int* end() noexcept
+    asc_stl_lib_api constexpr int* end() noexcept
     {
         return values + 3;
     }
-    CANN_ASC_STL_API constexpr const int* end() const noexcept
+    asc_stl_lib_api constexpr const int* end() const noexcept
     {
         return values + 3;
     }
-    CANN_ASC_STL_API constexpr int* data() noexcept
+    asc_stl_lib_api constexpr int* data() noexcept
     {
         return values;
     }
-    CANN_ASC_STL_API constexpr const int* data() const noexcept
+    asc_stl_lib_api constexpr const int* data() const noexcept
     {
         return values;
     }
-    CANN_ASC_STL_API constexpr bool empty() const noexcept
+    asc_stl_lib_api constexpr bool empty() const noexcept
     {
         return false;
     }
@@ -94,11 +94,11 @@ template <class T>
 struct pointer {
     using element_type = T;
     T* value;
-    CANN_ASC_STL_API constexpr T* operator->() const noexcept
+    asc_stl_lib_api constexpr T* operator->() const noexcept
     {
         return value;
     }
-    CANN_ASC_STL_API static constexpr pointer pointer_to(T& input) noexcept
+    asc_stl_lib_api static constexpr pointer pointer_to(T& input) noexcept
     {
         return {&input};
     }
@@ -107,7 +107,7 @@ struct traits_pointer {
     int* value;
 };
 struct relation {
-    CANN_ASC_STL_API constexpr bool operator()(int left, int right) const noexcept
+    asc_stl_lib_api constexpr bool operator()(int left, int right) const noexcept
     {
         return left < right;
     }
@@ -132,7 +132,7 @@ static_assert(asc::std::swappable<adl_swap_probe::value>);
 static_assert(asc::std::swappable<int[2]>);
 static_assert(asc::std::relation<relation, int, int> && asc::std::strict_weak_order<relation, int, int>);
 #endif
-CANN_ASC_STL_API constexpr int evaluate()
+asc_stl_lib_api constexpr int evaluate()
 {
     range value{};
     int scalar = 9;
@@ -148,7 +148,7 @@ CANN_ASC_STL_API constexpr int evaluate()
 namespace asc::std {
 template <>
 struct pointer_traits<asc_stl_b009_test::traits_pointer> {
-    CANN_ASC_STL_API static constexpr int* to_address(const asc_stl_b009_test::traits_pointer& pointer) noexcept
+    asc_stl_lib_api static constexpr int* to_address(const asc_stl_b009_test::traits_pointer& pointer) noexcept
     {
         return pointer.value;
     }
@@ -156,7 +156,7 @@ struct pointer_traits<asc_stl_b009_test::traits_pointer> {
 }  // namespace asc::std
 
 namespace asc_stl_b009_test {
-CANN_ASC_STL_API constexpr bool custom_to_address_works()
+asc_stl_lib_api constexpr bool custom_to_address_works()
 {
     int value = 0;
     return asc::std::to_address(traits_pointer{&value}) == &value;

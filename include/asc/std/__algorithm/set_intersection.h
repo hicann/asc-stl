@@ -35,7 +35,7 @@
 #include <asc/std/__iterator/next.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _InIter1, class _InIter2, class _OutIter>
 struct __set_intersection_result {
@@ -44,7 +44,7 @@ struct __set_intersection_result {
     _OutIter __out_;
 
     // need a constructor as C++03 aggregate init is hard
-    CANN_ASC_STL_API constexpr __set_intersection_result(
+    asc_stl_lib_api constexpr __set_intersection_result(
         _InIter1&& __in_iter1, _InIter2&& __in_iter2, _OutIter&& __out_iter)
         : __in1_(::asc::std::move(__in_iter1)),
           __in2_(::asc::std::move(__in_iter2)),
@@ -53,7 +53,7 @@ struct __set_intersection_result {
 };
 
 template <class _AlgPolicy, class _Compare, class _InIter1, class _Sent1, class _InIter2, class _Sent2, class _OutIter>
-CANN_ASC_STL_API constexpr __set_intersection_result<_InIter1, _InIter2, _OutIter> __set_intersection(
+asc_stl_lib_api constexpr __set_intersection_result<_InIter1, _InIter2, _OutIter> __set_intersection(
     _InIter1 __first1, _Sent1 __last1, _InIter2 __first2, _Sent2 __last2, _OutIter __result, _Compare&& __comp)
 {
     while (__first1 != __last1 && __first2 != __last2) {
@@ -80,7 +80,7 @@ CANN_ASC_STL_API constexpr __set_intersection_result<_InIter1, _InIter2, _OutIte
 }
 
 template <class _InputIterator1, class _InputIterator2, class _OutputIterator, class _Compare>
-CANN_ASC_STL_API constexpr _OutputIterator set_intersection(_InputIterator1 __first1, _InputIterator1 __last1,
+asc_stl_lib_api constexpr _OutputIterator set_intersection(_InputIterator1 __first1, _InputIterator1 __last1,
     _InputIterator2 __first2, _InputIterator2 __last2, _OutputIterator __result, _Compare __comp)
 {
     return ::asc::std::__set_intersection<__classic_algorithm_iterator_operations, __comp_ref_type<_Compare>>(
@@ -90,7 +90,7 @@ CANN_ASC_STL_API constexpr _OutputIterator set_intersection(_InputIterator1 __fi
 }
 
 template <class _InputIterator1, class _InputIterator2, class _OutputIterator>
-CANN_ASC_STL_API constexpr _OutputIterator set_intersection(_InputIterator1 __first1, _InputIterator1 __last1,
+asc_stl_lib_api constexpr _OutputIterator set_intersection(_InputIterator1 __first1, _InputIterator1 __last1,
     _InputIterator2 __first2, _InputIterator2 __last2, _OutputIterator __result)
 {
     return ::asc::std::__set_intersection<__classic_algorithm_iterator_operations>(::asc::std::move(__first1),
@@ -100,6 +100,6 @@ CANN_ASC_STL_API constexpr _OutputIterator set_intersection(_InputIterator1 __fi
         .__out_;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_set_intersection_h

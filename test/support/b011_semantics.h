@@ -48,7 +48,7 @@
 namespace asc_stl_b011_test {
 
 struct compare {
-    CANN_ASC_STL_API constexpr bool operator()(int left, int right) const noexcept
+    asc_stl_lib_api constexpr bool operator()(int left, int right) const noexcept
     {
         return left == right;
     }
@@ -56,19 +56,19 @@ struct compare {
 struct view : asc::std::ranges::view_base {};
 struct interface_view : asc::std::ranges::view_interface<interface_view> {
     int values[3] = {4, 6, 8};
-    CANN_ASC_STL_API constexpr int* begin() noexcept
+    asc_stl_lib_api constexpr int* begin() noexcept
     {
         return values;
     }
-    CANN_ASC_STL_API constexpr const int* begin() const noexcept
+    asc_stl_lib_api constexpr const int* begin() const noexcept
     {
         return values;
     }
-    CANN_ASC_STL_API constexpr int* end() noexcept
+    asc_stl_lib_api constexpr int* end() noexcept
     {
         return values + 3;
     }
-    CANN_ASC_STL_API constexpr const int* end() const noexcept
+    asc_stl_lib_api constexpr const int* end() const noexcept
     {
         return values + 3;
     }
@@ -114,7 +114,7 @@ static_assert(asc::memory_space_of_v<asc::gm_span<int>> == asc::memory_space::gl
 static_assert(asc::aligned_size(17U, 8U) == 24U);
 static_assert(asc::is_aligned(24U, 8U));
 
-CANN_ASC_STL_API constexpr int evaluate_constexpr() noexcept
+asc_stl_lib_api constexpr int evaluate_constexpr() noexcept
 {
     int values[] = {7, 3, 9, 5};
     int sought[] = {2, 5};
@@ -131,9 +131,9 @@ CANN_ASC_STL_API constexpr int evaluate_constexpr() noexcept
 
 static_assert(evaluate_constexpr() == 0);
 
-CANN_ASC_STL_API unsigned evaluate_runtime_failures() noexcept
-{
 #if !asc_stl_lib_detail_simd_compilation()
+asc_stl_lib_api unsigned evaluate_storage_bits() noexcept
+{
     alignas(16) unsigned char storage[64] = {};
     asc::monotonic_arena arena(storage, sizeof(storage));
     asc::arena_allocator<int> allocator(arena);
@@ -153,11 +153,16 @@ CANN_ASC_STL_API unsigned evaluate_runtime_failures() noexcept
         temporary.space() == asc::memory_space::local;
     arena.reset();
     const bool lifecycle_ok = arena.used() == 0 && allocator == asc::arena_allocator<int>(arena);
-    int quotient = 0;
-    const float nan = asc::std::__fp_nan<float>();
-    const float infinity = asc::std::__fp_inf<float>();
-    const float sin_nan = asc::std::sin(nan);
-    const float sqrt_nan = asc::std::sqrt(-1.0F);
+    unsigned failures = 0;
+    failures |= arena_ok ? 0U : 2U;
+    failures |= alias_ok ? 0U : 4U;
+    failures |= storage_ok ? 0U : 8U;
+    failures |= lifecycle_ok ? 0U : 16U;
+    return failures;
+}
+
+asc_stl_lib_api bool evaluate_quadrants() noexcept
+{
     volatile unsigned coordinate_bits = 1U;
     const float coordinate = asc::std::__fp_from_storage<float>(static_cast<unsigned>(coordinate_bits));
     const float angle = asc::std::atan2(coordinate, -0x1p-148F);
@@ -167,35 +172,80 @@ CANN_ASC_STL_API unsigned evaluate_runtime_failures() noexcept
     const float reflected = asc::std::atan2f(-0x1.16c2p-133F, -coordinate);
     const bool steep_ok =
         steep > 1.5707814F && steep < 1.5707832F && reflected > -1.5708113F && reflected < -1.5708094F;
-    const bool trig_ok = quadrant_ok && steep_ok && asc::std::sin(0.0F) == 0.0F && asc::std::sinf(0.0F) == 0.0F &&
+    return quadrant_ok && steep_ok;
+}
+
+asc_stl_lib_api bool evaluate_integer_rounding() noexcept
+{
+    return asc::std::llrint(2.0F) == 2LL && asc::std::llrintf(2.0F) == 2LL && asc::std::lround(2.5F) == 3L &&
+        asc::std::lroundf(2.5F) == 3L && asc::std::llround(2.5F) == 3LL && asc::std::llroundf(2.5F) == 3LL;
+    return true;
+}
+
+asc_stl_lib_api unsigned evaluate_trigonometry_bits(bool quadrants_ok) noexcept
+{
+    unsigned failures = 0;
+    const bool trig_ok = quadrants_ok && asc::std::sin(0.0F) == 0.0F && asc::std::sinf(0.0F) == 0.0F &&
         asc::std::cos(0.0F) == 1.0F && asc::std::cosf(0.0F) == 1.0F && asc::std::tan(0.0F) == 0.0F &&
         asc::std::tanf(0.0F) == 0.0F && asc::std::asin(0.0F) == 0.0F && asc::std::asinf(0.0F) == 0.0F &&
         asc::std::acos(1.0F) == 0.0F && asc::std::acosf(1.0F) == 0.0F && asc::std::atan(0.0F) == 0.0F &&
         asc::std::atanf(0.0F) == 0.0F && asc::std::atan2(0.0F, 1.0F) == 0.0F && asc::std::atan2f(0.0F, 1.0F) == 0.0F;
+    failures |= trig_ok ? 0U : 32U;
+    return failures;
+}
+
+asc_stl_lib_api unsigned evaluate_hyperbolic_bits() noexcept
+{
+    unsigned failures = 0;
     const bool hyperbolic_ok = asc::std::sinh(0.0F) == 0.0F && asc::std::sinhf(0.0F) == 0.0F &&
         asc::std::cosh(0.0F) == 1.0F && asc::std::coshf(0.0F) == 1.0F && asc::std::tanh(0.0F) == 0.0F &&
         asc::std::tanhf(0.0F) == 0.0F && asc::std::asinh(0.0F) == 0.0F && asc::std::asinhf(0.0F) == 0.0F &&
         asc::std::acosh(1.0F) == 0.0F && asc::std::acoshf(1.0F) == 0.0F && asc::std::atanh(0.0F) == 0.0F &&
         asc::std::atanhf(0.0F) == 0.0F;
+    failures |= hyperbolic_ok ? 0U : 64U;
+    return failures;
+}
+
+asc_stl_lib_api unsigned evaluate_roots_bits() noexcept
+{
+    unsigned failures = 0;
     volatile unsigned tiny_bits = 2U;
     const float tiny = asc::std::__fp_from_storage<float>(static_cast<unsigned>(tiny_bits));
     const bool tiny_ok = asc::std::sqrt(tiny) == 0x1p-74F && asc::std::sqrtf(tiny) == 0x1p-74F;
     const bool roots_gamma_ok = tiny_ok && asc::std::sqrt(9.0F) == 3.0F && asc::std::sqrtf(9.0F) == 3.0F &&
         asc::std::cbrt(8.0F) == 2.0F && asc::std::cbrtf(8.0F) == 2.0F && asc::std::tgamma(1.0F) == 1.0F &&
         asc::std::tgammaf(1.0F) == 1.0F && asc::std::lgamma(1.0F) == 0.0F && asc::std::lgammaf(1.0F) == 0.0F;
+    failures |= roots_gamma_ok ? 0U : 128U;
+    return failures;
+}
+
+asc_stl_lib_api unsigned evaluate_remainder_bits() noexcept
+{
+    unsigned failures = 0;
+    int quotient = 0;
     const bool remainder_ok = asc::std::remainder(5.0F, 2.0F) == 1.0F && asc::std::remainderf(5.0F, 2.0F) == 1.0F &&
         asc::std::remquo(5.0F, 2.0F, &quotient) == 1.0F && asc::std::remquof(5.0F, 2.0F, &quotient) == 1.0F &&
         asc::std::nextafter(0.0F, 1.0F) > 0.0F && asc::std::nextafterf(0.0F, 1.0F) > 0.0F;
+    failures |= remainder_ok ? 0U : 256U;
+    return failures;
+}
+
+asc_stl_lib_api unsigned evaluate_rounding_bits() noexcept
+{
+    unsigned failures = 0;
     const bool rounding_ok = asc::std::floor(2.75F) == 2.0F && asc::std::floorf(2.75F) == 2.0F &&
         asc::std::ceil(2.25F) == 3.0F && asc::std::ceilf(2.25F) == 3.0F && asc::std::trunc(-2.75F) == -2.0F &&
         asc::std::truncf(-2.75F) == -2.0F && asc::std::round(2.5F) == 3.0F && asc::std::roundf(-2.5F) == -3.0F &&
         asc::std::rint(2.0F) == 2.0F && asc::std::rintf(2.0F) == 2.0F && asc::std::nearbyint(2.0F) == 2.0F &&
         asc::std::nearbyintf(2.0F) == 2.0F && asc::std::lrint(2.0F) == 2L && asc::std::lrintf(2.0F) == 2L &&
-        asc::std::llrint(2.0F) == 2LL && asc::std::llrintf(2.0F) == 2LL && asc::std::lround(2.5F) == 3L &&
-        asc::std::lroundf(2.5F) == 3L && asc::std::llround(2.5F) == 3LL && asc::std::llroundf(2.5F) == 3LL;
-    const bool sin_nan_ok = sin_nan != sin_nan;
-    const bool sqrt_nan_ok = sqrt_nan != sqrt_nan;
-    const bool sqrt_infinity_ok = asc::std::sqrt(infinity) == infinity;
+        evaluate_integer_rounding();
+    failures |= rounding_ok ? 0U : 512U;
+    return failures;
+}
+
+asc_stl_lib_api unsigned evaluate_signed_zero_bits() noexcept
+{
+    unsigned failures = 0;
     // Exercise nonzero inputs that round to zero, including the SIMT backend.
     volatile float runtime_fraction = -0.25F;
     const float fraction = runtime_fraction;
@@ -213,11 +263,32 @@ CANN_ASC_STL_API unsigned evaluate_runtime_failures() noexcept
         asc::std::__fp_get_storage(asc::std::nearbyintf(fraction)) == negative_zero;
     const bool floor_signed_zero_ok = asc::std::__fp_get_storage(asc::std::floor(-0.0F)) == 0x80000000U;
     const bool precision_ok = asc::std::fma(2.0F, 3.0F, 1.0F) == 7.0F && asc::std::fmaf(2.0F, 3.0F, 1.0F) == 7.0F;
-#else
-    const bool arena_ok = true;
-    const bool alias_ok = true;
-    const bool storage_ok = true;
-    const bool lifecycle_ok = true;
+    failures |= round_signed_zero_ok ? 0U : 8192U;
+    failures |= floor_signed_zero_ok ? 0U : 16384U;
+    failures |= precision_ok ? 0U : 32768U;
+    return failures;
+}
+
+#endif
+
+asc_stl_lib_api unsigned evaluate_runtime_failures() noexcept
+{
+#if !asc_stl_lib_detail_simd_compilation()
+    const unsigned storage_bits = evaluate_storage_bits();
+    const float nan = asc::std::__fp_nan<float>();
+    const float infinity = asc::std::__fp_inf<float>();
+    const float sin_nan = asc::std::sin(nan);
+    const float sqrt_nan = asc::std::sqrt(-1.0F);
+    const bool quadrants_ok = evaluate_quadrants();
+    const unsigned trigonometry_bits = evaluate_trigonometry_bits(quadrants_ok);
+    const unsigned hyperbolic_bits = evaluate_hyperbolic_bits();
+    const unsigned roots_bits = evaluate_roots_bits();
+    const unsigned remainder_bits = evaluate_remainder_bits();
+    const unsigned rounding_bits = evaluate_rounding_bits();
+    const bool sin_nan_ok = sin_nan != sin_nan;
+    const bool sqrt_nan_ok = sqrt_nan != sqrt_nan;
+    const bool sqrt_infinity_ok = asc::std::sqrt(infinity) == infinity;
+    const unsigned signed_zero_bits = evaluate_signed_zero_bits();
 #endif
     const asc::execution_status backend(asc::execution_errc::backend_error, 17);
     const asc::execution_status timeout(asc::execution_errc::timeout, 17);
@@ -229,27 +300,24 @@ CANN_ASC_STL_API unsigned evaluate_runtime_failures() noexcept
     failures |= asc_stl_numeric_math_review::evaluate() == 0 ? 0U : 65536U;
 #endif
     failures |= evaluate_constexpr() == 0 ? 0U : 1U;
-    failures |= arena_ok ? 0U : 2U;
-    failures |= alias_ok ? 0U : 4U;
-    failures |= storage_ok ? 0U : 8U;
-    failures |= lifecycle_ok ? 0U : 16U;
 #if !asc_stl_lib_detail_simd_compilation()
-    failures |= trig_ok ? 0U : 32U;
-    failures |= hyperbolic_ok ? 0U : 64U;
-    failures |= roots_gamma_ok ? 0U : 128U;
-    failures |= remainder_ok ? 0U : 256U;
-    failures |= rounding_ok ? 0U : 512U;
+    failures |= storage_bits;
+#endif
+#if !asc_stl_lib_detail_simd_compilation()
+    failures |= trigonometry_bits;
+    failures |= hyperbolic_bits;
+    failures |= roots_bits;
+    failures |= remainder_bits;
+    failures |= rounding_bits;
     failures |= sin_nan_ok ? 0U : 1024U;
     failures |= sqrt_nan_ok ? 0U : 2048U;
     failures |= sqrt_infinity_ok ? 0U : 4096U;
-    failures |= round_signed_zero_ok ? 0U : 8192U;
-    failures |= floor_signed_zero_ok ? 0U : 16384U;
-    failures |= precision_ok ? 0U : 32768U;
+    failures |= signed_zero_bits;
 #endif
     return failures;
 }
 
-CANN_ASC_STL_API int evaluate_runtime() noexcept
+asc_stl_lib_api int evaluate_runtime() noexcept
 {
     return evaluate_runtime_failures() == 0 ? 0 : 1;
 }

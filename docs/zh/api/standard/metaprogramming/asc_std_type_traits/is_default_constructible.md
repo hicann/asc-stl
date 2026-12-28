@@ -55,7 +55,7 @@ template<class T> struct is_default_constructible;
 
 namespace traits_is_default_constructible {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_default_constructible<T>::value);
     T sum{};

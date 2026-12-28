@@ -29,7 +29,7 @@
 
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace execution {
 class sequenced_policy;
@@ -55,6 +55,6 @@ asc_stl_lib_detail_execution_policy_trait(unsequenced_policy);
 template <class T>
 inline constexpr bool is_execution_policy_v = is_execution_policy<T>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_execution_type_traits_h

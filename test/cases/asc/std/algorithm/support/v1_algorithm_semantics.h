@@ -26,26 +26,26 @@ struct record {
     int key;
 };
 struct project_key {
-    CANN_ASC_STL_API constexpr int operator()(const record& value) const noexcept
+    asc_stl_lib_api constexpr int operator()(const record& value) const noexcept
     {
         return value.key;
     }
 };
 struct is_two {
-    CANN_ASC_STL_API constexpr bool operator()(int value) const noexcept
+    asc_stl_lib_api constexpr bool operator()(int value) const noexcept
     {
         return value == 2;
     }
 };
 struct count_values {
     int total = 0;
-    CANN_ASC_STL_API constexpr void operator()(int value)
+    asc_stl_lib_api constexpr void operator()(int value)
     {
         total += value;
     }
 };
 struct descending {
-    CANN_ASC_STL_API constexpr bool operator()(int left, int right) const noexcept
+    asc_stl_lib_api constexpr bool operator()(int left, int right) const noexcept
     {
         return left > right;
     }
@@ -53,11 +53,11 @@ struct descending {
 struct owned_range {
     record* first;
     record* last;
-    CANN_ASC_STL_API constexpr record* begin() const noexcept
+    asc_stl_lib_api constexpr record* begin() const noexcept
     {
         return first;
     }
-    CANN_ASC_STL_API constexpr record* end() const noexcept
+    asc_stl_lib_api constexpr record* end() const noexcept
     {
         return last;
     }
@@ -82,7 +82,7 @@ static_assert(asc::std::is_same_v<dangling_min, asc::std::ranges::dangling>);
 static_assert(asc::std::is_same_v<decltype(dangling_each{}.in), asc::std::ranges::dangling>);
 static_assert(asc::std::is_same_v<borrowed_find, record*>);
 
-CANN_ASC_STL_API int evaluate()
+asc_stl_lib_api int evaluate()
 {
     record values[] = {{3}, {2}, {1}};
     auto found = asc::std::ranges::find_if(values, is_two{}, project_key{});

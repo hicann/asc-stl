@@ -32,16 +32,16 @@
 #include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__type_traits/is_unsigned_integer.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Mandated to participate only for unsigned integer types (the constraint is
 // expressed with the enable_if_t idiom rather than a requires-clause).
 template <class _Tp, enable_if_t<__is_unsigned_integer_v<_Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool has_single_bit(_Tp __t) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool has_single_bit(_Tp __t) noexcept
 {
     return ::asc::std::popcount(__t) == 1;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_bit_has_single_bit_h

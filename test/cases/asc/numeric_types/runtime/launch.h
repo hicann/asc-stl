@@ -37,7 +37,7 @@ inline constexpr unsigned numeric_lanes = 32;
 // Separate scalar writers by 512 bytes, including the status words. AI Core
 // scalar caches are not coherent between cores for adjacent GM word stores.
 inline constexpr unsigned numeric_cache_words = 128;
-CANN_ASC_STL_API constexpr unsigned numeric_invariant_base(unsigned count)
+asc_stl_lib_api constexpr unsigned numeric_invariant_base(unsigned count)
 {
     return ((count + numeric_cache_words - 1) / numeric_cache_words) * numeric_cache_words;
 }

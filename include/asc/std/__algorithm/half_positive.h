@@ -33,11 +33,11 @@
 #include <asc/std/__type_traits/is_integral.h>
 #include <asc/std/__type_traits/make_unsigned.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Perform division by two quickly for positive integers (llvm.org/PR39129).
 template <class T, enable_if_t<is_integral_v<T>, int> = 0>
-CANN_ASC_STL_API constexpr T __half_positive(T value) noexcept
+asc_stl_lib_api constexpr T __half_positive(T value) noexcept
 {
     asc_stl_lib_detail_assert(value >= 0, "binary search: range length must be nonnegative");
     return static_cast<T>(static_cast<make_unsigned_t<T>>(value) / 2);
@@ -47,11 +47,11 @@ CANN_ASC_STL_API constexpr T __half_positive(T value) noexcept
 // difference types would have no usable overload once SFINAE removes the
 // integral one.
 template <class T, enable_if_t<!is_integral_v<T>, int> = 0>
-CANN_ASC_STL_API constexpr T __half_positive(T value) noexcept(noexcept(value / 2))
+asc_stl_lib_api constexpr T __half_positive(T value) noexcept(noexcept(value / 2))
 {
     return value / 2;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_half_positive_h

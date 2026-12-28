@@ -110,12 +110,12 @@ namespace row_view_interface_operator_subscript {
 struct Row : asc::std::ranges::view_interface<Row> {
     int* start;
     int* finish;
-    CANN_ASC_STL_API Row(int* a, int* b) : start(a), finish(b) {}
-    CANN_ASC_STL_API int* begin() const { return start; }
-    CANN_ASC_STL_API int* end() const { return finish; }
+    asc_stl_lib_api Row(int* a, int* b) : start(a), finish(b) {}
+    asc_stl_lib_api int* begin() const { return start; }
+    asc_stl_lib_api int* end() const { return finish; }
 };
 
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     Row view(data, data + length);
     return view.empty() ? 0 : view[0];

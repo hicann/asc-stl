@@ -38,7 +38,7 @@
 #include <asc/std/__ranges/dangling.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 template <class Iterator, class Output>
@@ -50,7 +50,7 @@ struct __remove_copy_if_fn {
     asc_stl_lib_detail_requires(input_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&&
             weakly_incrementable<Output>&& indirectly_copyable<Iterator, Output>&&
                 indirect_unary_predicate<Predicate, projected<Iterator, Projection>>)
-    CANN_ASC_STL_API constexpr remove_copy_if_result<Iterator, Output> operator()(
+    asc_stl_lib_api constexpr remove_copy_if_result<Iterator, Output> operator()(
         Iterator first, Sentinel last, Output output, Predicate predicate, Projection projection = {}) const
     {
         for (; first != last; ++first) {
@@ -66,7 +66,7 @@ struct __remove_copy_if_fn {
     asc_stl_lib_detail_requires(
         input_range<Range>&& weakly_incrementable<Output>&& indirectly_copyable<iterator_t<Range>, Output>&&
             indirect_unary_predicate<Predicate, projected<iterator_t<Range>, Projection>>)
-    CANN_ASC_STL_API constexpr remove_copy_if_result<borrowed_iterator_t<Range>, Output> operator()(
+    asc_stl_lib_api constexpr remove_copy_if_result<borrowed_iterator_t<Range>, Output> operator()(
         Range&& range, Output output, Predicate predicate, Projection projection = {}) const
     {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), ::asc::std::move(output),
@@ -77,6 +77,6 @@ inline constexpr __remove_copy_if_fn remove_copy_if{};
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_remove_copy_if_h

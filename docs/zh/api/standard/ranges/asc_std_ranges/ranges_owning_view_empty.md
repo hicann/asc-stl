@@ -99,7 +99,7 @@ constexpr bool empty() const;
 #include <asc/std/utility>
 
 namespace row_owning_view_empty {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Block = asc::std::array<int, 4>;
     asc::std::ranges::owning_view<Block> view(Block{data[0], data[1], data[2], data[3]});

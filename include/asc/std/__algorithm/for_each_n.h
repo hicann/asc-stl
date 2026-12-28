@@ -31,10 +31,10 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__utility/convert_to_integral.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _InputIterator, class _Size, class _Function>
-CANN_ASC_STL_API constexpr _InputIterator for_each_n(_InputIterator __first, _Size __orig_n, _Function __f)
+asc_stl_lib_api constexpr _InputIterator for_each_n(_InputIterator __first, _Size __orig_n, _Function __f)
 {
     using _IntegralSize = decltype(::asc::std::__convert_to_integral(__orig_n));
     _IntegralSize __n = __orig_n;
@@ -47,6 +47,6 @@ CANN_ASC_STL_API constexpr _InputIterator for_each_n(_InputIterator __first, _Si
     return __first;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_for_each_n_h

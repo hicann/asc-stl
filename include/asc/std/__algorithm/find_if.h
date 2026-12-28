@@ -29,12 +29,12 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if !defined(asc_stl_lib_detail_find_if_defined)
 #define asc_stl_lib_detail_find_if_defined
 template <class _InputIterator, class _Predicate>
-CANN_ASC_STL_API constexpr _InputIterator find_if(_InputIterator __first, _InputIterator __last, _Predicate __pred)
+asc_stl_lib_api constexpr _InputIterator find_if(_InputIterator __first, _InputIterator __last, _Predicate __pred)
 {
     for (; __first != __last; ++__first) {
         if (__pred(*__first)) {
@@ -45,6 +45,6 @@ CANN_ASC_STL_API constexpr _InputIterator find_if(_InputIterator __first, _Input
 }
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_find_if_h

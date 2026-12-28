@@ -24,7 +24,7 @@
 
 namespace example {
 
-CANN_ASC_STL_API Result evaluate(const Input& input)
+asc_stl_lib_api Result evaluate(const Input& input)
 {
     const asc::std::uint32_t enabled = input.initial | input.enable;
     const asc::std::uint32_t final_flags = enabled & ~input.disable;

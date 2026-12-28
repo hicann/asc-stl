@@ -30,26 +30,26 @@ template <class T>
 using same_value_and_error = asc::std::expected<T, T>;
 
 struct plus_one {
-    CANN_ASC_STL_API int operator()(int x) const
+    asc_stl_lib_api int operator()(int x) const
     {
         return x + 1;
     }
 };
 struct next {
-    CANN_ASC_STL_API result operator()(int x) const
+    asc_stl_lib_api result operator()(int x) const
     {
         return result(x + 5);
     }
 };
 struct recover {
-    CANN_ASC_STL_API result operator()(short x) const
+    asc_stl_lib_api result operator()(short x) const
     {
         return result(2 * x);
     }
 };
 
 template <class Item>
-CANN_ASC_STL_API bool monads(Item&& item, bool good)
+asc_stl_lib_api bool monads(Item&& item, bool good)
 {
     using asc::std::forward;
     auto mapped = forward<Item>(item).transform(plus_one{});
@@ -65,13 +65,13 @@ CANN_ASC_STL_API bool monads(Item&& item, bool good)
 struct dispatch_probe {
     int tag;
 
-    CANN_ASC_STL_API explicit dispatch_probe(int input) noexcept : tag(input)
+    asc_stl_lib_api explicit dispatch_probe(int input) noexcept : tag(input)
     {}
-    CANN_ASC_STL_API dispatch_probe(const dispatch_probe&) noexcept : tag(1)
+    asc_stl_lib_api dispatch_probe(const dispatch_probe&) noexcept : tag(1)
     {}
-    CANN_ASC_STL_API dispatch_probe(const dispatch_probe&&) noexcept : tag(2)
+    asc_stl_lib_api dispatch_probe(const dispatch_probe&&) noexcept : tag(2)
     {}
-    friend CANN_ASC_STL_API void swap(dispatch_probe& left, dispatch_probe& right) noexcept
+    friend asc_stl_lib_api void swap(dispatch_probe& left, dispatch_probe& right) noexcept
     {
         const int old = left.tag;
         left.tag = right.tag;
@@ -80,13 +80,13 @@ struct dispatch_probe {
 };
 
 struct recover_probe {
-    CANN_ASC_STL_API asc::std::expected<dispatch_probe, int> operator()(int code) const noexcept
+    asc_stl_lib_api asc::std::expected<dispatch_probe, int> operator()(int code) const noexcept
     {
         return asc::std::expected<dispatch_probe, int>(asc::std::in_place, code);
     }
 };
 
-CANN_ASC_STL_API bool check_dispatch(int seed)
+asc_stl_lib_api bool check_dispatch(int seed)
 {
     namespace s = asc::std;
     const result zero(seed - 7);
@@ -111,15 +111,8 @@ CANN_ASC_STL_API bool check_dispatch(int seed)
     return left->tag == 3 && right->tag == seed && a.error().tag == 3 && b.error().tag == seed;
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check_expected_lifetime(int seed, short zero)
 {
-    if (!check_dispatch(seed))
-        return 33;
-    const short zero = static_cast<short>(seed - 7);
-    if (int status = state_boundaries::observers(zero))
-        return 10 + status;
-    if (int status = state_boundaries::callbacks(zero))
-        return 20 + status;
     asc_stl_copy_test::counts value_lifetime, error_lifetime;
     using tracked = asc::std::expected<asc_stl_copy_test::payload, asc_stl_copy_test::payload>;
     {
@@ -134,16 +127,39 @@ CANN_ASC_STL_API int check(int seed = 7)
     }
     if (value_lifetime.live != 0 || error_lifetime.live != 0)
         return 32;
+    return 0;
+}
+
+template <class FixedValueType, class ErrorType, class FixedErrorType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_expected_monads(
+    result& value, FixedValueType& fixed_value, ErrorType& error, FixedErrorType& fixed_error)
+{
+    if (!monads(value, true) || !monads(error, false) || !monads(fixed_value, true) || !monads(fixed_error, false) ||
+        !monads(asc::std::move(value), true) || !monads(asc::std::move(error), false) ||
+        !monads(asc::std::move(fixed_value), true) || !monads(asc::std::move(fixed_error), false))
+        return 1;
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed = 7)
+{
+    if (!check_dispatch(seed))
+        return 33;
+    const short zero = static_cast<short>(seed - 7);
+    if (int status = state_boundaries::observers(zero))
+        return 10 + status;
+    if (int status = state_boundaries::callbacks(zero))
+        return 20 + status;
+    if (const int failure = check_expected_lifetime(seed, zero))
+        return failure;
     using asc::std::swap;
     static_assert(asc::std::is_same_v<result::value_type, int> && asc::std::is_same_v<result::error_type, short>);
     static_assert(asc_stl_copy_test::check_traits<same_value_and_error>());
     constexpr asc::std::unexpect_t unexpect_tag{};
     result value(asc::std::in_place, seed), error(unexpect_tag, -3);
     const result fixed_value = value, fixed_error = error;
-    if (!monads(value, true) || !monads(error, false) || !monads(fixed_value, true) || !monads(fixed_error, false) ||
-        !monads(asc::std::move(value), true) || !monads(asc::std::move(error), false) ||
-        !monads(asc::std::move(fixed_value), true) || !monads(asc::std::move(fixed_error), false))
-        return 1;
+    if (const int failure = check_expected_monads(value, fixed_value, error, fixed_error))
+        return failure;
     asc::std::unexpected<short> one(static_cast<short>(-3));
 #if asc_stl_lib_detail_device_compilation()
     asc::std::unexpected<short> two(static_cast<short>(4));

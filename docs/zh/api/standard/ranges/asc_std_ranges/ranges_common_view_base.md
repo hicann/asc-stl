@@ -92,7 +92,7 @@ constexpr View base() && noexcept(::asc::std::is_nothrow_move_constructible_v<Vi
 #include <asc/std/iterator>
 
 namespace row_common_view_base {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Counted = asc::std::counted_iterator<int*>;
     using CountedRow = asc::std::ranges::subrange<Counted, asc::std::default_sentinel_t>;

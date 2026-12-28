@@ -54,7 +54,7 @@ template<class T = void> struct greater_equal;
 #include <asc/std/functional>
 
 namespace functional_greater_equal {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::greater_equal<int> operation{};
     return operation(x, y);

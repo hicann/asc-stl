@@ -56,7 +56,7 @@ using ValueResult = asc::std::decay<const int&>::type; // int
 
 namespace traits_decay_type {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Sample = typename asc::std::decay<const T&>::type;
     Sample baseline = y;

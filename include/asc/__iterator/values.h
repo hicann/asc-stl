@@ -48,35 +48,35 @@ public:
     using iterator_category = ::asc::std::input_iterator_tag;
     using iterator_concept = ::asc::std::random_access_iterator_tag;
 
-    CANN_ASC_STL_API constexpr constant_iterator() noexcept = default;
+    asc_stl_lib_api constexpr constant_iterator() noexcept = default;
     template <class U,
         ::asc::std::enable_if_t<!::asc::std::is_same_v<::asc::std::remove_cvref_t<U>, constant_iterator> &&
                 ::asc::std::is_constructible_v<T, U>,
             int> = 0>
-    CANN_ASC_STL_API constexpr explicit constant_iterator(U&& value, Difference position = 0) noexcept(
+    asc_stl_lib_api constexpr explicit constant_iterator(U&& value, Difference position = 0) noexcept(
         ::asc::std::is_nothrow_constructible_v<T, U>)
         : base_type(true, position), value_(::asc::std::in_place, ::asc::std::forward<U>(value))
     {}
-    CANN_ASC_STL_API constexpr bool __is_bound() const noexcept
+    asc_stl_lib_api constexpr bool __is_bound() const noexcept
     {
         return value_.bound();
     }
-    CANN_ASC_STL_API constexpr T operator*() const noexcept(::asc::std::is_nothrow_copy_constructible_v<T>)
+    asc_stl_lib_api constexpr T operator*() const noexcept(::asc::std::is_nothrow_copy_constructible_v<T>)
     {
         detail::iterator_detail::require(__is_bound());
         return value_.get();
     }
-    CANN_ASC_STL_API constexpr T __at(Difference n) const noexcept(::asc::std::is_nothrow_copy_constructible_v<T>)
+    asc_stl_lib_api constexpr T __at(Difference n) const noexcept(::asc::std::is_nothrow_copy_constructible_v<T>)
     {
         (void)detail::iterator_detail::add(this->position_, n);
         return **this;
     }
-    CANN_ASC_STL_API constexpr pointer operator->() const
+    asc_stl_lib_api constexpr pointer operator->() const
         noexcept(::asc::std::is_nothrow_copy_constructible_v<T> && ::asc::std::is_nothrow_move_constructible_v<T>)
     {
         return pointer(**this);
     }
-    CANN_ASC_STL_API friend constexpr T iter_move(const constant_iterator& it) noexcept(noexcept(*it))
+    asc_stl_lib_api friend constexpr T iter_move(const constant_iterator& it) noexcept(noexcept(*it))
     {
         return *it;
     }
@@ -98,20 +98,20 @@ public:
     using pointer = void;
     using iterator_category = ::asc::std::input_iterator_tag;
     using iterator_concept = ::asc::std::random_access_iterator_tag;
-    CANN_ASC_STL_API constexpr counting_iterator() noexcept = default;
-    CANN_ASC_STL_API constexpr explicit counting_iterator(Start first, Difference position = 0) noexcept
+    asc_stl_lib_api constexpr counting_iterator() noexcept = default;
+    asc_stl_lib_api constexpr explicit counting_iterator(Start first, Difference position = 0) noexcept
         : base_type(true, position), first_(first)
     {}
-    CANN_ASC_STL_API constexpr Start operator*() const noexcept
+    asc_stl_lib_api constexpr Start operator*() const noexcept
     {
         return __at(0);
     }
-    CANN_ASC_STL_API constexpr Start __at(Difference n) const noexcept
+    asc_stl_lib_api constexpr Start __at(Difference n) const noexcept
     {
         detail::iterator_detail::require(this->__is_bound());
         return detail::iterator_detail::offset_value(first_, detail::iterator_detail::add(this->position_, n));
     }
-    CANN_ASC_STL_API friend constexpr Start iter_move(const counting_iterator& it) noexcept
+    asc_stl_lib_api friend constexpr Start iter_move(const counting_iterator& it) noexcept
     {
         return *it;
     }
@@ -138,28 +138,28 @@ public:
     using pointer = void;
     using iterator_category = ::asc::std::input_iterator_tag;
     using iterator_concept = ::asc::std::random_access_iterator_tag;
-    CANN_ASC_STL_API constexpr shuffle_iterator() noexcept = default;
+    asc_stl_lib_api constexpr shuffle_iterator() noexcept = default;
     template <class F, ::asc::std::enable_if_t<::asc::std::is_constructible_v<Bijection, F>, int> = 0>
-    CANN_ASC_STL_API constexpr explicit shuffle_iterator(F&& function, Index first = 0,
+    asc_stl_lib_api constexpr explicit shuffle_iterator(F&& function, Index first = 0,
         Difference position = 0) noexcept(::asc::std::is_nothrow_constructible_v<Bijection, F>)
         : base_type(true, position), function_(::asc::std::in_place, ::asc::std::forward<F>(function)), first_(first)
     {}
-    CANN_ASC_STL_API constexpr bool __is_bound() const noexcept
+    asc_stl_lib_api constexpr bool __is_bound() const noexcept
     {
         return function_.bound();
     }
-    CANN_ASC_STL_API constexpr Index operator*() const noexcept(noexcept(__at(0)))
+    asc_stl_lib_api constexpr Index operator*() const noexcept(noexcept(__at(0)))
     {
         return __at(0);
     }
-    CANN_ASC_STL_API constexpr Index __at(Difference n) const
+    asc_stl_lib_api constexpr Index __at(Difference n) const
         noexcept(::asc::std::is_nothrow_invocable_v<const Bijection&, Index>)
     {
         detail::iterator_detail::require(__is_bound());
         return ::asc::std::invoke(function_.get(),
             detail::iterator_detail::offset_value(first_, detail::iterator_detail::add(this->position_, n)));
     }
-    CANN_ASC_STL_API friend constexpr Index iter_move(const shuffle_iterator& it) noexcept(noexcept(*it))
+    asc_stl_lib_api friend constexpr Index iter_move(const shuffle_iterator& it) noexcept(noexcept(*it))
     {
         return *it;
     }
@@ -173,7 +173,7 @@ namespace detail::iterator_detail {
 
 struct discard_proxy {
     template <class U>
-    CANN_ASC_STL_API constexpr const discard_proxy& operator=(U&&) const noexcept
+    asc_stl_lib_api constexpr const discard_proxy& operator=(U&&) const noexcept
     {
         return *this;
     }
@@ -191,15 +191,15 @@ public:
     using pointer = void;
     using iterator_category = ::asc::std::output_iterator_tag;
     using iterator_concept = ::asc::std::output_iterator_tag;
-    CANN_ASC_STL_API constexpr discard_iterator() noexcept : base_type(true, 0)
+    asc_stl_lib_api constexpr discard_iterator() noexcept : base_type(true, 0)
     {}
-    CANN_ASC_STL_API constexpr explicit discard_iterator(difference_type position) noexcept : base_type(true, position)
+    asc_stl_lib_api constexpr explicit discard_iterator(difference_type position) noexcept : base_type(true, position)
     {}
-    CANN_ASC_STL_API constexpr reference operator*() const noexcept
+    asc_stl_lib_api constexpr reference operator*() const noexcept
     {
         return {};
     }
-    CANN_ASC_STL_API constexpr reference __at(difference_type n) const noexcept
+    asc_stl_lib_api constexpr reference __at(difference_type n) const noexcept
     {
         (void)detail::iterator_detail::add(this->position_, n);
         return {};
@@ -210,7 +210,7 @@ template <class D = ::asc::std::ptrdiff_t, class T,
     ::asc::std::enable_if_t<::asc::std::is_copy_constructible_v<
                                 ::asc::std::decay_t<T>>&& ::asc::std::is_constructible_v<::asc::std::decay_t<T>, T>,
         int> = 0>
-CANN_ASC_STL_API constexpr constant_iterator<::asc::std::decay_t<T>, D> make_constant_iterator(
+asc_stl_lib_api constexpr constant_iterator<::asc::std::decay_t<T>, D> make_constant_iterator(
     T&& value, D position = 0) noexcept(::asc::std::is_nothrow_constructible_v<::asc::std::decay_t<T>, T>)
 {
     return constant_iterator<::asc::std::decay_t<T>, D>(::asc::std::forward<T>(value), position);
@@ -218,7 +218,7 @@ CANN_ASC_STL_API constexpr constant_iterator<::asc::std::decay_t<T>, D> make_con
 
 template <class D = ::asc::std::ptrdiff_t, class Start,
     ::asc::std::enable_if_t<detail::iterator_detail::integer_v<Start>, int> = 0>
-CANN_ASC_STL_API constexpr counting_iterator<Start, D> make_counting_iterator(Start first, D position = 0) noexcept
+asc_stl_lib_api constexpr counting_iterator<Start, D> make_counting_iterator(Start first, D position = 0) noexcept
 {
     return counting_iterator<Start, D>(first, position);
 }
@@ -227,14 +227,14 @@ template <class D = ::asc::std::ptrdiff_t, class F, class Index = ::asc::std::si
     ::asc::std::enable_if_t<detail::iterator_detail::integer_v<Index>&& ::asc::std::is_copy_constructible_v<::asc::std::
                                     decay_t<F>>&& ::asc::std::is_invocable_v<const ::asc::std::decay_t<F>&, Index>,
         int> = 0>
-CANN_ASC_STL_API constexpr shuffle_iterator<Index, ::asc::std::decay_t<F>, D> make_shuffle_iterator(F&& function,
+asc_stl_lib_api constexpr shuffle_iterator<Index, ::asc::std::decay_t<F>, D> make_shuffle_iterator(F&& function,
     Index first = 0, D position = 0) noexcept(::asc::std::is_nothrow_constructible_v<::asc::std::decay_t<F>, F>)
 {
     // NOLINTNEXTLINE(build/include_what_you_use)
     return shuffle_iterator<Index, ::asc::std::decay_t<F>, D>(::asc::std::forward<F>(function), first, position);
 }
 
-CANN_ASC_STL_API constexpr discard_iterator make_discard_iterator(::asc::std::ptrdiff_t position = 0) noexcept
+asc_stl_lib_api constexpr discard_iterator make_discard_iterator(::asc::std::ptrdiff_t position = 0) noexcept
 {
     return discard_iterator(position);
 }

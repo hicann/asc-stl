@@ -41,14 +41,14 @@
 #include <asc/std/__utility/pair.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // General element-wise move returning (source end, result end); on the classic
 // path each element is taken out with ::asc::std::move(*it). The first template
 // parameter is a policy placeholder (defaults to void) so policy-dispatched
 // internal algorithms can reuse this template as __move<policy>(...).
 template <class _AlgPolicy = void, class _InputIterator, class _OutputIterator>
-CANN_ASC_STL_API constexpr pair<_InputIterator, _OutputIterator> __move(
+asc_stl_lib_api constexpr pair<_InputIterator, _OutputIterator> __move(
     _InputIterator __first, _InputIterator __last, _OutputIterator __result)
 {
     for (; __first != __last; ++__first, (void)++__result) {
@@ -63,7 +63,7 @@ CANN_ASC_STL_API constexpr pair<_InputIterator, _OutputIterator> __move(
 // types, semantically equivalent).
 template <class _AlgPolicy = void, class _Tp, class _Up, enable_if_t<is_same_v<remove_const_t<_Tp>, _Up>, int> = 0,
     enable_if_t<is_trivially_copyable_v<_Up>, int> = 0>
-CANN_ASC_STL_API constexpr pair<_Tp*, _Up*> __move(_Tp* __first, _Tp* __last, _Up* __result)
+asc_stl_lib_api constexpr pair<_Tp*, _Up*> __move(_Tp* __first, _Tp* __last, _Up* __result)
 {
     const ptrdiff_t __n = __last - __first;
     asc_stl_lib_detail_assert(__n >= 0, "move: invalid range");
@@ -79,7 +79,7 @@ CANN_ASC_STL_API constexpr pair<_Tp*, _Up*> __move(_Tp* __first, _Tp* __last, _U
 }
 
 template <class InputIterator, class OutputIterator>
-CANN_ASC_STL_API constexpr OutputIterator move(  // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr OutputIterator move(  // NOLINT(build/include_what_you_use)
     InputIterator first, InputIterator last, OutputIterator result)
 {
     static_assert(is_copy_constructible_v<InputIterator>, "Iterators has to be copy constructible.");
@@ -87,6 +87,6 @@ CANN_ASC_STL_API constexpr OutputIterator move(  // NOLINT(build/include_what_yo
     return ::asc::std::__move(::asc::std::__unwrap_iter(first), ::asc::std::__unwrap_iter(last), result).second;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_move_h

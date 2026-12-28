@@ -54,7 +54,7 @@ The wrapper borrows data local to the current thread. The referent lives for eve
 #include <asc/std/functional>
 
 namespace functional_unwrap_reference {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto state = asc::std::ref(x);
     using Access = typename asc::std::unwrap_reference<asc::std::reference_wrapper<int>>::type;

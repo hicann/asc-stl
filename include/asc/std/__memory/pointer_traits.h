@@ -41,7 +41,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class P, class = void>
 inline constexpr bool __has_element_type = false;
@@ -120,7 +120,7 @@ private:
     struct __nat {};
 
 public:
-    CANN_ASC_STL_API static constexpr pointer pointer_to(
+    asc_stl_lib_api static constexpr pointer pointer_to(
         conditional_t<is_void_v<element_type>, __nat, element_type>& value)
     {
         return pointer::pointer_to(value);
@@ -142,7 +142,7 @@ private:
     struct __nat {};
 
 public:
-    CANN_ASC_STL_API static constexpr pointer pointer_to(
+    asc_stl_lib_api static constexpr pointer pointer_to(
         conditional_t<is_void_v<element_type>, __nat, element_type>& value) noexcept
     {
         return ::asc::std::addressof(value);
@@ -150,7 +150,7 @@ public:
 };
 
 template <class T>
-CANN_ASC_STL_API constexpr T* __to_address(T* pointer) noexcept
+asc_stl_lib_api constexpr T* __to_address(T* pointer) noexcept
 {
     static_assert(!is_function_v<T>, "to_address does not accept function pointers");
     return pointer;
@@ -177,15 +177,15 @@ template <class P, class = void>
 struct __to_address_helper;
 
 template <class P, class = enable_if_t<is_class_v<P>>, class = enable_if_t<__is_fancy_pointer<P>>>
-CANN_ASC_STL_API constexpr decay_t<decltype(__to_address_helper<P>::call(::asc::std::declval<const P&>()))>
-__to_address(const P& pointer) noexcept
+asc_stl_lib_api constexpr decay_t<decltype(__to_address_helper<P>::call(::asc::std::declval<const P&>()))> __to_address(
+    const P& pointer) noexcept
 {
     return __to_address_helper<P>::call(pointer);
 }
 
 template <class P, class>
 struct __to_address_helper {
-    CANN_ASC_STL_API constexpr static auto call(
+    asc_stl_lib_api constexpr static auto call(
         const P& pointer) noexcept -> decltype(::asc::std::__to_address(pointer.operator->()))
     {
         return ::asc::std::__to_address(pointer.operator->());
@@ -194,7 +194,7 @@ struct __to_address_helper {
 
 template <class P>
 struct __to_address_helper<P, void_t<decltype(pointer_traits<P>::to_address(::asc::std::declval<const P&>()))>> {
-    CANN_ASC_STL_API constexpr static auto call(
+    asc_stl_lib_api constexpr static auto call(
         const P& pointer) noexcept -> decltype(pointer_traits<P>::to_address(pointer))
     {
         return pointer_traits<P>::to_address(pointer);
@@ -202,13 +202,13 @@ struct __to_address_helper<P, void_t<decltype(pointer_traits<P>::to_address(::as
 };
 
 template <class T>
-CANN_ASC_STL_API constexpr T* to_address(T* pointer) noexcept
+asc_stl_lib_api constexpr T* to_address(T* pointer) noexcept
 {
     return ::asc::std::__to_address(pointer);
 }
 
 template <class P, enable_if_t<is_class_v<P>, int> = 0>
-CANN_ASC_STL_API constexpr auto to_address(const P& pointer) noexcept -> decltype(::asc::std::__to_address(pointer))
+asc_stl_lib_api constexpr auto to_address(const P& pointer) noexcept -> decltype(::asc::std::__to_address(pointer))
 {
     return ::asc::std::__to_address(pointer);
 }
@@ -220,6 +220,6 @@ template <class Iter>
 inline constexpr bool __can_to_address<Iter, void_t<decltype(::asc::std::to_address(::asc::std::declval<Iter&>()))>> =
     true;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_pointer_traits_h

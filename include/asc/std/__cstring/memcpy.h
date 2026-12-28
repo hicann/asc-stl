@@ -36,20 +36,20 @@
 #include <cstring>
 #endif  // asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __memcpy_detail {
 
 // Address-range validity (non-null, no address wraparound) and range-overlap
 // detection, used by the assertions below.
-CANN_ASC_STL_API bool __is_valid_address_range(const void* pointer, size_t count) noexcept
+asc_stl_lib_api bool __is_valid_address_range(const void* pointer, size_t count) noexcept
 {
     const uintptr_t limit = (~uintptr_t{0}) - static_cast<uintptr_t>(count);
     const uintptr_t address = reinterpret_cast<uintptr_t>(pointer);
     return pointer != nullptr && address <= limit;
 }
 
-CANN_ASC_STL_API bool __are_ptrs_overlapping(const void* left, const void* right, size_t count) noexcept
+asc_stl_lib_api bool __are_ptrs_overlapping(const void* left, const void* right, size_t count) noexcept
 {
     const uintptr_t lhs = reinterpret_cast<uintptr_t>(left);
     const uintptr_t rhs = reinterpret_cast<uintptr_t>(right);
@@ -71,7 +71,7 @@ using ::memcpy;
 // memcpy without a namespace qualifier: a function template ranks below a
 // non-template function in overload resolution.
 template <int = 0>
-CANN_ASC_STL_API void* memcpy(void* destination, const void* source, __SIZE_TYPE__ count) noexcept
+asc_stl_lib_api void* memcpy(void* destination, const void* source, __SIZE_TYPE__ count) noexcept
 {
     asc_stl_lib_detail_assert(
         __memcpy_detail::__is_valid_address_range(source, count), "memcpy: source range is invalid");
@@ -101,6 +101,6 @@ CANN_ASC_STL_API void* memcpy(void* destination, const void* source, __SIZE_TYPE
 
 #endif  // hosted GCC <= 9
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cstring_memcpy_h

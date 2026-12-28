@@ -37,7 +37,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __minmax_element_detail {
 
@@ -71,18 +71,18 @@ class _MinmaxElementLessFunc {
     _Proj& __proj_;
 
 public:
-    CANN_ASC_STL_API constexpr _MinmaxElementLessFunc(_Comp& __comp, _Proj& __proj) : __comp_(__comp), __proj_(__proj)
+    asc_stl_lib_api constexpr _MinmaxElementLessFunc(_Comp& __comp, _Proj& __proj) : __comp_(__comp), __proj_(__proj)
     {}
 
     template <class _Iter>
-    CANN_ASC_STL_API constexpr bool operator()(_Iter& __it1, _Iter& __it2)
+    asc_stl_lib_api constexpr bool operator()(_Iter& __it1, _Iter& __it2)
     {
         return ::asc::std::invoke(__comp_, ::asc::std::invoke(__proj_, *__it1), ::asc::std::invoke(__proj_, *__it2));
     }
 };
 
 template <class _Iter, class _Sent, class _Proj, class _Comp>
-CANN_ASC_STL_API constexpr pair<_Iter, _Iter> __minmax_element_impl(
+asc_stl_lib_api constexpr pair<_Iter, _Iter> __minmax_element_impl(
     _Iter __first, _Sent __last, _Comp& __comp, _Proj& __proj)
 {
     auto __less = _MinmaxElementLessFunc<_Comp, _Proj>(__comp, __proj);
@@ -130,7 +130,7 @@ CANN_ASC_STL_API constexpr pair<_Iter, _Iter> __minmax_element_impl(
 }
 
 template <class _ForwardIterator, class _Compare>
-[[nodiscard]] CANN_ASC_STL_API constexpr pair<_ForwardIterator, _ForwardIterator> minmax_element(
+[[nodiscard]] asc_stl_lib_api constexpr pair<_ForwardIterator, _ForwardIterator> minmax_element(
     _ForwardIterator __first, _ForwardIterator __last, _Compare __comp)
 {
     static_assert(__minmax_element_detail::__has_input_traversal<_ForwardIterator>,
@@ -142,13 +142,13 @@ template <class _ForwardIterator, class _Compare>
 }
 
 template <class _ForwardIterator>
-[[nodiscard]] CANN_ASC_STL_API constexpr pair<_ForwardIterator, _ForwardIterator>  // NOLINT(build/include_what_you_use)
-minmax_element(                                                                    // NOLINT(build/include_what_you_use)
+[[nodiscard]] asc_stl_lib_api constexpr pair<_ForwardIterator, _ForwardIterator>  // NOLINT(build/include_what_you_use)
+minmax_element(                                                                   // NOLINT(build/include_what_you_use)
     _ForwardIterator __first, _ForwardIterator __last)
 {
     return ::asc::std::minmax_element(__first, __last, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_minmax_element_h

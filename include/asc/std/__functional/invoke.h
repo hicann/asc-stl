@@ -44,7 +44,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct __member_pointer_class_type {};
@@ -82,7 +82,7 @@ using __enable_if_bullet6 = enable_if_t<is_member_object_pointer_v<DecayF> && !i
     !__is_asc_std_reference_wrapper_v<DecayA0>>;
 
 template <class F, class A0, class... Args, class = __enable_if_bullet1<F, A0>>
-CANN_ASC_STL_API constexpr auto __invoke(F&& function, A0&& object, Args&&... arguments) noexcept(
+asc_stl_lib_api constexpr auto __invoke(F&& function, A0&& object, Args&&... arguments) noexcept(
     noexcept((::asc::std::forward<A0>(object).*function)(::asc::std::forward<Args>(arguments)...)))
     -> decltype((::asc::std::forward<A0>(object).*function)(::asc::std::forward<Args>(arguments)...))
 {
@@ -90,7 +90,7 @@ CANN_ASC_STL_API constexpr auto __invoke(F&& function, A0&& object, Args&&... ar
 }
 
 template <class F, class A0, class... Args, class = __enable_if_bullet2<F, A0>>
-CANN_ASC_STL_API constexpr auto __invoke(F&& function, A0&& object, Args&&... arguments) noexcept(
+asc_stl_lib_api constexpr auto __invoke(F&& function, A0&& object, Args&&... arguments) noexcept(
     noexcept((object.get().*function)(::asc::std::forward<Args>(
         arguments)...))) -> decltype((object.get().*function)(::asc::std::forward<Args>(arguments)...))
 {
@@ -98,7 +98,7 @@ CANN_ASC_STL_API constexpr auto __invoke(F&& function, A0&& object, Args&&... ar
 }
 
 template <class F, class A0, class... Args, class = __enable_if_bullet3<F, A0>>
-CANN_ASC_STL_API constexpr auto __invoke(F&& function, A0&& object, Args&&... arguments) noexcept(
+asc_stl_lib_api constexpr auto __invoke(F&& function, A0&& object, Args&&... arguments) noexcept(
     noexcept(((*::asc::std::forward<A0>(object)).*function)(::asc::std::forward<Args>(arguments)...)))
     -> decltype(((*::asc::std::forward<A0>(object)).*function)(::asc::std::forward<Args>(arguments)...))
 {
@@ -106,28 +106,28 @@ CANN_ASC_STL_API constexpr auto __invoke(F&& function, A0&& object, Args&&... ar
 }
 
 template <class F, class A0, class = __enable_if_bullet4<F, A0>>
-CANN_ASC_STL_API constexpr auto __invoke(F&& function, A0&& object) noexcept(
+asc_stl_lib_api constexpr auto __invoke(F&& function, A0&& object) noexcept(
     noexcept(::asc::std::forward<A0>(object).*function)) -> decltype(::asc::std::forward<A0>(object).*function)
 {
     return ::asc::std::forward<A0>(object).*function;
 }
 
 template <class F, class A0, class = __enable_if_bullet5<F, A0>>
-CANN_ASC_STL_API constexpr auto __invoke(F&& function, A0&& object) noexcept(
+asc_stl_lib_api constexpr auto __invoke(F&& function, A0&& object) noexcept(
     noexcept(object.get().*function)) -> decltype(object.get().*function)
 {
     return object.get().*function;
 }
 
 template <class F, class A0, class = __enable_if_bullet6<F, A0>>
-CANN_ASC_STL_API constexpr auto __invoke(F&& function, A0&& object) noexcept(
+asc_stl_lib_api constexpr auto __invoke(F&& function, A0&& object) noexcept(
     noexcept((*::asc::std::forward<A0>(object)).*function)) -> decltype((*::asc::std::forward<A0>(object)).*function)
 {
     return (*::asc::std::forward<A0>(object)).*function;
 }
 
 template <class F, class... Args>
-CANN_ASC_STL_API constexpr auto __invoke(F&& function, Args&&... arguments) noexcept(
+asc_stl_lib_api constexpr auto __invoke(F&& function, Args&&... arguments) noexcept(
     noexcept(::asc::std::forward<F>(function)(::asc::std::forward<Args>(
         arguments)...))) -> decltype(::asc::std::forward<F>(function)(::asc::std::forward<Args>(arguments)...))
 {
@@ -172,7 +172,7 @@ inline constexpr bool is_invocable_v = __is_invocable_v<F, Args...>;
 template <class R, class F, class... Args>
 inline constexpr bool is_invocable_r_v = __is_invocable_r_v<R, F, Args...>;
 template <class T>
-CANN_ASC_STL_API constexpr void __asc_test_noexcept_conversion(T) noexcept;
+asc_stl_lib_api constexpr void __asc_test_noexcept_conversion(T) noexcept;
 template <bool IsInvocable, bool IsVoid, class R, class F, class... Args>
 inline constexpr bool __nothrow_invocable_r_impl = false;
 template <class R, class F, class... Args>
@@ -193,13 +193,13 @@ struct is_nothrow_invocable : bool_constant<is_nothrow_invocable_v<F, Args...>> 
 template <class R, class F, class... Args>
 struct is_nothrow_invocable_r : bool_constant<is_nothrow_invocable_r_v<R, F, Args...>> {};
 template <class F, class... Args>
-CANN_ASC_STL_API constexpr invoke_result_t<F, Args...> invoke(F&& function, Args&&... arguments) noexcept(
+asc_stl_lib_api constexpr invoke_result_t<F, Args...> invoke(F&& function, Args&&... arguments) noexcept(
     is_nothrow_invocable_v<F, Args...>)
 {
     return ::asc::std::__invoke(::asc::std::forward<F>(function), ::asc::std::forward<Args>(arguments)...);
 }
 template <class R, class F, class... Args>
-CANN_ASC_STL_API constexpr auto invoke_r(F&& function, Args&&... arguments) noexcept(
+asc_stl_lib_api constexpr auto invoke_r(F&& function, Args&&... arguments) noexcept(
     is_nothrow_invocable_r_v<R, F, Args...>) -> enable_if_t<is_invocable_r_v<R, F, Args...>, R>
 {
     if constexpr (is_reference_v<R>) {
@@ -218,6 +218,6 @@ CANN_ASC_STL_API constexpr auto invoke_r(F&& function, Args&&... arguments) noex
 template <class Invocable, class Input, class Init = Input>
 using __accumulator_t = decay_t<invoke_result_t<Invocable, Init, Input>>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_invoke_h

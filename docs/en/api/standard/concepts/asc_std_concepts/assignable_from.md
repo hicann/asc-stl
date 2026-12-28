@@ -72,7 +72,7 @@ A one-dimensional grid processes paired integer inputs. The generic helper check
 
 namespace concept_assignable_from {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::assignable_from<T&, short>);
     T value{};

@@ -51,7 +51,7 @@ public:
     using size_type = __SIZE_TYPE__;
     using rank_type = __SIZE_TYPE__;
 
-    CANN_ASC_STL_API constexpr strides() noexcept
+    asc_stl_lib_api constexpr strides() noexcept
     {
         const __PTRDIFF_TYPE__ values[rank() == 0 ? 1 : rank()] = {StaticStrides...};
         for (rank_type i = 0; i < rank(); ++i) {
@@ -60,7 +60,7 @@ public:
     }
 
     template <class... Values>
-    CANN_ASC_STL_API constexpr explicit strides(Values... values) noexcept
+    asc_stl_lib_api constexpr explicit strides(Values... values) noexcept
     {
         static_assert(sizeof...(Values) == rank() || sizeof...(Values) == rank_dynamic(),
             "strides construction requires rank() or rank_dynamic() values");
@@ -74,11 +74,11 @@ public:
         }
     }
 
-    CANN_ASC_STL_API static constexpr rank_type rank() noexcept
+    asc_stl_lib_api static constexpr rank_type rank() noexcept
     {
         return sizeof...(StaticStrides);
     }
-    CANN_ASC_STL_API static constexpr rank_type rank_dynamic() noexcept
+    asc_stl_lib_api static constexpr rank_type rank_dynamic() noexcept
     {
         const __PTRDIFF_TYPE__ values[rank() == 0 ? 1 : rank()] = {StaticStrides...};
         rank_type count = 0;
@@ -86,13 +86,13 @@ public:
             count += values[i] == dynamic_stride ? 1 : 0;
         return count;
     }
-    CANN_ASC_STL_API static constexpr __PTRDIFF_TYPE__ static_stride(rank_type index) noexcept
+    asc_stl_lib_api static constexpr __PTRDIFF_TYPE__ static_stride(rank_type index) noexcept
     {
         const __PTRDIFF_TYPE__ values[rank() == 0 ? 1 : rank()] = {StaticStrides...};
         asc_stl_lib_detail_shared_precondition(index < rank(), "stride index out of range");
         return values[index];
     }
-    CANN_ASC_STL_API constexpr offset_type stride(rank_type index) const noexcept
+    asc_stl_lib_api constexpr offset_type stride(rank_type index) const noexcept
     {
         asc_stl_lib_detail_shared_precondition(index < rank(), "stride index out of range");
         return values_[index];
@@ -138,19 +138,19 @@ struct layout_stride_relaxed {
         using offset_type = OffsetType;
         using layout_type = layout_stride_relaxed;
 
-        CANN_ASC_STL_API constexpr mapping() noexcept = default;
-        CANN_ASC_STL_API constexpr mapping(
+        asc_stl_lib_api constexpr mapping() noexcept = default;
+        asc_stl_lib_api constexpr mapping(
             const Extents& extents, const Strides& stride_values, OffsetType offset = 0) noexcept
             : extents_(extents), strides_(stride_values), offset_(offset)
         {}
 
         template <class OtherMapping>
-        CANN_ASC_STL_API constexpr explicit mapping(const OtherMapping& other) noexcept
+        asc_stl_lib_api constexpr explicit mapping(const OtherMapping& other) noexcept
             : extents_(other.extents()), strides_(make_strides(other)), offset_(make_offset(other, 0))
         {}
 
         template <class... Indices>
-        CANN_ASC_STL_API constexpr offset_type operator()(Indices... indices) const noexcept
+        asc_stl_lib_api constexpr offset_type operator()(Indices... indices) const noexcept
         {
             static_assert(sizeof...(Indices) == Extents::rank(), "incorrect mdspan rank");
             [[maybe_unused]] rank_type axis = 0;
@@ -163,23 +163,23 @@ struct layout_stride_relaxed {
             return result;
         }
 
-        CANN_ASC_STL_API constexpr const Extents& extents() const noexcept
+        asc_stl_lib_api constexpr const Extents& extents() const noexcept
         {
             return extents_;
         }
-        CANN_ASC_STL_API constexpr const Strides& strides() const noexcept
+        asc_stl_lib_api constexpr const Strides& strides() const noexcept
         {
             return strides_;
         }
-        CANN_ASC_STL_API constexpr offset_type offset() const noexcept
+        asc_stl_lib_api constexpr offset_type offset() const noexcept
         {
             return offset_;
         }
-        CANN_ASC_STL_API constexpr offset_type stride(rank_type index) const noexcept
+        asc_stl_lib_api constexpr offset_type stride(rank_type index) const noexcept
         {
             return strides_.stride(index);
         }
-        CANN_ASC_STL_API constexpr size_type required_span_size() const noexcept
+        asc_stl_lib_api constexpr size_type required_span_size() const noexcept
         {
             offset_type low = offset_;
             offset_type high = offset_;
@@ -207,19 +207,19 @@ struct layout_stride_relaxed {
                 reach < static_cast<size_type>(-1), "relaxed mdspan span size is not representable");
             return static_cast<size_type>(reach + 1);
         }
-        CANN_ASC_STL_API static constexpr bool is_always_unique() noexcept
+        asc_stl_lib_api static constexpr bool is_always_unique() noexcept
         {
             return false;
         }
-        CANN_ASC_STL_API static constexpr bool is_always_exhaustive() noexcept
+        asc_stl_lib_api static constexpr bool is_always_exhaustive() noexcept
         {
             return false;
         }
-        CANN_ASC_STL_API static constexpr bool is_always_strided() noexcept
+        asc_stl_lib_api static constexpr bool is_always_strided() noexcept
         {
             return true;
         }
-        CANN_ASC_STL_API constexpr bool is_unique() const noexcept
+        asc_stl_lib_api constexpr bool is_unique() const noexcept
         {
             offset_type deltas[Extents::rank() == 0 ? 1 : Extents::rank()]{};
             offset_type limits[Extents::rank() == 0 ? 1 : Extents::rank()]{};
@@ -260,18 +260,18 @@ struct layout_stride_relaxed {
                     return true;
             }
         }
-        CANN_ASC_STL_API constexpr bool is_exhaustive() const noexcept
+        asc_stl_lib_api constexpr bool is_exhaustive() const noexcept
         {
             return false;
         }
-        CANN_ASC_STL_API constexpr bool is_strided() const noexcept
+        asc_stl_lib_api constexpr bool is_strided() const noexcept
         {
             return true;
         }
 
     private:
         template <class Index>
-        CANN_ASC_STL_API constexpr offset_type coordinate(Index value, [[maybe_unused]] rank_type axis) const noexcept
+        asc_stl_lib_api constexpr offset_type coordinate(Index value, [[maybe_unused]] rank_type axis) const noexcept
         {
 #if asc_stl_lib_detail_assertions_enabled
             if constexpr (::asc::std::numeric_limits<Index>::is_integer) {
@@ -289,7 +289,7 @@ struct layout_stride_relaxed {
             return static_cast<offset_type>(value);
         }
 
-        CANN_ASC_STL_API static constexpr offset_type accumulate(
+        asc_stl_lib_api static constexpr offset_type accumulate(
             offset_type origin, offset_type index, offset_type step) noexcept
         {
 #if asc_stl_lib_detail_assertions_enabled
@@ -311,24 +311,24 @@ struct layout_stride_relaxed {
         }
 
         template <class OtherMapping, __SIZE_TYPE__... I>
-        CANN_ASC_STL_API static constexpr Strides make_strides_impl(
+        asc_stl_lib_api static constexpr Strides make_strides_impl(
             const OtherMapping& other, asc::std::index_sequence<I...>) noexcept
         {
             return Strides(other.stride(I)...);
         }
         template <class OtherMapping>
-        CANN_ASC_STL_API static constexpr Strides make_strides(const OtherMapping& other) noexcept
+        asc_stl_lib_api static constexpr Strides make_strides(const OtherMapping& other) noexcept
         {
             return make_strides_impl(other, asc::std::make_index_sequence<Extents::rank()>{});
         }
         template <class OtherMapping>
-        CANN_ASC_STL_API static constexpr auto make_offset(const OtherMapping& other, int) noexcept
-            -> decltype(static_cast<OffsetType>(other.offset()))
+        asc_stl_lib_api static constexpr auto make_offset(
+            const OtherMapping& other, int) noexcept -> decltype(static_cast<OffsetType>(other.offset()))
         {
             return static_cast<OffsetType>(other.offset());
         }
         template <class OtherMapping>
-        CANN_ASC_STL_API static constexpr OffsetType make_offset(const OtherMapping&, long) noexcept
+        asc_stl_lib_api static constexpr OffsetType make_offset(const OtherMapping&, long) noexcept
         {
             return OffsetType{0};
         }

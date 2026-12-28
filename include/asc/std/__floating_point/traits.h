@@ -31,7 +31,7 @@
 #include <asc/std/__fwd/fp.h>
 #include <asc/std/__type_traits/is_extended_floating_point.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // __is_std_fp_v
 
@@ -170,6 +170,6 @@ inline constexpr bool __fp_is_subset_v = (!__fp_is_signed_v<LhsFmt> || __fp_is_s
 template <class Lhs, class Rhs>
 inline constexpr bool __fp_is_subset_of_v = __fp_is_subset_v<__fp_format_of_v<Lhs>, __fp_format_of_v<Rhs>>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_floating_point_traits_h

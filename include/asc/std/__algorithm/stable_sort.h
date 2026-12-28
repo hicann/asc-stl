@@ -45,12 +45,12 @@
 #include <asc/std/__utility/pair.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_simt_compilation()
-#define asc_stl_lib_detail_stable_algorithm_api CANN_ASC_STL_HOST_API
+#define asc_stl_lib_detail_stable_algorithm_api asc_stl_lib_host_api
 #else
-#define asc_stl_lib_detail_stable_algorithm_api CANN_ASC_STL_API
+#define asc_stl_lib_detail_stable_algorithm_api asc_stl_lib_api
 #endif
 
 template <class RandomAccessIterator, class Compare>
@@ -81,7 +81,7 @@ asc_stl_lib_detail_stable_algorithm_api constexpr void stable_sort(
     ::asc::std::stable_sort(first, last, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #undef asc_stl_lib_detail_stable_algorithm_api
 

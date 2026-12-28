@@ -32,7 +32,7 @@
 #include <asc/std/climits>
 #include <asc/std/cstdint>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <intmax_t X, intmax_t Y>
 struct __ratio_gcd_value {
@@ -254,6 +254,6 @@ inline constexpr bool ratio_greater_v = ratio_greater<R1, R2>::value;
 template <class R1, class R2>
 inline constexpr bool ratio_greater_equal_v = ratio_greater_equal<R1, R2>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_ratio

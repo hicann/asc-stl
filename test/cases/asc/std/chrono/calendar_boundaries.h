@@ -33,7 +33,7 @@ struct can_abs : s::false_type {};
 template <class T>
 struct can_abs<T, s::void_t<decltype(c::abs(T{}))>> : s::true_type {};
 
-CANN_ASC_STL_API bool month_end(c::month month, unsigned number, unsigned last, int delta)
+asc_stl_lib_api bool month_end(c::month month, unsigned number, unsigned last, int delta)
 {
     const c::year y{1900 + delta};
     return static_cast<unsigned>(month) == number && (y / month / c::day{last}).ok() &&
@@ -42,7 +42,7 @@ CANN_ASC_STL_API bool month_end(c::month month, unsigned number, unsigned last, 
 
 constexpr unsigned case_count = 67;
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool check(unsigned which, int delta)
+asc_stl_lib_api asc_stl_lib_detail_no_inline bool check(unsigned which, int delta)
 {
     const unsigned u = static_cast<unsigned>(delta);
     switch (which) {

@@ -71,7 +71,7 @@
 #endif
 #endif  // asc_stl_lib_detail_constexpr_cxx20
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -81,12 +81,12 @@ struct __from_tag {};
 template <class T>
 struct __npc_wrapper {
     template <class... Args>
-    CANN_ASC_STL_API constexpr explicit __npc_wrapper(__forward_tag, Args&&... args)
+    asc_stl_lib_api constexpr explicit __npc_wrapper(__forward_tag, Args&&... args)
         : __t_(::asc::std::forward<Args>(args)...)
     {}
 
     template <class Fn>
-    CANN_ASC_STL_API constexpr explicit __npc_wrapper(__from_tag, const Fn& fun) : __t_(fun())
+    asc_stl_lib_api constexpr explicit __npc_wrapper(__from_tag, const Fn& fun) : __t_(fun())
     {}
 
     T __t_;
@@ -103,23 +103,23 @@ struct __npc_destruct_base {
     // shapes (initialized union member / dummy char / plain member storage) once
     // existed for a bisheng device-side miscompilation; it no longer reproduces, so
     // the plain union form stands.
-    CANN_ASC_STL_API constexpr __npc_destruct_base() noexcept
+    asc_stl_lib_api constexpr __npc_destruct_base() noexcept
     {}
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr __npc_destruct_base(__forward_tag, Args&&... args) noexcept(
+    asc_stl_lib_api constexpr __npc_destruct_base(__forward_tag, Args&&... args) noexcept(
         is_nothrow_constructible_v<T, Args...>)
         : __val_(__forward_tag{}, ::asc::std::forward<Args>(args)...), __engaged_(true)
     {}
 
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 ~__npc_destruct_base() noexcept
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 ~__npc_destruct_base() noexcept
     {
         if (__engaged_) {
             __val_.~__npc_wrapper<T>();
         }
     }
 
-    CANN_ASC_STL_API asc_stl_lib_detail_constexpr_cxx20 void __reset() noexcept
+    asc_stl_lib_api asc_stl_lib_detail_constexpr_cxx20 void __reset() noexcept
     {
         if (__engaged_) {
             __val_.~__npc_wrapper<T>();
@@ -135,16 +135,16 @@ struct __npc_destruct_base<T, enable_if_t<is_trivially_destructible_v<T>>> {
     };
     bool __engaged_ = false;
 
-    CANN_ASC_STL_API constexpr __npc_destruct_base() noexcept
+    asc_stl_lib_api constexpr __npc_destruct_base() noexcept
     {}
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr __npc_destruct_base(__forward_tag, Args&&... args) noexcept(
+    asc_stl_lib_api constexpr __npc_destruct_base(__forward_tag, Args&&... args) noexcept(
         is_nothrow_constructible_v<T, Args...>)
         : __val_(__forward_tag{}, ::asc::std::forward<Args>(args)...), __engaged_(true)
     {}
 
-    CANN_ASC_STL_API constexpr void __reset() noexcept
+    asc_stl_lib_api constexpr void __reset() noexcept
     {
         if (__engaged_) {
             __engaged_ = false;
@@ -165,17 +165,17 @@ class __non_propagating_cache : public __npc_destruct_base<T> {
 public:
     using __base = __npc_destruct_base<T>;
     using __base::__base;
-    CANN_ASC_STL_API constexpr __non_propagating_cache() noexcept(is_nothrow_default_constructible_v<__base>) = default;
+    asc_stl_lib_api constexpr __non_propagating_cache() noexcept(is_nothrow_default_constructible_v<__base>) = default;
 
-    CANN_ASC_STL_API constexpr __non_propagating_cache(const __non_propagating_cache&) noexcept : __base()
+    asc_stl_lib_api constexpr __non_propagating_cache(const __non_propagating_cache&) noexcept : __base()
     {}
 
-    CANN_ASC_STL_API constexpr __non_propagating_cache(__non_propagating_cache&& other) noexcept : __base()
+    asc_stl_lib_api constexpr __non_propagating_cache(__non_propagating_cache&& other) noexcept : __base()
     {
         other.__reset();
     }
 
-    CANN_ASC_STL_API constexpr __non_propagating_cache& operator=(const __non_propagating_cache& other) noexcept
+    asc_stl_lib_api constexpr __non_propagating_cache& operator=(const __non_propagating_cache& other) noexcept
     {
         if (this != ::asc::std::addressof(other)) {
             this->__reset();
@@ -183,29 +183,29 @@ public:
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr __non_propagating_cache& operator=(__non_propagating_cache&& other) noexcept
+    asc_stl_lib_api constexpr __non_propagating_cache& operator=(__non_propagating_cache&& other) noexcept
     {
         this->__reset();
         other.__reset();
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr T& operator*() noexcept
+    asc_stl_lib_api constexpr T& operator*() noexcept
     {
         return this->__val_.__t_;
     }
-    CANN_ASC_STL_API constexpr const T& operator*() const noexcept
+    asc_stl_lib_api constexpr const T& operator*() const noexcept
     {
         return this->__val_.__t_;
     }
 
-    CANN_ASC_STL_API constexpr bool __has_value() const noexcept
+    asc_stl_lib_api constexpr bool __has_value() const noexcept
     {
         return this->__engaged_;
     }
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr T& __emplace(Args&&... args) noexcept(is_nothrow_constructible_v<T, Args...>)
+    asc_stl_lib_api constexpr T& __emplace(Args&&... args) noexcept(is_nothrow_constructible_v<T, Args...>)
     {
         ::asc::std::__construct_at(::asc::std::addressof(this->__val_), __forward_tag{},
             ::asc::std::forward<Args>(args)...);  // NOLINT(build/include_what_you_use)
@@ -214,7 +214,7 @@ public:
     }
 
     template <class Fn>
-    CANN_ASC_STL_API constexpr T& __emplace_from(const Fn& fun) noexcept(
+    asc_stl_lib_api constexpr T& __emplace_from(const Fn& fun) noexcept(
         is_nothrow_constructible_v<T, invoke_result_t<Fn>>)
     {
         ::asc::std::__construct_at(::asc::std::addressof(this->__val_), __from_tag{}, fun);
@@ -227,6 +227,6 @@ struct __empty_cache {};
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_non_propagating_cache_h

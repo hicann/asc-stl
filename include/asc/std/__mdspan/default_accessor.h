@@ -37,7 +37,7 @@
 #include <asc/std/__type_traits/is_convertible.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Element>
 struct default_accessor {
@@ -49,28 +49,28 @@ struct default_accessor {
     using data_handle_type = Element*;
     using offset_policy = default_accessor;
 
-    CANN_ASC_STL_API constexpr default_accessor() noexcept = default;
+    asc_stl_lib_api constexpr default_accessor() noexcept = default;
 
     template <class OtherElement,
         enable_if_t<is_convertible_v<OtherElement (*)[], element_type (*)[]>, int> = 0>  // NOLINT
-    CANN_ASC_STL_API constexpr default_accessor(default_accessor<OtherElement>) noexcept
+    asc_stl_lib_api constexpr default_accessor(default_accessor<OtherElement>) noexcept
     {}
 
 #if !asc_stl_lib_detail_device_compilation()
-    CANN_ASC_STL_API static constexpr bool __detectably_invalid(data_handle_type pointer, size_t count) noexcept
+    asc_stl_lib_api static constexpr bool __detectably_invalid(data_handle_type pointer, size_t count) noexcept
     {
         return count != 0 && pointer == nullptr;
     }
 #endif
 
-    CANN_ASC_STL_API constexpr reference access(data_handle_type pointer, size_t index) const noexcept
+    asc_stl_lib_api constexpr reference access(data_handle_type pointer, size_t index) const noexcept
     {
 #if !asc_stl_lib_detail_device_compilation()
         asc_stl_lib_detail_assert(pointer != nullptr, "default_accessor::access: invalid data handle");
 #endif
         return pointer[index];
     }
-    CANN_ASC_STL_API constexpr data_handle_type offset(data_handle_type pointer, size_t index) const noexcept
+    asc_stl_lib_api constexpr data_handle_type offset(data_handle_type pointer, size_t index) const noexcept
     {
 #if !asc_stl_lib_detail_device_compilation()
         asc_stl_lib_detail_assert(index == 0 || pointer != nullptr, "default_accessor::offset: invalid data handle");
@@ -79,6 +79,6 @@ struct default_accessor {
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mdspan_default_accessor_h

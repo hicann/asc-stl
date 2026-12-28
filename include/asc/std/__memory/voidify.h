@@ -30,15 +30,15 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__memory/addressof.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-CANN_ASC_STL_API constexpr void* __voidify(T& value) noexcept
+asc_stl_lib_api constexpr void* __voidify(T& value) noexcept
 {
     // Cast away cv-qualifiers to allow modifying elements of a range through const iterators.
     return const_cast<void*>(static_cast<const volatile void*>(asc::std::addressof(value)));
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_voidify_h

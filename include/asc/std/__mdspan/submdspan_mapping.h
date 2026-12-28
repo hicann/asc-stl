@@ -58,7 +58,7 @@
 #include <asc/std/array>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __mdspan_detail {
 
@@ -69,14 +69,14 @@ namespace __mdspan_detail {
 // Extract the positions of slices not convertible to index_type (i.e. the ones that
 // contribute a resulting extent).
 template <class IndexType, class... Slices, size_t... FilteredIndices>
-CANN_ASC_STL_API constexpr auto __filter_slices_convertible_to_index(
+asc_stl_lib_api constexpr auto __filter_slices_convertible_to_index(
     ::asc::std::index_sequence<FilteredIndices...>, ::asc::std::index_sequence<>) noexcept
 {
     return ::asc::std::index_sequence<FilteredIndices...>{};
 }
 
 template <class IndexType, class... Slices, size_t... SliceIndices, size_t CurrentIndex, size_t... Remaining>
-CANN_ASC_STL_API constexpr auto __filter_slices_convertible_to_index(
+asc_stl_lib_api constexpr auto __filter_slices_convertible_to_index(
     ::asc::std::index_sequence<SliceIndices...>, ::asc::std::index_sequence<CurrentIndex, Remaining...>) noexcept
 {
     using slice_type = __get_slice_type<CurrentIndex, Slices...>;
@@ -134,7 +134,7 @@ inline constexpr bool __subextents_is_strided_slice = __subextents_is_strided_sl
 struct __subextents_impl {
     // [mdspan.sub.extents-4.2.1]-[mdspan.sub.extents-4.2.5]
     template <class Extents, size_t SliceIndex, class SliceType>
-    CANN_ASC_STL_API static constexpr size_t __get_static_subextents() noexcept
+    asc_stl_lib_api static constexpr size_t __get_static_subextents() noexcept
     {
         if constexpr (is_convertible_v<SliceType, full_extent_t>) {
             return Extents::static_extent(SliceIndex);
@@ -154,7 +154,7 @@ struct __subextents_impl {
 
     // [mdspan.sub.extents-5.1]-[mdspan.sub.extents-5.2]
     template <size_t SliceIndex, class Extents, class... Slices>
-    CANN_ASC_STL_API static constexpr typename Extents::index_type __get_dynamic_subextents(
+    asc_stl_lib_api static constexpr typename Extents::index_type __get_dynamic_subextents(
         const Extents& source, Slices... slices) noexcept
     {
         using slice_type = __get_slice_type<SliceIndex, Slices...>;
@@ -170,7 +170,7 @@ struct __subextents_impl {
     }
 
     template <class Extents, class... Slices, size_t... SliceIndices>
-    CANN_ASC_STL_API static constexpr auto __impl(
+    asc_stl_lib_api static constexpr auto __impl(
         ::asc::std::index_sequence<SliceIndices...>, const Extents& source, Slices... slices) noexcept
     {
         using index_type = typename Extents::index_type;
@@ -180,7 +180,7 @@ struct __subextents_impl {
     }
 
     template <class Extents, class... Slices>
-    CANN_ASC_STL_API constexpr auto operator()(const Extents& source, Slices... slices) noexcept
+    asc_stl_lib_api constexpr auto operator()(const Extents& source, Slices... slices) noexcept
     {
         asc_stl_lib_detail_assert(
             ::asc::std::__valid_submdspan_slices(::asc::std::index_sequence_for<Slices...>{}, source, slices...),
@@ -194,7 +194,7 @@ struct __subextents_impl {
 
 // Variadic sub-extents computation, equivalent to the variadic submdspan_extents overload.
 template <class Extents, class... Slices>
-CANN_ASC_STL_API constexpr auto __subextents_of(const Extents& source, Slices... slices) noexcept
+asc_stl_lib_api constexpr auto __subextents_of(const Extents& source, Slices... slices) noexcept
 {
     return __subextents_impl{}(source, slices...);
 }
@@ -249,7 +249,7 @@ template <class Extents, class... Slices>
 inline constexpr bool __matching_number_of_slices = sizeof...(Slices) == Extents::rank();
 
 template <size_t SliceIndex, class LayoutMapping, class... Slices>
-CANN_ASC_STL_API constexpr auto __get_submdspan_strides(const LayoutMapping& mapping, Slices... slices) noexcept
+asc_stl_lib_api constexpr auto __get_submdspan_strides(const LayoutMapping& mapping, Slices... slices) noexcept
 {
     using slice_type = __get_slice_type<SliceIndex, Slices...>;
     using extents_type = typename LayoutMapping::extents_type;
@@ -267,7 +267,7 @@ CANN_ASC_STL_API constexpr auto __get_submdspan_strides(const LayoutMapping& map
 }
 
 template <class LayoutMapping, class... Slices, size_t... SliceIndices>
-CANN_ASC_STL_API constexpr auto __submdspan_strides(
+asc_stl_lib_api constexpr auto __submdspan_strides(
     ::asc::std::index_sequence<SliceIndices...>, const LayoutMapping& mapping, Slices... slices) noexcept
 {
     using extents_type = typename LayoutMapping::extents_type;
@@ -279,7 +279,7 @@ CANN_ASC_STL_API constexpr auto __submdspan_strides(
 
 template <class LayoutMapping, class... Slices,
     enable_if_t<__matching_number_of_slices<typename LayoutMapping::extents_type, Slices...>, int> = 0>
-CANN_ASC_STL_API constexpr auto __submdspan_strides(const LayoutMapping& mapping, Slices... slices) noexcept
+asc_stl_lib_api constexpr auto __submdspan_strides(const LayoutMapping& mapping, Slices... slices) noexcept
 {
     using extents_type = typename LayoutMapping::extents_type;
     using index_type = typename extents_type::index_type;
@@ -291,7 +291,7 @@ CANN_ASC_STL_API constexpr auto __submdspan_strides(const LayoutMapping& mapping
 
 // [mdspan.sub.map.common-8]
 template <class LayoutMapping, class... Slices, size_t... SliceIndices>
-CANN_ASC_STL_API constexpr size_t __submdspan_offset(
+asc_stl_lib_api constexpr size_t __submdspan_offset(
     ::asc::std::index_sequence<SliceIndices...>, const LayoutMapping& mapping, Slices... slices) noexcept
 {
     using extents_type = typename LayoutMapping::extents_type;
@@ -313,7 +313,7 @@ CANN_ASC_STL_API constexpr size_t __submdspan_offset(
 
 template <class LayoutMapping, class... Slices,
     enable_if_t<__matching_number_of_slices<typename LayoutMapping::extents_type, Slices...>, int> = 0>
-CANN_ASC_STL_API constexpr size_t __submdspan_offset(const LayoutMapping& mapping, Slices... slices) noexcept
+asc_stl_lib_api constexpr size_t __submdspan_offset(const LayoutMapping& mapping, Slices... slices) noexcept
 {
     return ::asc::std::__submdspan_offset(::asc::std::index_sequence_for<Slices...>(), mapping, slices...);
 }
@@ -333,7 +333,7 @@ template <class SliceType>
 inline constexpr bool __is_strided_slice_stride_of_one = __is_strided_slice_stride_of_one_impl<SliceType>::value;
 
 template <class LayoutMapping, class SliceType>
-CANN_ASC_STL_API constexpr bool __is_unit_stride_slice()
+asc_stl_lib_api constexpr bool __is_unit_stride_slice()
 {
     // [mdspan.sub.map.common-9.1]
     if constexpr (__is_strided_slice_stride_of_one<SliceType>) {
@@ -351,7 +351,7 @@ CANN_ASC_STL_API constexpr bool __is_unit_stride_slice()
 
 // [mdspan.sub.map.left]
 template <class LayoutMapping, class SubExtents, class... Slices>
-CANN_ASC_STL_API constexpr bool __can_layout_left()
+asc_stl_lib_api constexpr bool __can_layout_left()
 {
     if constexpr (SubExtents::rank() == 0) {
         return true;
@@ -376,7 +376,7 @@ CANN_ASC_STL_API constexpr bool __can_layout_left()
 }
 
 template <class Extents, class... Slices, enable_if_t<__matching_number_of_slices<Extents, Slices...>, int> = 0>
-CANN_ASC_STL_API constexpr auto __submdspan_mapping_impl(
+asc_stl_lib_api constexpr auto __submdspan_mapping_impl(
     const typename layout_left::mapping<Extents>& mapping, Slices... slices)
 {
     // [mdspan.sub.map.left-1.1]
@@ -405,7 +405,7 @@ CANN_ASC_STL_API constexpr auto __submdspan_mapping_impl(
 
 // [mdspan.sub.map.right]
 template <class LayoutMapping, class SubExtents, class... Slices>
-CANN_ASC_STL_API constexpr bool __can_layout_right()
+asc_stl_lib_api constexpr bool __can_layout_right()
 {
     if constexpr (SubExtents::rank() == 0) {
         return true;
@@ -430,7 +430,7 @@ CANN_ASC_STL_API constexpr bool __can_layout_right()
 }
 
 template <class Extents, class... Slices, enable_if_t<__matching_number_of_slices<Extents, Slices...>, int> = 0>
-CANN_ASC_STL_API constexpr auto __submdspan_mapping_impl(
+asc_stl_lib_api constexpr auto __submdspan_mapping_impl(
     const typename layout_right::mapping<Extents>& mapping, Slices... slices)
 {
     // [mdspan.sub.map.right-1.1]
@@ -459,7 +459,7 @@ CANN_ASC_STL_API constexpr auto __submdspan_mapping_impl(
 }
 
 template <class Extents, class... Slices, enable_if_t<__matching_number_of_slices<Extents, Slices...>, int> = 0>
-CANN_ASC_STL_API constexpr auto __submdspan_mapping_impl(
+asc_stl_lib_api constexpr auto __submdspan_mapping_impl(
     const typename layout_stride::mapping<Extents>& mapping, Slices... slices)
 {
     // [mdspan.sub.map.stride-1.1]
@@ -479,7 +479,7 @@ CANN_ASC_STL_API constexpr auto __submdspan_mapping_impl(
 
 template <class LayoutMapping, class... Slices,
     enable_if_t<__matching_number_of_slices<typename LayoutMapping::extents_type, Slices...>, int> = 0>
-CANN_ASC_STL_API constexpr auto submdspan_mapping(const LayoutMapping& mapping, Slices... slices)
+asc_stl_lib_api constexpr auto submdspan_mapping(const LayoutMapping& mapping, Slices... slices)
 {
     return ::asc::std::__submdspan_mapping_impl(mapping, slices...);
 }
@@ -500,7 +500,7 @@ template <class T, class Extents, class Layout, class Accessor, class... Slices,
     enable_if_t<__matching_number_of_slices<Extents, Slices...> &&
             __can_submdspan_mapping<typename Layout::template mapping<Extents>, Slices...>,
         int> = 0>
-CANN_ASC_STL_API constexpr auto submdspan(const mdspan<T, Extents, Layout, Accessor>& source, Slices... slices)
+asc_stl_lib_api constexpr auto submdspan(const mdspan<T, Extents, Layout, Accessor>& source, Slices... slices)
 {
     auto sub_map_result = ::asc::std::submdspan_mapping(source.mapping(), slices...);
     // Pure SIMT compilation treats unannotated deduction guides as host functions, so
@@ -512,6 +512,6 @@ CANN_ASC_STL_API constexpr auto submdspan(const mdspan<T, Extents, Layout, Acces
         sub_map_result.mapping, typename Accessor::offset_policy(source.accessor()));
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mdspan_submdspan_mapping_h

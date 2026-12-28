@@ -69,7 +69,7 @@ A one-dimensional grid processes paired integer inputs. The generic helper check
 
 namespace concept_move_constructible {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::move_constructible<T>);
     T source(x);

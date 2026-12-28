@@ -58,7 +58,7 @@ struct __counted_adaptor_result<Function, Range, Difference,
 // Clamp before narrowing. A size can exceed the signed difference type,
 // or a narrow size type may not represent an otherwise valid count.
 template <class Size, class Difference>
-CANN_ASC_STL_API constexpr Difference __clamp_count(Size size, Difference count)
+asc_stl_lib_api constexpr Difference __clamp_count(Size size, Difference count)
 {
     if constexpr (is_integral_v<Size> && is_integral_v<Difference>) {
         return ::asc::std::cmp_less(+size, +count) ? static_cast<Difference>(size) : count;
@@ -74,7 +74,7 @@ template <class Derived, class Function>
 struct __counted_adaptor {
     asc_stl_lib_detail_template(class Range, class Difference, class View = all_t<Range>)
     asc_stl_lib_detail_requires(view<View>&& convertible_to<Difference, range_difference_t<View>>)
-    CANN_ASC_STL_API constexpr auto operator()(Range&& range, Difference&& count) const ->
+    asc_stl_lib_api constexpr auto operator()(Range&& range, Difference&& count) const ->
         typename __counted_adaptor_result<Function, Range, Difference>::type
     {
         // Convert a user-defined count only once, before any fast path forms an iterator or unsigned size.
@@ -86,7 +86,7 @@ struct __counted_adaptor {
     asc_stl_lib_detail_template(class Difference)
     asc_stl_lib_detail_requires(
         constructible_from<decay_t<Difference>, Difference>&& move_constructible<decay_t<Difference>>)
-    CANN_ASC_STL_API constexpr auto operator()(Difference&& count) const
+    asc_stl_lib_api constexpr auto operator()(Difference&& count) const
     {
         return __pipeable(::asc::std::__bind_back(static_cast<const Derived&>(*this),
             ::asc::std::forward<Difference>(count)));  // NOLINT(build/include_what_you_use)

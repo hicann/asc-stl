@@ -32,7 +32,7 @@
 #include <asc/std/__type_traits/remove_all_extents.h>
 #include <asc/std/__type_traits/remove_cv.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 inline constexpr bool has_unique_object_representations_v =
@@ -40,6 +40,6 @@ inline constexpr bool has_unique_object_representations_v =
 template <class T>
 struct has_unique_object_representations : bool_constant<has_unique_object_representations_v<T>> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_has_unique_object_representation_h

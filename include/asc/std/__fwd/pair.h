@@ -50,7 +50,7 @@ struct pair;
 
 // asc::std:: forward declarations
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T1, class T2>
 struct pair;
@@ -61,6 +61,6 @@ inline constexpr bool __is_asc_std_pair = false;
 template <class T1, class T2>
 inline constexpr bool __is_asc_std_pair<pair<T1, T2>> = true;  // NOLINT(build/include_what_you_use)
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_pair_h

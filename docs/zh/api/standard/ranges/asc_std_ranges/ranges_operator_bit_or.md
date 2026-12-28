@@ -75,7 +75,7 @@ template<class Closure, class OtherClosure> constexpr auto operator|(Closure&& c
 #include <asc/std/ranges>
 
 namespace row_operator_bit_or {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     auto row = asc::std::ranges::subrange<int*>(data, data + length);
     auto view = row | asc::std::ranges::views::drop(1) | asc::std::ranges::views::take(2);

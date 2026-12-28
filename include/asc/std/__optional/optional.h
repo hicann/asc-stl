@@ -59,7 +59,7 @@
 #include <initializer_list>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Converting-construction constraint pieces: separate constructibility and
 // implicit-conversion discriminants for the value form and the optional<U>
@@ -107,18 +107,18 @@ class optional : private __optional_base<T> {
 
 public:
     using value_type = T;
-    CANN_ASC_STL_API constexpr optional() noexcept = default;
-    CANN_ASC_STL_API constexpr optional(nullopt_t) noexcept
+    asc_stl_lib_api constexpr optional() noexcept = default;
+    asc_stl_lib_api constexpr optional(nullopt_t) noexcept
     {}
 
-    CANN_ASC_STL_API constexpr optional(const optional&) = default;
-    CANN_ASC_STL_API constexpr optional(optional&&) = default;
+    asc_stl_lib_api constexpr optional(const optional&) = default;
+    asc_stl_lib_api constexpr optional(optional&&) = default;
 
     // Converting construction splits on convertibility: implicitly convertible
     // combinations support copy initialization; the rest stay explicit.
     template <class U,
         enable_if_t<__opt_is_constructible_from_opt<T, U> && __opt_is_implicitly_constructible<T, const U&>, int> = 0>
-    CANN_ASC_STL_API constexpr optional(const optional<U>& other)
+    asc_stl_lib_api constexpr optional(const optional<U>& other)
     {
         if (other.has_value()) {
             this->construct(*other);
@@ -126,7 +126,7 @@ public:
     }
     template <class U,
         enable_if_t<__opt_is_constructible_from_opt<T, U> && __opt_is_explicitly_constructible<T, const U&>, int> = 0>
-    CANN_ASC_STL_API constexpr explicit optional(const optional<U>& other)
+    asc_stl_lib_api constexpr explicit optional(const optional<U>& other)
     {
         if (other.has_value()) {
             this->construct(*other);
@@ -134,7 +134,7 @@ public:
     }
     template <class U,
         enable_if_t<__opt_is_constructible_from_opt<T, U> && __opt_is_implicitly_constructible<T, U>, int> = 0>
-    CANN_ASC_STL_API constexpr optional(optional<U>&& other)
+    asc_stl_lib_api constexpr optional(optional<U>&& other)
     {
         if (other.has_value()) {
             this->construct(*::asc::std::move(other));
@@ -142,7 +142,7 @@ public:
     }
     template <class U,
         enable_if_t<__opt_is_constructible_from_opt<T, U> && __opt_is_explicitly_constructible<T, U>, int> = 0>
-    CANN_ASC_STL_API constexpr explicit optional(optional<U>&& other)
+    asc_stl_lib_api constexpr explicit optional(optional<U>&& other)
     {
         if (other.has_value()) {
             this->construct(*::asc::std::move(other));
@@ -150,35 +150,35 @@ public:
     }
     template <class U = T,
         enable_if_t<__opt_is_constructible_from_value<T, U> && __opt_is_implicitly_constructible<T, U>, int> = 0>
-    CANN_ASC_STL_API constexpr optional(U&& value) : base(in_place, ::asc::std::forward<U>(value))
+    asc_stl_lib_api constexpr optional(U&& value) : base(in_place, ::asc::std::forward<U>(value))
     {}
     template <class U = T,
         enable_if_t<__opt_is_constructible_from_value<T, U> && __opt_is_explicitly_constructible<T, U>, int> = 0>
-    CANN_ASC_STL_API constexpr explicit optional(U&& value) : base(in_place, ::asc::std::forward<U>(value))
+    asc_stl_lib_api constexpr explicit optional(U&& value) : base(in_place, ::asc::std::forward<U>(value))
     {}
     template <class... Args>
-    CANN_ASC_STL_API constexpr explicit optional(in_place_t, Args&&... args)
+    asc_stl_lib_api constexpr explicit optional(in_place_t, Args&&... args)
         : base(in_place, ::asc::std::forward<Args>(args)...)
     {}
 #if !asc_stl_lib_detail_device_compilation()
     template <class U, class... Args, enable_if_t<is_constructible_v<T, ::std::initializer_list<U>&, Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr explicit optional(in_place_t, ::std::initializer_list<U> list, Args&&... args)
+    asc_stl_lib_api constexpr explicit optional(in_place_t, ::std::initializer_list<U> list, Args&&... args)
         : base(in_place, list, ::asc::std::forward<Args>(args)...)
     {}
 #endif
 
-    CANN_ASC_STL_API constexpr optional& operator=(nullopt_t) noexcept
+    asc_stl_lib_api constexpr optional& operator=(nullopt_t) noexcept
     {
         reset();
         return *this;
     }
-    CANN_ASC_STL_API constexpr optional& operator=(const optional&) = default;
-    CANN_ASC_STL_API constexpr optional& operator=(optional&&) = default;
+    asc_stl_lib_api constexpr optional& operator=(const optional&) = default;
+    asc_stl_lib_api constexpr optional& operator=(optional&&) = default;
 
     template <class U,
         enable_if_t<__opt_is_constructible_from_value<T, U> && is_constructible_v<T, U> && is_assignable_v<T&, U>,
             int> = 0>
-    CANN_ASC_STL_API constexpr optional& operator=(U&& value)
+    asc_stl_lib_api constexpr optional& operator=(U&& value)
     {
         if (this->engaged_) {
             this->storage_.value_ = ::asc::std::forward<U>(value);
@@ -191,38 +191,38 @@ public:
         enable_if_t<__opt_is_assignable_from_opt<T, U> && is_constructible_v<T, const U&> &&
                 is_assignable_v<T&, const U&>,
             int> = 0>
-    CANN_ASC_STL_API constexpr optional& operator=(const optional<U>& other)
+    asc_stl_lib_api constexpr optional& operator=(const optional<U>& other)
     {
         assign(other);
         return *this;
     }
     template <class U,
         enable_if_t<__opt_is_assignable_from_opt<T, U> && is_constructible_v<T, U> && is_assignable_v<T&, U>, int> = 0>
-    CANN_ASC_STL_API constexpr optional& operator=(optional<U>&& other)
+    asc_stl_lib_api constexpr optional& operator=(optional<U>&& other)
     {
         assign(::asc::std::move(other));
         return *this;
     }
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr T& emplace(Args&&... args)
+    asc_stl_lib_api constexpr T& emplace(Args&&... args)
     {
         reset();
         return this->construct(::asc::std::forward<Args>(args)...);
     }
 #if !asc_stl_lib_detail_device_compilation()
     template <class U, class... Args, enable_if_t<is_constructible_v<T, ::std::initializer_list<U>&, Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr T& emplace(::std::initializer_list<U> list, Args&&... args)
+    asc_stl_lib_api constexpr T& emplace(::std::initializer_list<U> list, Args&&... args)
     {
         reset();
         return this->construct(list, ::asc::std::forward<Args>(args)...);
     }
 #endif
-    CANN_ASC_STL_API constexpr void reset() noexcept
+    asc_stl_lib_api constexpr void reset() noexcept
     {
         base::reset();
     }
-    CANN_ASC_STL_API constexpr void swap(optional& other) noexcept(
+    asc_stl_lib_api constexpr void swap(optional& other) noexcept(
         is_nothrow_move_constructible_v<T> && is_nothrow_swappable_v<T>)
     {
         if (this->engaged_ && other.engaged_) {
@@ -237,51 +237,51 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr T* operator->() noexcept
+    asc_stl_lib_api constexpr T* operator->() noexcept
     {
         asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return ::asc::std::addressof(this->storage_.value_);
     }
-    CANN_ASC_STL_API constexpr const T* operator->() const noexcept
+    asc_stl_lib_api constexpr const T* operator->() const noexcept
     {
         asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return ::asc::std::addressof(this->storage_.value_);
     }
-    CANN_ASC_STL_API constexpr T& operator*() & noexcept
+    asc_stl_lib_api constexpr T& operator*() & noexcept
     {
         asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return this->storage_.value_;
     }
-    CANN_ASC_STL_API constexpr const T& operator*() const& noexcept
+    asc_stl_lib_api constexpr const T& operator*() const& noexcept
     {
         asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return this->storage_.value_;
     }
-    CANN_ASC_STL_API constexpr T&& operator*() && noexcept
+    asc_stl_lib_api constexpr T&& operator*() && noexcept
     {
         asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return ::asc::std::move(this->storage_.value_);
     }
-    CANN_ASC_STL_API constexpr const T&& operator*() const&& noexcept
+    asc_stl_lib_api constexpr const T&& operator*() const&& noexcept
     {
         asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return ::asc::std::move(this->storage_.value_);
     }
-    CANN_ASC_STL_API constexpr explicit operator bool() const noexcept
+    asc_stl_lib_api constexpr explicit operator bool() const noexcept
     {
         return this->engaged_;
     }
-    CANN_ASC_STL_API constexpr bool has_value() const noexcept
+    asc_stl_lib_api constexpr bool has_value() const noexcept
     {
         return this->engaged_;
     }
     template <class U>
-    CANN_ASC_STL_API constexpr T value_or(U&& default_value) const&
+    asc_stl_lib_api constexpr T value_or(U&& default_value) const&
     {
         return this->engaged_ ? this->storage_.value_ : static_cast<T>(::asc::std::forward<U>(default_value));
     }
     template <class U>
-    CANN_ASC_STL_API constexpr T value_or(U&& default_value) &&
+    asc_stl_lib_api constexpr T value_or(U&& default_value) &&
     {
         return this->engaged_ ? ::asc::std::move(this->storage_.value_) :
                                 static_cast<T>(::asc::std::forward<U>(default_value));
@@ -289,7 +289,7 @@ public:
 
 private:
     template <class Other>
-    CANN_ASC_STL_API constexpr void assign(Other&& other)
+    asc_stl_lib_api constexpr void assign(Other&& other)
     {
         if (!other.has_value()) {
             reset();
@@ -308,35 +308,35 @@ class optional<T&> {
 public:
     using value_type = T;
 
-    CANN_ASC_STL_API constexpr optional() noexcept = default;
-    CANN_ASC_STL_API constexpr optional(nullopt_t) noexcept
+    asc_stl_lib_api constexpr optional() noexcept = default;
+    asc_stl_lib_api constexpr optional(nullopt_t) noexcept
     {}
-    CANN_ASC_STL_API constexpr optional(const optional&) noexcept = default;
+    asc_stl_lib_api constexpr optional(const optional&) noexcept = default;
     template <class U, enable_if_t<is_same_v<remove_cv_t<U>, remove_cv_t<T>> && is_convertible_v<U*, T*>, int> = 0>
-    CANN_ASC_STL_API constexpr optional(U& value) noexcept : pointer_(::asc::std::addressof(value))
+    asc_stl_lib_api constexpr optional(U& value) noexcept : pointer_(::asc::std::addressof(value))
     {}
 
-    CANN_ASC_STL_API constexpr optional& operator=(nullopt_t) noexcept
+    asc_stl_lib_api constexpr optional& operator=(nullopt_t) noexcept
     {
         pointer_ = nullptr;
         return *this;
     }
-    CANN_ASC_STL_API constexpr optional& operator=(const optional&) noexcept = default;
+    asc_stl_lib_api constexpr optional& operator=(const optional&) noexcept = default;
 
-    CANN_ASC_STL_API constexpr explicit operator bool() const noexcept
+    asc_stl_lib_api constexpr explicit operator bool() const noexcept
     {
         return pointer_ != nullptr;
     }
-    CANN_ASC_STL_API constexpr bool has_value() const noexcept
+    asc_stl_lib_api constexpr bool has_value() const noexcept
     {
         return pointer_ != nullptr;
     }
-    CANN_ASC_STL_API constexpr T& operator*() const noexcept
+    asc_stl_lib_api constexpr T& operator*() const noexcept
     {
         asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return *pointer_;
     }
-    CANN_ASC_STL_API constexpr T* operator->() const noexcept
+    asc_stl_lib_api constexpr T* operator->() const noexcept
     {
         asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return pointer_;
@@ -347,154 +347,154 @@ private:
 };
 
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator==(const optional<T>& left, const optional<U>& right)
+asc_stl_lib_api constexpr bool operator==(const optional<T>& left, const optional<U>& right)
 {
     return left ? (right && *left == *right) : !right;
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator!=(const optional<T>& left, const optional<U>& right)
+asc_stl_lib_api constexpr bool operator!=(const optional<T>& left, const optional<U>& right)
 {
     return left ? (!right || *left != *right) : static_cast<bool>(right);
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator<(const optional<T>& left, const optional<U>& right)
+asc_stl_lib_api constexpr bool operator<(const optional<T>& left, const optional<U>& right)
 {
     return right && (!left || *left < *right);
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator<=(const optional<T>& left, const optional<U>& right)
+asc_stl_lib_api constexpr bool operator<=(const optional<T>& left, const optional<U>& right)
 {
     return !left || (right && *left <= *right);
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator>(const optional<T>& left, const optional<U>& right)
+asc_stl_lib_api constexpr bool operator>(const optional<T>& left, const optional<U>& right)
 {
     return left && (!right || *left > *right);
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator>=(const optional<T>& left, const optional<U>& right)
+asc_stl_lib_api constexpr bool operator>=(const optional<T>& left, const optional<U>& right)
 {
     return !right || (left && *left >= *right);
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool operator==(const optional<T>& value, nullopt_t) noexcept
+asc_stl_lib_api constexpr bool operator==(const optional<T>& value, nullopt_t) noexcept
 {
     return !value;
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator==(nullopt_t, const optional<T>& value) noexcept
+asc_stl_lib_api constexpr bool operator==(nullopt_t, const optional<T>& value) noexcept
 {
     return !value;
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator!=(const optional<T>& value, nullopt_t) noexcept
+asc_stl_lib_api constexpr bool operator!=(const optional<T>& value, nullopt_t) noexcept
 {
     return static_cast<bool>(value);
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator!=(nullopt_t, const optional<T>& value) noexcept
+asc_stl_lib_api constexpr bool operator!=(nullopt_t, const optional<T>& value) noexcept
 {
     return static_cast<bool>(value);
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator<(const optional<T>&, nullopt_t) noexcept
+asc_stl_lib_api constexpr bool operator<(const optional<T>&, nullopt_t) noexcept
 {
     return false;
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator<(nullopt_t, const optional<T>& value) noexcept
+asc_stl_lib_api constexpr bool operator<(nullopt_t, const optional<T>& value) noexcept
 {
     return static_cast<bool>(value);
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator<=(const optional<T>& value, nullopt_t) noexcept
+asc_stl_lib_api constexpr bool operator<=(const optional<T>& value, nullopt_t) noexcept
 {
     return !value;
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator<=(nullopt_t, const optional<T>&) noexcept
+asc_stl_lib_api constexpr bool operator<=(nullopt_t, const optional<T>&) noexcept
 {
     return true;
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator>(const optional<T>& value, nullopt_t) noexcept
+asc_stl_lib_api constexpr bool operator>(const optional<T>& value, nullopt_t) noexcept
 {
     return static_cast<bool>(value);
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator>(nullopt_t, const optional<T>&) noexcept
+asc_stl_lib_api constexpr bool operator>(nullopt_t, const optional<T>&) noexcept
 {
     return false;
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator>=(const optional<T>&, nullopt_t) noexcept
+asc_stl_lib_api constexpr bool operator>=(const optional<T>&, nullopt_t) noexcept
 {
     return true;
 }
 template <class T>
-CANN_ASC_STL_API constexpr bool operator>=(nullopt_t, const optional<T>& value) noexcept
+asc_stl_lib_api constexpr bool operator>=(nullopt_t, const optional<T>& value) noexcept
 {
     return !value;
 }
 
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator==(const optional<T>& left, const U& right)
+asc_stl_lib_api constexpr bool operator==(const optional<T>& left, const U& right)
 {
     return left && *left == right;
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator==(const T& left, const optional<U>& right)
+asc_stl_lib_api constexpr bool operator==(const T& left, const optional<U>& right)
 {
     return right && left == *right;
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator!=(const optional<T>& left, const U& right)
+asc_stl_lib_api constexpr bool operator!=(const optional<T>& left, const U& right)
 {
     return !left || *left != right;
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator!=(const T& left, const optional<U>& right)
+asc_stl_lib_api constexpr bool operator!=(const T& left, const optional<U>& right)
 {
     return !right || left != *right;
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator<(const optional<T>& left, const U& right)
+asc_stl_lib_api constexpr bool operator<(const optional<T>& left, const U& right)
 {
     return !left || *left < right;
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator<(const T& left, const optional<U>& right)
+asc_stl_lib_api constexpr bool operator<(const T& left, const optional<U>& right)
 {
     return right && left < *right;
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator<=(const optional<T>& left, const U& right)
+asc_stl_lib_api constexpr bool operator<=(const optional<T>& left, const U& right)
 {
     return !left || *left <= right;
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator<=(const T& left, const optional<U>& right)
+asc_stl_lib_api constexpr bool operator<=(const T& left, const optional<U>& right)
 {
     return right && left <= *right;
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator>(const optional<T>& left, const U& right)
+asc_stl_lib_api constexpr bool operator>(const optional<T>& left, const U& right)
 {
     return left && *left > right;
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator>(const T& left, const optional<U>& right)
+asc_stl_lib_api constexpr bool operator>(const T& left, const optional<U>& right)
 {
     return !right || left > *right;
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator>=(const optional<T>& left, const U& right)
+asc_stl_lib_api constexpr bool operator>=(const optional<T>& left, const U& right)
 {
     return left && *left >= right;
 }
 template <class T, class U>
-CANN_ASC_STL_API constexpr bool operator>=(const T& left, const optional<U>& right)
+asc_stl_lib_api constexpr bool operator>=(const T& left, const optional<U>& right)
 {
     return !right || left >= *right;
 }
@@ -503,12 +503,12 @@ CANN_ASC_STL_API constexpr bool operator>=(const T& left, const optional<U>& rig
 // overload, which forwards to member swap. The restricted optional<T&>
 // specialization has no swap member, so it uses ordinary wrapper exchange.
 template <class T>
-CANN_ASC_STL_API constexpr enable_if_t<!is_reference_v<T> && is_move_constructible_v<T> && is_swappable_v<T>, void>
-swap(optional<T>& left, optional<T>& right) noexcept(noexcept(left.swap(right)))
+asc_stl_lib_api constexpr enable_if_t<!is_reference_v<T> && is_move_constructible_v<T> && is_swappable_v<T>, void> swap(
+    optional<T>& left, optional<T>& right) noexcept(noexcept(left.swap(right)))
 {
     left.swap(right);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_optional_optional_h

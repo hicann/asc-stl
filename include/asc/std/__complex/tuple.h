@@ -34,40 +34,40 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct __get_complex_impl {
     template <size_t Index>
-    CANN_ASC_STL_API static constexpr T& get(complex<T>& value) noexcept
+    asc_stl_lib_api static constexpr T& get(complex<T>& value) noexcept
     {
         static_assert(Index < 2, "complex index out of range");
         return Index == 0 ? value.real_ : value.imag_;
     }
     template <size_t Index>
-    CANN_ASC_STL_API static constexpr const T& get(const complex<T>& value) noexcept
+    asc_stl_lib_api static constexpr const T& get(const complex<T>& value) noexcept
     {
         static_assert(Index < 2, "complex index out of range");
         return Index == 0 ? value.real_ : value.imag_;
     }
 };
 template <size_t Index, class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T& get(complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr T& get(complex<T>& value) noexcept
 {
     return __get_complex_impl<T>::template get<Index>(value);
 }
 template <size_t Index, class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const T& get(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr const T& get(const complex<T>& value) noexcept
 {
     return __get_complex_impl<T>::template get<Index>(value);
 }
 template <size_t Index, class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T&& get(complex<T>&& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr T&& get(complex<T>&& value) noexcept
 {
     return ::asc::std::move(get<Index>(value));  // NOLINT(build/include_what_you_use)
 }
 template <size_t Index, class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const T&& get(const complex<T>&& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr const T&& get(const complex<T>&& value) noexcept
 {
     return ::asc::std::move(get<Index>(value));  // NOLINT(build/include_what_you_use)
 }
@@ -79,6 +79,6 @@ struct tuple_element<Index, complex<T>> {
     using type = T;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_complex_tuple_h

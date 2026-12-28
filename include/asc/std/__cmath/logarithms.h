@@ -76,7 +76,7 @@
 #endif
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Logarithm family, three-layer dispatch: the primary float name and the
 // suffix aliases route through the backend — pure SIMT TUs go to the simt_api
@@ -87,13 +87,13 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // through float precision and round-trips in its original format.
 
 //! @brief Natural logarithm ln(@p value).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float log(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float log(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(logf, __builtin_logf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float logf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float logf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(logf, __builtin_logf, (value));
@@ -104,7 +104,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! API documentation), otherwise float-precision transit, returned in the
 //! original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp log(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp log(Tp value) noexcept
 {
 #if defined(asc_stl_lib_detail_log_hw_half)
     if constexpr (is_same_v<Tp, half>) {
@@ -120,20 +120,20 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 }
 
 //! @brief Common (base-10) logarithm log10(@p value).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float log10(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float log10(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(log10f, __builtin_log10f, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float log10f(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float log10f(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(log10f, __builtin_log10f, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp log10(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp log10(Tp value) noexcept
 {
 #if defined(asc_stl_lib_detail_log_hw_half)
     if constexpr (is_same_v<Tp, half>) {
@@ -149,39 +149,39 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 }
 
 //! @brief log(1 + @p value); preserves precision when @p value is close to 0.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float log1p(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float log1p(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(log1pf, __builtin_log1pf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float log1pf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float log1pf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(log1pf, __builtin_log1pf, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp log1p(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp log1p(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::log1p(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Base-2 logarithm.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float log2(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float log2(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(log2f, __builtin_log2f, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float log2f(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float log2f(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(log2f, __builtin_log2f, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp log2(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp log2(Tp value) noexcept
 {
 #if defined(asc_stl_lib_detail_log_hw_half)
     if constexpr (is_same_v<Tp, half>) {
@@ -200,7 +200,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! integer). NaN contract: the device's native ilogbf returns ASCRT_MIN_VAL_S
 //! for NaN, so FP_ILOGBNAN is returned here per the C++ contract; 0 returns
 //! FP_ILOGB0.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr int ilogb(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr int ilogb(
     float value) noexcept
 {
 #if asc_stl_lib_detail_simt_compilation()
@@ -210,34 +210,34 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 #endif
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr int ilogbf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr int ilogbf(
     float value) noexcept
 {
     return ::asc::std::ilogb(value);
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr int ilogb(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr int ilogb(Tp value) noexcept
 {
     return ::asc::std::ilogb(::asc::std::__fp_cast<float>(value));
 }
 
 //! @brief Normalized exponent of @p value (returned as floating point).
 //! ±0 -> -inf, ±inf -> +inf, NaN -> NaN.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float logb(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float logb(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(logbf, __builtin_logbf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float logbf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float logbf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(logbf, __builtin_logbf, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp logb(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp logb(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::logb(::asc::std::__fp_cast<float>(value)));
 }
@@ -248,146 +248,146 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 // standard: integral arguments are promoted to double, computed and returned
 // as double.
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double log(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double log(double value) noexcept
 {
     return __builtin_log(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double log(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double log(long double value) noexcept
 {
     return __builtin_logl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double logl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double logl(long double value) noexcept
 {
     return __builtin_logl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double log(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double log(Tp value) noexcept
 {
     return ::asc::std::log(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double log10(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double log10(double value) noexcept
 {
     return __builtin_log10(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double log10(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double log10(long double value) noexcept
 {
     return __builtin_log10l(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double log10l(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double log10l(long double value) noexcept
 {
     return __builtin_log10l(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double log10(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double log10(Tp value) noexcept
 {
     return ::asc::std::log10(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double log1p(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double log1p(double value) noexcept
 {
     return __builtin_log1p(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double log1p(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double log1p(long double value) noexcept
 {
     return __builtin_log1pl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double log1pl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double log1pl(long double value) noexcept
 {
     return __builtin_log1pl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double log1p(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double log1p(Tp value) noexcept
 {
     return ::asc::std::log1p(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double log2(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double log2(double value) noexcept
 {
     return __builtin_log2(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double log2(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double log2(long double value) noexcept
 {
     return __builtin_log2l(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double log2l(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double log2l(long double value) noexcept
 {
     return __builtin_log2l(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double log2(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double log2(Tp value) noexcept
 {
     return ::asc::std::log2(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr int ilogb(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr int ilogb(double value) noexcept
 {
     return __builtin_ilogb(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr int ilogb(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr int ilogb(long double value) noexcept
 {
     return __builtin_ilogbl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr int ilogbl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr int ilogbl(long double value) noexcept
 {
     return __builtin_ilogbl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr int ilogb(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr int ilogb(Tp value) noexcept
 {
     return ::asc::std::ilogb(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double logb(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double logb(double value) noexcept
 {
     return __builtin_logb(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double logb(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double logb(long double value) noexcept
 {
     return __builtin_logbl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double logbl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double logbl(long double value) noexcept
 {
     return __builtin_logbl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double logb(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double logb(Tp value) noexcept
 {
     return ::asc::std::logb(static_cast<double>(value));
 }
 
 #endif  // !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_logarithms_h

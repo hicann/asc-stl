@@ -76,7 +76,7 @@ T 和 U 是两个待转换的类型。检查二者能否共享一个公共类型
 
 namespace concept_common_with {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::common_with<T, short>);
     using Acc = asc::std::common_type_t<T, short>;

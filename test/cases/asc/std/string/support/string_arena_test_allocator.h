@@ -22,7 +22,7 @@
 namespace asc_stl_string_arena_test {
 
 template <class StatePointer>
-CANN_ASC_STL_API void poison_retired_storage(StatePointer state, char* pointer, __SIZE_TYPE__ count)
+asc_stl_lib_api void poison_retired_storage(StatePointer state, char* pointer, __SIZE_TYPE__ count)
 {
     // Poison retired storage so aliasing reads fail even when the arena does
     // not reuse bytes. Keep the counter update after the original poison loop.
@@ -35,7 +35,7 @@ template <class StatePointer>
 struct inline_arena_allocator {
     StatePointer state;
 
-    CANN_ASC_STL_API char* allocate(__SIZE_TYPE__ count)
+    asc_stl_lib_api char* allocate(__SIZE_TYPE__ count)
     {
         if (count > sizeof(state->bytes) - state->used)
             return nullptr;
@@ -45,7 +45,7 @@ struct inline_arena_allocator {
         return result;
     }
 
-    CANN_ASC_STL_API void deallocate(char* pointer, __SIZE_TYPE__ count)
+    asc_stl_lib_api void deallocate(char* pointer, __SIZE_TYPE__ count)
     {
         asc_stl_string_arena_test::poison_retired_storage(state, pointer, count);
     }

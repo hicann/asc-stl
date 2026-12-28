@@ -15,7 +15,7 @@
  */
 
 #include <asc/std/__bit/byteswap.h>
-CANN_ASC_STL_API int test_bool_excluded()
+asc_stl_lib_api int test_bool_excluded()
 {
     return asc::std::byteswap(true);
 }

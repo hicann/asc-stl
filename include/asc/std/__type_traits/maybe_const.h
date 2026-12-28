@@ -31,7 +31,7 @@
 
 #include <asc/std/__type_traits/conditional.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <bool _Const, class _Tp>
 using __maybe_const = conditional_t<_Const, const _Tp, _Tp>;
@@ -40,6 +40,6 @@ using __maybe_const = conditional_t<_Const, const _Tp, _Tp>;
 template <bool _Const, class _Tp>
 using maybe_const = __maybe_const<_Const, _Tp>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_maybe_const_h

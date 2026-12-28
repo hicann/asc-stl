@@ -35,10 +35,10 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _AlgPolicy, class _Iter, class _Sent, class _BinaryPredicate>
-[[nodiscard]] CANN_ASC_STL_API constexpr ::asc::std::pair<_Iter, _Iter> __unique(
+[[nodiscard]] asc_stl_lib_api constexpr ::asc::std::pair<_Iter, _Iter> __unique(
     _Iter __first, _Sent __last, _BinaryPredicate&& __pred)
 {
     __first = ::asc::std::adjacent_find(__first, __last, __pred);
@@ -58,7 +58,7 @@ template <class _AlgPolicy, class _Iter, class _Sent, class _BinaryPredicate>
 }
 
 template <class _ForwardIterator, class _BinaryPredicate>
-[[nodiscard]] CANN_ASC_STL_API constexpr _ForwardIterator unique(
+[[nodiscard]] asc_stl_lib_api constexpr _ForwardIterator unique(
     _ForwardIterator __first, _ForwardIterator __last, _BinaryPredicate __pred)
 {
     return ::asc::std::__unique<__classic_algorithm_iterator_operations>(
@@ -67,11 +67,11 @@ template <class _ForwardIterator, class _BinaryPredicate>
 }
 
 template <class _ForwardIterator>
-[[nodiscard]] CANN_ASC_STL_API constexpr _ForwardIterator unique(_ForwardIterator __first, _ForwardIterator __last)
+[[nodiscard]] asc_stl_lib_api constexpr _ForwardIterator unique(_ForwardIterator __first, _ForwardIterator __last)
 {
     return ::asc::std::unique(__first, __last, __equal_to{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_unique_h

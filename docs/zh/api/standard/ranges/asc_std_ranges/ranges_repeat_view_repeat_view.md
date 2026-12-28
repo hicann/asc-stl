@@ -138,7 +138,7 @@ T和Bound须分别可由对应参数包构造。
 #include <asc/std/ranges>
 
 namespace row_repeat_view_repeat_view {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     asc::std::ranges::repeat_view<int, int> view(data[0], static_cast<int>(length));
     int result = 0;

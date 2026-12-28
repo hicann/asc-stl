@@ -49,7 +49,7 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -62,13 +62,13 @@ struct __range_adaptor_closure {};
 //! @brief Wraps an arbitrary function object into an adaptor closure invocable as `x | f`.
 template <class _Fn>
 struct __pipeable : _Fn, __range_adaptor_closure<__pipeable<_Fn>> {
-    CANN_ASC_STL_API constexpr explicit __pipeable(_Fn&& __f) : _Fn(::asc::std::move(__f))
+    asc_stl_lib_api constexpr explicit __pipeable(_Fn&& __f) : _Fn(::asc::std::move(__f))
     {}
 };
 asc_stl_lib_detail_ctad_supported_for_type(__pipeable);
 
 template <class _Tp>
-CANN_ASC_STL_API _Tp __derived_from_range_adaptor_closure(__range_adaptor_closure<_Tp>*);
+asc_stl_lib_api _Tp __derived_from_range_adaptor_closure(__range_adaptor_closure<_Tp>*);
 
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 
@@ -97,7 +97,7 @@ concept __range_adaptor_can_pipe_compose = requires {
 
 template <class _Range, class _Closure>
     requires __range_adaptor_can_pipe_invoke<_Range, _Closure>
-CANN_ASC_STL_API constexpr decltype(auto) operator|(_Range&& __range, _Closure&& __closure) noexcept(
+asc_stl_lib_api constexpr decltype(auto) operator|(_Range&& __range, _Closure&& __closure) noexcept(
     noexcept(::asc::std::invoke(::asc::std::declval<_Closure>(), ::asc::std::declval<_Range>())))
 {
     return ::asc::std::invoke(::asc::std::forward<_Closure>(__closure), ::asc::std::forward<_Range>(__range));
@@ -105,7 +105,7 @@ CANN_ASC_STL_API constexpr decltype(auto) operator|(_Range&& __range, _Closure&&
 
 template <class _Closure, class _OtherClosure>
     requires __range_adaptor_can_pipe_compose<_Closure, _OtherClosure>
-CANN_ASC_STL_API constexpr auto operator|(_Closure&& __closure, _OtherClosure&& __other_closure) noexcept(
+asc_stl_lib_api constexpr auto operator|(_Closure&& __closure, _OtherClosure&& __other_closure) noexcept(
     is_nothrow_constructible_v<decay_t<_Closure>, _Closure> &&
     is_nothrow_constructible_v<decay_t<_OtherClosure>, _OtherClosure>)
 {
@@ -155,7 +155,7 @@ struct __range_adaptor_can_pipe_compose
           is_constructible_v<decay_t<_OtherClosure>, _OtherClosure>> {};
 
 template <class _Range, class _Closure, enable_if_t<__range_adaptor_can_pipe_invoke<_Range, _Closure>::value, int> = 0>
-CANN_ASC_STL_API constexpr decltype(auto) operator|(_Range&& __range, _Closure&& __closure) noexcept(
+asc_stl_lib_api constexpr decltype(auto) operator|(_Range&& __range, _Closure&& __closure) noexcept(
     noexcept(::asc::std::invoke(::asc::std::declval<_Closure>(), ::asc::std::declval<_Range>())))
 {
     return ::asc::std::invoke(::asc::std::forward<_Closure>(__closure), ::asc::std::forward<_Range>(__range));
@@ -163,7 +163,7 @@ CANN_ASC_STL_API constexpr decltype(auto) operator|(_Range&& __range, _Closure&&
 
 template <class _Closure, class _OtherClosure,
     enable_if_t<__range_adaptor_can_pipe_compose<_Closure, _OtherClosure>::value, int> = 0>
-CANN_ASC_STL_API constexpr auto operator|(_Closure&& __closure, _OtherClosure&& __other_closure) noexcept(
+asc_stl_lib_api constexpr auto operator|(_Closure&& __closure, _OtherClosure&& __other_closure) noexcept(
     is_nothrow_constructible_v<decay_t<_Closure>, _Closure> &&
     is_nothrow_constructible_v<decay_t<_OtherClosure>, _OtherClosure>)
 {
@@ -179,6 +179,6 @@ class range_adaptor_closure : public __range_adaptor_closure<Derived> {};
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_range_adaptor_h

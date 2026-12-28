@@ -315,7 +315,7 @@ def main():
                 matrix.check_gates(standard, expected)
                 matrix.run("feature-interfaces", '''
 #include "support/std_feature_semantics.h"
-CANN_ASC_STL_API bool check_feature_interfaces() {
+asc_stl_lib_api bool check_feature_interfaces() {
     return std_feature_tests::semantics() && std_feature_tests::numeric_semantics() &&
         std_feature_tests::storage_semantics();
 }

@@ -25,7 +25,7 @@ struct member {
     int field;
 };
 struct nontrivial {
-    CANN_ASC_STL_API ~nontrivial()
+    asc_stl_lib_api ~nontrivial()
     {}
 };
 using array = int[7][3];

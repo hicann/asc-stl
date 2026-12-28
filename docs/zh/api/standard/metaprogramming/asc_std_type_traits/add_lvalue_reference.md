@@ -55,7 +55,7 @@ template<class T> struct add_lvalue_reference;
 
 namespace traits_add_lvalue_reference {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using View = typename asc::std::add_lvalue_reference<T>::type;
     View value = x;

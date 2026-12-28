@@ -37,7 +37,7 @@
 #endif
 #endif  // asc_stl_lib_detail_builtin_remove_pointer
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if defined(asc_stl_lib_detail_builtin_remove_pointer) && !defined(asc_stl_lib_detail_use_remove_pointer_fallback)
 
@@ -78,6 +78,6 @@ using remove_pointer_t = typename remove_pointer<T>::type;
 #endif  // defined(asc_stl_lib_detail_builtin_remove_pointer) &&
         // !defined(asc_stl_lib_detail_use_remove_pointer_fallback)
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_remove_pointer_h

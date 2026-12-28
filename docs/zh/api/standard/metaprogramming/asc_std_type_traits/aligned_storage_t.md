@@ -59,7 +59,7 @@ using aligned_storage_t = typename aligned_storage<Len, Align>::type;
 
 namespace traits_aligned_storage_t {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Storage = asc::std::aligned_storage_t<sizeof(T), alignof(T)>;
     Storage bytes;

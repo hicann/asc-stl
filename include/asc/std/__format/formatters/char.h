@@ -30,15 +30,15 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__format/output_buffer.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __format_detail {
-CANN_ASC_STL_API constexpr void write_argument(output_buffer& buffer, char value, unsigned int, bool) noexcept
+asc_stl_lib_api constexpr void write_argument(output_buffer& buffer, char value, unsigned int, bool) noexcept
 {
     buffer.put(value);
 }
 }  // namespace __format_detail
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_format_formatters_char_h

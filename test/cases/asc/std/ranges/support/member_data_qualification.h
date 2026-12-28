@@ -23,19 +23,19 @@ namespace asc_stl_test_ranges {
 struct borrowed_data {
     int* member;
     int* first;
-    CANN_ASC_STL_API constexpr int* begin() const
+    asc_stl_lib_api constexpr int* begin() const
     {
         return first;
     }
-    CANN_ASC_STL_API constexpr int* end() const
+    asc_stl_lib_api constexpr int* end() const
     {
         return first + 1;
     }
-    CANN_ASC_STL_API constexpr int*& data() &
+    asc_stl_lib_api constexpr int*& data() &
     {
         return member;
     }
-    CANN_ASC_STL_API constexpr int* const& data() const&
+    asc_stl_lib_api constexpr int* const& data() const&
     {
         return member;
     }
@@ -43,7 +43,7 @@ struct borrowed_data {
     int* data() const&& = delete;
 };
 struct only_rvalue_data {
-    CANN_ASC_STL_API int* data() &&;
+    asc_stl_lib_api int* data() &&;
 };
 }  // namespace asc_stl_test_ranges
 
@@ -55,7 +55,7 @@ inline constexpr bool enable_borrowed_range<::asc_stl_test_ranges::only_rvalue_d
 }  // namespace asc::std::ranges
 
 namespace asc_stl_test_ranges {
-CANN_ASC_STL_API constexpr bool qualified_member_data(int seed)
+asc_stl_lib_api constexpr bool qualified_member_data(int seed)
 {
     namespace s = ::asc::std;
     namespace r = s::ranges;

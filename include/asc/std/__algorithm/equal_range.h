@@ -45,10 +45,10 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _AlgPolicy, class _Compare, class _Iter, class _Sent, class _Tp, class _Proj>
-CANN_ASC_STL_API constexpr pair<_Iter, _Iter> __equal_range(
+asc_stl_lib_api constexpr pair<_Iter, _Iter> __equal_range(
     _Iter __first, _Sent __last, const _Tp& __value, _Compare&& __comp, _Proj&& __proj)
 {
 #if asc_stl_lib_detail_device_compilation()
@@ -79,7 +79,7 @@ CANN_ASC_STL_API constexpr pair<_Iter, _Iter> __equal_range(
 }
 
 template <class _ForwardIterator, class _Tp, class _Compare>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr pair<_ForwardIterator, _ForwardIterator> equal_range(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr pair<_ForwardIterator, _ForwardIterator> equal_range(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value, _Compare __comp)
 {
     static_assert(__is_callable<_Compare, decltype(*__first), const _Tp&>::value, "The comparator has to be callable");
@@ -89,13 +89,13 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr pair<_ForwardIterator, _Forward
 }
 
 template <class _ForwardIterator, class _Tp>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr pair<_ForwardIterator, _ForwardIterator> equal_range(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr pair<_ForwardIterator, _ForwardIterator> equal_range(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value)
 {
     return ::asc::std::equal_range(
         ::asc::std::move(__first), ::asc::std::move(__last), __value, __less{});  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_equal_range_h

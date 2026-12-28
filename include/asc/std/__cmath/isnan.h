@@ -67,10 +67,10 @@
 #endif
 #endif  // asc_stl_lib_detail_has_float128
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Tp>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __isnan_impl(Tp x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool __isnan_impl(Tp x) noexcept
 {
     static_assert(is_floating_point_v<Tp>, "Only standard floating-point types are supported");
 #if asc_stl_lib_detail_device_compilation()
@@ -86,7 +86,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __isnan_impl(Tp x) noexcep
 #endif
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(float x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isnan(float x) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return __builtin_isnan(x);
@@ -95,27 +95,27 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(float x) noexcept
 #endif
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(double x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isnan(double x) noexcept
 {
     return ::asc::std::__isnan_impl(x);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(long double x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isnan(long double x) noexcept
 {
     return ::asc::std::__isnan_impl(x);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 #if asc_stl_lib_detail_has_float128()
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(__float128 x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isnan(__float128 x) noexcept
 {
     return x != x;
 }
 #endif  // asc_stl_lib_detail_has_float128()
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(Tp x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isnan(Tp x) noexcept
 {
     if constexpr (__fp_format_of_v<Tp> == __fp_format::__fp8_e4m3 || __fp_format_of_v<Tp> == __fp_format::__fp8_e5m2 ||
         __fp_format_of_v<Tp> == __fp_format::__fp8_e8m0) {
@@ -127,11 +127,11 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(Tp x) noexcept
 }
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool isnan(Tp) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool isnan(Tp) noexcept
 {
     return false;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_isnan_h

@@ -41,7 +41,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_int128
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 inline constexpr bool __is_signed_integer_v = false;
@@ -69,6 +69,6 @@ inline constexpr bool __is_signed_integer_v<__int128_t> = true;
 template <class T>
 inline constexpr bool __is_cv_signed_integer_v = __is_signed_integer_v<asc::std::remove_cv_t<T>>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_signed_integer_h

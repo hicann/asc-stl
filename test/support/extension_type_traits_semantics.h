@@ -42,7 +42,7 @@ struct DeletedMove {
 };
 struct UserId {
     unsigned value;
-    friend CANN_ASC_STL_API constexpr bool operator==(const UserId& a, const UserId& b) noexcept
+    friend asc_stl_lib_api constexpr bool operator==(const UserId& a, const UserId& b) noexcept
     {
         return a.value == b.value;
     }

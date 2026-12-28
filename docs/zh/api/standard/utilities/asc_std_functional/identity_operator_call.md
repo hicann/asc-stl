@@ -70,7 +70,7 @@ template<class T> [[nodiscard]] constexpr T&& operator()(T&& value) const noexce
 #include <asc/std/functional>
 
 namespace functional_identity_operator_call {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     return asc::std::identity{}(x);
 }

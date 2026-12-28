@@ -58,7 +58,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 
 namespace traits_is_const_v {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_const_v<const T>);
     const T& baseline = y;

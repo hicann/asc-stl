@@ -65,7 +65,7 @@ using const_reference = const T&;
 #include "c_api/asc_simd.h"
 
 template <class View>
-CANN_ASC_STL_API typename View::pointer row_start(View rows, typename View::size_type row)
+asc_stl_lib_api typename View::pointer row_start(View rows, typename View::size_type row)
 {
     return rows.data() + 16 * row;
 }

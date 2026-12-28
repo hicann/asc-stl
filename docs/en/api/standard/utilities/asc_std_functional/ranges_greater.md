@@ -54,7 +54,7 @@ Apply the function object independently to each sample. Inputs and parameters ha
 #include <asc/std/functional>
 
 namespace functional_ranges_greater {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::ranges::greater operation{};
     return operation(x, y);

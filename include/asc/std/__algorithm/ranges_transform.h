@@ -39,7 +39,7 @@
 #include <asc/std/__ranges/dangling.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 template <class Iterator, class Output>
@@ -52,7 +52,7 @@ struct __transform_fn {
     asc_stl_lib_detail_template(class I, class S, class O, class F, class Proj = identity)
     asc_stl_lib_detail_requires(input_iterator<I>&& sentinel_for<S, I>&& weakly_incrementable<O>&&
             copy_constructible<F>&& indirectly_writable<O, indirect_result_t<F&, projected<I, Proj>>>)
-    CANN_ASC_STL_API constexpr unary_transform_result<I, O> operator()(
+    asc_stl_lib_api constexpr unary_transform_result<I, O> operator()(
         I first, S last, O out, F function, Proj projection = {}) const
     {
         for (; first != last; ++first, (void)++out) {
@@ -63,7 +63,7 @@ struct __transform_fn {
     asc_stl_lib_detail_template(class R, class O, class F, class Proj = identity)
     asc_stl_lib_detail_requires(input_range<R>&& weakly_incrementable<O>&& copy_constructible<F>&&
             indirectly_writable<O, indirect_result_t<F&, projected<iterator_t<R>, Proj>>>)
-    CANN_ASC_STL_API constexpr unary_transform_result<borrowed_iterator_t<R>, O> operator()(
+    asc_stl_lib_api constexpr unary_transform_result<borrowed_iterator_t<R>, O> operator()(
         R&& range, O out, F function, Proj projection = {}) const
     {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), ::asc::std::move(out),
@@ -74,7 +74,7 @@ struct __transform_fn {
     asc_stl_lib_detail_requires(input_iterator<I1>&& sentinel_for<S1, I1>&& input_iterator<I2>&& sentinel_for<S2, I2>&&
             weakly_incrementable<O>&& copy_constructible<F>&&
                 indirectly_writable<O, indirect_result_t<F&, projected<I1, Proj1>, projected<I2, Proj2>>>)
-    CANN_ASC_STL_API constexpr binary_transform_result<I1, I2, O> operator()(I1 first1, S1 last1, I2 first2, S2 last2,
+    asc_stl_lib_api constexpr binary_transform_result<I1, I2, O> operator()(I1 first1, S1 last1, I2 first2, S2 last2,
         O output, F function, Proj1 projection1 = {}, Proj2 projection2 = {}) const
     {
         for (; first1 != last1 && first2 != last2; ++first1, (void)++first2, (void)++output) {
@@ -88,7 +88,7 @@ struct __transform_fn {
     asc_stl_lib_detail_requires(
         input_range<R1>&& input_range<R2>&& weakly_incrementable<O>&& copy_constructible<F>&& indirectly_writable<O,
             indirect_result_t<F&, projected<iterator_t<R1>, Proj1>, projected<iterator_t<R2>, Proj2>>>)
-    CANN_ASC_STL_API constexpr binary_transform_result<borrowed_iterator_t<R1>, borrowed_iterator_t<R2>, O> operator()(
+    asc_stl_lib_api constexpr binary_transform_result<borrowed_iterator_t<R1>, borrowed_iterator_t<R2>, O> operator()(
         R1&& range1, R2&& range2, O output, F function, Proj1 projection1 = {}, Proj2 projection2 = {}) const
     {
         return (*this)(ranges::__begin_cpo{}(range1), ranges::__end_cpo{}(range1), ranges::__begin_cpo{}(range2),
@@ -100,6 +100,6 @@ inline constexpr __transform_fn transform{};
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_transform_h

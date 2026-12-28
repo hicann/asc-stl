@@ -37,7 +37,7 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __iter_move_detail {
 
@@ -60,7 +60,7 @@ struct __deref_move;
 
 template <class T>
 struct __deref_move<T, true> {
-    CANN_ASC_STL_API static constexpr auto call(T&& value) noexcept(noexcept(
+    asc_stl_lib_api static constexpr auto call(T&& value) noexcept(noexcept(
         ::asc::std::move(*::asc::std::forward<T>(value)))) -> decltype(::asc::std::move(*::asc::std::forward<T>(value)))
     {
         return ::asc::std::move(*::asc::std::forward<T>(value));
@@ -69,7 +69,7 @@ struct __deref_move<T, true> {
 
 template <class T>
 struct __deref_move<T, false> {
-    CANN_ASC_STL_API static constexpr auto call(T&& value) noexcept(
+    asc_stl_lib_api static constexpr auto call(T&& value) noexcept(
         noexcept(*::asc::std::forward<T>(value))) -> decltype(*::asc::std::forward<T>(value))
     {
         return *::asc::std::forward<T>(value);
@@ -86,7 +86,7 @@ struct __dispatch {};
 
 template <class T>
 struct __dispatch<T, true> {
-    CANN_ASC_STL_API static constexpr auto call(T&& value) noexcept(
+    asc_stl_lib_api static constexpr auto call(T&& value) noexcept(
         noexcept(iter_move(::asc::std::forward<T>(value)))) -> decltype(iter_move(::asc::std::forward<T>(value)))
     {
         return iter_move(::asc::std::forward<T>(value));
@@ -95,7 +95,7 @@ struct __dispatch<T, true> {
 
 template <class T>
 struct __dispatch<T, false, void_t<decltype(*::asc::std::declval<T&&>())>> {
-    CANN_ASC_STL_API static constexpr auto call(T&& value) noexcept(noexcept(__fallback_move<T&&>::call(
+    asc_stl_lib_api static constexpr auto call(T&& value) noexcept(noexcept(__fallback_move<T&&>::call(
         ::asc::std::forward<T>(value)))) -> decltype(__fallback_move<T&&>::call(::asc::std::forward<T>(value)))
     {
         return __fallback_move<T&&>::call(::asc::std::forward<T>(value));
@@ -104,7 +104,7 @@ struct __dispatch<T, false, void_t<decltype(*::asc::std::declval<T&&>())>> {
 
 struct __fn {
     template <class T>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const noexcept(noexcept(__dispatch<T>::call(
+    asc_stl_lib_api constexpr auto operator()(T&& value) const noexcept(noexcept(__dispatch<T>::call(
         ::asc::std::forward<T>(value)))) -> decltype(__dispatch<T>::call(::asc::std::forward<T>(value)))
     {
         return __dispatch<T>::call(::asc::std::forward<T>(value));  // NOLINT(build/include_what_you_use)
@@ -118,6 +118,6 @@ inline constexpr __iter_move_detail::__fn iter_move{};
 template <class T>
 using iter_rvalue_reference_t = decltype(iter_move(::asc::std::declval<T&>()));
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_iter_move_h

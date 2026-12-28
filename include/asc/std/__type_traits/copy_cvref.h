@@ -32,7 +32,7 @@
 #include <asc/std/__type_traits/add_lvalue_reference.h>
 #include <asc/std/__type_traits/add_rvalue_reference.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct __apply_cvref_ {
     template <class _Tp>
@@ -152,6 +152,6 @@ using __apply_cvref_fn = typename __apply_cvref_impl<_Tp>::type;
 template <class _From, class _To>
 using __copy_cvref_t = typename __apply_cvref_fn<_From>::template __call<_To>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_copy_cvref_h

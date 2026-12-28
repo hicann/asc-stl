@@ -63,7 +63,7 @@ inline constexpr bool __to_owning_view<T,
 struct __all_fn : __range_adaptor_closure<__all_fn> {
     asc_stl_lib_detail_template(class T)
     asc_stl_lib_detail_requires((::asc::std::ranges::view<decay_t<T>>))
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const noexcept(
+    asc_stl_lib_api constexpr auto operator()(T&& value) const noexcept(
         noexcept(static_cast<decay_t<decltype((::asc::std::forward<T>(value)))>>(::asc::std::forward<T>(value))))
         -> decltype(static_cast<decay_t<decltype((::asc::std::forward<T>(value)))>>(::asc::std::forward<T>(value)))
     {
@@ -75,7 +75,7 @@ struct __all_fn : __range_adaptor_closure<__all_fn> {
 
     asc_stl_lib_detail_template(class T)
     asc_stl_lib_detail_requires((__to_ref_view<T>))
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const
+    asc_stl_lib_api constexpr auto operator()(T&& value) const
         noexcept(noexcept(::asc::std::ranges::ref_view{::asc::std::forward<T>(value)}))
     {
         return ::asc::std::ranges::ref_view{::asc::std::forward<T>(value)};
@@ -83,7 +83,7 @@ struct __all_fn : __range_adaptor_closure<__all_fn> {
 
     asc_stl_lib_detail_template(class T)
     asc_stl_lib_detail_requires((__to_owning_view<T>))
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const
+    asc_stl_lib_api constexpr auto operator()(T&& value) const
         noexcept(noexcept(::asc::std::ranges::owning_view{::asc::std::forward<T>(value)}))
     {
         return ::asc::std::ranges::owning_view{::asc::std::forward<T>(value)};  // NOLINT(build/include_what_you_use)

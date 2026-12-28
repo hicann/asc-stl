@@ -30,7 +30,7 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/__type_traits/remove_cv.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // CCE uses the portable path because host headers can shadow the builtin.
 // Clang also misparses a direct builtin call in a base specifier after
@@ -57,6 +57,6 @@ inline constexpr bool is_pointer_v = __is_pointer_helper_v<asc::std::remove_cv_t
 template <class T>
 struct is_pointer : bool_constant<is_pointer_v<T>> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_pointer_h

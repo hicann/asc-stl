@@ -32,7 +32,7 @@
 #include <asc/std/__type_traits/remove_cv.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 inline constexpr bool is_null_pointer_v = is_same_v<remove_cv_t<T>, nullptr_t>;
@@ -40,6 +40,6 @@ inline constexpr bool is_null_pointer_v = is_same_v<remove_cv_t<T>, nullptr_t>;
 template <class T>
 struct is_null_pointer : bool_constant<is_null_pointer_v<T>> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_null_pointer_h

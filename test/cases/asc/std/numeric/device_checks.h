@@ -22,19 +22,19 @@
 
 namespace asc_stl_test_numeric {
 struct add {
-    CANN_ASC_STL_API int operator()(int a, int b) const
+    asc_stl_lib_api int operator()(int a, int b) const
     {
         return a + b;
     }
 };
 struct multiply {
-    CANN_ASC_STL_API int operator()(int a, int b) const
+    asc_stl_lib_api int operator()(int a, int b) const
     {
         return a * b;
     }
 };
 struct twice {
-    CANN_ASC_STL_API int operator()(int a) const
+    asc_stl_lib_api int operator()(int a) const
     {
         return a * 2;
     }
@@ -42,7 +42,7 @@ struct twice {
 
 enum class expected_sequence { sum, differences, neighboring_sum, previous_sum };
 
-CANN_ASC_STL_API int expected_element(expected_sequence sequence, int index)
+asc_stl_lib_api int expected_element(expected_sequence sequence, int index)
 {
     if (sequence == expected_sequence::sum)
         return index * (index + 1);
@@ -53,7 +53,7 @@ CANN_ASC_STL_API int expected_element(expected_sequence sequence, int index)
     return index ? 4 * index - 2 : 0;
 }
 
-CANN_ASC_STL_API int check_values(int seed, int* a)
+asc_stl_lib_api int check_iota(int seed, int* a)
 {
     a[0] = 91;
     a[5] = 96;
@@ -69,9 +69,11 @@ CANN_ASC_STL_API int check_values(int seed, int* a)
         ::asc::std::transform_reduce(a, a, a, -7, add{}, multiply{}) != -7 ||
         ::asc::std::transform_reduce(a, a, -7, add{}, twice{}) != -7)
         return 8;
-    int* b = a + 6;
-    for (int i = 0; i < 4; ++i)
-        b[i] = i * 2;
+    return 0;
+}
+
+asc_stl_lib_api int check_reductions(int* a, int* b)
+{
     if (::asc::std::accumulate(a + 1, a + 5, 5) != 3 || ::asc::std::accumulate(b + 1, b + 4, 1, multiply{}) != 48 ||
         ::asc::std::inner_product(a + 1, a + 5, b, 3) != 7 ||
         ::asc::std::inner_product(a + 1, a + 5, b, 3, add{}, add{}) != 13)
@@ -82,7 +84,11 @@ CANN_ASC_STL_API int check_values(int seed, int* a)
         ::asc::std::transform_reduce(a + 1, a + 5, b, 3, add{}, add{}) != 13 ||
         ::asc::std::transform_reduce(a + 1, a + 5, 3, add{}, twice{}) != -1)
         return 3;
+    return 0;
+}
 
+asc_stl_lib_api int check_scans(int* b)
+{
     for (int n = 0; n <= 4; ++n) {
         int* out = b + 4;
         for (int i = 0; i < 5; ++i)
@@ -115,14 +121,36 @@ CANN_ASC_STL_API int check_values(int seed, int* a)
                 ::asc::std::transform_inclusive_scan(b, b + n, out, add{}, twice{}, 3), expected_sequence::sum, 2, 3))
             return 5;
     }
-    const int lo = ::asc::std::numeric_limits<int>::min();
-    const int hi = ::asc::std::numeric_limits<int>::max();
+    return 0;
+}
+
+asc_stl_lib_api int check_midpoints(int* b, int lo, int hi)
+{
     if (::asc::std::midpoint(lo, hi) != -1 || ::asc::std::midpoint(hi, lo) != 0 ||
         ::asc::std::midpoint(b, b + 3) != b + 1 || ::asc::std::midpoint(b + 3, b) != b + 2 ||
         ::asc::std::midpoint(-4.0F, 2.0F) != -1.0F || ::asc::std::gcd(-12, 18) != 6 || ::asc::std::gcd(0, 0) != 0 ||
         ::asc::std::lcm(-12, 18) != 36 || ::asc::std::lcm(0, -12) != 0 || ::asc::std::gcd(lo, 1LL) != 1 ||
         ::asc::std::lcm(0LL, lo) != 0)
         return 6;
+    return 0;
+}
+
+asc_stl_lib_api int check_values(int seed, int* a)
+{
+    if (const int failure = check_iota(seed, a))
+        return failure;
+    int* b = a + 6;
+    for (int i = 0; i < 4; ++i)
+        b[i] = i * 2;
+    if (const int failure = check_reductions(a, b))
+        return failure;
+
+    if (const int failure = check_scans(b))
+        return failure;
+    const int lo = ::asc::std::numeric_limits<int>::min();
+    const int hi = ::asc::std::numeric_limits<int>::max();
+    if (const int failure = check_midpoints(b, lo, hi))
+        return failure;
     if (::asc::std::saturating_add(hi, 1) != hi || ::asc::std::saturating_sub(lo, 1) != lo ||
         ::asc::std::saturating_mul(lo, -2) != hi || ::asc::std::saturating_div(lo, -1) != hi ||
         ::asc::std::saturating_cast<unsigned char>(-1) != 0 || ::asc::std::saturating_cast<signed char>(500) != 127)
@@ -133,7 +161,7 @@ CANN_ASC_STL_API int check_values(int seed, int* a)
         return 9;
     return 0;
 }
-CANN_ASC_STL_API int check(int seed, void* workspace)
+asc_stl_lib_api int check(int seed, void* workspace)
 {
     return check_values(seed, static_cast<int*>(workspace));
 }

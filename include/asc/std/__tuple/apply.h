@@ -37,10 +37,10 @@
 #include <asc/std/__type_traits/remove_reference.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Function, class Tuple, size_t... Indices>
-CANN_ASC_STL_API constexpr decltype(auto) __apply_tuple_impl(
+asc_stl_lib_api constexpr decltype(auto) __apply_tuple_impl(
     Function&& function, Tuple&& value, __tuple_indices<Indices...>)
 {
     // Unqualified get: alongside the asc::std overloads found from this
@@ -49,20 +49,20 @@ CANN_ASC_STL_API constexpr decltype(auto) __apply_tuple_impl(
         ::asc::std::forward<Function>(function), get<Indices>(::asc::std::forward<Tuple>(value))...);
 }
 template <class Function, class Tuple>
-CANN_ASC_STL_API constexpr decltype(auto) apply(Function&& function, Tuple&& value)
+asc_stl_lib_api constexpr decltype(auto) apply(Function&& function, Tuple&& value)
 {
     using tuple_type = remove_reference_t<Tuple>;
     return __apply_tuple_impl(::asc::std::forward<Function>(function), ::asc::std::forward<Tuple>(value),
         __make_tuple_indices_t<tuple_size<tuple_type>::value>{});
 }
 template <class T, class Tuple, size_t... Indices>
-CANN_ASC_STL_API constexpr T __make_from_tuple_impl(Tuple&& value, __tuple_indices<Indices...>) noexcept(
+asc_stl_lib_api constexpr T __make_from_tuple_impl(Tuple&& value, __tuple_indices<Indices...>) noexcept(
     noexcept(T(get<Indices>(::asc::std::forward<Tuple>(value))...)))
 {
     return T(get<Indices>(::asc::std::forward<Tuple>(value))...);
 }
 template <class T, class Tuple>
-CANN_ASC_STL_API constexpr T make_from_tuple(Tuple&& value) noexcept(noexcept(__make_from_tuple_impl<T>(
+asc_stl_lib_api constexpr T make_from_tuple(Tuple&& value) noexcept(noexcept(__make_from_tuple_impl<T>(
     ::asc::std::forward<Tuple>(value), __make_tuple_indices_t<tuple_size<remove_reference_t<Tuple>>::value>{})))
 {
     using tuple_type = remove_reference_t<Tuple>;
@@ -70,6 +70,6 @@ CANN_ASC_STL_API constexpr T make_from_tuple(Tuple&& value) noexcept(noexcept(__
         __make_tuple_indices_t<tuple_size<tuple_type>::value>{});        // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_apply_h

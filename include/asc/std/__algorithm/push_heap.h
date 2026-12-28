@@ -37,11 +37,11 @@
 #include <asc/std/__type_traits/is_copy_constructible.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _AlgPolicy, class _Compare, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void __sift_up(_RandomAccessIterator __first, _RandomAccessIterator __last,
-    _Compare&& __comp, typename iterator_traits<_RandomAccessIterator>::difference_type __len)
+asc_stl_lib_api constexpr void __sift_up(_RandomAccessIterator __first, _RandomAccessIterator __last, _Compare&& __comp,
+    typename iterator_traits<_RandomAccessIterator>::difference_type __len)
 {
     using value_type = typename iterator_traits<_RandomAccessIterator>::value_type;
 
@@ -67,7 +67,7 @@ CANN_ASC_STL_API constexpr void __sift_up(_RandomAccessIterator __first, _Random
 }
 
 template <class _AlgPolicy, class _RandomAccessIterator, class _Compare>
-CANN_ASC_STL_API constexpr void __push_heap(
+asc_stl_lib_api constexpr void __push_heap(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _Compare& __comp)
 {
     typename iterator_traits<_RandomAccessIterator>::difference_type __len = __last - __first;
@@ -77,7 +77,7 @@ CANN_ASC_STL_API constexpr void __push_heap(
 }
 
 template <class _RandomAccessIterator, class _Compare>
-CANN_ASC_STL_API constexpr void push_heap(_RandomAccessIterator __first, _RandomAccessIterator __last, _Compare __comp)
+asc_stl_lib_api constexpr void push_heap(_RandomAccessIterator __first, _RandomAccessIterator __last, _Compare __comp)
 {
     static_assert(::asc::std::is_copy_constructible_v<_RandomAccessIterator>, "Iterators must be copy constructible.");
     static_assert(::asc::std::is_copy_assignable_v<_RandomAccessIterator>, "Iterators must be copy assignable.");
@@ -87,13 +87,13 @@ CANN_ASC_STL_API constexpr void push_heap(_RandomAccessIterator __first, _Random
 }
 
 template <class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void push_heap(_RandomAccessIterator __first, _RandomAccessIterator __last)
+asc_stl_lib_api constexpr void push_heap(_RandomAccessIterator __first, _RandomAccessIterator __last)
 {
     ::asc::std::push_heap(  // NOLINT(build/include_what_you_use)
                             // NOLINTNEXTLINE(build/include_what_you_use)
         ::asc::std::move(__first), ::asc::std::move(__last), __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_push_heap_h

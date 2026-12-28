@@ -54,7 +54,7 @@ template<class T = void> struct logical_or;
 #include <asc/std/functional>
 
 namespace functional_logical_or {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::logical_or<int> operation{};
     return operation(x, y);

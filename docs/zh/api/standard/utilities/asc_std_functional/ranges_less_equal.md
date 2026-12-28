@@ -54,7 +54,7 @@ struct less_equal;
 #include <asc/std/functional>
 
 namespace functional_ranges_less_equal {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::ranges::less_equal operation{};
     return operation(x, y);

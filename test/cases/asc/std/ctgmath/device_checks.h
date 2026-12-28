@@ -21,7 +21,7 @@
 
 namespace asc_stl_test_ctgmath {
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     using complex = asc::std::complex<float>;
     const float n = 1.0F + static_cast<float>(seed & 7);

@@ -2,6 +2,34 @@
 
 ASC-STL最低使用C++17，并维护C++17和C++20两种语言模式。接口纳入ISO标准的年份、编译器版本、Host标准库版本和CANN版本分别描述不同条件。选择C++17不会阻止使用本库已经回移的较新库接口；具体重载与执行位置以API页面为准。
 
+## ASC-STL 宏名迁移
+
+本库自定义宏统一以 `asc_stl_lib_` 开头，小写单词用单下划线分隔。
+请同时更新代码中的条件编译和传给编译器的参数。库不提供默认兼容别名。
+旧名称在 `#if` 中未定义时可能使程序静默选择其他分支。
+包含相关头文件时，库会对已更名的配置开关给出迁移提示。
+
+| 原名称 | 新名称 |
+| --- | --- |
+| `CANN_ASC_STL` | `asc_stl_lib_version` |
+| `CANN_ASC_STL_LIB_type_identity` | `asc_stl_lib_type_identity` |
+| `CANN_ASC_STL_HAS_TYPE_IDENTITY` | `asc_stl_lib_has_type_identity` |
+| `CANN_ASC_STL_ATOMIC_FLAG_INIT` | `asc_stl_lib_atomic_flag_init` |
+| `CANN_ASC_STL_API` | `asc_stl_lib_api` |
+| `CANN_ASC_STL_HOST_DEVICE` | `asc_stl_lib_host_device` |
+| `ASC_SIMT_UBUF` | `asc_stl_lib_simt_ubuf` |
+| `-DASC_ENABLE_ASSERTIONS` | `-Dasc_stl_lib_enable_assertions` |
+| `-DASC_ENABLE_HOST_ASSERTIONS` | `-Dasc_stl_lib_enable_host_assertions` |
+| `-DASC_ENABLE_DEVICE_ASSERTIONS` | `-Dasc_stl_lib_enable_device_assertions` |
+| `-DCANN_ASC_STL_USE_SIMT_LAUNCH=1` | `-Dasc_stl_lib_use_simt_launch=1` |
+| `-DASC_STL_EXPERIMENTAL_SIMT_CLOCK_HZ=N` | `-Dasc_stl_lib_experimental_simt_clock_hz=N` |
+
+标准特性修订宏将 `CANN_ASC_STL_LIB_` 换成 `asc_stl_lib_`，保留[标准特性后缀](std_feature_test.md)。
+修订值（如 `201806L`）和接口子集标识（如 `1`）含义不同。
+例如 `asc_stl_lib_has_unique_object_representations` 表示修订值。
+宿主 `__cpp_lib_*`、SDK 标识符、CMake 缓存变量及环境变量保持原名。
+时钟配置中的 `N` 为已核实的计数频率（Hz），各翻译单元应保持一致，仅更改编译宏名称。
+
 ## 类型与表达式判定
 
 `<asc/std/concepts>`、`<asc/std/iterator>`和`<asc/std/ranges>`中的公开判定名字在C++17中提供同名`inline constexpr bool`变量模板，在支持concept的C++20及以上配置中提供concept，实际形式可通过`asc_stl_lib_has_native_concepts`查询。`static_assert(asc::std::integral<int>)`可在两种模式使用；C++17还可用布尔结果控制`enable_if`。

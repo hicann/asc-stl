@@ -137,10 +137,10 @@
 #include <asc/std/__string/char_traits.h>
 #include <asc/std/version>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, class Compare>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const T& clamp(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr const T& clamp(
     const T& value, const T& lower, const T& upper, Compare compare)
 {
     asc_stl_lib_detail_assert(!static_cast<bool>(compare(upper, lower)), "clamp: upper precedes lower");
@@ -148,11 +148,11 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const T& clamp(
 }
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const T& clamp(const T& value, const T& lower, const T& upper)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr const T& clamp(const T& value, const T& lower, const T& upper)
 {
     return ::asc::std::clamp(value, lower, upper, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_algorithm

@@ -78,10 +78,10 @@ constexpr auto mem_fn(R T::*member) noexcept;
 namespace functional_mem_fn {
 struct Calibration {
     int zero;
-    CANN_ASC_STL_API int center(int x) const noexcept { return x - zero; }
+    asc_stl_lib_api int center(int x) const noexcept { return x - zero; }
 };
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const Calibration channel{y};
     const auto center = asc::std::mem_fn(&Calibration::center);
@@ -108,10 +108,10 @@ __global__ void apply_mem_fn(const int* input, const int* parameter, int* output
 namespace functional_mem_fn {
 struct Calibration {
     int zero;
-    CANN_ASC_STL_API int center(int x) const noexcept { return x - zero; }
+    asc_stl_lib_api int center(int x) const noexcept { return x - zero; }
 };
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const Calibration channel{y};
     const auto center = asc::std::mem_fn(&Calibration::center);

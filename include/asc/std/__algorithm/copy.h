@@ -42,14 +42,14 @@
 #include <asc/std/cstdlib>
 #include <asc/std/cstring>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // General element-wise copy returning (source end, result end), for internal
 // algorithms that need the source-end iterator. The first template parameter is
 // a policy placeholder (defaults to void) so internal algorithms can reuse this
 // template as __copy<policy>(...); the classic path uses no policy.
 template <class _AlgPolicy = void, class _InputIterator, class _OutputIterator>
-CANN_ASC_STL_API constexpr pair<_InputIterator, _OutputIterator> __copy(
+asc_stl_lib_api constexpr pair<_InputIterator, _OutputIterator> __copy(
     _InputIterator __first, _InputIterator __last, _OutputIterator __result)
 {
     for (; __first != __last; ++__first, (void)++__result) {
@@ -68,7 +68,7 @@ CANN_ASC_STL_API constexpr pair<_InputIterator, _OutputIterator> __copy(
 // Note: named to differ from the __dispatch_memmove inlined in copy_backward.h;
 // a duplicate name would be a redefinition when both headers are included.
 template <class _Tp, class _Up>
-CANN_ASC_STL_API constexpr bool __memmove_dispatch(_Up* __result, _Tp* __first, const size_t __n)
+asc_stl_lib_api constexpr bool __memmove_dispatch(_Up* __result, _Tp* __first, const size_t __n)
 {
     if (!::asc::std::is_constant_evaluated()) {
 #if !asc_stl_lib_detail_device_compilation() && (defined(__GNUC__) || defined(__clang__))
@@ -87,7 +87,7 @@ CANN_ASC_STL_API constexpr bool __memmove_dispatch(_Up* __result, _Tp* __first, 
 // an equality linear scan instead (the result only affects the loop direction
 // when the ranges truly overlap; a scan that finds nothing means no overlap).
 template <class _Tp, class _Up>
-CANN_ASC_STL_API constexpr bool __constexpr_tail_overlap_fallback(_Tp* __first, _Up* __needle, _Tp* __last)
+asc_stl_lib_api constexpr bool __constexpr_tail_overlap_fallback(_Tp* __first, _Up* __needle, _Tp* __last)
 {
     bool __result = false;
     while (__first != __last) {
@@ -101,7 +101,7 @@ CANN_ASC_STL_API constexpr bool __constexpr_tail_overlap_fallback(_Tp* __first, 
 }
 
 template <class _Tp, class _Up>
-CANN_ASC_STL_API constexpr bool __constexpr_tail_overlap(_Tp* __first, _Up* __needle, [[maybe_unused]] _Tp* __last)
+asc_stl_lib_api constexpr bool __constexpr_tail_overlap(_Tp* __first, _Up* __needle, [[maybe_unused]] _Tp* __last)
 {
     if (!::asc::std::is_constant_evaluated()) {
         return __first < __needle;
@@ -114,7 +114,7 @@ CANN_ASC_STL_API constexpr bool __constexpr_tail_overlap(_Tp* __first, _Up* __ne
 // direction, preserving memmove semantics.
 template <class _AlgPolicy = void, class _Tp, class _Up, enable_if_t<is_same_v<remove_const_t<_Tp>, _Up>, int> = 0,
     enable_if_t<is_trivially_copyable_v<_Up>, int> = 0>
-CANN_ASC_STL_API constexpr pair<_Tp*, _Up*> __copy(  // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr pair<_Tp*, _Up*> __copy(  // NOLINT(build/include_what_you_use)
     _Tp* __first, _Tp* __last, _Up* __result)
 {
     const ptrdiff_t __n = __last - __first;
@@ -137,12 +137,12 @@ CANN_ASC_STL_API constexpr pair<_Tp*, _Up*> __copy(  // NOLINT(build/include_wha
 }
 
 template <class InputIterator, class OutputIterator>
-CANN_ASC_STL_API constexpr OutputIterator copy(  // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr OutputIterator copy(  // NOLINT(build/include_what_you_use)
     InputIterator first, InputIterator last, OutputIterator result)
 {
     return ::asc::std::__copy(::asc::std::__unwrap_iter(first), ::asc::std::__unwrap_iter(last), result).second;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_copy_h

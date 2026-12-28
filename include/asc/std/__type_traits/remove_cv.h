@@ -34,7 +34,7 @@
 #define asc_stl_lib_detail_builtin_remove_cv(...) __remove_cv(__VA_ARGS__)
 #endif  // asc_stl_lib_detail_has_builtin(__remove_cv)
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if defined(asc_stl_lib_detail_builtin_remove_cv) && !defined(asc_stl_lib_detail_use_remove_cv_fallback)
 template <class _Tp>
@@ -57,6 +57,6 @@ using remove_cv_t = remove_volatile_t<remove_const_t<_Tp> >;
 
 #endif  // defined(asc_stl_lib_detail_builtin_remove_cv) && !defined(asc_stl_lib_detail_use_remove_cv_fallback)
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_remove_cv_h

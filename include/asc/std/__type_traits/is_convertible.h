@@ -35,7 +35,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_builtin(__is_convertible_to)
 
@@ -49,7 +49,7 @@ inline constexpr bool is_convertible_v = __is_convertible_to(T1, T2);
 
 namespace __is_convertible_imp {
 template <class Tp>
-CANN_ASC_STL_API void __test_convert(Tp);
+asc_stl_lib_api void __test_convert(Tp);
 
 template <class From, class To, class = void>
 struct __is_convertible_test : public false_type {};
@@ -121,6 +121,6 @@ inline constexpr bool is_convertible_v = is_convertible<From, To>::value;
 
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_convertible_h

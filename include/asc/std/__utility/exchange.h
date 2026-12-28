@@ -32,10 +32,10 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, class U = T>
-CANN_ASC_STL_API constexpr T exchange(T& object, U&& new_value) noexcept(
+asc_stl_lib_api constexpr T exchange(T& object, U&& new_value) noexcept(
     is_nothrow_move_constructible_v<T> && is_nothrow_assignable_v<T&, U>)
 {
     T old_value = ::asc::std::move(object);
@@ -43,6 +43,6 @@ CANN_ASC_STL_API constexpr T exchange(T& object, U&& new_value) noexcept(
     return old_value;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_exchange_h

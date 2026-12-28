@@ -78,7 +78,7 @@ __global__ void tile_utility_declval(const int* input, int* output, unsigned cou
     const int raw = input[i];
     struct Layout {
         int extent;
-        CANN_ASC_STL_API int width() const { return extent; }
+        asc_stl_lib_api int width() const { return extent; }
     };
     using Count = decltype(asc::std::declval<const Layout&>().width());
     const Count length = raw;

@@ -32,13 +32,13 @@
 #include <asc/std/__concepts/same_as.h>
 #include <asc/std/__type_traits/remove_cvref.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, class U>
 asc_stl_lib_detail_concept different_from = !same_as<remove_cvref_t<T>, remove_cvref_t<U>>;
 template <class T, class U>
 asc_stl_lib_detail_concept __different_from = different_from<T, U>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_concepts_different_from_h

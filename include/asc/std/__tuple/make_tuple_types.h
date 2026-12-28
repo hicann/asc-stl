@@ -41,7 +41,7 @@
 #include <asc/std/__type_traits/type_list.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Tuple, class Indices>
 struct __make_tuple_types_flat;
@@ -87,6 +87,6 @@ struct __make_tuple_types<__tuple_types<Types...>, End, 0, true> {
 template <class T, size_t End = tuple_size<remove_reference_t<T>>::value, size_t Start = 0>
 using __make_tuple_types_t = typename __make_tuple_types<T, End, Start>::type;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_make_tuple_types_h

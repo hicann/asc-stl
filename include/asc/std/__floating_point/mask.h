@@ -31,7 +31,7 @@
 #include <asc/std/__floating_point/properties.h>
 #include <asc/std/__floating_point/storage.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <__fp_format Fmt>
 inline constexpr auto __fp_sign_mask_v =
@@ -67,6 +67,6 @@ inline constexpr auto __fp_explicit_bit_mask_v =
 template <class T>
 inline constexpr auto __fp_explicit_bit_mask_of_v = __fp_explicit_bit_mask_v<__fp_format_of_v<T>>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_floating_point_mask_h

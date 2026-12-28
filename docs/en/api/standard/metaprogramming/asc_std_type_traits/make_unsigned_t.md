@@ -59,7 +59,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 
 namespace traits_make_unsigned_t {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Code = asc::std::make_unsigned_t<int>;
     const Code block = static_cast<Code>(x);

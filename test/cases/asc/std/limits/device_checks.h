@@ -21,7 +21,7 @@
 
 namespace asc_stl_test_limits {
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     using integer = asc::std::numeric_limits<int>;
     using floating = asc::std::numeric_limits<float>;

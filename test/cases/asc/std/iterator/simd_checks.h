@@ -26,34 +26,34 @@ struct destination {
     using iterator = short*;
 };
 struct choose_reference {
-    CANN_ASC_STL_API const short& operator()(const short& value) const
+    asc_stl_lib_api const short& operator()(const short& value) const
     {
         return value;
     }
 };
 struct unsized_end {
     const short* end;
-    friend CANN_ASC_STL_API bool operator==(unsized_end s, const short* p)
+    friend asc_stl_lib_api bool operator==(unsized_end s, const short* p)
     {
         return s.end == p;
     }
-    friend CANN_ASC_STL_API bool operator==(const short* p, unsized_end s)
+    friend asc_stl_lib_api bool operator==(const short* p, unsized_end s)
     {
         return s == p;
     }
-    friend CANN_ASC_STL_API bool operator!=(unsized_end s, const short* p)
+    friend asc_stl_lib_api bool operator!=(unsized_end s, const short* p)
     {
         return !(s == p);
     }
-    friend CANN_ASC_STL_API bool operator!=(const short* p, unsized_end s)
+    friend asc_stl_lib_api bool operator!=(const short* p, unsized_end s)
     {
         return !(s == p);
     }
-    friend CANN_ASC_STL_API asc::std::ptrdiff_t operator-(unsized_end s, const short* p)
+    friend asc_stl_lib_api asc::std::ptrdiff_t operator-(unsized_end s, const short* p)
     {
         return s.end - p;
     }
-    friend CANN_ASC_STL_API asc::std::ptrdiff_t operator-(const short* p, unsized_end s)
+    friend asc_stl_lib_api asc::std::ptrdiff_t operator-(const short* p, unsized_end s)
     {
         return p - s.end;
     }
@@ -66,7 +66,7 @@ inline constexpr bool disable_sized_sentinel_for<asc_stl_test_iterator::unsized_
 }
 
 namespace asc_stl_test_iterator {
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api void check_iterator_associated_types()
 {
     namespace s = asc::std;
 #if asc_stl_lib_detail_has_cxx20()
@@ -78,9 +78,6 @@ CANN_ASC_STL_API int check(int seed)
     using front = s::front_insert_iterator<destination>;
     using insert = s::insert_iterator<destination>;
     using counted = s::counted_iterator<const short*>;
-    using legacy = s::iterator<s::forward_iterator_tag, short, long, const short*, const short&>;
-    using move_type = s::move_iterator<const short*>;
-    using reverse = s::reverse_iterator<const short*>;
     static_assert(s::is_same_v<back::container_type, destination>);
     static_assert(s::is_same_v<back::difference_type, output_difference>);
     static_assert(s::is_same_v<back::iterator_category, s::output_iterator_tag>);
@@ -104,6 +101,14 @@ CANN_ASC_STL_API int check(int seed)
     static_assert(s::is_same_v<insert::pointer, void>);
     static_assert(s::is_same_v<insert::reference, void>);
     static_assert(s::is_same_v<insert::value_type, void>);
+}
+
+asc_stl_lib_api void check_iterator_traits()
+{
+    namespace s = asc::std;
+    using legacy = s::iterator<s::forward_iterator_tag, short, long, const short*, const short&>;
+    using move_type = s::move_iterator<const short*>;
+    using reverse = s::reverse_iterator<const short*>;
     static_assert(s::is_same_v<s::iter_common_reference_t<const short*>, const short&>);
     static_assert(s::is_same_v<s::iter_difference_t<const short*>, s::ptrdiff_t>);
     static_assert(s::is_same_v<s::iter_reference_t<const short*>, const short&>);
@@ -127,7 +132,35 @@ CANN_ASC_STL_API int check(int seed)
     static_assert(s::is_same_v<reverse::pointer, const short*>);
     static_assert(s::is_same_v<reverse::reference, const short&>);
     static_assert(s::is_same_v<reverse::value_type, short>);
-    int sample[] = {seed, -seed, 0};
+}
+
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_bounded_navigation(int (&sample)[3], int seed)
+{
+    namespace s = asc::std;
+    int* step = sample;
+    if (s::ranges::advance(step, 8, sample + 3) != 5 || step != sample + 3)
+        return 5;
+    s::ranges::iter_swap(sample, sample);
+    s::ranges::iter_swap(sample, sample + 1);
+    if (sample[0] != -seed || sample[1] != seed)
+        return 6;
+    if (s::ranges::next(sample + 0, 0) != sample || s::ranges::next(sample + 0, 8, sample + 3) != sample + 3)
+        return 7;
+    if (s::ranges::prev(sample + 3, 8, sample) != sample || s::ranges::prev(sample + 3, 0) != sample + 3)
+        return 8;
+    return 0;
+}
+
+template <class Iterator, class Boundary, class Counted>
+asc_stl_lib_api bool at_end(const Iterator& it, const Boundary& boundary, const Counted& counted)
+{
+    return it == boundary && boundary == it && counted == asc::std::default_sentinel &&
+        asc::std::default_sentinel == counted;
+}
+
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_iterator_sentinels(int (&sample)[3])
+{
+    namespace s = asc::std;
     using common = s::common_iterator<int*, const int*>;
     s::move_iterator<int*> first(sample), last(sample + 3);
     const s::move_sentinel<int*> boundary(sample + 3);
@@ -140,21 +173,24 @@ CANN_ASC_STL_API int check(int seed)
     if (last - first != 3 || first - boundary != -3 || boundary - last != 0 || c3 - c0 != 3 || c0 - c3 != -3 ||
         b - a != 3 || a - b != -3)
         return 3;
-    if (!(last == boundary && boundary == last && c3 == s::default_sentinel && s::default_sentinel == c3 && r0 == r0 &&
-            a == a) ||
-        a == b)
+    if (!(at_end(last, boundary, c3) && r0 == r0 && a == a) || a == b)
         return 4;
-    int* step = sample;
-    if (s::ranges::advance(step, 8, sample + 3) != 5 || step != sample + 3)
-        return 5;
-    s::ranges::iter_swap(sample, sample);
-    s::ranges::iter_swap(sample, sample + 1);
-    if (sample[0] != -seed || sample[1] != seed)
-        return 6;
-    if (s::ranges::next(sample + 0, 0) != sample || s::ranges::next(sample + 0, 8, sample + 3) != sample + 3)
-        return 7;
-    if (s::ranges::prev(sample + 3, 8, sample) != sample || s::ranges::prev(sample + 3, 0) != sample + 3)
-        return 8;
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed)
+{
+    namespace s = asc::std;
+    check_iterator_associated_types();
+    using counted = s::counted_iterator<const short*>;
+    using move_type = s::move_iterator<const short*>;
+    using reverse = s::reverse_iterator<const short*>;
+    check_iterator_traits();
+    int sample[] = {seed, -seed, 0};
+    if (const int failure = check_iterator_sentinels(sample))
+        return failure;
+    if (const int failure = check_bounded_navigation(sample, seed))
+        return failure;
     const short values[] = {static_cast<short>(seed), -1};
     const counted empty(values, 0);
     return empty == s::default_sentinel && *move_type(values) == seed && *reverse(values + 2) == -1 ? 0 : 1;

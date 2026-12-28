@@ -59,7 +59,7 @@ inline constexpr bool satisfies_sized_range = asc::std::ranges::sized_range<T>;
 #include <asc/std/ranges>
 
 namespace row_sized_range {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Row = asc::std::ranges::subrange<int*>;
     Row view(data, data + length);

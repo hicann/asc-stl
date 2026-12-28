@@ -66,7 +66,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 
 namespace traits_is_constant_evaluated {
 template<class T>
-CANN_ASC_STL_API constexpr T evaluate(T x, T y)
+asc_stl_lib_api constexpr T evaluate(T x, T y)
 {
     return asc::std::is_constant_evaluated() ? x * T(2) : x + x;
 }

@@ -36,7 +36,7 @@ struct fill_operation {
     First first;
     Last last;
     T value;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         for (First current = first; current != last; ++current)
             *current = value;
@@ -56,7 +56,7 @@ struct grid_strided_for_each_operation {
     Input first;
     __SIZE_TYPE__ count;
     Function function;
-    CANN_ASC_STL_DEVICE_API void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
+    asc_stl_lib_device_api void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
     {
         for (; index < count; index += stride) {
             function(first[index]);
@@ -68,7 +68,7 @@ struct grid_strided_fill_operation {
     First first;
     __SIZE_TYPE__ count;
     T value;
-    CANN_ASC_STL_DEVICE_API void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
+    asc_stl_lib_device_api void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
     {
         for (; index < count; index += stride)
             first[index] = value;
@@ -79,7 +79,7 @@ struct grid_strided_generate_operation {
     First first;
     __SIZE_TYPE__ count;
     Generator generator;
-    CANN_ASC_STL_DEVICE_API void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
+    asc_stl_lib_device_api void operator()(__SIZE_TYPE__ index, __SIZE_TYPE__ stride)
     {
         for (; index < count; index += stride)
             first[index] = generator();

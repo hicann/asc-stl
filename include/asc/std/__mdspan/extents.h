@@ -53,7 +53,7 @@
 #include <asc/std/limits>
 #include <asc/std/span>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __mdspan_detail {
 
@@ -64,19 +64,19 @@ namespace __mdspan_detail {
 // as template parameters; there is no runtime storage).
 template <class Tp, Tp... Values>
 struct __static_array {
-    CANN_ASC_STL_API static constexpr size_t __size() noexcept
+    asc_stl_lib_api static constexpr size_t __size() noexcept
     {
         return sizeof...(Values);
     }
 
-    CANN_ASC_STL_API static constexpr Tp __get(size_t index) noexcept
+    asc_stl_lib_api static constexpr Tp __get(size_t index) noexcept
     {
         constexpr array<Tp, sizeof...(Values)> values = {Values...};
         return values[index];
     }
 
     template <size_t Index>
-    CANN_ASC_STL_API static constexpr Tp __get()
+    asc_stl_lib_api static constexpr Tp __get()
     {
         return __get(Index);
     }
@@ -93,11 +93,11 @@ template <class Tp, size_t Size>
 struct __extents_dynamic_array {
     Tp values_[Size];
 
-    CANN_ASC_STL_API constexpr Tp& operator[](size_t index)
+    asc_stl_lib_api constexpr Tp& operator[](size_t index)
     {
         return values_[index];
     }
-    CANN_ASC_STL_API constexpr const Tp& operator[](size_t index) const
+    asc_stl_lib_api constexpr const Tp& operator[](size_t index) const
     {
         return values_[index];
     }
@@ -105,11 +105,11 @@ struct __extents_dynamic_array {
 
 template <class Tp>
 struct __extents_dynamic_array<Tp, 0> {
-    CANN_ASC_STL_API constexpr Tp& operator[](size_t /*index*/)  // NOLINT(readability/casting)
+    asc_stl_lib_api constexpr Tp& operator[](size_t /*index*/)  // NOLINT(readability/casting)
     {
         asc_stl_lib_detail_unreachable();
     }
-    CANN_ASC_STL_API constexpr const Tp& operator[](size_t /*index*/) const
+    asc_stl_lib_api constexpr const Tp& operator[](size_t /*index*/) const
     {
         asc_stl_lib_detail_unreachable();
     }
@@ -121,7 +121,7 @@ struct __extents_dynamic_array<Tp, 0> {
 // Compile-time prefix sums (for dynamic-value index mapping), readable by index.
 template <size_t... Values>
 struct __static_partial_sums {
-    CANN_ASC_STL_API static constexpr array<size_t, sizeof...(Values)> __static_partial_sums_impl()
+    asc_stl_lib_api static constexpr array<size_t, sizeof...(Values)> __static_partial_sums_impl()
     {
         array<size_t, sizeof...(Values)> input{Values...};
         array<size_t, sizeof...(Values)> partial_sums{};
@@ -133,7 +133,7 @@ struct __static_partial_sums {
         return partial_sums;
     }
 
-    CANN_ASC_STL_API static constexpr size_t __get(size_t index)
+    asc_stl_lib_api static constexpr size_t __get(size_t index)
     {
         constexpr array<size_t, sizeof...(Values)> result = __static_partial_sums_impl();
         return result[index];
@@ -166,18 +166,18 @@ private:
     using __dynamic_idx_map = __static_partial_sums<static_cast<size_t>(Values == DynTag)...>;
 
     template <size_t... Indices>
-    CANN_ASC_STL_API static constexpr __dynamic_values __zeros(index_sequence<Indices...>) noexcept
+    asc_stl_lib_api static constexpr __dynamic_values __zeros(index_sequence<Indices...>) noexcept
     {
         return __dynamic_values{((void)Indices, 0)...};
     }
 
 public:
-    CANN_ASC_STL_API constexpr __maybe_static_array() noexcept
+    asc_stl_lib_api constexpr __maybe_static_array() noexcept
         : __dynamic_values{__zeros(make_index_sequence<__size_dynamic_>())}
     {}
 
     template <class Tp, size_t Size>
-    CANN_ASC_STL_API constexpr __maybe_static_array(span<Tp, Size> vals) noexcept : __dynamic_values{}
+    asc_stl_lib_api constexpr __maybe_static_array(span<Tp, Size> vals) noexcept : __dynamic_values{}
     {
         if constexpr (Size == __size_dynamic_) {
             for (size_t index = 0; index != Size; ++index) {
@@ -204,14 +204,14 @@ public:
     // arguments to avoid ambiguity with the span constructor.
     template <class... DynVals,
         enable_if_t<(sizeof...(DynVals) == __size_dynamic_) && !__fold_and_v<__is_asc_std_span_v<DynVals>...>, int> = 0>
-    CANN_ASC_STL_API constexpr __maybe_static_array(DynVals... vals) noexcept
+    asc_stl_lib_api constexpr __maybe_static_array(DynVals... vals) noexcept
         : __dynamic_values{static_cast<TDynamic>(vals)...}
     {}
 
     // Construct from all values (for rank > 0, all dimensions are provided by rank)
     template <class... DynVals,
         enable_if_t<(sizeof...(DynVals) != __size_dynamic_) && !__fold_and_v<__is_asc_std_span_v<DynVals>...>, int> = 0>
-    CANN_ASC_STL_API constexpr __maybe_static_array(DynVals... vals) noexcept : __dynamic_values{}
+    asc_stl_lib_api constexpr __maybe_static_array(DynVals... vals) noexcept : __dynamic_values{}
     {
         static_assert(sizeof...(DynVals) == __size_, "Invalid number of values.");
         TDynamic all_values[__size_] = {static_cast<TDynamic>(vals)...};
@@ -230,7 +230,7 @@ public:
     }
 
     // Access
-    CANN_ASC_STL_API static constexpr TStatic __static_value(size_t index) noexcept
+    asc_stl_lib_api static constexpr TStatic __static_value(size_t index) noexcept
     {
         if constexpr (__size_ > 0) {
             asc_stl_lib_detail_assert(index < __size_, "extents access: index must be less than rank");
@@ -238,7 +238,7 @@ public:
         return __static_values::__get(index);
     }
 
-    CANN_ASC_STL_API constexpr TDynamic __value(size_t index) const
+    asc_stl_lib_api constexpr TDynamic __value(size_t index) const
     {
         if constexpr (__size_ > 0) {
             asc_stl_lib_detail_assert(index < __size_, "extents access: index must be less than rank");
@@ -248,7 +248,7 @@ public:
                                       static_cast<TDynamic>(static_val);
     }
 
-    CANN_ASC_STL_API constexpr TDynamic operator[](size_t index) const
+    asc_stl_lib_api constexpr TDynamic operator[](size_t index) const
     {
         if constexpr (__size_ > 0) {
             asc_stl_lib_detail_assert(index < __size_, "extents access: index must be less than rank");
@@ -257,11 +257,11 @@ public:
     }
 
     // Observers
-    CANN_ASC_STL_API static constexpr size_t __size()
+    asc_stl_lib_api static constexpr size_t __size()
     {
         return __size_;
     }
-    CANN_ASC_STL_API static constexpr size_t __size_dynamic()
+    asc_stl_lib_api static constexpr size_t __size_dynamic()
     {
         return __size_dynamic_;
     }
@@ -277,13 +277,13 @@ inline constexpr bool __potentially_narrowing = static_cast<make_unsigned_t<To>>
 // non-negative (two entry points: variadic pack and span; the single-value predicate
 // __is_representable_as comes from __mdspan/empty_base.h).
 template <class To, class... From, enable_if_t<__is_integer_v<To>, int> = 0>
-CANN_ASC_STL_API constexpr bool __are_representable_as(From... values)
+asc_stl_lib_api constexpr bool __are_representable_as(From... values)
 {
     return (__mdspan_detail::__is_representable_as<To>(values) && ... && true);
 }
 
 template <class To, class From, size_t Size, enable_if_t<__is_integer_v<To>, int> = 0>
-CANN_ASC_STL_API constexpr bool __are_representable_as(span<From, Size> values)
+asc_stl_lib_api constexpr bool __are_representable_as(span<From, Size> values)
 {
     bool result = true;
     for (size_t index = 0; index != Size; ++index) {
@@ -326,26 +326,26 @@ private:
 
 public:
     // [mdspan.extents.obs], multidimensional index space observers
-    CANN_ASC_STL_API static constexpr rank_type rank() noexcept
+    asc_stl_lib_api static constexpr rank_type rank() noexcept
     {
         return __rank_;
     }
-    CANN_ASC_STL_API static constexpr rank_type rank_dynamic() noexcept
+    asc_stl_lib_api static constexpr rank_type rank_dynamic() noexcept
     {
         return __rank_dynamic_;
     }
 
-    CANN_ASC_STL_API constexpr index_type extent(rank_type r) const noexcept
+    asc_stl_lib_api constexpr index_type extent(rank_type r) const noexcept
     {
         return this->__value(r);
     }
-    CANN_ASC_STL_API static constexpr size_t static_extent(rank_type r) noexcept
+    asc_stl_lib_api static constexpr size_t static_extent(rank_type r) noexcept
     {
         return __storage_base::__static_value(r);
     }
 
     // [mdspan.extents.cons], constructors
-    CANN_ASC_STL_API constexpr extents() noexcept = default;
+    asc_stl_lib_api constexpr extents() noexcept = default;
 
     // Values supplied by dynamic-dimension count or by full rank; precondition checks
     // are done in the __maybe_static_array constructor.
@@ -353,7 +353,7 @@ public:
         enable_if_t<(sizeof...(OtherIndexTypes) == __rank_ || sizeof...(OtherIndexTypes) == __rank_dynamic_) &&
                 __mdspan_detail::__all_convertible_to_index_type<index_type, OtherIndexTypes...>,
             int> = 0>
-    CANN_ASC_STL_API constexpr explicit extents(OtherIndexTypes... dynvals) noexcept
+    asc_stl_lib_api constexpr explicit extents(OtherIndexTypes... dynvals) noexcept
         : __storage_base(static_cast<index_type>(dynvals)...)
     {
         // Without the check an out-of-bounds extent would only surface later, e.g.
@@ -368,20 +368,20 @@ public:
 
     template <class OtherIndexType, size_t Size,
         enable_if_t<(Size == __rank_dynamic_) && __is_convertible_to_index_type<OtherIndexType>, int> = 0>
-    CANN_ASC_STL_API constexpr extents(const array<OtherIndexType, Size>& exts) noexcept
+    asc_stl_lib_api constexpr extents(const array<OtherIndexType, Size>& exts) noexcept
         : extents(span<const OtherIndexType, Size>(exts.data(), Size))
     {}
 
     template <class OtherIndexType, size_t Size,
         enable_if_t<(Size == __rank_) && (Size != __rank_dynamic_) && __is_convertible_to_index_type<OtherIndexType>,
             int> = 0>
-    CANN_ASC_STL_API explicit constexpr extents(const array<OtherIndexType, Size>& exts) noexcept
+    asc_stl_lib_api explicit constexpr extents(const array<OtherIndexType, Size>& exts) noexcept
         : extents(span<const OtherIndexType, Size>(exts.data(), Size))
     {}
 
     template <class OtherIndexType, size_t Size,
         enable_if_t<(Size == __rank_dynamic_) && __is_convertible_to_index_type<OtherIndexType>, int> = 0>
-    CANN_ASC_STL_API constexpr extents(span<OtherIndexType, Size> exts) noexcept : __storage_base(exts)
+    asc_stl_lib_api constexpr extents(span<OtherIndexType, Size> exts) noexcept : __storage_base(exts)
     {
         // Without the check an out-of-bounds extent would only surface later, e.g.
         // array a{200u}; mdspan<int, dextents<char, 1>> m(ptr, extents(span<unsigned, 1>(a)))
@@ -393,7 +393,7 @@ public:
     template <class OtherIndexType, size_t Size,
         enable_if_t<(Size != __rank_dynamic_) && (Size == __rank_) && __is_convertible_to_index_type<OtherIndexType>,
             int> = 0>
-    CANN_ASC_STL_API explicit constexpr extents(span<OtherIndexType, Size> exts) noexcept : __storage_base(exts)
+    asc_stl_lib_api explicit constexpr extents(span<OtherIndexType, Size> exts) noexcept : __storage_base(exts)
     {
         asc_stl_lib_detail_assert(__mdspan_detail::__are_representable_as<index_type>(exts),
             "extents ctor: arguments must be representable as index_type and nonnegative");
@@ -403,7 +403,7 @@ private:
     // Build storage from another extents specialization: static slots take their
     // current values, dynamic slots are collected position by position.
     template <size_t DynCount, size_t Idx, class OtherExtents, class... DynamicValues>
-    CANN_ASC_STL_API constexpr __storage_base __construct_vals_from_extents(integral_constant<size_t, DynCount>,
+    asc_stl_lib_api constexpr __storage_base __construct_vals_from_extents(integral_constant<size_t, DynCount>,
         integral_constant<size_t, Idx>, const OtherExtents& exts, DynamicValues... dynamic_values) noexcept
     {
         if constexpr (Idx == __rank_) {
@@ -425,7 +425,7 @@ private:
     }
 
     template <class OtherIndexType, size_t... OtherExtents>
-    CANN_ASC_STL_API constexpr extents(
+    asc_stl_lib_api constexpr extents(
         __extent_delegate_tag, const extents<OtherIndexType, OtherExtents...>& other) noexcept
         : __storage_base(
               __construct_vals_from_extents(integral_constant<size_t, 0>(), integral_constant<size_t, 0>(), other))
@@ -459,7 +459,7 @@ public:
         ((OtherExtents == dynamic_extent || Extents == dynamic_extent || OtherExtents == Extents) && ... && true);
 
     template <bool Explicit, class OtherIndexType, size_t... OtherExtents>
-    CANN_ASC_STL_API static constexpr bool __can_convert_extents() noexcept
+    asc_stl_lib_api static constexpr bool __can_convert_extents() noexcept
     {
         if constexpr (sizeof...(OtherExtents) != sizeof...(Extents)) {
             return false;
@@ -471,19 +471,19 @@ public:
 
     template <class OtherIndexType, size_t... OtherExtents,
         enable_if_t<__can_convert_extents<false, OtherIndexType, OtherExtents...>(), int> = 0>
-    CANN_ASC_STL_API constexpr extents(const extents<OtherIndexType, OtherExtents...>& other) noexcept
+    asc_stl_lib_api constexpr extents(const extents<OtherIndexType, OtherExtents...>& other) noexcept
         : extents(__extent_delegate_tag{}, other)
     {}
 
     template <class OtherIndexType, size_t... OtherExtents,
         enable_if_t<__can_convert_extents<true, OtherIndexType, OtherExtents...>(), int> = 0>
-    CANN_ASC_STL_API explicit constexpr extents(const extents<OtherIndexType, OtherExtents...>& other) noexcept
+    asc_stl_lib_api explicit constexpr extents(const extents<OtherIndexType, OtherExtents...>& other) noexcept
         : extents(__extent_delegate_tag{}, other)
     {}
 
     // Equality comparison
     template <class OtherIndexType, size_t... OtherExtents>
-    CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_api friend constexpr bool operator==(
         const extents& left, const extents<OtherIndexType, OtherExtents...>& right) noexcept
     {
         if constexpr (rank() != sizeof...(OtherExtents)) {
@@ -504,7 +504,7 @@ public:
 
 #if asc_stl_lib_detail_std_ver <= 2017
     template <class OtherIndexType, size_t... OtherExtents>
-    CANN_ASC_STL_API friend constexpr bool operator!=(
+    asc_stl_lib_api friend constexpr bool operator!=(
         const extents& left, const extents<OtherIndexType, OtherExtents...>& right) noexcept
     {
         return !(left == right);
@@ -524,7 +524,7 @@ asc_stl_lib_host_device extents(IndexTypes...) -> extents<size_t, __to_dynamic_e
 namespace __mdspan_detail {
 
 template <class IndexType, size_t... Indices>
-CANN_ASC_STL_API auto make_dextents(
+asc_stl_lib_api auto make_dextents(
     index_sequence<Indices...>) -> extents<IndexType, (static_cast<void>(Indices), dynamic_extent)...>;
 
 }  // namespace __mdspan_detail
@@ -535,6 +535,6 @@ using dextents = decltype(__mdspan_detail::make_dextents<IndexType>(make_index_s
 template <size_t Rank, class IndexType = size_t>
 using dims = dextents<IndexType, Rank>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mdspan_extents_h

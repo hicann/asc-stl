@@ -32,8 +32,8 @@
 
 namespace asc::std {
 
-// Members use CANN_ASC_STL_API like the set/unordered_* family: under the
-// CCE SIMD branch CANN_ASC_STL_HOST_SIMT_API would degrade these to host-only
+// Members use asc_stl_lib_api like the set/unordered_* family: under the
+// CCE SIMD branch asc_stl_lib_host_simt_api would degrade these to host-only
 // calls, diverging from the sibling associative containers.
 template <class Key, class T, class Compare, class Allocator>
 class map {
@@ -47,53 +47,53 @@ private:
 public:
     using size_type = __SIZE_TYPE__;
     using iterator = typename tree_type::iterator;
-    CANN_ASC_STL_API explicit map(const Allocator& allocator) : tree_(Compare{}, allocator)
+    asc_stl_lib_api explicit map(const Allocator& allocator) : tree_(Compare{}, allocator)
     {}
-    CANN_ASC_STL_API map(const Compare& compare, const Allocator& allocator) : tree_(compare, allocator)
+    asc_stl_lib_api map(const Compare& compare, const Allocator& allocator) : tree_(compare, allocator)
     {}
     map(const map&) = delete;
     map& operator=(const map&) = delete;
-    CANN_ASC_STL_API map(map&&) noexcept = default;
-    CANN_ASC_STL_API map& operator=(map&&) noexcept = default;
-    CANN_ASC_STL_API bool empty() const noexcept
+    asc_stl_lib_api map(map&&) noexcept = default;
+    asc_stl_lib_api map& operator=(map&&) noexcept = default;
+    asc_stl_lib_api bool empty() const noexcept
     {
         return tree_.empty();
     }
-    CANN_ASC_STL_API size_type size() const noexcept
+    asc_stl_lib_api size_type size() const noexcept
     {
         return tree_.size();
     }
-    CANN_ASC_STL_API iterator begin() noexcept
+    asc_stl_lib_api iterator begin() noexcept
     {
         return tree_.begin();
     }
-    CANN_ASC_STL_API iterator end() noexcept
+    asc_stl_lib_api iterator end() noexcept
     {
         return tree_.end();
     }
-    CANN_ASC_STL_API pair<iterator, bool> insert(const value_type& value)
+    asc_stl_lib_api pair<iterator, bool> insert(const value_type& value)
     {
         __arena_pair<iterator, bool> result = tree_.insert(value);
         return pair<iterator, bool>(result.first, result.second);  // NOLINT(build/include_what_you_use)
     }
-    CANN_ASC_STL_API pair<iterator, bool> insert(value_type&& value)
+    asc_stl_lib_api pair<iterator, bool> insert(value_type&& value)
     {
         __arena_pair<iterator, bool> result = tree_.insert(static_cast<value_type&&>(value));
         return pair<iterator, bool>(result.first, result.second);  // NOLINT(build/include_what_you_use)
     }
-    CANN_ASC_STL_API iterator find(const Key& key) noexcept
+    asc_stl_lib_api iterator find(const Key& key) noexcept
     {
         return tree_.find(key);
     }
-    CANN_ASC_STL_API size_type count(const Key& key) noexcept
+    asc_stl_lib_api size_type count(const Key& key) noexcept
     {
         return tree_.count(key);
     }
-    CANN_ASC_STL_API T& operator[](const Key& key)
+    asc_stl_lib_api T& operator[](const Key& key)
     {
         return tree_.insert(key).first->second;
     }
-    CANN_ASC_STL_API void clear() noexcept
+    asc_stl_lib_api void clear() noexcept
     {
         tree_.clear();
     }

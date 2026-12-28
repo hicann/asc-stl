@@ -48,7 +48,7 @@ Compute the fixed alignment during constant evaluation and round runtime widths 
 #endif
 
 #if asc_stl_lib_has_is_constant_evaluated
-CANN_ASC_STL_API constexpr unsigned pitch_alignment()
+asc_stl_lib_api constexpr unsigned pitch_alignment()
 {
     return asc::std::is_constant_evaluated() ? 2u : sizeof(unsigned short);
 }

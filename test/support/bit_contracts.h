@@ -72,7 +72,7 @@ inline constexpr bool rejected =
 enum class scoped_bits : unsigned { one = 1 };
 enum plain_bits : unsigned { one = 1 };
 struct convertible {
-    CANN_ASC_STL_API operator u32() const;
+    asc_stl_lib_api operator u32() const;
 };
 
 static_assert(accepts_all<u32>::value && accepts_all<u64>::value);
@@ -94,7 +94,7 @@ static_assert(noexcept(asc::bit_reverse(u32{1})) && noexcept(asc::bitfield_extra
 static_assert(noexcept(asc::bitfield_insert(u32{1}, u32{0}, 0, 1)) && noexcept(asc::bitmask<u64>(0, 1)));
 
 template <class T>
-CANN_ASC_STL_API constexpr bool value_contract()
+asc_stl_lib_api constexpr bool value_contract()
 {
     return asc::std::is_same_v<decltype(asc::bit_reverse(T{1})), T> &&
         asc::std::is_same_v<decltype(asc::bitfield_extract(T{1}, 0, 1)), T> &&
@@ -107,7 +107,7 @@ CANN_ASC_STL_API constexpr bool value_contract()
 static_assert(value_contract<u32>() && value_contract<u64>());
 
 template <class T>
-CANN_ASC_STL_API constexpr unsigned check_window(T destination, T source, int start, int width)
+asc_stl_lib_api constexpr unsigned check_window(T destination, T source, int start, int width)
 {
     const T extracted = asc::bitfield_extract(destination, start, width);
     const T inserted = asc::bitfield_insert(destination, source, start, width);
@@ -122,7 +122,7 @@ CANN_ASC_STL_API constexpr unsigned check_window(T destination, T source, int st
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool constant_contract()
+asc_stl_lib_api constexpr bool constant_contract()
 {
     constexpr int width = digits<T>;
     constexpr T all = static_cast<T>(~T{0});

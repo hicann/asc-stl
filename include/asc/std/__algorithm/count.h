@@ -30,10 +30,10 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__iterator/iterator_traits.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class InputIterator, class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr typename iterator_traits<InputIterator>::difference_type count(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr typename iterator_traits<InputIterator>::difference_type count(
     InputIterator first, InputIterator last, const T& value)
 {
     typename iterator_traits<InputIterator>::difference_type result = 0;
@@ -45,6 +45,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr typename iterator_traits<InputI
     return result;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_count_h

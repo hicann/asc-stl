@@ -23,13 +23,37 @@
 namespace asc_stl_test_queue {
 struct heap_order {
     bool smallest_first;
-    CANN_ASC_STL_API bool operator()(int a, int b) const
+    asc_stl_lib_api bool operator()(int a, int b) const
     {
         return smallest_first ? a > b : a < b;
     }
 };
 
-CANN_ASC_STL_API int repeated_values(int seed)
+template <class SourceType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_fifo_order(int seed, SourceType& source, int duplicate)
+{
+    using sequence = asc_stl_test::fixed_sequence<int, 8>;
+    asc::std::queue<int, sequence> fifo(static_cast<sequence&&>(source)), other;
+    fifo.push(duplicate);
+    fifo.push(seed + 1);
+    int& newest = fifo.emplace(0);
+    if (&newest != &fifo.back() || &fifo.front() == &fifo.back())
+        return 4;
+    newest = seed + 2;
+    fifo.swap(other);
+    const auto& read = other;
+    const int in_order[] = {seed, -seed, -seed, seed + 1, seed + 2};
+    for (int i = 0; i != 5; ++i) {
+        if (read.front() != in_order[i] || read.back() != seed + 2 || read.size() != static_cast<unsigned>(5 - i))
+            return 5;
+        if (i == 4 && &read.front() != &read.back())
+            return 6;
+        other.pop();
+    }
+    return fifo.empty() && other.empty() && other.size() == 0 ? 0 : 7;
+}
+
+asc_stl_lib_api int repeated_values(int seed)
 {
     using sequence = asc_stl_test::fixed_sequence<int, 8>;
     using heap_type = asc::std::priority_queue<int, sequence, heap_order>;
@@ -54,27 +78,10 @@ CANN_ASC_STL_API int repeated_values(int seed)
     }
     if (!high.empty() || high.size() != 0 || !low.empty())
         return 3;
-    asc::std::queue<int, sequence> fifo(static_cast<sequence&&>(source)), other;
-    fifo.push(duplicate);
-    fifo.push(seed + 1);
-    int& newest = fifo.emplace(0);
-    if (&newest != &fifo.back() || &fifo.front() == &fifo.back())
-        return 4;
-    newest = seed + 2;
-    fifo.swap(other);
-    const auto& read = other;
-    const int in_order[] = {seed, -seed, -seed, seed + 1, seed + 2};
-    for (int i = 0; i != 5; ++i) {
-        if (read.front() != in_order[i] || read.back() != seed + 2 || read.size() != static_cast<unsigned>(5 - i))
-            return 5;
-        if (i == 4 && &read.front() != &read.back())
-            return 6;
-        other.pop();
-    }
-    return fifo.empty() && other.empty() && other.size() == 0 ? 0 : 7;
+    return check_fifo_order(seed, source, duplicate);
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     using sequence = asc_stl_test::fixed_sequence<int, 8>;
     if (int status = repeated_values(seed))

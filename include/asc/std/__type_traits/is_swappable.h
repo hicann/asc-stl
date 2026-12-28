@@ -45,7 +45,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __detect_hidden_friend_swap {
 template <class _Tp>
@@ -85,19 +85,19 @@ template <class _Tp>
 using __swap_result_t = enable_if_t<__detect_adl_swap::__can_define_swap<_Tp>::value && is_move_constructible_v<_Tp> &&
     is_move_assignable_v<_Tp>>;
 template <class _Tp>
-CANN_ASC_STL_API constexpr __swap_result_t<_Tp> swap(_Tp& __x, type_identity_t<_Tp>& __y) noexcept(
+asc_stl_lib_api constexpr __swap_result_t<_Tp> swap(_Tp& __x, type_identity_t<_Tp>& __y) noexcept(
     is_nothrow_move_constructible_v<_Tp> && is_nothrow_move_assignable_v<_Tp>);
 template <class _Tp, size_t _Np>
-CANN_ASC_STL_API constexpr enable_if_t<__detect_adl_swap::__has_no_adl_swap_array<_Tp, _Np>::value &&
+asc_stl_lib_api constexpr enable_if_t<__detect_adl_swap::__has_no_adl_swap_array<_Tp, _Np>::value &&
     __is_swappable<_Tp>::value>
     swap(_Tp (&__a)[_Np], _Tp (&__b)[_Np]) noexcept(__is_nothrow_swappable<_Tp>::value);
 namespace __detail {
 template <class _Tp, class _Up = _Tp, bool _NotVoid = !is_void_v<_Tp> && !is_void_v<_Up>>
 struct __swappable_with {
     template <class _LHS, class _RHS>
-    CANN_ASC_STL_API static decltype(swap(::asc::std::declval<_LHS>(), ::asc::std::declval<_RHS>())) __test_swap(int);
+    asc_stl_lib_api static decltype(swap(::asc::std::declval<_LHS>(), ::asc::std::declval<_RHS>())) __test_swap(int);
     template <class, class>
-    CANN_ASC_STL_API static __nat __test_swap(long);
+    asc_stl_lib_api static __nat __test_swap(long);
     using __swap1 = decltype((__test_swap<_Tp, _Up>(0)));
     using __swap2 = decltype((__test_swap<_Up, _Tp>(0)));
     static const bool value = _IsNotSame<__swap1, __nat>::value && _IsNotSame<__swap2, __nat>::value;
@@ -149,6 +149,6 @@ inline constexpr bool __is_complete_and_nothrow_swappable_v = false;
 template <class _Tp>
 inline constexpr bool __is_complete_and_nothrow_swappable_v<_Tp, true> = is_nothrow_swappable_v<_Tp>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_swappable_h

@@ -65,7 +65,7 @@ constexpr sentinel_t<Range> end() const;
 #include <asc/std/ranges>
 
 namespace row_ref_view_end {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Row = asc::std::ranges::subrange<int*>;
     Row row(data, data + length);

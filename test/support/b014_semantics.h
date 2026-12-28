@@ -42,12 +42,12 @@
 
 namespace asc_stl_b014_test {
 
-CANN_ASC_STL_API constexpr int add(int left, int right) noexcept
+asc_stl_lib_api constexpr int add(int left, int right) noexcept
 {
     return left + right;
 }
 
-CANN_ASC_STL_API int evaluate_common() noexcept
+asc_stl_lib_api int evaluate_common() noexcept
 {
     int failures = 0;
     int values[3] = {};

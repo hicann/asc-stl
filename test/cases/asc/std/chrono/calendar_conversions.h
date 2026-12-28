@@ -23,14 +23,14 @@ namespace asc_stl_chrono_conversions {
 namespace c = asc::std::chrono;
 
 template <class Calendar>
-CANN_ASC_STL_API constexpr bool at_epoch_offset(const Calendar& date, long long expected)
+asc_stl_lib_api constexpr bool at_epoch_offset(const Calendar& date, long long expected)
 {
     const c::sys_days system_day = date;
     const auto local_day = static_cast<c::local_days>(date);
     return system_day.time_since_epoch().count() == expected && local_day.time_since_epoch().count() == expected;
 }
 
-CANN_ASC_STL_API constexpr bool calendar_dates()
+asc_stl_lib_api constexpr bool calendar_dates()
 {
     const c::year epoch(1970);
     const auto january = epoch / c::January;
@@ -40,7 +40,7 @@ CANN_ASC_STL_API constexpr bool calendar_dates()
         at_epoch_offset(january / c::Thursday[c::last], 28);
 }
 
-CANN_ASC_STL_API constexpr bool clock_precision(int milliseconds)
+asc_stl_lib_api constexpr bool clock_precision(int milliseconds)
 {
     using clock = c::hh_mm_ss<c::milliseconds>;
     const clock value{c::milliseconds(milliseconds)};

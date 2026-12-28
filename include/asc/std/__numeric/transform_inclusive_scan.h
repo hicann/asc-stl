@@ -30,10 +30,10 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__iterator/iterator_traits.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class InputIterator, class OutputIterator, class BinaryOperation, class UnaryOperation>
-CANN_ASC_STL_API constexpr OutputIterator transform_inclusive_scan(
+asc_stl_lib_api constexpr OutputIterator transform_inclusive_scan(
     InputIterator first, InputIterator last, OutputIterator result, BinaryOperation binary_op, UnaryOperation unary_op)
 {
     if (first == last) {
@@ -49,7 +49,7 @@ CANN_ASC_STL_API constexpr OutputIterator transform_inclusive_scan(
 }
 
 template <class InputIterator, class OutputIterator, class T, class BinaryOperation, class UnaryOperation>
-CANN_ASC_STL_API constexpr OutputIterator transform_inclusive_scan(InputIterator first, InputIterator last,
+asc_stl_lib_api constexpr OutputIterator transform_inclusive_scan(InputIterator first, InputIterator last,
     OutputIterator result, BinaryOperation binary_op, UnaryOperation unary_op, T init)
 {
     for (; first != last; ++first, ++result) {
@@ -59,6 +59,6 @@ CANN_ASC_STL_API constexpr OutputIterator transform_inclusive_scan(InputIterator
     return result;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_transform_inclusive_scan_h

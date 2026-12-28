@@ -32,7 +32,7 @@
 #include <asc/std/__concepts/concept_macros.h>
 #include <asc/std/__type_traits/is_integer.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Delegates to the shared checked/saturating backend: its unsigned
 // decomposition keeps every step well-defined on all supported compilers
@@ -40,12 +40,12 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // instead of wrapping), and it reports the overflow flag the backend already
 // computes. Valid in Host, ordinary AICore and pure SIMT.
 template <class T>
-CANN_ASC_STL_API constexpr T saturating_mul(T left, T right) noexcept
+asc_stl_lib_api constexpr T saturating_mul(T left, T right) noexcept
 {
     static_assert(__is_integer_v<T>, "saturating_mul requires an integer type");
     return ::asc::detail::saturating_mul_impl(left, right).value;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_saturating_mul_h

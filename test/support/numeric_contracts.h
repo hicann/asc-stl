@@ -25,7 +25,7 @@ namespace numeric_test {
 
 // Dispatch API calls only; expected results are computed independently.
 template <class T>
-CANN_ASC_STL_API asc::std::optional<T> call(T left, T right, unsigned operation)
+asc_stl_lib_api asc::std::optional<T> call(T left, T right, unsigned operation)
 {
     switch (operation) {
         case 0:
@@ -40,7 +40,7 @@ CANN_ASC_STL_API asc::std::optional<T> call(T left, T right, unsigned operation)
 }
 
 template <class T>
-CANN_ASC_STL_API bool call(T left, T right, T& output, unsigned operation)
+asc_stl_lib_api bool call(T left, T right, T& output, unsigned operation)
 {
     switch (operation) {
         case 0:
@@ -84,13 +84,13 @@ struct cast_callable<To, From, asc::std::void_t<decltype(asc::overflow_cast<To>(
     : asc::std::true_type {};
 
 template <class T>
-CANN_ASC_STL_API constexpr bool equal(asc::std::optional<T> result, T expected, bool failed)
+asc_stl_lib_api constexpr bool equal(asc::std::optional<T> result, T expected, bool failed)
 {
     return failed ? !result.has_value() : result.has_value() && *result == expected;
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool addition()
+asc_stl_lib_api constexpr bool addition()
 {
     constexpr T high = asc::std::numeric_limits<T>::max();
     T output = T{9};
@@ -105,7 +105,7 @@ CANN_ASC_STL_API constexpr bool addition()
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool subtraction()
+asc_stl_lib_api constexpr bool subtraction()
 {
     constexpr T low = asc::std::numeric_limits<T>::min();
     T output = T{9};
@@ -115,7 +115,7 @@ CANN_ASC_STL_API constexpr bool subtraction()
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool multiplication()
+asc_stl_lib_api constexpr bool multiplication()
 {
     constexpr T high = asc::std::numeric_limits<T>::max();
     T output = T{9};
@@ -125,7 +125,7 @@ CANN_ASC_STL_API constexpr bool multiplication()
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool division()
+asc_stl_lib_api constexpr bool division()
 {
     T output = T{9};
     if (!equal(asc::div_overflow(T{0}, T{0}), T{0}, true) || !asc::div_overflow(T{1}, T{0}, output) || output != T{0})
@@ -141,7 +141,7 @@ CANN_ASC_STL_API constexpr bool division()
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool aliases()
+asc_stl_lib_api constexpr bool aliases()
 {
     T value = T{3};
     if (asc::add_overflow(value, value, value) || value != T{6})
@@ -158,7 +158,7 @@ CANN_ASC_STL_API constexpr bool aliases()
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool contracts()
+asc_stl_lib_api constexpr bool contracts()
 {
     static_assert(asc::std::is_same_v<decltype(asc::add_overflow(T{}, T{})), asc::std::optional<T>>);
     static_assert(asc::std::is_same_v<decltype(asc::sub_overflow(T{}, T{})), asc::std::optional<T>>);
@@ -215,7 +215,7 @@ static_assert(equal(asc::add_overflow<unsigned>(-1, 0), asc::std::numeric_limits
 
 // Runtime inputs force the delivered operations into each Device compilation.
 template <class T>
-CANN_ASC_STL_API unsigned long long dynamic(T a, T b)
+asc_stl_lib_api unsigned long long dynamic(T a, T b)
 {
     const auto sum = asc::add_overflow(a, b);
     const auto difference = asc::sub_overflow(a, b);

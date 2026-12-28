@@ -33,7 +33,7 @@
 // __mdspan/extents.h), and this header's body does not reference extents, so
 // such an include is deliberately not introduced.
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class ElementType>
 struct default_accessor;
@@ -78,6 +78,6 @@ template <class Layout>
 inline constexpr bool __is_asc_std_layout_left_or_right_mapping_v =
     __is_asc_std_layout_left_mapping_v<Layout> || __is_asc_std_layout_right_mapping_v<Layout>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_mdspan_h

@@ -31,21 +31,21 @@
 namespace asc_stl_w09_w10_test {
 
 struct times_two {
-    CANN_ASC_STL_API int operator()(int value) const noexcept
+    asc_stl_lib_api int operator()(int value) const noexcept
     {
         return value * 2;
     }
 };
 
 struct add_values {
-    CANN_ASC_STL_API int operator()(int left, int right) const noexcept
+    asc_stl_lib_api int operator()(int left, int right) const noexcept
     {
         return left + right;
     }
 };
 
 struct reverse_four {
-    CANN_ASC_STL_API __SIZE_TYPE__ operator()(__SIZE_TYPE__ value) const noexcept
+    asc_stl_lib_api __SIZE_TYPE__ operator()(__SIZE_TYPE__ value) const noexcept
     {
         return 3 - value;
     }
@@ -53,24 +53,59 @@ struct reverse_four {
 
 struct mutex_probe {
     bool locked = false;
-    CANN_ASC_STL_API void lock() noexcept
+    asc_stl_lib_api void lock() noexcept
     {
         locked = true;
     }
-    CANN_ASC_STL_API bool try_lock() noexcept
+    asc_stl_lib_api bool try_lock() noexcept
     {
         if (locked)
             return false;
         locked = true;
         return true;
     }
-    CANN_ASC_STL_API void unlock() noexcept
+    asc_stl_lib_api void unlock() noexcept
     {
         locked = false;
     }
 };
 
-CANN_ASC_STL_API int evaluate_iterator()
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_zip_and_output(int (&values)[6])
+{
+    auto zipped = asc::make_zip_iterator(values, values + 1);
+    auto tuple = *zipped;
+    if (tuple.template get<0>() != 2 || tuple.template get<1>() != 4)
+        return 4;
+    auto zipped_sum = asc::make_zip_transform_iterator(add_values{}, values, values + 1);
+    if (*zipped_sum != 6)
+        return 5;
+    int output = 0;
+    auto output_iterator = asc::make_transform_output_iterator(&output, times_two{});
+    *output_iterator = 5;
+    if (output != 10)
+        return 6;
+    return 0;
+}
+
+template <class StridedType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_strided_arithmetic(StridedType& strided)
+{
+    auto strided_end = strided + 3;
+    if (strided_end - strided != 3 || strided[1] != 6 || *(strided_end - 1) != 10 || !(strided < strided_end) ||
+        !(strided_end > strided) || !(strided <= strided_end) || !(strided_end >= strided) || strided_end == strided ||
+        2 + strided != strided + 2)
+        return 7;
+    auto forward = strided;
+    if (*forward++ != 2 || *forward != 6 || *++forward != 10 || *forward-- != 10 || *--forward != 2)
+        return 8;
+    forward += 2;
+    forward -= 1;
+    if (*forward != 6 || forward - strided != 1)
+        return 9;
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_iterator()
 {
     int values[6] = {2, 4, 6, 8, 10, 12};
     int indices[3] = {2, 0, 1};
@@ -86,30 +121,10 @@ CANN_ASC_STL_API int evaluate_iterator()
         return 2;
     if (*shuffled != 3 || shuffled[2] != 1 || transformed[2] != 12)
         return 3;
-    auto zipped = asc::make_zip_iterator(values, values + 1);
-    auto tuple = *zipped;
-    if (tuple.template get<0>() != 2 || tuple.template get<1>() != 4)
-        return 4;
-    auto zipped_sum = asc::make_zip_transform_iterator(add_values{}, values, values + 1);
-    if (*zipped_sum != 6)
-        return 5;
-    int output = 0;
-    auto output_iterator = asc::make_transform_output_iterator(&output, times_two{});
-    *output_iterator = 5;
-    if (output != 10)
-        return 6;
-    auto strided_end = strided + 3;
-    if (strided_end - strided != 3 || strided[1] != 6 || *(strided_end - 1) != 10 || !(strided < strided_end) ||
-        !(strided_end > strided) || !(strided <= strided_end) || !(strided_end >= strided) || strided_end == strided ||
-        2 + strided != strided + 2)
-        return 7;
-    auto forward = strided;
-    if (*forward++ != 2 || *forward != 6 || *++forward != 10 || *forward-- != 10 || *--forward != 2)
-        return 8;
-    forward += 2;
-    forward -= 1;
-    if (*forward != 6 || forward - strided != 1)
-        return 9;
+    if (const int failure = check_zip_and_output(values))
+        return failure;
+    if (const int failure = check_strided_arithmetic(strided))
+        return failure;
     auto reverse = asc::make_strided_iterator(values, 6, -2);
     auto reverse_end = reverse + 2;
     if (*reverse != 12 || reverse[1] != 8 || *reverse_end != 4 || reverse_end - reverse != 2 ||
@@ -118,7 +133,7 @@ CANN_ASC_STL_API int evaluate_iterator()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_calendar_boundaries()
+asc_stl_lib_api int check_month_boundaries()
 {
     namespace ch = asc::std::chrono;
     if (ch::year{1900}.is_leap() || !ch::year{2000}.is_leap() || ch::year{2100}.is_leap()) {
@@ -137,7 +152,12 @@ CANN_ASC_STL_API int evaluate_calendar_boundaries()
         end_of_month.day() != ch::day{31}) {
         return 29;
     }
+    return 0;
+}
 
+asc_stl_lib_api int check_leap_and_epoch()
+{
+    namespace ch = asc::std::chrono;
     auto leap_day = ch::year{2000} / ch::February / ch::day{29};
     leap_day += ch::years{1};
     if (leap_day.ok() || leap_day.year() != ch::year{2001} || leap_day.month() != ch::February ||
@@ -158,7 +178,14 @@ CANN_ASC_STL_API int evaluate_calendar_boundaries()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_alignment_chrono()
+asc_stl_lib_api int evaluate_calendar_boundaries()
+{
+    if (const int failure = check_month_boundaries())
+        return failure;
+    return check_leap_and_epoch();
+}
+
+asc_stl_lib_api int check_alignment()
 {
     alignas(16) unsigned char storage[64]{};
     void* pointer = storage + 1;
@@ -181,6 +208,11 @@ CANN_ASC_STL_API int evaluate_alignment_chrono()
         return 16;
     if (asc::std::is_sufficiently_aligned<16>(storage + 1))
         return 17;
+    return 0;
+}
+
+asc_stl_lib_api int check_duration_parts()
+{
     asc::std::chrono::duration<int, asc::std::ratio<1, 1000>> milliseconds(2500);
     const auto seconds = asc::std::chrono::duration_cast<asc::std::chrono::duration<int>>(milliseconds);
     if (seconds.count() != 2)
@@ -190,6 +222,12 @@ CANN_ASC_STL_API int evaluate_alignment_chrono()
     if (clock_parts.seconds().count() != 2 || clock_parts.subseconds().count() != 500 ||
         clock_parts.to_duration().count() != 2500)
         return 19;
+    return 0;
+}
+
+asc_stl_lib_api int check_calendar_dates()
+{
+    namespace ch = ::asc::std::chrono;
     ch::month wrapped_month{12};
     ++wrapped_month;
     if (wrapped_month != ch::January)
@@ -212,11 +250,20 @@ CANN_ASC_STL_API int evaluate_alignment_chrono()
     return evaluate_calendar_boundaries();
 }
 
+asc_stl_lib_api int evaluate_alignment_chrono()
+{
+    if (const int failure = check_alignment())
+        return failure;
+    if (const int failure = check_duration_parts())
+        return failure;
+    return check_calendar_dates();
+}
+
 template <class T>
 using variant_with_int = asc::std::variant<int, T>;
 static_assert(asc_stl_copy_test::check_traits<variant_with_int>());
 
-CANN_ASC_STL_API int evaluate_variant_copy(int input)
+asc_stl_lib_api int evaluate_variant_copy(int input)
 {
     using asc_stl_copy_test::payload;
     using variant = asc::std::variant<int, long, payload>;
@@ -243,7 +290,7 @@ CANN_ASC_STL_API int evaluate_variant_copy(int input)
     return failures + (calls.live != 0 || calls.copies != 2 || calls.assignments != 1);
 }
 
-CANN_ASC_STL_API int evaluate_variant_pair()
+asc_stl_lib_api int evaluate_variant_pair()
 {
     asc::std::variant<int, unsigned int> value(asc::std::in_place_index<0>, 9);
     if (!asc::std::holds_alternative<int>(value) || value.index() != 0)
@@ -267,7 +314,7 @@ CANN_ASC_STL_API int evaluate_variant_pair()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_variant_nested()
+asc_stl_lib_api int evaluate_variant_nested()
 {
     asc::std::variant<int, unsigned int, long> nested(asc::std::in_place_index<2>, 29L);
     asc::std::variant<int, unsigned int, long> nested_target(asc::std::in_place_index<0>, 0);
@@ -284,7 +331,7 @@ CANN_ASC_STL_API int evaluate_variant_nested()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_memory_variant()
+asc_stl_lib_api int evaluate_memory_variant()
 {
     alignas(int) unsigned char storage[sizeof(int)]{};
     int* object = asc::std::construct_at(reinterpret_cast<int*>(storage), 23);
@@ -297,7 +344,7 @@ CANN_ASC_STL_API int evaluate_memory_variant()
     return evaluate_variant_nested() + evaluate_variant_copy(23);
 }
 
-CANN_ASC_STL_API int evaluate_mutex()
+asc_stl_lib_api int evaluate_mutex()
 {
     mutex_probe mutex;
     {
@@ -312,7 +359,7 @@ CANN_ASC_STL_API int evaluate_mutex()
     return mutex.locked ? 32 : 0;
 }
 
-CANN_ASC_STL_API int evaluate_mdspan()
+asc_stl_lib_api int evaluate_mdspan()
 {
     if (!asc_stl_mdspan_slice_test::evaluate())
         return 46;
@@ -356,7 +403,7 @@ CANN_ASC_STL_API int evaluate_mdspan()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_extension_mdspan()
+asc_stl_lib_api int evaluate_extension_mdspan()
 {
     using extents_type = asc::std::extents<asc::std::size_t, 2, 3>;
     extents_type extents;

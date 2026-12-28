@@ -69,11 +69,11 @@ A one-dimensional grid processes paired integer inputs. The generic helper check
 
 namespace concept_equivalence_relation {
 struct Equal {
-    CANN_ASC_STL_API bool operator()(int a, int b) const noexcept { return a == b; }
+    asc_stl_lib_api bool operator()(int a, int b) const noexcept { return a == b; }
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::equivalence_relation<Equal, T, T>);
     return Equal{}(x, y) ? 1 : 0;

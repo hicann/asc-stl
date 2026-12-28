@@ -101,7 +101,7 @@ namespace {
 using asc_stl_standard_runtime::test_data;
 using asc_stl_standard_runtime::test_group;
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int evaluate_algorithms(int seed)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int evaluate_algorithms(int seed)
 {
     return (asc_stl_b013_test::evaluate_algorithms() != 0 ? 1 : 0) |
         (asc_stl_b020_test::evaluate_query_algorithms() != 0 ? 2 : 0) |
@@ -110,7 +110,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int evaluate_algorithms(int seed)
         (asc_stl_standard_algorithm_test::evaluate_reordering(seed) << 7);
 }
 
-CANN_ASC_STL_API int evaluate(test_group group, int seed)
+asc_stl_lib_api int evaluate(test_group group, int seed)
 {
     switch (group) {
         case test_group::calendar:

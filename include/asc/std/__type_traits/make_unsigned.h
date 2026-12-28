@@ -47,7 +47,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_int128
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // See make_signed.h: the type-list path avoids compiler-version differences
 // and any reliance on builtin type transforms that are not yet stable.
@@ -134,7 +134,7 @@ struct make_unsigned {
 };
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr make_unsigned_t<T> __to_unsigned_like(T x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr make_unsigned_t<T> __to_unsigned_like(T x) noexcept
 {
     return static_cast<make_unsigned_t<T>>(x);
 }
@@ -142,6 +142,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr make_unsigned_t<T> __to_unsigne
 template <class T, class U>
 using __copy_unsigned_t = conditional_t<is_unsigned_v<T>, make_unsigned_t<U>, U>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_make_unsigned_h

@@ -18,7 +18,7 @@
 #define asc_stl_lib_guard_detail_visibility_h
 
 // Visibility policy: every library-internal symbol carries VISIBILITY_HIDDEN
-// (via the CANN_ASC_STL_*_API macros) so nothing leaks from an embedding TU;
+// (via the asc_stl_lib_api family) so nothing leaks from an embedding TU;
 // the single deliberate VISIBILITY_DEFAULT user is the public piecewise
 // construct tag. The _WIN32 arm is kept distinct from the fallback arm on
 // purpose: Windows (including MinGW, which defines both _WIN32 and __GNUC__)

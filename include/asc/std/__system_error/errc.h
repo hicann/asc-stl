@@ -29,7 +29,7 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Single source of the lightweight errc subset (consumed by charconv and the
 // system_error facade through lightweight_error.h). The enumerator values
@@ -39,6 +39,6 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 enum class errc { invalid_argument = 22, result_out_of_range = 34, value_too_large = 75 };
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_system_error_errc_h

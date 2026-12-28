@@ -21,7 +21,62 @@
 #include "../../../../support/inline_arena_allocator.h"
 
 namespace asc_stl_test_vector {
-CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+template <class AType, class StateType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_empty_vector(AType& a, StateType& state)
+{
+    using table = AType;
+    if (!a.empty() || a.begin() != a.end())
+        return 1;
+    const table& initially_empty = a;
+    a.reserve(0);
+    if (a.size() != 0 || a.capacity() != 0 || a.data() != nullptr || initially_empty.data() != nullptr ||
+        initially_empty.begin() != initially_empty.end() || state.allocations != 0)
+        return 8;
+    return 0;
+}
+
+template <class AType, class CType, class StateType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_vector_growth(
+    AType& a, const CType& c, StateType& state, int first)
+{
+    a.reserve(1);
+    a.push_back(first);
+    a.push_back(9);
+    if (&a.emplace_back(a[0]) != &a.back() || a.size() != 3 || a.capacity() < 3 || a.begin() != a.data() ||
+        a.end() != a.data() + 3 || a.front() != 7 || c.begin() != c.data() || c.end() != c.data() + 3 ||
+        c.front() != 7 || c.back() != 7 || c[1] != 9 || a.get_allocator().state != &state)
+        return 2;
+    return 0;
+}
+
+template <class AType, class CType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_vector_removal(AType& a, const CType& c, int first)
+{
+    a.pop_back();
+    if (a.size() != 2 || a.back() != 9 || c.front() != first)
+        return 10;
+    a.pop_back();
+    if (&a.front() != &a.back() || &c[0] != c.data())
+        return 11;
+    a.pop_back();
+    if (!a.empty())
+        return 13;
+    return 0;
+}
+
+template <class AType, class SavedType, class CapacityType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_vector_clear(
+    AType& a, int first, SavedType& saved, CapacityType& capacity)
+{
+    a.push_back(first);
+    a.clear();
+    a.clear();
+    if (!a.empty() || a.begin() != a.end() || a.data() != saved || a.capacity() != capacity)
+        return 6;
+    return 0;
+}
+
+asc_stl_lib_host_simt_api int check(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<int>;
     using table = asc::std::vector<int, allocator>;
@@ -39,22 +94,12 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     auto& state = asc_stl_test::start_inline_arena(workspace);
     {
         table a{allocator(&state)};
-        if (!a.empty() || a.begin() != a.end())
-            return 1;
-        const table& initially_empty = a;
-        a.reserve(0);
-        if (a.size() != 0 || a.capacity() != 0 || a.data() != nullptr || initially_empty.data() != nullptr ||
-            initially_empty.begin() != initially_empty.end() || state.allocations != 0)
-            return 8;
+        if (const int failure = check_empty_vector(a, state))
+            return failure;
         const int first = seed;
         const auto& c = a;
-        a.reserve(1);
-        a.push_back(first);
-        a.push_back(9);
-        if (&a.emplace_back(a[0]) != &a.back() || a.size() != 3 || a.capacity() < 3 || a.begin() != a.data() ||
-            a.end() != a.data() + 3 || a.front() != 7 || c.begin() != c.data() || c.end() != c.data() + 3 ||
-            c.front() != 7 || c.back() != 7 || c[1] != 9 || a.get_allocator().state != &state)
-            return 2;
+        if (const int failure = check_vector_growth(a, c, state, first))
+            return failure;
         auto* saved = a.data();
         const auto capacity = a.capacity();
         const auto allocated = state.allocations;
@@ -67,20 +112,10 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
         if (!moved.empty() || moved.capacity() != 0 || moved.data() != nullptr || a.data() != saved ||
             a.get_allocator().state != &state || a.size() != 3 || a[2] != 7)
             return 3;
-        a.pop_back();
-        if (a.size() != 2 || a.back() != 9 || c.front() != first)
-            return 10;
-        a.pop_back();
-        if (&a.front() != &a.back() || &c[0] != c.data())
-            return 11;
-        a.pop_back();
-        if (!a.empty())
-            return 13;
-        a.push_back(first);
-        a.clear();
-        a.clear();
-        if (!a.empty() || a.begin() != a.end() || a.data() != saved || a.capacity() != capacity)
-            return 6;
+        if (const int failure = check_vector_removal(a, c, first))
+            return failure;
+        if (const int failure = check_vector_clear(a, first, saved, capacity))
+            return failure;
         a.emplace_back(seed + 1);
         if (a.size() != 1 || a.front() != seed + 1 || a.get_allocator().state != &state)
             return 12;

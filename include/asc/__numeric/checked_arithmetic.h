@@ -52,7 +52,7 @@ struct numeric_integer<T, true>
 
 // Check representability before evaluating the arithmetic expression.
 template <class T>
-CANN_ASC_STL_API constexpr ::asc::std::optional<T> numeric_add(T left, T right) noexcept
+asc_stl_lib_api constexpr ::asc::std::optional<T> numeric_add(T left, T right) noexcept
 {
     constexpr T high = ::asc::std::numeric_limits<T>::max();
     if constexpr (::asc::std::numeric_limits<T>::is_signed) {
@@ -67,7 +67,7 @@ CANN_ASC_STL_API constexpr ::asc::std::optional<T> numeric_add(T left, T right) 
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr ::asc::std::optional<T> numeric_sub(T left, T right) noexcept
+asc_stl_lib_api constexpr ::asc::std::optional<T> numeric_sub(T left, T right) noexcept
 {
     if constexpr (::asc::std::numeric_limits<T>::is_signed) {
         constexpr T low = ::asc::std::numeric_limits<T>::min();
@@ -90,7 +90,7 @@ struct numeric_product {
 
 // Partial products use at most 32-bit operands. This avoids a widened multiply
 // and the unavailable __multi3 helper in some AICore compiler configurations.
-CANN_ASC_STL_API constexpr numeric_product numeric_multiply_words(numeric_word left, numeric_word right) noexcept
+asc_stl_lib_api constexpr numeric_product numeric_multiply_words(numeric_word left, numeric_word right) noexcept
 {
     constexpr numeric_word mask = 0xffffffffULL;
     const numeric_word left_low = left & mask, right_low = right & mask;
@@ -116,7 +116,7 @@ CANN_ASC_STL_API constexpr numeric_product numeric_multiply_words(numeric_word l
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr numeric_word numeric_magnitude(T value) noexcept
+asc_stl_lib_api constexpr numeric_word numeric_magnitude(T value) noexcept
 {
     if constexpr (::asc::std::numeric_limits<T>::is_signed) {
         return value < T{0} ? numeric_word{0} - static_cast<numeric_word>(value) : static_cast<numeric_word>(value);
@@ -125,7 +125,7 @@ CANN_ASC_STL_API constexpr numeric_word numeric_magnitude(T value) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr ::asc::std::optional<T> numeric_mul(T left, T right) noexcept
+asc_stl_lib_api constexpr ::asc::std::optional<T> numeric_mul(T left, T right) noexcept
 {
     const auto product = ::asc::detail::numeric_multiply_words(
         ::asc::detail::numeric_magnitude(left), ::asc::detail::numeric_magnitude(right));
@@ -147,7 +147,7 @@ CANN_ASC_STL_API constexpr ::asc::std::optional<T> numeric_mul(T left, T right) 
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr ::asc::std::optional<T> numeric_div(T left, T right) noexcept
+asc_stl_lib_api constexpr ::asc::std::optional<T> numeric_div(T left, T right) noexcept
 {
     if (right == T{0}) {
         return ::asc::std::nullopt;
@@ -163,7 +163,7 @@ CANN_ASC_STL_API constexpr ::asc::std::optional<T> numeric_div(T left, T right) 
 }
 
 template <class To, class From>
-CANN_ASC_STL_API constexpr ::asc::std::optional<To> numeric_cast(From value) noexcept
+asc_stl_lib_api constexpr ::asc::std::optional<To> numeric_cast(From value) noexcept
 {
     if (!::asc::std::in_range<To>(value)) {
         return ::asc::std::nullopt;

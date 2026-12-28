@@ -40,7 +40,7 @@
 #include <asc/std/__type_traits/remove_cvref.h>
 #include <asc/std/__type_traits/void_t.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __distance_detail {
 
@@ -70,7 +70,7 @@ inline constexpr bool __has_random_access_traversal =
 }  // namespace __distance_detail
 
 template <class _InputIter>
-CANN_ASC_STL_API constexpr typename iterator_traits<_InputIter>::difference_type distance(
+asc_stl_lib_api constexpr typename iterator_traits<_InputIter>::difference_type distance(
     _InputIter __first, _InputIter __last)
 {
     // To support pointers to incomplete types
@@ -87,18 +87,18 @@ CANN_ASC_STL_API constexpr typename iterator_traits<_InputIter>::difference_type
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 // [range.iter.op.distance]
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
 namespace __distance {
 struct __fn {
     template <class _Ip, class _Sp, enable_if_t<sentinel_for<_Sp, _Ip> && !sized_sentinel_for<_Sp, _Ip>, int> = 0>
-    CANN_ASC_STL_API constexpr iter_difference_t<_Ip> operator()(_Ip __first, _Sp __last) const
+    asc_stl_lib_api constexpr iter_difference_t<_Ip> operator()(_Ip __first, _Sp __last) const
     {
         iter_difference_t<_Ip> __n = 0;
         while (__first != __last) {
@@ -109,7 +109,7 @@ struct __fn {
     }
 
     template <class _Ip, class _Sp, enable_if_t<sized_sentinel_for<_Sp, decay_t<_Ip>>, int> = 0>
-    CANN_ASC_STL_API constexpr iter_difference_t<_Ip> operator()(_Ip&& __first, _Sp __last) const
+    asc_stl_lib_api constexpr iter_difference_t<_Ip> operator()(_Ip&& __first, _Sp __last) const
     {
         if constexpr (sized_sentinel_for<_Sp, remove_cvref_t<_Ip>>) {
             return __last - __first;
@@ -119,7 +119,7 @@ struct __fn {
     }
 
     template <class _Rp, enable_if_t<range<_Rp>, int> = 0>
-    CANN_ASC_STL_API constexpr range_difference_t<_Rp> operator()(_Rp&& __r) const
+    asc_stl_lib_api constexpr range_difference_t<_Rp> operator()(_Rp&& __r) const
     {
         if constexpr (sized_range<_Rp>) {
             return static_cast<range_difference_t<_Rp>>(::asc::std::ranges::__size_cpo{}(__r));
@@ -139,6 +139,6 @@ using __distance_cpo = __distance::__fn;
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_distance_h

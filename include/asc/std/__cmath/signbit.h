@@ -35,7 +35,7 @@
 #include <asc/std/limits>
 #include <limits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Reports whether @p x is negative.
 //!
@@ -48,7 +48,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! native long double) classify through the compiler's bit-exact signbit
 //! builtin, which reads the same sign bit.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_arithmetic_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool signbit(Tp x) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool signbit(Tp x) noexcept
 {
     if constexpr (is_integral_v<Tp>) {
         if constexpr (numeric_limits<Tp>::is_signed) {
@@ -66,6 +66,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool signbit(Tp x) noexcept
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_signbit_h

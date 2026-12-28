@@ -30,13 +30,13 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct is_abstract : bool_constant<__is_abstract(T)> {};
 template <class T>
 inline constexpr bool is_abstract_v = __is_abstract(T);
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_abstract_h

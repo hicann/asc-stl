@@ -24,7 +24,7 @@ namespace asc_stl_test_atomic::value_boundaries {
 namespace s = ::asc::std;
 
 #if !asc_stl_lib_detail_device_compilation() || asc_stl_lib_detail_simt_compilation()
-CANN_ASC_STL_HOST_SIMT_API int initial_states(void* slot, int seed)
+asc_stl_lib_host_simt_api int initial_states(void* slot, int seed)
 {
     using number = s::atomic_int;
     using boolean = s::atomic_bool;
@@ -61,7 +61,7 @@ CANN_ASC_STL_HOST_SIMT_API int initial_states(void* slot, int seed)
     return failures;
 }
 
-CANN_ASC_STL_HOST_SIMT_API int free_rmw(void* slot)
+asc_stl_lib_host_simt_api int free_rmw(void* slot)
 {
     using cell = s::atomic<unsigned>;
     constexpr unsigned all_bits = ~0U;
@@ -82,7 +82,7 @@ CANN_ASC_STL_HOST_SIMT_API int free_rmw(void* slot)
     return failures;
 }
 
-CANN_ASC_STL_HOST_SIMT_API int compare_exchange(void* slot, int seed)
+asc_stl_lib_host_simt_api int compare_exchange(void* slot, int seed)
 {
     using cell = s::atomic<int>;
     auto* a = ::new (slot) cell(-seed);
@@ -107,7 +107,7 @@ CANN_ASC_STL_HOST_SIMT_API int compare_exchange(void* slot, int seed)
 }
 
 // Slot 4 is assigned to single-thread atomic checks before the two-block visibility test.
-CANN_ASC_STL_HOST_SIMT_API int check(void* slot, int seed)
+asc_stl_lib_host_simt_api int check(void* slot, int seed)
 {
     int failures = initial_states(slot, seed);
     failures += free_rmw(slot);

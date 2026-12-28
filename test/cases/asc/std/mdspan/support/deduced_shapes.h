@@ -19,7 +19,7 @@
 #include <asc/std/mdspan>
 #include <asc/std/type_traits>
 namespace asc_stl_test_mdspan {
-CANN_ASC_STL_API int check_deduced_shapes()
+asc_stl_lib_api int check_deduced_shapes()
 {
     namespace s = asc::std;
     using matrix = s::extents<int, 2, s::dynamic_extent>;

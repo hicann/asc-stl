@@ -56,9 +56,9 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 #include <asc/std/type_traits>
 
 namespace traits_is_function {
-CANN_ASC_STL_API int subtract(int a, int b) { return a - b; }
+asc_stl_lib_api int subtract(int a, int b) { return a - b; }
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_function<decltype(subtract)>::value);
     return subtract(x, y);

@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/is_void.h>
 #include <asc/std/__type_traits/remove_reference.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Tp, bool = __asc_is_referenceable<_Tp>::value || is_void<_Tp>::value>
 struct __add_pointer_impl {
@@ -53,6 +53,6 @@ struct add_pointer {
     using type = add_pointer_t<_Tp>;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_add_pointer_h

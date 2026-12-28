@@ -39,14 +39,14 @@
 #include <asc/std/__utility/pair.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // General element-wise backward move returning (source first, result end). The
 // first template parameter is a policy placeholder (defaults to void) so
 // policy-dispatched internal algorithms can reuse this template as
 // __move_backward<policy>(...).
 template <class _AlgPolicy = void, class _BidirectionalIterator, class _OutputIterator>
-CANN_ASC_STL_API constexpr pair<_BidirectionalIterator, _OutputIterator> __move_backward(
+asc_stl_lib_api constexpr pair<_BidirectionalIterator, _OutputIterator> __move_backward(
     _BidirectionalIterator __first, _BidirectionalIterator __last, _OutputIterator __result)
 {
     while (__first != __last) {
@@ -61,7 +61,7 @@ CANN_ASC_STL_API constexpr pair<_BidirectionalIterator, _OutputIterator> __move_
 // semantically equivalent.
 template <class _AlgPolicy = void, class _Tp, class _Up, enable_if_t<is_same_v<remove_const_t<_Tp>, _Up>, int> = 0,
     enable_if_t<is_trivially_copyable_v<_Up>, int> = 0>
-CANN_ASC_STL_API constexpr pair<_Tp*, _Up*> __move_backward(_Tp* __first, _Tp* __last, _Up* __result)
+asc_stl_lib_api constexpr pair<_Tp*, _Up*> __move_backward(_Tp* __first, _Tp* __last, _Up* __result)
 {
     const ptrdiff_t __n = __last - __first;
     asc_stl_lib_detail_assert(__n >= 0, "move_backward: invalid range");
@@ -77,13 +77,13 @@ CANN_ASC_STL_API constexpr pair<_Tp*, _Up*> __move_backward(_Tp* __first, _Tp* _
 }
 
 template <class BidirectionalIterator1, class BidirectionalIterator2>
-CANN_ASC_STL_API constexpr BidirectionalIterator2 move_backward(
+asc_stl_lib_api constexpr BidirectionalIterator2 move_backward(
     BidirectionalIterator1 first, BidirectionalIterator1 last, BidirectionalIterator2 result)
 {
     return ::asc::std::__move_backward(::asc::std::__unwrap_iter(first), ::asc::std::__unwrap_iter(last), result)
         .second;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_move_backward_h

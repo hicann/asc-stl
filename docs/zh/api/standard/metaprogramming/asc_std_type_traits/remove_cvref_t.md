@@ -55,7 +55,7 @@ template<class T> using remove_cvref_t = remove_cv_t<remove_reference_t<T>>;
 
 namespace traits_remove_cvref_t {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Sample = asc::std::remove_cvref_t<const T&>;
     Sample baseline = y;

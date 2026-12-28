@@ -63,7 +63,7 @@
 #endif
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // fma, three-layer dispatch: the float primary name and suffix aliases route
 // through the backend — pure SIMT TUs go to the simt_api scalar library
@@ -77,13 +77,13 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // __hfma.
 
 //! @brief Fused multiply-add x*y + z (single rounding).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float fma(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float fma(
     float x, float y, float z) noexcept
 {
     return asc_stl_lib_detail_float_math_call(fmaf, __builtin_fmaf, (x, y, z));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float fmaf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float fmaf(
     float x, float y, float z) noexcept
 {
     return asc_stl_lib_detail_float_math_call(fmaf, __builtin_fmaf, (x, y, z));
@@ -93,7 +93,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! hardware __hfma first (native half-precision fusion), otherwise
 //! float-precision transit, returned in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp fma(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp fma(
     Tp x, Tp y, Tp z) noexcept
 {
 #if defined(asc_stl_lib_detail_fma_hw_half)
@@ -117,19 +117,19 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 // double/long double argument is present and normalizes to the common width
 // (a float+double mix would otherwise be ambiguous).
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double fma(double x, double y, double z) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double fma(double x, double y, double z) noexcept
 {
     return __builtin_fma(x, y, z);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double fma(
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double fma(
     long double x, long double y, long double z) noexcept
 {
     return __builtin_fmal(x, y, z);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double fmal(
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double fmal(
     long double x, long double y, long double z) noexcept
 {
     return __builtin_fmal(x, y, z);
@@ -141,7 +141,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double fmal(
 //! int-to-floating conversion ranks.
 template <class Tp, class Up, class Vp,
     ::asc::std::enable_if_t<is_integral_v<Tp> && is_integral_v<Up> && is_integral_v<Vp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr float fma(Tp x, Up y, Vp z) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr float fma(Tp x, Up y, Vp z) noexcept
 {
     return ::asc::std::fma(static_cast<float>(x), static_cast<float>(y), static_cast<float>(z));
 }
@@ -153,7 +153,7 @@ template <class Tp, class Up, class Vp,
             (is_same_v<Tp, double> || is_same_v<Up, double> || is_same_v<Vp, double> || is_same_v<Tp, long double> ||
                 is_same_v<Up, long double> || is_same_v<Vp, long double>),
         int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up, Vp> fma(Tp x, Up y, Vp z) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr __promote_t<Tp, Up, Vp> fma(Tp x, Up y, Vp z) noexcept
 {
     using result_type = __promote_t<Tp, Up, Vp>;
     return ::asc::std::fma(static_cast<result_type>(x), static_cast<result_type>(y), static_cast<result_type>(z));
@@ -161,6 +161,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up, Vp> fm
 
 #endif  // !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_fma_h

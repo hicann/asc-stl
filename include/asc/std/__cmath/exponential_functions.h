@@ -51,7 +51,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Exponential/scaling family, three-layer dispatch: the primary float name
 // and the suffix aliases route through the backend — pure SIMT TUs go to the
@@ -78,13 +78,13 @@ inline constexpr bool __expo_supported_extended_v<bfloat16_t> = true;
 #endif
 
 //! @brief Natural exponential e^@p value.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float exp(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float exp(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(expf, __builtin_expf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float expf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float expf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(expf, __builtin_expf, (value));
@@ -93,52 +93,52 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! @brief Extended floating point (half/bfloat16) exp: transits through
 //! float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__expo_supported_extended_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp exp(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp exp(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::exp(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief 2 raised to the power @p value.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float exp2(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float exp2(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(exp2f, __builtin_exp2f, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float exp2f(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float exp2f(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(exp2f, __builtin_exp2f, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__expo_supported_extended_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp exp2(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp exp2(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::exp2(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief e^@p value - 1; preserves precision when @p value is close to 0.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float expm1(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float expm1(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(expm1f, __builtin_expm1f, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float expm1f(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float expm1f(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(expm1f, __builtin_expm1f, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__expo_supported_extended_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp expm1(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp expm1(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::expm1(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Decomposes into a mantissa ([0.5, 1) or 0) and a base-2 exponent
 //! (delivered through the @p exponent out-param).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float frexp(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float frexp(
     float value, int* exponent) noexcept
 {
 #if !asc_stl_lib_detail_device_compilation()
@@ -147,7 +147,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
     return asc_stl_lib_detail_float_math_call(frexpf, __builtin_frexpf, (value, exponent));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float frexpf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float frexpf(
     float value, int* exponent) noexcept
 {
 #if !asc_stl_lib_detail_device_compilation()
@@ -157,27 +157,27 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 }
 
 template <class Tp, ::asc::std::enable_if_t<__expo_supported_extended_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp frexp(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp frexp(
     Tp value, int* exponent) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::frexp(::asc::std::__fp_cast<float>(value), exponent));
 }
 
 //! @brief @p value * 2^@p exponent (inverse of frexp).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float ldexp(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float ldexp(
     float value, int exponent) noexcept
 {
     return asc_stl_lib_detail_float_math_call(ldexpf, __builtin_ldexpf, (value, exponent));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float ldexpf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float ldexpf(
     float value, int exponent) noexcept
 {
     return asc_stl_lib_detail_float_math_call(ldexpf, __builtin_ldexpf, (value, exponent));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__expo_supported_extended_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp ldexp(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp ldexp(
     Tp value, int exponent) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::ldexp(::asc::std::__fp_cast<float>(value), exponent));
@@ -185,7 +185,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 
 //! @brief Splits into integral and fractional parts (integral part delivered
 //! through the @p integer_part out-param, with the same sign as @p value).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float modf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float modf(
     float value, float* integer_part) noexcept
 {
 #if !asc_stl_lib_detail_device_compilation()
@@ -213,67 +213,67 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 #endif
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float modff(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float modff(
     float value, float* integer_part) noexcept
 {
     return ::asc::std::modf(value, integer_part);
 }
 
 //! @brief @p value * FLT_RADIX^@p exponent (FLT_RADIX = 2).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float scalbn(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float scalbn(
     float value, int exponent) noexcept
 {
     return asc_stl_lib_detail_float_math_call(scalbnf, __builtin_scalbnf, (value, exponent));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float scalbnf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float scalbnf(
     float value, int exponent) noexcept
 {
     return asc_stl_lib_detail_float_math_call(scalbnf, __builtin_scalbnf, (value, exponent));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__expo_supported_extended_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp scalbn(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp scalbn(
     Tp value, int exponent) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::scalbn(::asc::std::__fp_cast<float>(value), exponent));
 }
 
 //! @brief Same as scalbn, with a long exponent.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float scalbln(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float scalbln(
     float value, long exponent) noexcept
 {
     return asc_stl_lib_detail_float_math_call(scalblnf, __builtin_scalblnf, (value, exponent));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float scalblnf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float scalblnf(
     float value, long exponent) noexcept
 {
     return asc_stl_lib_detail_float_math_call(scalblnf, __builtin_scalblnf, (value, exponent));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__expo_supported_extended_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp scalbln(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp scalbln(
     Tp value, long exponent) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::scalbln(::asc::std::__fp_cast<float>(value), exponent));
 }
 
 //! @brief @p base raised to the power @p exponent.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float pow(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float pow(
     float base, float exponent) noexcept
 {
     return asc_stl_lib_detail_float_math_call(powf, __builtin_powf, (base, exponent));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float powf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float powf(
     float base, float exponent) noexcept
 {
     return asc_stl_lib_detail_float_math_call(powf, __builtin_powf, (base, exponent));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__expo_supported_extended_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp pow(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp pow(
     Tp base, Tp exponent) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(
@@ -286,76 +286,76 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 // standard: integral arguments are promoted to double, computed and returned
 // as double.
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double exp(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double exp(double value) noexcept
 {
     return __builtin_exp(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double exp(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double exp(long double value) noexcept
 {
     return __builtin_expl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double expl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double expl(long double value) noexcept
 {
     return __builtin_expl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double exp(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double exp(Tp value) noexcept
 {
     return ::asc::std::exp(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double exp2(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double exp2(double value) noexcept
 {
     return __builtin_exp2(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double exp2(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double exp2(long double value) noexcept
 {
     return __builtin_exp2l(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double exp2l(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double exp2l(long double value) noexcept
 {
     return __builtin_exp2l(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double exp2(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double exp2(Tp value) noexcept
 {
     return ::asc::std::exp2(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double expm1(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double expm1(double value) noexcept
 {
     return __builtin_expm1(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double expm1(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double expm1(long double value) noexcept
 {
     return __builtin_expm1l(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double expm1l(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double expm1l(long double value) noexcept
 {
     return __builtin_expm1l(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double expm1(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double expm1(Tp value) noexcept
 {
     return ::asc::std::expm1(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double frexp(double value, int* exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double frexp(double value, int* exponent) noexcept
 {
 #if !asc_stl_lib_detail_device_compilation()
     asc_stl_lib_detail_assert(exponent != nullptr, "math function needs writable output storage");
@@ -364,7 +364,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double frexp(double value,
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double frexp(long double value, int* exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double frexp(long double value, int* exponent) noexcept
 {
 #if !asc_stl_lib_detail_device_compilation()
     asc_stl_lib_detail_assert(exponent != nullptr, "math function needs writable output storage");
@@ -372,7 +372,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double frexp(long dou
     return __builtin_frexpl(value, exponent);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double frexpl(long double value, int* exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double frexpl(long double value, int* exponent) noexcept
 {
 #if !asc_stl_lib_detail_device_compilation()
     asc_stl_lib_detail_assert(exponent != nullptr, "math function needs writable output storage");
@@ -382,92 +382,92 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double frexpl(long do
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double frexp(Tp value, int* exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double frexp(Tp value, int* exponent) noexcept
 {
     return ::asc::std::frexp(static_cast<double>(value), exponent);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double ldexp(double value, int exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double ldexp(double value, int exponent) noexcept
 {
     return __builtin_ldexp(value, exponent);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double ldexp(long double value, int exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double ldexp(long double value, int exponent) noexcept
 {
     return __builtin_ldexpl(value, exponent);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double ldexpl(long double value, int exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double ldexpl(long double value, int exponent) noexcept
 {
     return __builtin_ldexpl(value, exponent);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double ldexp(Tp value, int exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double ldexp(Tp value, int exponent) noexcept
 {
     return ::asc::std::ldexp(static_cast<double>(value), exponent);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double scalbn(double value, int exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double scalbn(double value, int exponent) noexcept
 {
     return __builtin_scalbn(value, exponent);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double scalbn(long double value, int exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double scalbn(long double value, int exponent) noexcept
 {
     return __builtin_scalbnl(value, exponent);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double scalbnl(long double value, int exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double scalbnl(long double value, int exponent) noexcept
 {
     return __builtin_scalbnl(value, exponent);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double scalbn(Tp value, int exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double scalbn(Tp value, int exponent) noexcept
 {
     return ::asc::std::scalbn(static_cast<double>(value), exponent);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double scalbln(double value, long exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double scalbln(double value, long exponent) noexcept
 {
     return __builtin_scalbln(value, exponent);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double scalbln(long double value, long exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double scalbln(long double value, long exponent) noexcept
 {
     return __builtin_scalblnl(value, exponent);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double scalblnl(long double value, long exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double scalblnl(long double value, long exponent) noexcept
 {
     return __builtin_scalblnl(value, exponent);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double scalbln(Tp value, long exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double scalbln(Tp value, long exponent) noexcept
 {
     return ::asc::std::scalbln(static_cast<double>(value), exponent);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double pow(double base, double exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double pow(double base, double exponent) noexcept
 {
     return __builtin_pow(base, exponent);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double pow(long double base, long double exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double pow(long double base, long double exponent) noexcept
 {
     return __builtin_powl(base, exponent);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double powl(long double base, long double exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double powl(long double base, long double exponent) noexcept
 {
     return __builtin_powl(base, exponent);
 }
@@ -476,7 +476,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double powl(long doub
 //! @brief pow over two arithmetic operands of different types: both promote
 //! to the common width first.
 template <class Tp, class Up, ::asc::std::enable_if_t<is_arithmetic_v<Tp> && is_arithmetic_v<Up>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> pow(Tp base, Up exponent) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr __promote_t<Tp, Up> pow(Tp base, Up exponent) noexcept
 {
     using result_type = __promote_t<Tp, Up>;
     static_assert(!(is_same_v<Tp, result_type> && is_same_v<Up, result_type>));
@@ -491,7 +491,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> pow(Tp
 //! loop drops one base factor for every nonzero exponent — avoided here); at
 //! runtime it dispatches back to scalbn (device hardware / host libm).
 template <class Tp>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp __constexpr_scalbn(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp __constexpr_scalbn(
     Tp value, int exponent) noexcept
 {
     if (::asc::std::is_constant_evaluated()) {
@@ -516,6 +516,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
     return ::asc::std::scalbn(value, exponent);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_exponential_functions_h

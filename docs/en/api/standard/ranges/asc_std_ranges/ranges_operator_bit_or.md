@@ -75,7 +75,7 @@ Each thread reads one record with four initialized physical slots. Clamp the uns
 #include <asc/std/ranges>
 
 namespace row_operator_bit_or {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     auto row = asc::std::ranges::subrange<int*>(data, data + length);
     auto view = row | asc::std::ranges::views::drop(1) | asc::std::ranges::views::take(2);

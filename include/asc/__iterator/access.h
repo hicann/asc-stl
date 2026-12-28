@@ -52,8 +52,8 @@ public:
     static constexpr int __iterator_rank = detail::iterator_detail::navigation<IndexIterator>::value;
     static constexpr bool __iterator_equality = detail::iterator_detail::equality<IndexIterator>::value;
     using iterator_concept = detail::iterator_detail::navigation_tag<__iterator_rank>;
-    CANN_ASC_STL_API constexpr permutation_iterator() noexcept = default;
-    CANN_ASC_STL_API constexpr permutation_iterator(Iterator data, IndexIterator index) noexcept(
+    asc_stl_lib_api constexpr permutation_iterator() noexcept = default;
+    asc_stl_lib_api constexpr permutation_iterator(Iterator data, IndexIterator index) noexcept(
         ::asc::std::is_nothrow_move_constructible_v<Iterator> &&
         ::asc::std::is_nothrow_move_constructible_v<IndexIterator>)
         : data_(::asc::std::in_place, ::asc::std::move(data)), index_(::asc::std::in_place, ::asc::std::move(index))
@@ -63,81 +63,81 @@ public:
             ::asc::std::is_convertible_v<const I&, Iterator>&& ::asc::std::is_convertible_v<const J&,
                 IndexIterator>&& ::asc::std::is_same_v<difference_type, ::asc::std::iter_difference_t<J>>,
             int> = 0>
-    CANN_ASC_STL_API constexpr permutation_iterator(const permutation_iterator<I, J>& other) noexcept(
+    asc_stl_lib_api constexpr permutation_iterator(const permutation_iterator<I, J>& other) noexcept(
         ::asc::std::is_nothrow_constructible_v<Iterator, const I&> &&
         ::asc::std::is_nothrow_constructible_v<IndexIterator, const J&>)
         : data_(detail::iterator_detail::convert_box<Iterator>(other.data_)),
           index_(detail::iterator_detail::convert_box<IndexIterator>(other.index_))
     {}
-    CANN_ASC_STL_API constexpr bool __is_bound() const noexcept
+    asc_stl_lib_api constexpr bool __is_bound() const noexcept
     {
         return data_.bound() && index_.bound();
     }
-    CANN_ASC_STL_API constexpr Iterator base() const noexcept(::asc::std::is_nothrow_copy_constructible_v<Iterator>)
+    asc_stl_lib_api constexpr Iterator base() const noexcept(::asc::std::is_nothrow_copy_constructible_v<Iterator>)
     {
         return data_.get();
     }
-    CANN_ASC_STL_API constexpr IndexIterator index_base() const
+    asc_stl_lib_api constexpr IndexIterator index_base() const
         noexcept(::asc::std::is_nothrow_copy_constructible_v<IndexIterator>)
     {
         return index_.get();
     }
-    CANN_ASC_STL_API constexpr Iterator __target() const noexcept(noexcept(
+    asc_stl_lib_api constexpr Iterator __target() const noexcept(noexcept(
         data_.get() + detail::iterator_detail::index_offset<::asc::std::iter_difference_t<Iterator>>(*index_.get())))
     {
         detail::iterator_detail::require(__is_bound());
         return data_.get() +
             detail::iterator_detail::index_offset<::asc::std::iter_difference_t<Iterator>>(*index_.get());
     }
-    CANN_ASC_STL_API constexpr reference operator*() const noexcept(noexcept(*__target()))
+    asc_stl_lib_api constexpr reference operator*() const noexcept(noexcept(*__target()))
     {
         return *__target();
     }
-    CANN_ASC_STL_API constexpr pointer operator->() const
+    asc_stl_lib_api constexpr pointer operator->() const
         noexcept(noexcept(detail::iterator_detail::arrow<reference>(**this)))
     {
         return detail::iterator_detail::arrow<reference>(**this);
     }
-    CANN_ASC_STL_API constexpr reference __at(difference_type n) const noexcept(noexcept(
+    asc_stl_lib_api constexpr reference __at(difference_type n) const noexcept(noexcept(
         data_.get()[detail::iterator_detail::index_offset<::asc::std::iter_difference_t<Iterator>>(index_.get()[n])]))
     {
         detail::iterator_detail::require(__is_bound());
         return data_
             .get()[detail::iterator_detail::index_offset<::asc::std::iter_difference_t<Iterator>>(index_.get()[n])];
     }
-    CANN_ASC_STL_API constexpr void __increment() noexcept(noexcept(++index_.get()))
+    asc_stl_lib_api constexpr void __increment() noexcept(noexcept(++index_.get()))
     {
         detail::iterator_detail::require(__is_bound());
         ++index_.get();
     }
-    CANN_ASC_STL_API constexpr void __decrement() noexcept(noexcept(--index_.get()))
+    asc_stl_lib_api constexpr void __decrement() noexcept(noexcept(--index_.get()))
     {
         --index_.get();
     }
-    CANN_ASC_STL_API constexpr void __advance(difference_type n) noexcept(noexcept(index_.get() += n))
+    asc_stl_lib_api constexpr void __advance(difference_type n) noexcept(noexcept(index_.get() += n))
     {
         index_.get() += n;
     }
-    CANN_ASC_STL_API constexpr void __retreat(difference_type n) noexcept(noexcept(index_.get() -= n))
+    asc_stl_lib_api constexpr void __retreat(difference_type n) noexcept(noexcept(index_.get() -= n))
     {
         index_.get() -= n;
     }
-    CANN_ASC_STL_API constexpr bool __equal(const permutation_iterator& other) const
+    asc_stl_lib_api constexpr bool __equal(const permutation_iterator& other) const
         noexcept(noexcept(static_cast<bool>(index_.get() == other.index_.get())))
     {
         return static_cast<bool>(index_.get() == other.index_.get());
     }
-    CANN_ASC_STL_API constexpr bool __less(const permutation_iterator& other) const
+    asc_stl_lib_api constexpr bool __less(const permutation_iterator& other) const
         noexcept(noexcept(static_cast<bool>(index_.get() < other.index_.get())))
     {
         return static_cast<bool>(index_.get() < other.index_.get());
     }
-    CANN_ASC_STL_API constexpr difference_type __distance(const permutation_iterator& other) const
+    asc_stl_lib_api constexpr difference_type __distance(const permutation_iterator& other) const
         noexcept(noexcept(index_.get() - other.index_.get()))
     {
         return index_.get() - other.index_.get();
     }
-    CANN_ASC_STL_API constexpr auto __postfix() noexcept(__iterator_rank >= 1 ?
+    asc_stl_lib_api constexpr auto __postfix() noexcept(__iterator_rank >= 1 ?
             noexcept(detail::iterator_detail::old_position(*this)) :
             (noexcept(__target()) && noexcept(++index_.get()) && ::asc::std::is_nothrow_move_constructible_v<Iterator>))
     {
@@ -176,8 +176,8 @@ public:
     using iterator_concept = ::asc::std::random_access_iterator_tag;
     static constexpr int __iterator_rank = 3;
     static constexpr bool __iterator_equality = true;
-    CANN_ASC_STL_API constexpr strided_iterator() noexcept = default;
-    CANN_ASC_STL_API constexpr strided_iterator(Iterator first, difference_type extent, difference_type stride = 1,
+    asc_stl_lib_api constexpr strided_iterator() noexcept = default;
+    asc_stl_lib_api constexpr strided_iterator(Iterator first, difference_type extent, difference_type stride = 1,
         difference_type position = 0) noexcept(::asc::std::is_nothrow_move_constructible_v<Iterator>)
         : first_(::asc::std::in_place, ::asc::std::move(first)), extent_(extent), stride_(stride), position_(position)
     {
@@ -191,7 +191,7 @@ public:
         ::asc::std::enable_if_t<::asc::std::is_convertible_v<const I&, Iterator>&& ::asc::std::is_same_v<
                                     difference_type, ::asc::std::iter_difference_t<I>>,
             int> = 0>
-    CANN_ASC_STL_API constexpr strided_iterator(const strided_iterator<I>& other) noexcept(
+    asc_stl_lib_api constexpr strided_iterator(const strided_iterator<I>& other) noexcept(
         ::asc::std::is_nothrow_constructible_v<Iterator, const I&>)
         : first_(detail::iterator_detail::convert_box<Iterator>(other.first_)),
           extent_(other.extent_),
@@ -199,31 +199,31 @@ public:
           position_(other.position_),
           count_(other.count_)
     {}
-    CANN_ASC_STL_API constexpr bool __is_bound() const noexcept
+    asc_stl_lib_api constexpr bool __is_bound() const noexcept
     {
         return first_.bound();
     }
-    CANN_ASC_STL_API constexpr Iterator base() const noexcept(::asc::std::is_nothrow_copy_constructible_v<Iterator>)
+    asc_stl_lib_api constexpr Iterator base() const noexcept(::asc::std::is_nothrow_copy_constructible_v<Iterator>)
     {
         return first_.get();
     }
-    CANN_ASC_STL_API constexpr difference_type extent() const noexcept
+    asc_stl_lib_api constexpr difference_type extent() const noexcept
     {
         return extent_;
     }
-    CANN_ASC_STL_API constexpr difference_type stride() const noexcept
+    asc_stl_lib_api constexpr difference_type stride() const noexcept
     {
         return stride_;
     }
-    CANN_ASC_STL_API constexpr difference_type count() const noexcept
+    asc_stl_lib_api constexpr difference_type count() const noexcept
     {
         return count_;
     }
-    CANN_ASC_STL_API constexpr difference_type index() const noexcept
+    asc_stl_lib_api constexpr difference_type index() const noexcept
     {
         return position_;
     }
-    CANN_ASC_STL_API constexpr Iterator __target(difference_type relative = 0) const
+    asc_stl_lib_api constexpr Iterator __target(difference_type relative = 0) const
         noexcept(noexcept(first_.get() + relative))
     {
         const difference_type logical = detail::iterator_detail::add(position_, relative);
@@ -233,54 +233,54 @@ public:
         const auto offset = static_cast<difference_type>(stride_ > 0 ? product : static_cast<U>(extent_ - 1) - product);
         return first_.get() + offset;
     }
-    CANN_ASC_STL_API constexpr reference operator*() const noexcept(noexcept(*__target()))
+    asc_stl_lib_api constexpr reference operator*() const noexcept(noexcept(*__target()))
     {
         return *__target();
     }
-    CANN_ASC_STL_API constexpr reference __at(difference_type n) const noexcept(noexcept(*__target(n)))
+    asc_stl_lib_api constexpr reference __at(difference_type n) const noexcept(noexcept(*__target(n)))
     {
         return *__target(n);
     }
-    CANN_ASC_STL_API constexpr pointer operator->() const
+    asc_stl_lib_api constexpr pointer operator->() const
         noexcept(noexcept(detail::iterator_detail::arrow<reference>(**this)))
     {
         return detail::iterator_detail::arrow<reference>(**this);
     }
-    CANN_ASC_STL_API constexpr void __advance(difference_type n) noexcept
+    asc_stl_lib_api constexpr void __advance(difference_type n) noexcept
     {
         detail::iterator_detail::require(__is_bound());
         const auto next = detail::iterator_detail::add(position_, n);
         detail::iterator_detail::require(next >= 0 && next <= count_);
         position_ = next;
     }
-    CANN_ASC_STL_API constexpr void __retreat(difference_type n) noexcept
+    asc_stl_lib_api constexpr void __retreat(difference_type n) noexcept
     {
         const auto next = detail::iterator_detail::subtract(position_, n);
         detail::iterator_detail::require(__is_bound() && next >= 0 && next <= count_);
         position_ = next;
     }
-    CANN_ASC_STL_API constexpr void __increment() noexcept
+    asc_stl_lib_api constexpr void __increment() noexcept
     {
         __advance(1);
     }
-    CANN_ASC_STL_API constexpr void __decrement() noexcept
+    asc_stl_lib_api constexpr void __decrement() noexcept
     {
         __retreat(1);
     }
-    CANN_ASC_STL_API constexpr strided_iterator __postfix() noexcept(
+    asc_stl_lib_api constexpr strided_iterator __postfix() noexcept(
         noexcept(detail::iterator_detail::old_position(*this)))
     {
         return detail::iterator_detail::old_position(*this);
     }
-    CANN_ASC_STL_API constexpr bool __equal(const strided_iterator& other) const noexcept
+    asc_stl_lib_api constexpr bool __equal(const strided_iterator& other) const noexcept
     {
         return position_ == other.position_;
     }
-    CANN_ASC_STL_API constexpr bool __less(const strided_iterator& other) const noexcept
+    asc_stl_lib_api constexpr bool __less(const strided_iterator& other) const noexcept
     {
         return position_ < other.position_;
     }
-    CANN_ASC_STL_API constexpr difference_type __distance(const strided_iterator& other) const noexcept
+    asc_stl_lib_api constexpr difference_type __distance(const strided_iterator& other) const noexcept
     {
         return detail::iterator_detail::subtract(position_, other.position_);
     }
@@ -325,9 +325,9 @@ public:
     using pointer = detail::iterator_detail::arrow_type<reference>;
     using iterator_category = ::asc::std::input_iterator_tag;
     using iterator_concept = detail::iterator_detail::navigation_tag<base_type::__iterator_rank>;
-    CANN_ASC_STL_API constexpr transform_iterator() noexcept = default;
+    asc_stl_lib_api constexpr transform_iterator() noexcept = default;
     template <class F, ::asc::std::enable_if_t<::asc::std::is_constructible_v<Function, F>, int> = 0>
-    CANN_ASC_STL_API constexpr transform_iterator(Iterator current, F&& function) noexcept(
+    asc_stl_lib_api constexpr transform_iterator(Iterator current, F&& function) noexcept(
         ::asc::std::is_nothrow_move_constructible_v<Iterator> && ::asc::std::is_nothrow_constructible_v<Function, F>)
         : base_type(::asc::std::in_place, ::asc::std::move(current)),
           function_(::asc::std::in_place, ::asc::std::forward<F>(function))
@@ -337,34 +337,34 @@ public:
                 detail::iterator_detail::valid_read<Function, Iterator>::value&& ::asc::std::is_same_v<difference_type,
                     ::asc::std::iter_difference_t<I>>,
             int> = 0>
-    CANN_ASC_STL_API constexpr transform_iterator(const transform_iterator<Function, I>& other) noexcept(
+    asc_stl_lib_api constexpr transform_iterator(const transform_iterator<Function, I>& other) noexcept(
         ::asc::std::is_nothrow_constructible_v<Iterator, const I&> &&
         ::asc::std::is_nothrow_copy_constructible_v<Function>)
         : base_type(other.current_), function_(other.function_)
     {}
-    CANN_ASC_STL_API constexpr bool __is_bound() const noexcept
+    asc_stl_lib_api constexpr bool __is_bound() const noexcept
     {
         return this->current_.bound() && function_.bound();
     }
-    CANN_ASC_STL_API constexpr reference operator*() const
+    asc_stl_lib_api constexpr reference operator*() const
         noexcept(::asc::std::is_nothrow_invocable_v<const Function&, ::asc::std::iter_reference_t<Iterator>> &&
             noexcept(*this->current_.get()))
     {
         detail::iterator_detail::require(__is_bound());
         return ::asc::std::invoke(function_.get(), *this->current_.get());
     }
-    CANN_ASC_STL_API constexpr reference __at(difference_type n) const
+    asc_stl_lib_api constexpr reference __at(difference_type n) const
         noexcept(noexcept(::asc::std::invoke(function_.get(), this->current_.get()[n])))
     {
         detail::iterator_detail::require(__is_bound());
         return ::asc::std::invoke(function_.get(), this->current_.get()[n]);
     }
-    CANN_ASC_STL_API constexpr pointer operator->() const
+    asc_stl_lib_api constexpr pointer operator->() const
         noexcept(noexcept(detail::iterator_detail::arrow<reference>(**this)))
     {
         return detail::iterator_detail::arrow<reference>(**this);
     }
-    CANN_ASC_STL_API constexpr auto __postfix() noexcept(
+    asc_stl_lib_api constexpr auto __postfix() noexcept(
         detail::iterator_detail::read_postfix_nothrow<transform_iterator>())
     {
         return detail::iterator_detail::read_postfix(*this);
@@ -375,14 +375,14 @@ private:
 };
 
 template <class I, class J>
-CANN_ASC_STL_API constexpr permutation_iterator<I, J> make_permutation_iterator(I data, J index) noexcept(
+asc_stl_lib_api constexpr permutation_iterator<I, J> make_permutation_iterator(I data, J index) noexcept(
     ::asc::std::is_nothrow_move_constructible_v<I> && ::asc::std::is_nothrow_move_constructible_v<J>)
 {
     return permutation_iterator<I, J>(::asc::std::move(data), ::asc::std::move(index));
 }
 
 template <class I>
-CANN_ASC_STL_API constexpr strided_iterator<I> make_strided_iterator(I first, ::asc::std::iter_difference_t<I> extent,
+asc_stl_lib_api constexpr strided_iterator<I> make_strided_iterator(I first, ::asc::std::iter_difference_t<I> extent,
     ::asc::std::iter_difference_t<I> stride = 1) noexcept(::asc::std::is_nothrow_move_constructible_v<I>)
 {
     return strided_iterator<I>(::asc::std::move(first), extent, stride);
@@ -392,7 +392,7 @@ template <class I, class F,
     ::asc::std::enable_if_t<detail::iterator_detail::valid_read<::asc::std::decay_t<F>, I>::value &&
             detail::iterator_detail::stored_callable_v<F>,
         int> = 0>
-CANN_ASC_STL_API constexpr transform_iterator<::asc::std::decay_t<F>, I> make_transform_iterator(
+asc_stl_lib_api constexpr transform_iterator<::asc::std::decay_t<F>, I> make_transform_iterator(
     I current, F&& function) noexcept(::asc::std::is_nothrow_move_constructible_v<I> &&
     ::asc::std::is_nothrow_constructible_v<::asc::std::decay_t<F>, F>)
 {
@@ -400,33 +400,33 @@ CANN_ASC_STL_API constexpr transform_iterator<::asc::std::decay_t<F>, I> make_tr
 }
 
 template <class I, class J>
-CANN_ASC_STL_API constexpr auto iter_move(const permutation_iterator<I, J>& it) noexcept(
+asc_stl_lib_api constexpr auto iter_move(const permutation_iterator<I, J>& it) noexcept(
     noexcept(::asc::std::iter_move(it.__target()))) -> decltype(::asc::std::iter_move(it.__target()))
 {
     return ::asc::std::iter_move(it.__target());
 }
 template <class I>
-CANN_ASC_STL_API constexpr auto iter_move(const strided_iterator<I>& it) noexcept(
+asc_stl_lib_api constexpr auto iter_move(const strided_iterator<I>& it) noexcept(
     noexcept(::asc::std::iter_move(it.__target()))) -> decltype(::asc::std::iter_move(it.__target()))
 {
     return ::asc::std::iter_move(it.__target());
 }
 template <class I, class J, class I2, class J2>
-CANN_ASC_STL_API constexpr auto iter_swap(const permutation_iterator<I, J>& left,
+asc_stl_lib_api constexpr auto iter_swap(const permutation_iterator<I, J>& left,
     const permutation_iterator<I2, J2>& right) noexcept(noexcept(::asc::std::ranges::iter_swap(left.__target(),
     right.__target()))) -> decltype(::asc::std::ranges::iter_swap(left.__target(), right.__target()))
 {
     return ::asc::std::ranges::iter_swap(left.__target(), right.__target());
 }
 template <class I, class I2>
-CANN_ASC_STL_API constexpr auto iter_swap(const strided_iterator<I>& left, const strided_iterator<I2>& right) noexcept(
+asc_stl_lib_api constexpr auto iter_swap(const strided_iterator<I>& left, const strided_iterator<I2>& right) noexcept(
     noexcept(::asc::std::ranges::iter_swap(left.__target(),
         right.__target()))) -> decltype(::asc::std::ranges::iter_swap(left.__target(), right.__target()))
 {
     return ::asc::std::ranges::iter_swap(left.__target(), right.__target());
 }
 template <class F, class I>
-CANN_ASC_STL_API constexpr detail::iterator_detail::moved_reference<typename transform_iterator<F, I>::reference>
+asc_stl_lib_api constexpr detail::iterator_detail::moved_reference<typename transform_iterator<F, I>::reference>
 iter_move(const transform_iterator<F, I>& it) noexcept(noexcept(*it))
 {
     if constexpr (::asc::std::is_lvalue_reference_v<typename transform_iterator<F, I>::reference>) {
@@ -440,7 +440,7 @@ template <class F, class I, class I2,
     ::asc::std::enable_if_t<::asc::std::is_lvalue_reference_v<typename transform_iterator<F, I>::reference>&& ::asc::
                                 std::is_lvalue_reference_v<typename transform_iterator<F, I2>::reference>,
         int> = 0>
-CANN_ASC_STL_API constexpr auto iter_swap(const transform_iterator<F, I>& left,
+asc_stl_lib_api constexpr auto iter_swap(const transform_iterator<F, I>& left,
     const transform_iterator<F, I2>& right) noexcept(noexcept(::asc::std::ranges::swap(*left,
     *right))) -> decltype(::asc::std::ranges::swap(*left, *right))
 {

@@ -58,7 +58,7 @@ inline constexpr bool negation_v = negation<T>::value;
 
 namespace traits_negation_v {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::negation_v<asc::std::is_unsigned<T>>);
     return x - y;

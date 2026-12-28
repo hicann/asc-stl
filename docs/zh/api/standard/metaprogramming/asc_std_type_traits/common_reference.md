@@ -56,7 +56,7 @@ struct common_reference;
 
 namespace traits_common_reference {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Ref = typename asc::std::common_reference<T&, const T&>::type;
     Ref lo = x < y ? x : y;

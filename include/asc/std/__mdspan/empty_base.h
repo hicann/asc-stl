@@ -70,7 +70,7 @@
 #endif
 #endif  // asc_stl_lib_detail_std_ver
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Forward declaration, identical to the primary template in __mdspan/extents.h, used by the trait below.
 template <class IndexType, size_t... StaticExtents>
@@ -106,7 +106,7 @@ inline constexpr bool __all_convertible_to_index_type = ((is_convertible_v<Indic
 // Extents and strides are nonnegative. Check before multiplying so the
 // diagnostic itself cannot overflow a signed index.
 template <class T>
-CANN_ASC_STL_API constexpr bool __mul_overflow(T left, T right, T* res) noexcept
+asc_stl_lib_api constexpr bool __mul_overflow(T left, T right, T* res) noexcept
 {
     constexpr T limit = (::asc::std::numeric_limits<T>::max)();
     if constexpr (is_signed_v<T>) {
@@ -139,7 +139,7 @@ CANN_ASC_STL_API constexpr bool __mul_overflow(T left, T right, T* res) noexcept
 // Preserve the original width and sign for bounds checks. Promote character
 // arguments before using the integer comparison helpers.
 template <class Index, class From>
-CANN_ASC_STL_API constexpr auto __index_value(From value) noexcept
+asc_stl_lib_api constexpr auto __index_value(From value) noexcept
 {
     if constexpr (is_integral_v<From>) {
         return +value;
@@ -152,7 +152,7 @@ CANN_ASC_STL_API constexpr auto __index_value(From value) noexcept
 
 // Whether a non-negative integer value is losslessly representable in the target integer type.
 template <class To, class From, enable_if_t<__is_integer_v<To>, int> = 0>
-CANN_ASC_STL_API constexpr bool __is_representable_as(From value) noexcept
+asc_stl_lib_api constexpr bool __is_representable_as(From value) noexcept
 {
     const auto index = __mdspan_detail::__index_value<To>(value);
     return cmp_greater_equal(index, 0) && in_range<To>(index);
@@ -160,7 +160,7 @@ CANN_ASC_STL_API constexpr bool __is_representable_as(From value) noexcept
 
 // Whether the product of all extents fits in index_type without overflow.
 template <class Extents>
-CANN_ASC_STL_API constexpr bool __required_span_size_is_representable(const Extents& ext) noexcept
+asc_stl_lib_api constexpr bool __required_span_size_is_representable(const Extents& ext) noexcept
 {
     bool result = true;
     if constexpr (Extents::rank() != 0) {
@@ -183,21 +183,21 @@ CANN_ASC_STL_API constexpr bool __required_span_size_is_representable(const Exte
 
 // Whether a single index lies within the half-open range of the corresponding extent.
 template <class IndexType, class From, enable_if_t<__is_integer_v<IndexType>, int> = 0>
-CANN_ASC_STL_API constexpr bool __is_index_in_extent(IndexType extent, From value) noexcept
+asc_stl_lib_api constexpr bool __is_index_in_extent(IndexType extent, From value) noexcept
 {
     const auto index = __mdspan_detail::__index_value<IndexType>(value);
     return cmp_greater_equal(index, 0) && cmp_less(index, extent);
 }
 
 template <size_t... Indices, class Extents, class... From>
-CANN_ASC_STL_API constexpr bool __is_multidimensional_index_in_impl(
+asc_stl_lib_api constexpr bool __is_multidimensional_index_in_impl(
     index_sequence<Indices...>, const Extents& ext, From... values) noexcept
 {
     return (__is_index_in_extent(ext.extent(Indices), values) && ...);
 }
 
 template <class Extents, class... From>
-CANN_ASC_STL_API constexpr bool __is_multidimensional_index_in(const Extents& ext, From... values) noexcept
+asc_stl_lib_api constexpr bool __is_multidimensional_index_in(const Extents& ext, From... values) noexcept
 {
     return __is_multidimensional_index_in_impl(make_index_sequence<Extents::rank()>(), ext, values...);
 }
@@ -213,19 +213,19 @@ struct __mdspan_ebco_impl {
     Elem elem_;
 
     template <class Elem2 = Elem, enable_if_t<is_default_constructible_v<Elem2>, int> = 0>
-    CANN_ASC_STL_API constexpr __mdspan_ebco_impl() noexcept(is_nothrow_default_constructible_v<Elem2>) : elem_()
+    asc_stl_lib_api constexpr __mdspan_ebco_impl() noexcept(is_nothrow_default_constructible_v<Elem2>) : elem_()
     {}
 
     template <class... Args, enable_if_t<sizeof...(Args) != 0 && is_constructible_v<Elem, Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr __mdspan_ebco_impl(Args&&... args) noexcept(is_nothrow_constructible_v<Elem, Args...>)
+    asc_stl_lib_api constexpr __mdspan_ebco_impl(Args&&... args) noexcept(is_nothrow_constructible_v<Elem, Args...>)
         : elem_(::asc::std::forward<Args>(args)...)
     {}
 
-    CANN_ASC_STL_API constexpr Elem& __get() noexcept
+    asc_stl_lib_api constexpr Elem& __get() noexcept
     {
         return elem_;
     }
-    CANN_ASC_STL_API constexpr const Elem& __get() const noexcept
+    asc_stl_lib_api constexpr const Elem& __get() const noexcept
     {
         return elem_;
     }
@@ -234,19 +234,19 @@ struct __mdspan_ebco_impl {
 template <size_t Index, class Elem>
 struct __mdspan_ebco_impl<Index, Elem, true> : Elem {
     template <class Elem2 = Elem, enable_if_t<is_default_constructible_v<Elem2>, int> = 0>
-    CANN_ASC_STL_API constexpr __mdspan_ebco_impl() noexcept(is_nothrow_default_constructible_v<Elem2>) : Elem()
+    asc_stl_lib_api constexpr __mdspan_ebco_impl() noexcept(is_nothrow_default_constructible_v<Elem2>) : Elem()
     {}
 
     template <class... Args, enable_if_t<sizeof...(Args) != 0 && is_constructible_v<Elem, Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr __mdspan_ebco_impl(Args&&... args) noexcept(is_nothrow_constructible_v<Elem, Args...>)
+    asc_stl_lib_api constexpr __mdspan_ebco_impl(Args&&... args) noexcept(is_nothrow_constructible_v<Elem, Args...>)
         : Elem(::asc::std::forward<Args>(args)...)
     {}
 
-    CANN_ASC_STL_API constexpr Elem& __get() noexcept
+    asc_stl_lib_api constexpr Elem& __get() noexcept
     {
         return *static_cast<Elem*>(this);
     }
-    CANN_ASC_STL_API constexpr const Elem& __get() const noexcept
+    asc_stl_lib_api constexpr const Elem& __get() const noexcept
     {
         return *static_cast<const Elem*>(this);
     }
@@ -260,27 +260,27 @@ struct __mdspan_ebco<Elem1> : __mdspan_ebco_impl<0, Elem1> {
     using base1 = __mdspan_ebco_impl<0, Elem1>;
 
     template <class Elem1_ = Elem1, enable_if_t<is_default_constructible_v<Elem1_>, int> = 0>
-    CANN_ASC_STL_API constexpr __mdspan_ebco() noexcept(is_nothrow_default_constructible_v<Elem1_>) : base1()
+    asc_stl_lib_api constexpr __mdspan_ebco() noexcept(is_nothrow_default_constructible_v<Elem1_>) : base1()
     {}
 
     template <class... Args, enable_if_t<sizeof...(Args) != 0 && is_constructible_v<Elem1, Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr __mdspan_ebco(Args&&... args) noexcept(is_nothrow_constructible_v<Elem1, Args...>)
+    asc_stl_lib_api constexpr __mdspan_ebco(Args&&... args) noexcept(is_nothrow_constructible_v<Elem1, Args...>)
         : base1(::asc::std::forward<Args>(args)...)
     {}
 
     template <size_t Index, enable_if_t<(Index < 1), int> = 0>
-    CANN_ASC_STL_API constexpr Elem1& __get() noexcept
+    asc_stl_lib_api constexpr Elem1& __get() noexcept
     {
         return static_cast<base1*>(this)->__get();
     }
 
     template <size_t Index, enable_if_t<(Index < 1), int> = 0>
-    CANN_ASC_STL_API constexpr const Elem1& __get() const noexcept
+    asc_stl_lib_api constexpr const Elem1& __get() const noexcept
     {
         return static_cast<const base1*>(this)->__get();
     }
 
-    CANN_ASC_STL_API friend constexpr void swap(__mdspan_ebco& x, __mdspan_ebco& y) noexcept(
+    asc_stl_lib_api friend constexpr void swap(__mdspan_ebco& x, __mdspan_ebco& y) noexcept(
         is_nothrow_swappable_v<Elem1>)
     {
         swap(x.__get<0>(), y.__get<0>());
@@ -294,15 +294,15 @@ struct __mdspan_ebco<Elem1, Elem2> : __mdspan_ebco_impl<0, Elem1>, __mdspan_ebco
 
     template <class Elem1_ = Elem1, class Elem2_ = Elem2,
         enable_if_t<is_default_constructible_v<Elem1_> && is_default_constructible_v<Elem2_>, int> = 0>
-    CANN_ASC_STL_API constexpr __mdspan_ebco() noexcept(
+    asc_stl_lib_api constexpr __mdspan_ebco() noexcept(
         is_nothrow_default_constructible_v<Elem1_> && is_nothrow_default_constructible_v<Elem2_>)
         : base1(), base2()
     {}
 
-    CANN_ASC_STL_API constexpr __mdspan_ebco(const __mdspan_ebco&) = default;
-    CANN_ASC_STL_API constexpr __mdspan_ebco(__mdspan_ebco&&) = default;
-    CANN_ASC_STL_API constexpr __mdspan_ebco& operator=(const __mdspan_ebco&) = default;
-    CANN_ASC_STL_API constexpr __mdspan_ebco& operator=(__mdspan_ebco&&) = default;
+    asc_stl_lib_api constexpr __mdspan_ebco(const __mdspan_ebco&) = default;
+    asc_stl_lib_api constexpr __mdspan_ebco(__mdspan_ebco&&) = default;
+    asc_stl_lib_api constexpr __mdspan_ebco& operator=(const __mdspan_ebco&) = default;
+    asc_stl_lib_api constexpr __mdspan_ebco& operator=(__mdspan_ebco&&) = default;
 
     template <class Arg1>
     static constexpr bool __is_constructible_from_one_arg =
@@ -316,7 +316,7 @@ struct __mdspan_ebco<Elem1, Elem2> : __mdspan_ebco_impl<0, Elem1>, __mdspan_ebco
     // (avoids a circular dependency in C++20 concept evaluation).
     template <class Arg1,
         enable_if_t<!is_same_v<__mdspan_ebco, remove_cvref_t<Arg1>> && __is_constructible_from_one_arg<Arg1>, int> = 0>
-    CANN_ASC_STL_API constexpr __mdspan_ebco(Arg1&& arg1) noexcept(__is_nothrow_constructible_from_one_arg<Arg1>)
+    asc_stl_lib_api constexpr __mdspan_ebco(Arg1&& arg1) noexcept(__is_nothrow_constructible_from_one_arg<Arg1>)
         : base1(::asc::std::forward<Arg1>(arg1)), base2()
     {}
 
@@ -329,13 +329,13 @@ struct __mdspan_ebco<Elem1, Elem2> : __mdspan_ebco_impl<0, Elem1>, __mdspan_ebco
         is_nothrow_constructible_v<Elem1, Arg1> && is_nothrow_constructible_v<Elem2, Arg2>;
 
     template <class Arg1, class Arg2, enable_if_t<__is_constructible_from_two_args<Arg1, Arg2>, int> = 0>
-    CANN_ASC_STL_API constexpr __mdspan_ebco(Arg1&& arg1, Arg2&& arg2) noexcept(
+    asc_stl_lib_api constexpr __mdspan_ebco(Arg1&& arg1, Arg2&& arg2) noexcept(
         __is_nothrow_constructible_from_two_args<Arg1, Arg2>)
         : base1(::asc::std::forward<Arg1>(arg1)), base2(::asc::std::forward<Arg2>(arg2))
     {}
 
     template <size_t Index, enable_if_t<(Index < 2), int> = 0>
-    CANN_ASC_STL_API constexpr decltype(auto) __get() noexcept
+    asc_stl_lib_api constexpr decltype(auto) __get() noexcept
     {
         if constexpr (Index == 0) {
             return static_cast<base1*>(this)->__get();
@@ -345,7 +345,7 @@ struct __mdspan_ebco<Elem1, Elem2> : __mdspan_ebco_impl<0, Elem1>, __mdspan_ebco
     }
 
     template <size_t Index, enable_if_t<(Index < 2), int> = 0>
-    CANN_ASC_STL_API constexpr decltype(auto) __get() const noexcept
+    asc_stl_lib_api constexpr decltype(auto) __get() const noexcept
     {
         if constexpr (Index == 0) {
             return static_cast<const base1*>(this)->__get();
@@ -354,7 +354,7 @@ struct __mdspan_ebco<Elem1, Elem2> : __mdspan_ebco_impl<0, Elem1>, __mdspan_ebco
         }
     }
 
-    CANN_ASC_STL_API friend constexpr void swap(__mdspan_ebco& x, __mdspan_ebco& y) noexcept(
+    asc_stl_lib_api friend constexpr void swap(__mdspan_ebco& x, __mdspan_ebco& y) noexcept(
         is_nothrow_swappable_v<Elem1> && is_nothrow_swappable_v<Elem2>)
     {
         swap(x.__get<0>(), y.__get<0>());
@@ -373,15 +373,15 @@ struct __mdspan_ebco<Elem1, Elem2, Elem3>
         enable_if_t<is_default_constructible_v<Elem1_> && is_default_constructible_v<Elem2_> &&
                 is_default_constructible_v<Elem3_>,
             int> = 0>
-    CANN_ASC_STL_API constexpr __mdspan_ebco() noexcept(is_nothrow_default_constructible_v<Elem1_> &&
+    asc_stl_lib_api constexpr __mdspan_ebco() noexcept(is_nothrow_default_constructible_v<Elem1_> &&
         is_nothrow_default_constructible_v<Elem2_> && is_nothrow_default_constructible_v<Elem3_>)
         : base1(), base2(), base3()
     {}
 
-    CANN_ASC_STL_API constexpr __mdspan_ebco(const __mdspan_ebco&) = default;
-    CANN_ASC_STL_API constexpr __mdspan_ebco(__mdspan_ebco&&) = default;
-    CANN_ASC_STL_API constexpr __mdspan_ebco& operator=(const __mdspan_ebco&) = default;
-    CANN_ASC_STL_API constexpr __mdspan_ebco& operator=(__mdspan_ebco&&) = default;
+    asc_stl_lib_api constexpr __mdspan_ebco(const __mdspan_ebco&) = default;
+    asc_stl_lib_api constexpr __mdspan_ebco(__mdspan_ebco&&) = default;
+    asc_stl_lib_api constexpr __mdspan_ebco& operator=(const __mdspan_ebco&) = default;
+    asc_stl_lib_api constexpr __mdspan_ebco& operator=(__mdspan_ebco&&) = default;
 
     template <class Arg1>
     static constexpr bool __is_constructible_from_one_arg =
@@ -393,7 +393,7 @@ struct __mdspan_ebco<Elem1, Elem2, Elem3>
 
     template <class Arg1,
         enable_if_t<!is_same_v<__mdspan_ebco, remove_cvref_t<Arg1>> && __is_constructible_from_one_arg<Arg1>, int> = 0>
-    CANN_ASC_STL_API constexpr __mdspan_ebco(Arg1&& arg1) noexcept(__is_nothrow_constructible_from_one_arg<Arg1>)
+    asc_stl_lib_api constexpr __mdspan_ebco(Arg1&& arg1) noexcept(__is_nothrow_constructible_from_one_arg<Arg1>)
         : base1(::asc::std::forward<Arg1>(arg1)), base2(), base3()
     {}
 
@@ -406,7 +406,7 @@ struct __mdspan_ebco<Elem1, Elem2, Elem3>
         is_nothrow_constructible_v<Elem2, Arg2> && is_nothrow_default_constructible_v<Elem3>;
 
     template <class Arg1, class Arg2, enable_if_t<__is_constructible_from_two_args<Arg1, Arg2>, int> = 0>
-    CANN_ASC_STL_API constexpr __mdspan_ebco(Arg1&& arg1, Arg2&& arg2) noexcept(
+    asc_stl_lib_api constexpr __mdspan_ebco(Arg1&& arg1, Arg2&& arg2) noexcept(
         __is_nothrow_constructible_from_two_args<Arg1, Arg2>)
         : base1(::asc::std::forward<Arg1>(arg1)), base2(::asc::std::forward<Arg2>(arg2)), base3()
     {}
@@ -421,7 +421,7 @@ struct __mdspan_ebco<Elem1, Elem2, Elem3>
 
     template <class Arg1, class Arg2, class Arg3,
         enable_if_t<__is_constructible_from_three_args<Arg1, Arg2, Arg3>, int> = 0>
-    CANN_ASC_STL_API constexpr __mdspan_ebco(Arg1&& arg1, Arg2&& arg2, Arg3&& arg3) noexcept(
+    asc_stl_lib_api constexpr __mdspan_ebco(Arg1&& arg1, Arg2&& arg2, Arg3&& arg3) noexcept(
         __is_nothrow_constructible_from_three_args<Arg1, Arg2, Arg3>)
         : base1(::asc::std::forward<Arg1>(arg1)),
           base2(::asc::std::forward<Arg2>(arg2)),
@@ -429,7 +429,7 @@ struct __mdspan_ebco<Elem1, Elem2, Elem3>
     {}
 
     template <size_t Index, enable_if_t<(Index < 3), int> = 0>
-    CANN_ASC_STL_API constexpr decltype(auto) __get() noexcept
+    asc_stl_lib_api constexpr decltype(auto) __get() noexcept
     {
         if constexpr (Index == 0) {
             return static_cast<base1*>(this)->__get();
@@ -441,7 +441,7 @@ struct __mdspan_ebco<Elem1, Elem2, Elem3>
     }
 
     template <size_t Index, enable_if_t<(Index < 3), int> = 0>
-    CANN_ASC_STL_API constexpr decltype(auto) __get() const noexcept
+    asc_stl_lib_api constexpr decltype(auto) __get() const noexcept
     {
         if constexpr (Index == 0) {
             return static_cast<const base1*>(this)->__get();
@@ -452,7 +452,7 @@ struct __mdspan_ebco<Elem1, Elem2, Elem3>
         }
     }
 
-    CANN_ASC_STL_API friend constexpr void swap(__mdspan_ebco& x, __mdspan_ebco& y) noexcept(
+    asc_stl_lib_api friend constexpr void swap(__mdspan_ebco& x, __mdspan_ebco& y) noexcept(
         is_nothrow_swappable_v<Elem1> && is_nothrow_swappable_v<Elem2> && is_nothrow_swappable_v<Elem3>)
     {
         swap(x.__get<0>(), y.__get<0>());
@@ -461,6 +461,6 @@ struct __mdspan_ebco<Elem1, Elem2, Elem3>
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mdspan_empty_base_h

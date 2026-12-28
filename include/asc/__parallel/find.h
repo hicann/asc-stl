@@ -45,7 +45,7 @@ struct find_index_operation {
     Input last;
     __SIZE_TYPE__* output;
     Predicate predicate;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         __SIZE_TYPE__ index{};
         for (Input current = first; current != last; ++current, ++index) {
@@ -63,7 +63,7 @@ struct adjacent_find_operation {
     Forward last;
     __SIZE_TYPE__* output;
     BinaryPredicate predicate;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         if (first == last) {
             *output = 0;
@@ -88,7 +88,7 @@ struct is_heap_until_operation {
     Random last;
     __SIZE_TYPE__* output;
     Compare compare;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         __SIZE_TYPE__ length = static_cast<__SIZE_TYPE__>(last - first);
         for (__SIZE_TYPE__ child = 1; child < length; ++child) {
@@ -106,7 +106,7 @@ struct is_heap_operation {
     Random last;
     unsigned int* output;
     Compare compare;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         __SIZE_TYPE__ length = static_cast<__SIZE_TYPE__>(last - first);
         for (__SIZE_TYPE__ child = 1; child < length; ++child) {
@@ -124,7 +124,7 @@ struct is_partitioned_operation {
     Input last;
     unsigned int* output;
     Predicate predicate;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         while (first != last && predicate(*first))
             ++first;
@@ -144,7 +144,7 @@ struct is_sorted_until_operation {
     Forward last;
     __SIZE_TYPE__* output;
     Compare compare;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         if (first == last) {
             *output = 0;
@@ -169,7 +169,7 @@ struct is_sorted_operation {
     Forward last;
     unsigned int* output;
     Compare compare;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         if (first == last) {
             *output = 1;
@@ -194,7 +194,7 @@ struct mismatch_operation {
     Input2 last2;
     __SIZE_TYPE__* output;
     BinaryPredicate predicate;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         __SIZE_TYPE__ index{};
         while (first1 != last1 && first2 != last2 && predicate(*first1, *first2)) {

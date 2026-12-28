@@ -39,12 +39,12 @@
 #include <asc/std/__ranges/dangling.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if !defined(asc_stl_lib_detail_find_if_defined)
 #define asc_stl_lib_detail_find_if_defined
 template <class InputIterator, class Predicate>
-CANN_ASC_STL_API constexpr InputIterator find_if(InputIterator first, InputIterator last, Predicate predicate)
+asc_stl_lib_api constexpr InputIterator find_if(InputIterator first, InputIterator last, Predicate predicate)
 {
     for (; first != last; ++first) {
         if (predicate(*first)) {
@@ -58,7 +58,7 @@ CANN_ASC_STL_API constexpr InputIterator find_if(InputIterator first, InputItera
 namespace ranges {
 struct __find_if_fn {
     template <class Iterator, class Sentinel, class Predicate, class Projection>
-    CANN_ASC_STL_API static constexpr Iterator __find_if_impl(
+    asc_stl_lib_api static constexpr Iterator __find_if_impl(
         Iterator first, Sentinel last, Predicate& predicate, Projection& projection)
     {
         for (; first != last; ++first) {
@@ -72,7 +72,7 @@ struct __find_if_fn {
     asc_stl_lib_detail_template(class Iterator, class Sentinel, class Predicate, class Projection = identity)
     asc_stl_lib_detail_requires(input_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&&
             indirect_unary_predicate<Predicate, projected<Iterator, Projection>>)
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr Iterator operator()(
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr Iterator operator()(
         Iterator first, Sentinel last, Predicate predicate, Projection projection = {}) const
     {
         // NOLINTNEXTLINE(build/include_what_you_use)
@@ -82,7 +82,7 @@ struct __find_if_fn {
     asc_stl_lib_detail_template(class Range, class Predicate, class Projection = identity)
     asc_stl_lib_detail_requires(
         input_range<Range>&& indirect_unary_predicate<Predicate, projected<iterator_t<Range>, Projection>>)
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr borrowed_iterator_t<Range> operator()(
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr borrowed_iterator_t<Range> operator()(
         Range&& range, Predicate predicate, Projection projection = {}) const
     {
         return __find_if_impl(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), predicate, projection);
@@ -91,6 +91,6 @@ struct __find_if_fn {
 inline constexpr __find_if_fn find_if{};
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_find_if_h

@@ -32,10 +32,10 @@
 #include <asc/std/__type_traits/is_nothrow_move_constructible.h>
 #include <asc/std/__type_traits/remove_reference.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr remove_reference_t<T>&& move(T&& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr remove_reference_t<T>&& move(T&& value) noexcept
 {
     return static_cast<remove_reference_t<T>&&>(value);
 }
@@ -43,11 +43,11 @@ template <class T>
 using __move_if_noexcept_result_t =
     conditional_t<!is_nothrow_move_constructible_v<T> && is_copy_constructible_v<T>, const T&, T&&>;
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __move_if_noexcept_result_t<T> move_if_noexcept(T& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr __move_if_noexcept_result_t<T> move_if_noexcept(T& value) noexcept
 {
     return ::asc::std::move(value);  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_move_h

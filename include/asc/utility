@@ -35,14 +35,14 @@ namespace asc {
 
 template <class T>
 asc_stl_lib_nodiscard
-    CANN_ASC_STL_API constexpr asc::std::enable_if_t<detail::utility_range_type_v<asc::std::remove_cv_t<T>>, bool>
+    asc_stl_lib_api constexpr asc::std::enable_if_t<detail::utility_range_type_v<asc::std::remove_cv_t<T>>, bool>
     in_range(T value, T first, T last) noexcept
 {
     return first <= value && value <= last;
 }
 
 template <class SizeType, SizeType Size, class Operator, class... Args>
-CANN_ASC_STL_API constexpr asc::std::enable_if_t<detail::utility_index_type_v<SizeType>, void> static_for(
+asc_stl_lib_api constexpr asc::std::enable_if_t<detail::utility_index_type_v<SizeType>, void> static_for(
     Operator&& operation, Args&&... args) noexcept(noexcept(detail::static_for_count<SizeType, Size>(operation,
     static_cast<Args&&>(args)...)))
 {
@@ -50,7 +50,7 @@ CANN_ASC_STL_API constexpr asc::std::enable_if_t<detail::utility_index_type_v<Si
 }
 
 template <class IndexType, IndexType Start, IndexType End, IndexType Step = IndexType{1}, class Operator, class... Args>
-CANN_ASC_STL_API constexpr asc::std::enable_if_t<detail::utility_index_type_v<IndexType>, void> static_for(
+asc_stl_lib_api constexpr asc::std::enable_if_t<detail::utility_index_type_v<IndexType>, void> static_for(
     Operator&& operation,
     Args&&... args) noexcept(noexcept(detail::static_for_range<IndexType, Start, End, Step>(operation,
     static_cast<Args&&>(args)...)))
@@ -59,7 +59,7 @@ CANN_ASC_STL_API constexpr asc::std::enable_if_t<detail::utility_index_type_v<In
 }
 
 template <auto Size, class Operator, class... Args>
-CANN_ASC_STL_API constexpr asc::std::enable_if_t<detail::utility_index_type_v<decltype(Size)>, void> static_for(
+asc_stl_lib_api constexpr asc::std::enable_if_t<detail::utility_index_type_v<decltype(Size)>, void> static_for(
     Operator&& operation,
     Args&&... args) noexcept(noexcept(asc::static_for<decltype(Size), Size>(operation, static_cast<Args&&>(args)...)))
 {
@@ -67,7 +67,7 @@ CANN_ASC_STL_API constexpr asc::std::enable_if_t<detail::utility_index_type_v<de
 }
 
 template <auto Start, decltype(Start) End, decltype(Start) Step = decltype(Start){1}, class Operator, class... Args>
-CANN_ASC_STL_API constexpr asc::std::enable_if_t<detail::utility_index_type_v<decltype(Start)>, void> static_for(
+asc_stl_lib_api constexpr asc::std::enable_if_t<detail::utility_index_type_v<decltype(Start)>, void> static_for(
     Operator&& operation,
     Args&&... args) noexcept(noexcept(asc::static_for<decltype(Start), Start, End, Step>(operation,
     static_cast<Args&&>(args)...)))

@@ -66,7 +66,7 @@ struct RowStorage {
 };
 struct RowAllocator {
     RowStorage* row;
-    CANN_ASC_STL_API int* allocate(asc::std::size_t n) noexcept
+    asc_stl_lib_api int* allocate(asc::std::size_t n) noexcept
     {
         if (row->used || n > 4) {
             return nullptr;
@@ -74,7 +74,7 @@ struct RowAllocator {
         row->used = true;
         return row->slots;
     }
-    CANN_ASC_STL_API void deallocate(int*, asc::std::size_t) noexcept
+    asc_stl_lib_api void deallocate(int*, asc::std::size_t) noexcept
     {
         row->used = false;
     }

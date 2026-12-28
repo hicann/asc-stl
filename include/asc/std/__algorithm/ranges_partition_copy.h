@@ -38,7 +38,7 @@
 #include <asc/std/__ranges/dangling.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 template <class Iterator, class Output1, class Output2>
@@ -49,7 +49,7 @@ struct __partition_copy_fn {
     asc_stl_lib_detail_requires(input_iterator<I>&& sentinel_for<S, I>&& weakly_incrementable<O1>&&
             weakly_incrementable<O2>&& indirectly_copyable<I, O1>&& indirectly_copyable<I, O2>&&
                 indirect_unary_predicate<Pred, projected<I, Proj>>)
-    CANN_ASC_STL_API constexpr partition_copy_result<I, O1, O2> operator()(
+    asc_stl_lib_api constexpr partition_copy_result<I, O1, O2> operator()(
         I first, S last, O1 yes, O2 no, Pred pred, Proj projection = {}) const
     {
         for (; first != last; ++first) {
@@ -67,7 +67,7 @@ struct __partition_copy_fn {
     asc_stl_lib_detail_requires(
         input_range<R>&& weakly_incrementable<O1>&& weakly_incrementable<O2>&& indirectly_copyable<iterator_t<R>, O1>&&
             indirectly_copyable<iterator_t<R>, O2>&& indirect_unary_predicate<Pred, projected<iterator_t<R>, Proj>>)
-    CANN_ASC_STL_API constexpr partition_copy_result<borrowed_iterator_t<R>, O1, O2> operator()(
+    asc_stl_lib_api constexpr partition_copy_result<borrowed_iterator_t<R>, O1, O2> operator()(
         R&& range, O1 yes, O2 no, Pred pred, Proj projection = {}) const
     {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), ::asc::std::move(yes),
@@ -79,6 +79,6 @@ inline constexpr __partition_copy_fn partition_copy{};
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_partition_copy_h

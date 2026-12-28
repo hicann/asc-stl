@@ -70,7 +70,7 @@ asc_stl_lib_experimental_host_device constexpr T round_down(T value, T multiple)
 }
 
 template <class T, asc::std::enable_if_t<detail::standard_integer<T> && asc::std::is_signed_v<T>, int> = 0>
-CANN_ASC_STL_API constexpr T mul_hi(T a, T b) noexcept
+asc_stl_lib_api constexpr T mul_hi(T a, T b) noexcept
 {
     using U = asc::std::make_unsigned_t<T>;
     U high = asc::mul_hi(static_cast<U>(a), static_cast<U>(b));

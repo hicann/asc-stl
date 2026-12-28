@@ -43,7 +43,7 @@
 #define asc_stl_lib_detail_has_spaceship_operator() 0
 #endif  // asc_stl_lib_detail_has_spaceship_operator
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _CharT, class _IntT, _IntT _EOFVal = _IntT(-1) /*todo: remove default argument*/>
 struct __asc_char_traits_impl {
@@ -54,17 +54,17 @@ struct __asc_char_traits_impl {
     using comparison_category = strong_ordering;
 #endif  // asc_stl_lib_detail_has_spaceship_operator()
 
-    CANN_ASC_STL_API static constexpr void assign(char_type& __lhs, const char_type& __rhs) noexcept
+    asc_stl_lib_api static constexpr void assign(char_type& __lhs, const char_type& __rhs) noexcept
     {
         __lhs = __rhs;
     }
 
-    [[nodiscard]] CANN_ASC_STL_API static constexpr bool eq(char_type __lhs, char_type __rhs) noexcept
+    [[nodiscard]] asc_stl_lib_api static constexpr bool eq(char_type __lhs, char_type __rhs) noexcept
     {
         return __lhs == __rhs;
     }
 
-    [[nodiscard]] CANN_ASC_STL_API static constexpr bool lt(char_type __lhs, char_type __rhs) noexcept
+    [[nodiscard]] asc_stl_lib_api static constexpr bool lt(char_type __lhs, char_type __rhs) noexcept
     {
         if constexpr (is_same_v<char_type, char>) {
             return static_cast<unsigned char>(__lhs) < static_cast<unsigned char>(__rhs);
@@ -73,7 +73,7 @@ struct __asc_char_traits_impl {
         }
     }
 
-    [[nodiscard]] CANN_ASC_STL_API static constexpr int compare(
+    [[nodiscard]] asc_stl_lib_api static constexpr int compare(
         const char_type* __lhs, const char_type* __rhs, size_t __count) noexcept
     {
         if (__count > 0) {
@@ -93,13 +93,13 @@ struct __asc_char_traits_impl {
         }
     }
 
-    [[nodiscard]] CANN_ASC_STL_API static constexpr size_t length(const char_type* __s) noexcept
+    [[nodiscard]] asc_stl_lib_api static constexpr size_t length(const char_type* __s) noexcept
     {
         asc_stl_lib_detail_assert(__s != nullptr, "char_traits::length: nullptr passed as an argument");
         return ::asc::std::__asc_strlen(__s);
     }
 
-    [[nodiscard]] CANN_ASC_STL_API static constexpr const char_type* find(
+    [[nodiscard]] asc_stl_lib_api static constexpr const char_type* find(
         const char_type* __s, size_t __n, const char_type& __a) noexcept
     {
         if (__n > 0) {
@@ -108,7 +108,7 @@ struct __asc_char_traits_impl {
         return ::asc::std::__asc_memchr<const char_type>(__s, __a, __n);
     }
 
-    CANN_ASC_STL_API static constexpr char_type* move(  // NOLINT(build/include_what_you_use)
+    asc_stl_lib_api static constexpr char_type* move(  // NOLINT(build/include_what_you_use)
         char_type* __s1, const char_type* __s2, size_t __n) noexcept
     {
         if (__n > 0) {
@@ -118,7 +118,7 @@ struct __asc_char_traits_impl {
         return ::asc::std::__asc_memmove(__s1, __s2, __n);  // NOLINT(build/include_what_you_use)
     }
 
-    CANN_ASC_STL_API static constexpr char_type* copy(  // NOLINT(build/include_what_you_use)
+    asc_stl_lib_api static constexpr char_type* copy(  // NOLINT(build/include_what_you_use)
         char_type* __s1, const char_type* __s2, size_t __n) noexcept
     {
         if (__n > 0) {
@@ -128,7 +128,7 @@ struct __asc_char_traits_impl {
         return ::asc::std::__asc_memcpy(__s1, __s2, __n);
     }
 
-    CANN_ASC_STL_API static constexpr char_type* assign(char_type* __s, size_t __n, char_type __a) noexcept
+    asc_stl_lib_api static constexpr char_type* assign(char_type* __s, size_t __n, char_type __a) noexcept
     {
         if (__n > 0) {
             asc_stl_lib_detail_assert(__s != nullptr, "char_traits::assign: destination pointer is null");
@@ -136,12 +136,12 @@ struct __asc_char_traits_impl {
         return ::asc::std::__asc_memset(__s, __a, __n);
     }
 
-    [[nodiscard]] CANN_ASC_STL_API static constexpr char_type to_char_type(int_type __c) noexcept
+    [[nodiscard]] asc_stl_lib_api static constexpr char_type to_char_type(int_type __c) noexcept
     {
         return char_type(__c);
     }
 
-    [[nodiscard]] CANN_ASC_STL_API static constexpr int_type to_int_type(char_type __c) noexcept
+    [[nodiscard]] asc_stl_lib_api static constexpr int_type to_int_type(char_type __c) noexcept
     {
         if constexpr (is_same_v<char_type, char>) {
             return int_type(static_cast<unsigned char>(__c));
@@ -150,18 +150,18 @@ struct __asc_char_traits_impl {
         }
     }
 
-    [[nodiscard]] CANN_ASC_STL_API static constexpr bool eq_int_type(int_type __lhs, int_type __rhs) noexcept
+    [[nodiscard]] asc_stl_lib_api static constexpr bool eq_int_type(int_type __lhs, int_type __rhs) noexcept
     {
         return __lhs == __rhs;
     }
 
 #if 0  // todo: add EOF support
-  [[nodiscard]] CANN_ASC_STL_API static constexpr int_type eof() noexcept
+  [[nodiscard]] asc_stl_lib_api static constexpr int_type eof() noexcept
   {
     return _EOFVal;
   }
 
-  [[nodiscard]] CANN_ASC_STL_API static constexpr int_type not_eof(int_type __c) noexcept
+  [[nodiscard]] asc_stl_lib_api static constexpr int_type not_eof(int_type __c) noexcept
   {
     return eq_int_type(__c, eof()) ? static_cast<int_type>(~eof()) : __c;
   }
@@ -189,6 +189,6 @@ template <>
 struct char_traits<wchar_t>  // NOLINT(build/include_what_you_use)
     : __asc_char_traits_impl<wchar_t, wint_t /*, WEOF*/> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_string_char_traits_h

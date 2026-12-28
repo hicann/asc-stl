@@ -41,7 +41,7 @@
 #define asc_stl_lib_detail_builtin_is_reference(...) __is_reference(__VA_ARGS__)
 #endif  // asc_stl_lib_detail_has_builtin(__is_reference)
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if defined(asc_stl_lib_detail_builtin_is_lvalue_reference) &&       \
     !defined(asc_stl_lib_detail_use_is_lvalue_reference_fallback) && \
@@ -95,6 +95,6 @@ struct is_reference : bool_constant<is_reference_v<_Tp> > {};
 
 #endif  // !asc_stl_lib_detail_builtin_is_lvalue_reference
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_reference_h

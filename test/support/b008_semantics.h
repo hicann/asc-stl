@@ -37,26 +37,26 @@
 namespace asc_stl_b008_test {
 struct base {
     int value = 4;
-    CANN_ASC_STL_API constexpr int add(int amount) const noexcept
+    asc_stl_lib_api constexpr int add(int amount) const noexcept
     {
         return value + amount;
     }
 };
 struct derived : base {};
 struct callable {
-    CANN_ASC_STL_API constexpr int operator()(int value) const noexcept
+    asc_stl_lib_api constexpr int operator()(int value) const noexcept
     {
         return value * 2;
     }
 };
 struct throwing_conversion {
-    CANN_ASC_STL_API constexpr operator int() const noexcept(false)
+    asc_stl_lib_api constexpr operator int() const noexcept(false)
     {
         return 1;
     }
 };
 struct conversion_callable {
-    CANN_ASC_STL_API constexpr throwing_conversion operator()() const noexcept
+    asc_stl_lib_api constexpr throwing_conversion operator()() const noexcept
     {
         return {};
     }
@@ -69,8 +69,8 @@ struct incrementable {
 };
 template <class = void>
 struct delegate_base {
-    CANN_ASC_STL_API constexpr delegate_base() noexcept = default;
-    CANN_ASC_STL_API constexpr explicit delegate_base(int input) noexcept : value(input)
+    asc_stl_lib_api constexpr delegate_base() noexcept = default;
+    asc_stl_lib_api constexpr explicit delegate_base(int input) noexcept : value(input)
     {}
     int value = 0;
 };
@@ -111,7 +111,7 @@ static_assert(!asc::std::numeric_limits<int>::traps && !asc::std::numeric_limits
 #if asc_stl_lib_detail_has_char8_t()
 static_assert(asc::std::numeric_limits<char8_t>::digits == 8);
 #endif
-CANN_ASC_STL_API constexpr int evaluate()
+asc_stl_lib_api constexpr int evaluate()
 {
     base object{};
     int (base::*member)(int) const noexcept = &base::add;

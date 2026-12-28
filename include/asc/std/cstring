@@ -33,86 +33,86 @@
 #include <asc/std/__cstring/memset.h>
 #include <asc/std/__string/constexpr_c_functions.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 using size_t = __SIZE_TYPE__;
 
-CANN_ASC_STL_API constexpr char* strcpy(char* destination, const char* source)
+asc_stl_lib_api constexpr char* strcpy(char* destination, const char* source)
 {
     asc_stl_lib_detail_assert(destination && source, "strcpy: null pointer");
     return __asc_strcpy(destination, source);
 }
-CANN_ASC_STL_API constexpr char* strncpy(char* destination, const char* source, size_t count)
+asc_stl_lib_api constexpr char* strncpy(char* destination, const char* source, size_t count)
 {
     asc_stl_lib_detail_assert(count == 0 || (destination && source), "strncpy: null pointer");
     if (count == 0)
         return destination;
     return __asc_strncpy(destination, source, count);
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr size_t strlen(const char* value)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr size_t strlen(const char* value)
 {
     asc_stl_lib_detail_assert(value, "strlen: null pointer");
     return __asc_strlen(value);
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int strcmp(const char* left, const char* right)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr int strcmp(const char* left, const char* right)
 {
     asc_stl_lib_detail_assert(left && right, "strcmp: null pointer");
     return __asc_strcmp(left, right);
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int strncmp(const char* left, const char* right, size_t count)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr int strncmp(const char* left, const char* right, size_t count)
 {
     asc_stl_lib_detail_assert(count == 0 || (left && right), "strncmp: null pointer");
     if (count == 0)
         return 0;
     return __asc_strncmp(left, right, count);
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const char* strchr(const char* value, int character)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr const char* strchr(const char* value, int character)
 {
     asc_stl_lib_detail_assert(value, "strchr: null pointer");
     return __asc_strchr(value, static_cast<char>(character));
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr char* strchr(char* value, int character)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr char* strchr(char* value, int character)
 {
     asc_stl_lib_detail_assert(value, "strchr: null pointer");
     return __asc_strchr(value, static_cast<char>(character));
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const char* strrchr(const char* value, int character)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr const char* strrchr(const char* value, int character)
 {
     asc_stl_lib_detail_assert(value, "strrchr: null pointer");
     return __asc_strrchr(value, static_cast<char>(character));
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr char* strrchr(char* value, int character)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr char* strrchr(char* value, int character)
 {
     asc_stl_lib_detail_assert(value, "strrchr: null pointer");
     return __asc_strrchr(value, static_cast<char>(character));
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API const void* memchr(const void* value, int character, size_t count) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api const void* memchr(const void* value, int character, size_t count) noexcept
 {
     asc_stl_lib_detail_assert(count == 0 || value, "memchr: null pointer");
     return __asc_memchr(static_cast<const unsigned char*>(value), static_cast<unsigned char>(character), count);
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API void* memchr(void* value, int character, size_t count) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api void* memchr(void* value, int character, size_t count) noexcept
 {
     asc_stl_lib_detail_assert(count == 0 || value, "memchr: null pointer");
     return __asc_memchr(static_cast<unsigned char*>(value), static_cast<unsigned char>(character), count);
 }
-CANN_ASC_STL_API void* memmove(void* destination, const void* source, size_t count) noexcept
+asc_stl_lib_api void* memmove(void* destination, const void* source, size_t count) noexcept
 {
     asc_stl_lib_detail_assert(count == 0 || (destination && source), "memmove: null pointer");
     return __asc_memmove(static_cast<unsigned char*>(destination), static_cast<const unsigned char*>(source), count);
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API int memcmp(const void* left, const void* right, size_t count) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api int memcmp(const void* left, const void* right, size_t count) noexcept
 {
     asc_stl_lib_detail_assert(count == 0 || (left && right), "memcmp: null pointer");
     return __asc_memcmp(static_cast<const unsigned char*>(left), static_cast<const unsigned char*>(right), count);
 }
-CANN_ASC_STL_API constexpr char* strcat(char* destination, const char* source) noexcept
+asc_stl_lib_api constexpr char* strcat(char* destination, const char* source) noexcept
 {
     asc_stl_lib_detail_assert(destination && source, "strcat: null pointer");
     __asc_strcpy(destination + __asc_strlen(destination), source);
     return destination;
 }
-CANN_ASC_STL_API constexpr char* strncat(char* destination, const char* source, size_t count) noexcept
+asc_stl_lib_api constexpr char* strncat(char* destination, const char* source, size_t count) noexcept
 {
     asc_stl_lib_detail_assert(destination && (count == 0 || source), "strncat: null pointer");
     char* output = destination + __asc_strlen(destination);
@@ -123,7 +123,7 @@ CANN_ASC_STL_API constexpr char* strncat(char* destination, const char* source, 
     output[index] = '\0';
     return destination;
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr size_t strspn(const char* value, const char* accepted) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr size_t strspn(const char* value, const char* accepted) noexcept
 {
     asc_stl_lib_detail_assert(value && accepted, "strspn: null pointer");
     size_t count = 0;
@@ -132,7 +132,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr size_t strspn(const char* value
     }
     return count;
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr size_t strcspn(const char* value, const char* rejected) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr size_t strcspn(const char* value, const char* rejected) noexcept
 {
     asc_stl_lib_detail_assert(value && rejected, "strcspn: null pointer");
     size_t count = 0;
@@ -141,15 +141,15 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr size_t strcspn(const char* valu
     }
     return count;
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const char* strpbrk(const char* value, const char* accepted) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr const char* strpbrk(const char* value, const char* accepted) noexcept
 {
     return value[strcspn(value, accepted)] == '\0' ? nullptr : value + strcspn(value, accepted);
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr char* strpbrk(char* value, const char* accepted) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr char* strpbrk(char* value, const char* accepted) noexcept
 {
     return value[strcspn(value, accepted)] == '\0' ? nullptr : value + strcspn(value, accepted);
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const char* strstr(const char* value, const char* needle) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr const char* strstr(const char* value, const char* needle) noexcept
 {
     asc_stl_lib_detail_assert(value && needle, "strstr: null pointer");
     if (*needle == '\0') {
@@ -162,11 +162,11 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const char* strstr(const char* 
     }
     return nullptr;
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr char* strstr(char* value, const char* needle) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr char* strstr(char* value, const char* needle) noexcept
 {
     return const_cast<char*>(::asc::std::strstr(static_cast<const char*>(value), needle));
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_cstring

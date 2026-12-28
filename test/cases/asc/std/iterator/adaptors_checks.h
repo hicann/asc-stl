@@ -24,11 +24,10 @@ struct entry {
     int value;
 };
 
-CANN_ASC_STL_API int check_adaptors(int seed)
+template <class FirstType, class ElementsType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_move_start(FirstType& first, ElementsType& elements, int seed)
 {
     namespace s = asc::std;
-    entry elements[] = {{seed}, {2}, {-1}};
-    auto first = s::make_move_iterator(elements + 0);
     s::move_iterator<const entry*> read;
     read = first;
     s::move_iterator<const entry*> at(read);
@@ -42,15 +41,13 @@ CANN_ASC_STL_API int check_adaptors(int seed)
     if ((first++)->value != seed || first->value != 2 || (--first)->value != seed || (++first)->value != 2 ||
         (first--)->value != 2)
         return 2;
-    first += 2;
-    if (first->value != -1 || (first - 1)->value != 2 || (1 + first) != end)
-        return 3;
-    first -= 1;
-    s::iter_swap(first, end - 1);
-    if (elements[1].value != -1 || elements[2].value != 2 ||
-        static_cast<decltype(first)&&>(first).base() != elements + 1)
-        return 4;
+    return 0;
+}
 
+template <class ElementsType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_common_adaptor(ElementsType& elements, int seed)
+{
+    namespace s = asc::std;
     using counted = s::counted_iterator<entry*>;
     using common = s::common_iterator<counted, s::default_sentinel_t>;
     const s::default_sentinel_t stop{};
@@ -68,6 +65,26 @@ CANN_ASC_STL_API int check_adaptors(int seed)
         return 7;
     counted empty(elements, 0);
     return empty == stop && stop == empty && !(stop != empty) && !(empty != stop) ? 0 : 8;
+}
+
+asc_stl_lib_api int check_adaptors(int seed)
+{
+    namespace s = asc::std;
+    entry elements[] = {{seed}, {2}, {-1}};
+    auto first = s::make_move_iterator(elements + 0);
+    if (const int failure = check_move_start(first, elements, seed))
+        return failure;
+    auto end = s::make_move_iterator(elements + 3);
+    first += 2;
+    if (first->value != -1 || (first - 1)->value != 2 || (1 + first) != end)
+        return 3;
+    first -= 1;
+    s::iter_swap(first, end - 1);
+    if (elements[1].value != -1 || elements[2].value != 2 ||
+        static_cast<decltype(first)&&>(first).base() != elements + 1)
+        return 4;
+
+    return check_common_adaptor(elements, seed);
 }
 }  // namespace asc_stl_test_iterator
 

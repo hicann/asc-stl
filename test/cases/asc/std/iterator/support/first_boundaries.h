@@ -32,7 +32,7 @@ static_assert(s::is_base_of_v<s::forward_iterator_tag, s::bidirectional_iterator
 static_assert(s::is_base_of_v<s::random_access_iterator_tag, s::contiguous_iterator_tag> &&
     !s::is_base_of_v<s::contiguous_iterator_tag, s::random_access_iterator_tag>);
 
-CANN_ASC_STL_API int accessors(int seed)
+asc_stl_lib_api int accessors(int seed)
 {
     s::array<int, 0> empty{};
     if (s::begin(empty) != s::end(empty) || s::cbegin(empty) != s::cend(empty) ||
@@ -65,7 +65,22 @@ struct item {
     int value;
 };
 
-CANN_ASC_STL_API int counted_edges(int seed)
+template <class FirstType, class RawType, class EndType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_counted_steps(FirstType& first, RawType& raw, EndType& end)
+{
+    using iterator = FirstType;
+    if (&(first += 0) != &first || first.count() != 2 || &(first += 2) != &first || first.count() != 0)
+        return 5;
+    if ((first--).count() != 0 || first.count() != 1 || (--first).base() != raw || first.count() != 2)
+        return 6;
+    if ((first++).base() != raw || first.count() != 1 || ++first != end)
+        return 7;
+    if (&(first -= 2) != &first || first.base() != raw || (end - 2).count() != 2)
+        return 8;
+    return static_cast<iterator&&>(first).base() == raw ? 0 : 9;
+}
+
+asc_stl_lib_api int counted_edges(int seed)
 {
     item raw[] = {{seed}, {0}};
     using iterator = s::counted_iterator<item*>;
@@ -86,18 +101,10 @@ CANN_ASC_STL_API int counted_edges(int seed)
     if (first + 2 != s::default_sentinel || s::default_sentinel != end || end.count() != 0 || end.base() != raw + 2 ||
         end - first != 2 || first - end != -2 || s::default_sentinel - first != 2 || first - s::default_sentinel != -2)
         return 4;
-    if (&(first += 0) != &first || first.count() != 2 || &(first += 2) != &first || first.count() != 0)
-        return 5;
-    if ((first--).count() != 0 || first.count() != 1 || (--first).base() != raw || first.count() != 2)
-        return 6;
-    if ((first++).base() != raw || first.count() != 1 || ++first != end)
-        return 7;
-    if (&(first -= 2) != &first || first.base() != raw || (end - 2).count() != 2)
-        return 8;
-    return static_cast<iterator&&>(first).base() == raw ? 0 : 9;
+    return check_counted_steps(first, raw, end);
 }
 
-CANN_ASC_STL_API int common_edges(int seed)
+asc_stl_lib_api int common_edges(int seed)
 {
     item raw[] = {{seed}};
     using cursor = s::counted_iterator<item*>;
@@ -126,7 +133,7 @@ CANN_ASC_STL_API int common_edges(int seed)
 }
 }  // namespace first_boundaries
 
-CANN_ASC_STL_API int check_first_boundaries(int seed)
+asc_stl_lib_api int check_first_boundaries(int seed)
 {
     if (const int status = first_boundaries::accessors(seed))
         return status;

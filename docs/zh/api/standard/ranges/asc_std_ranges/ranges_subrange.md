@@ -62,7 +62,7 @@ class subrange;
 #include <asc/std/ranges>
 
 namespace row_subrange {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     asc::std::ranges::subrange<int*> view(data, data + length);
     int result = 0;

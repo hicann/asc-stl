@@ -46,7 +46,7 @@
 #include <asc/std/cstring>
 #include <asc/std/limits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Optional allocator member probing framework: absent members fall back as
 // the standard prescribes (pointer→T*, propagate_*→false_type,
@@ -255,11 +255,11 @@ struct allocator_traits {
     template <class T>
     using rebind_traits = allocator_traits<rebind_alloc<T>>;
 
-    CANN_ASC_STL_API static constexpr pointer allocate(Allocator& allocator, size_type count)
+    asc_stl_lib_api static constexpr pointer allocate(Allocator& allocator, size_type count)
     {
         return allocator.allocate(count);
     }
-    CANN_ASC_STL_API static constexpr pointer allocate(Allocator& allocator, size_type count, const_void_pointer hint)
+    asc_stl_lib_api static constexpr pointer allocate(Allocator& allocator, size_type count, const_void_pointer hint)
     {
         if constexpr (__allocator_has_allocate_hint<Allocator, size_type, const_void_pointer>) {
             return allocator.allocate(count, hint);
@@ -268,12 +268,12 @@ struct allocator_traits {
             return allocator.allocate(count);
         }
     }
-    CANN_ASC_STL_API static constexpr void deallocate(Allocator& allocator, pointer value, size_type count) noexcept
+    asc_stl_lib_api static constexpr void deallocate(Allocator& allocator, pointer value, size_type count) noexcept
     {
         allocator.deallocate(value, count);
     }
     template <class T, class... Args>
-    CANN_ASC_STL_API static constexpr void construct(Allocator& allocator, T* location, Args&&... args)
+    asc_stl_lib_api static constexpr void construct(Allocator& allocator, T* location, Args&&... args)
     {
         if constexpr (__allocator_has_construct<Allocator&, T*, Args...>) {
             allocator.construct(location, ::asc::std::forward<Args>(args)...);
@@ -284,7 +284,7 @@ struct allocator_traits {
         }
     }
     template <class T>
-    CANN_ASC_STL_API static constexpr void destroy(Allocator& allocator, T* location)
+    asc_stl_lib_api static constexpr void destroy(Allocator& allocator, T* location)
     {
         if constexpr (__allocator_has_destroy<Allocator&, T*>) {
             allocator.destroy(location);
@@ -293,7 +293,7 @@ struct allocator_traits {
             ::asc::std::__destroy_at(location);
         }
     }
-    CANN_ASC_STL_API static constexpr size_type max_size(const Allocator& allocator) noexcept
+    asc_stl_lib_api static constexpr size_type max_size(const Allocator& allocator) noexcept
     {
         if constexpr (__allocator_has_max_size<const Allocator>) {
             return allocator.max_size();
@@ -301,7 +301,7 @@ struct allocator_traits {
             return numeric_limits<size_type>::max() / sizeof(value_type);  // NOLINT(build/include_what_you_use)
         }
     }
-    CANN_ASC_STL_API static constexpr Allocator select_on_container_copy_construction(const Allocator& allocator)
+    asc_stl_lib_api static constexpr Allocator select_on_container_copy_construction(const Allocator& allocator)
     {
         if constexpr (__allocator_has_select_on_container_copy_construction<const Allocator>) {
             return allocator.select_on_container_copy_construction();
@@ -313,6 +313,6 @@ struct allocator_traits {
 
 #undef asc_stl_lib_detail_allocator_traits_has_xxx
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_allocator_traits_h

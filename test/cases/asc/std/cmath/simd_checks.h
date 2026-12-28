@@ -23,7 +23,7 @@
 
 namespace asc_stl_test_cmath {
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     const unsigned fraction = static_cast<unsigned>(seed);
     const auto nan = asc::std::bit_cast<float>(0xffc00000U | fraction);

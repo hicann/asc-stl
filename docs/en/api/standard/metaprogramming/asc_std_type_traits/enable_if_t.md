@@ -56,7 +56,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 
 namespace traits_enable_if_t {
 template<class T, asc::std::enable_if_t<asc::std::is_integral_v<T>, int> = 0>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     return x & y;
 }

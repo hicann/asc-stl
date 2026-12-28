@@ -34,10 +34,10 @@
 #include <asc/std/__random/uniform_int_distribution.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _AlgPolicy, class _RandomAccessIterator, class _Sentinel, class _UniformRandomNumberGenerator>
-CANN_ASC_STL_API _RandomAccessIterator __shuffle(
+asc_stl_lib_api _RandomAccessIterator __shuffle(
     _RandomAccessIterator __first, _Sentinel __last_sentinel, _UniformRandomNumberGenerator&& __g)
 {
     using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
@@ -64,7 +64,7 @@ CANN_ASC_STL_API _RandomAccessIterator __shuffle(
 }
 
 template <class _RandomAccessIterator, class _UniformRandomNumberGenerator>
-CANN_ASC_STL_API void shuffle(
+asc_stl_lib_api void shuffle(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _UniformRandomNumberGenerator&& __g)
 {
     asc_stl_lib_detail_assert(__last - __first >= 0, "shuffle: invalid range");
@@ -73,6 +73,6 @@ CANN_ASC_STL_API void shuffle(
         ::asc::std::move(__first), ::asc::std::move(__last), ::asc::std::forward<_UniformRandomNumberGenerator>(__g));
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_shuffle_h

@@ -38,7 +38,7 @@
 #include <asc/std/cstddef>
 #include <asc/std/cstdint>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Independent-bits engine: regroups any URNG's output into an
 //! unbiased bit stream of the requested width.
@@ -75,7 +75,7 @@ private:
     static constexpr size_t engine_digits = static_cast<size_t>(numeric_limits<engine_result_type>::digits);
 
 public:
-    CANN_ASC_STL_API constexpr __independent_bits_engine(Engine& engine, size_t width) noexcept
+    asc_stl_lib_api constexpr __independent_bits_engine(Engine& engine, size_t width) noexcept
         : engine_(engine), width_(width)
     {
         chunks_ = width_ / log2_range + (width_ % log2_range != 0);
@@ -111,7 +111,7 @@ public:
     }
 
     // generating functions
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr result_type operator()() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr result_type operator()() noexcept
     {
         if (range == 0) {
             return static_cast<result_type>(engine_() & small_mask_);
@@ -156,25 +156,25 @@ public:
     class param_type {
     public:
         using distribution_type = uniform_int_distribution;
-        CANN_ASC_STL_API explicit constexpr param_type(
+        asc_stl_lib_api explicit constexpr param_type(
             result_type lower = 0, result_type upper = numeric_limits<result_type>::max()) noexcept
             : lower_(lower), upper_(upper)
         {
             asc_stl_lib_detail_assert(lower <= upper, "reversed uniform integer interval");
         }
-        CANN_ASC_STL_API constexpr result_type a() const noexcept
+        asc_stl_lib_api constexpr result_type a() const noexcept
         {
             return lower_;
         }
-        CANN_ASC_STL_API constexpr result_type b() const noexcept
+        asc_stl_lib_api constexpr result_type b() const noexcept
         {
             return upper_;
         }
-        friend CANN_ASC_STL_API constexpr bool operator==(param_type left, param_type right) noexcept
+        friend asc_stl_lib_api constexpr bool operator==(param_type left, param_type right) noexcept
         {
             return left.lower_ == right.lower_ && left.upper_ == right.upper_;
         }
-        friend CANN_ASC_STL_API constexpr bool operator!=(param_type left, param_type right) noexcept
+        friend asc_stl_lib_api constexpr bool operator!=(param_type left, param_type right) noexcept
         {
             return !(left == right);
         }
@@ -184,23 +184,23 @@ public:
         result_type upper_;
     };
 
-    CANN_ASC_STL_API constexpr uniform_int_distribution() noexcept = default;
-    CANN_ASC_STL_API explicit constexpr uniform_int_distribution(result_type lower,
+    asc_stl_lib_api constexpr uniform_int_distribution() noexcept = default;
+    asc_stl_lib_api explicit constexpr uniform_int_distribution(result_type lower,
         result_type upper = numeric_limits<result_type>::max()) noexcept  // NOLINT(build/include_what_you_use)
         : parameters_(lower, upper)
     {}
-    CANN_ASC_STL_API explicit constexpr uniform_int_distribution(const param_type& parameters) noexcept
+    asc_stl_lib_api explicit constexpr uniform_int_distribution(const param_type& parameters) noexcept
         : parameters_(parameters)
     {}
-    CANN_ASC_STL_API constexpr void reset() noexcept
+    asc_stl_lib_api constexpr void reset() noexcept
     {}
     template <class URng>
-    CANN_ASC_STL_API constexpr result_type operator()(URng& generator) noexcept
+    asc_stl_lib_api constexpr result_type operator()(URng& generator) noexcept
     {
         return (*this)(generator, parameters_);
     }
     template <class URng>
-    CANN_ASC_STL_API constexpr result_type operator()(URng& generator, const param_type& parameters) noexcept
+    asc_stl_lib_api constexpr result_type operator()(URng& generator, const param_type& parameters) noexcept
     {
         static_assert(__asc_random_is_valid_urng<URng>,
             "uniform_int_distribution requires an unsigned uniform random bit generator");
@@ -228,36 +228,36 @@ public:
         }
         return static_cast<result_type>(sample + static_cast<UnsignedResult>(parameters.a()));
     }
-    CANN_ASC_STL_API constexpr result_type a() const noexcept
+    asc_stl_lib_api constexpr result_type a() const noexcept
     {
         return parameters_.a();
     }
-    CANN_ASC_STL_API constexpr result_type b() const noexcept
+    asc_stl_lib_api constexpr result_type b() const noexcept
     {
         return parameters_.b();
     }
-    CANN_ASC_STL_API constexpr result_type min() const noexcept
+    asc_stl_lib_api constexpr result_type min() const noexcept
     {
         return a();
     }
-    CANN_ASC_STL_API constexpr result_type max() const noexcept
+    asc_stl_lib_api constexpr result_type max() const noexcept
     {
         return b();
     }
-    CANN_ASC_STL_API constexpr param_type param() const noexcept
+    asc_stl_lib_api constexpr param_type param() const noexcept
     {
         return parameters_;
     }
-    CANN_ASC_STL_API constexpr void param(const param_type& parameters) noexcept
+    asc_stl_lib_api constexpr void param(const param_type& parameters) noexcept
     {
         parameters_ = parameters;
     }
-    friend CANN_ASC_STL_API constexpr bool operator==(
+    friend asc_stl_lib_api constexpr bool operator==(
         const uniform_int_distribution& left, const uniform_int_distribution& right) noexcept
     {
         return left.parameters_ == right.parameters_;
     }
-    friend CANN_ASC_STL_API constexpr bool operator!=(
+    friend asc_stl_lib_api constexpr bool operator!=(
         const uniform_int_distribution& left, const uniform_int_distribution& right) noexcept
     {
         return !(left == right);
@@ -267,6 +267,6 @@ private:
     param_type parameters_{};
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_random_uniform_int_distribution_h

@@ -21,7 +21,7 @@
 
 namespace asc_stl_b023_runtime {
 template <class OutputPointer>
-CANN_ASC_STL_API void evaluate(OutputPointer output)
+asc_stl_lib_api void evaluate(OutputPointer output)
 {
     int failures = asc_stl_b023_test::evaluate_core();
     int aligned = 23;

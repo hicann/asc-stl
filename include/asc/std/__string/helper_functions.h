@@ -36,10 +36,10 @@
 #include <asc/std/__iterator/iterator_traits.h>
 #include <asc/std/__string/char_traits.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _CharT, class _SizeT, class _Traits, _SizeT __npos>
-CANN_ASC_STL_API constexpr _SizeT __asc_str_find(const _CharT* __p, _SizeT __sz, _CharT __c, _SizeT __pos) noexcept
+asc_stl_lib_api constexpr _SizeT __asc_str_find(const _CharT* __p, _SizeT __sz, _CharT __c, _SizeT __pos) noexcept
 {
     if (__pos >= __sz) {
         return __npos;
@@ -52,7 +52,7 @@ CANN_ASC_STL_API constexpr _SizeT __asc_str_find(const _CharT* __p, _SizeT __sz,
 }
 
 template <class _CharT, class _Traits>
-CANN_ASC_STL_API constexpr const _CharT* __asc_search_substring(
+asc_stl_lib_api constexpr const _CharT* __asc_search_substring(
     const _CharT* __first1, const _CharT* __last1, const _CharT* __first2, const _CharT* __last2)
 {
     // Take advantage of knowing source and pattern lengths.
@@ -98,7 +98,7 @@ CANN_ASC_STL_API constexpr const _CharT* __asc_search_substring(
 }
 
 template <class _CharT, class _SizeT, class _Traits, _SizeT __npos>
-CANN_ASC_STL_API constexpr _SizeT __asc_str_find(
+asc_stl_lib_api constexpr _SizeT __asc_str_find(
     const _CharT* __p, _SizeT __sz, const _CharT* __s, _SizeT __pos, _SizeT __n) noexcept
 {
     if (__pos > __sz) {
@@ -119,7 +119,7 @@ CANN_ASC_STL_API constexpr _SizeT __asc_str_find(
 }
 
 template <class _CharT, class _SizeT, class _Traits, _SizeT __npos>
-CANN_ASC_STL_API constexpr _SizeT __asc_str_rfind(const _CharT* __p, _SizeT __sz, _CharT __c, _SizeT __pos) noexcept
+asc_stl_lib_api constexpr _SizeT __asc_str_rfind(const _CharT* __p, _SizeT __sz, _CharT __c, _SizeT __pos) noexcept
 {
     if (__sz < 1) {
         return __npos;
@@ -140,7 +140,7 @@ CANN_ASC_STL_API constexpr _SizeT __asc_str_rfind(const _CharT* __p, _SizeT __sz
 }
 
 template <class _CharT, class _SizeT, class _Traits, _SizeT __npos>
-CANN_ASC_STL_API constexpr _SizeT __asc_str_rfind(
+asc_stl_lib_api constexpr _SizeT __asc_str_rfind(
     const _CharT* __p, _SizeT __sz, const _CharT* __s, _SizeT __pos, _SizeT __n) noexcept
 {
     __pos = ::asc::std::min(__pos, __sz);  // NOLINT(build/include_what_you_use)
@@ -157,7 +157,7 @@ CANN_ASC_STL_API constexpr _SizeT __asc_str_rfind(
 }
 
 template <class _CharT, class _SizeT, class _Traits, _SizeT __npos>
-CANN_ASC_STL_API constexpr _SizeT __asc_str_find_first_of(
+asc_stl_lib_api constexpr _SizeT __asc_str_find_first_of(
     const _CharT* __p, _SizeT __sz, const _CharT* __s, _SizeT __pos, _SizeT __n) noexcept
 {
     if (__pos >= __sz || __n == 0) {
@@ -171,7 +171,7 @@ CANN_ASC_STL_API constexpr _SizeT __asc_str_find_first_of(
 }
 
 template <class _CharT, class _SizeT, class _Traits, _SizeT __npos>
-CANN_ASC_STL_API constexpr _SizeT __asc_str_find_last_of(
+asc_stl_lib_api constexpr _SizeT __asc_str_find_last_of(
     const _CharT* __p, _SizeT __sz, const _CharT* __s, _SizeT __pos, _SizeT __n) noexcept
 {
     if (__n == 0) {
@@ -193,7 +193,7 @@ CANN_ASC_STL_API constexpr _SizeT __asc_str_find_last_of(
 }
 
 template <class _CharT, class _SizeT, class _Traits, _SizeT __npos>
-CANN_ASC_STL_API constexpr _SizeT __asc_str_find_first_not_of(
+asc_stl_lib_api constexpr _SizeT __asc_str_find_first_not_of(
     const _CharT* __p, _SizeT __sz, const _CharT* __s, _SizeT __pos, _SizeT __n) noexcept
 {
     if (__pos >= __sz) {
@@ -211,7 +211,7 @@ CANN_ASC_STL_API constexpr _SizeT __asc_str_find_first_not_of(
 }
 
 template <class _CharT, class _SizeT, class _Traits, _SizeT __npos>
-CANN_ASC_STL_API constexpr _SizeT __asc_str_find_first_not_of(
+asc_stl_lib_api constexpr _SizeT __asc_str_find_first_not_of(
     const _CharT* __p, _SizeT __sz, _CharT __c, _SizeT __pos) noexcept
 {
     _SizeT __result = __npos;
@@ -228,7 +228,7 @@ CANN_ASC_STL_API constexpr _SizeT __asc_str_find_first_not_of(
 }
 
 template <class _CharT, class _SizeT, class _Traits, _SizeT __npos>
-CANN_ASC_STL_API constexpr _SizeT __asc_str_find_last_not_of(
+asc_stl_lib_api constexpr _SizeT __asc_str_find_last_not_of(
     const _CharT* __p, _SizeT __sz, const _CharT* __s, _SizeT __pos, _SizeT __n) noexcept
 {
     if (__pos < __sz) {
@@ -248,7 +248,7 @@ CANN_ASC_STL_API constexpr _SizeT __asc_str_find_last_not_of(
 }
 
 template <class _CharT, class _SizeT, class _Traits, _SizeT __npos>
-CANN_ASC_STL_API constexpr _SizeT __asc_str_find_last_not_of(
+asc_stl_lib_api constexpr _SizeT __asc_str_find_last_not_of(
     const _CharT* __p, _SizeT __sz, _CharT __c, _SizeT __pos) noexcept
 {
     if (__pos < __sz) {
@@ -266,6 +266,6 @@ CANN_ASC_STL_API constexpr _SizeT __asc_str_find_last_not_of(
     return __result;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_string_helper_functions_h

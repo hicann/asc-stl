@@ -92,7 +92,7 @@ friend constexpr difference_type operator-(iterator left, iterator right);
 #include <asc/std/ranges>
 
 namespace row_repeat_view_iterator_operator_minus {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     asc::std::ranges::repeat_view<int, int> view(data[0], static_cast<int>(length));
     if (view.begin() == view.end()) {

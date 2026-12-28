@@ -46,7 +46,7 @@
 namespace asc_stl_b010_test {
 
 struct identity {
-    CANN_ASC_STL_API constexpr int& operator()(int& value) const noexcept
+    asc_stl_lib_api constexpr int& operator()(int& value) const noexcept
     {
         return value;
     }
@@ -54,23 +54,23 @@ struct identity {
 
 struct member_range {
     int values[4] = {3, 5, 7, 9};
-    CANN_ASC_STL_API constexpr int* begin() noexcept
+    asc_stl_lib_api constexpr int* begin() noexcept
     {
         return values;
     }
-    CANN_ASC_STL_API constexpr const int* begin() const noexcept
+    asc_stl_lib_api constexpr const int* begin() const noexcept
     {
         return values;
     }
-    CANN_ASC_STL_API constexpr int* end() noexcept
+    asc_stl_lib_api constexpr int* end() noexcept
     {
         return values + 4;
     }
-    CANN_ASC_STL_API constexpr const int* end() const noexcept
+    asc_stl_lib_api constexpr const int* end() const noexcept
     {
         return values + 4;
     }
-    CANN_ASC_STL_API constexpr unsigned size() const noexcept
+    asc_stl_lib_api constexpr unsigned size() const noexcept
     {
         return 4;
     }
@@ -80,15 +80,15 @@ namespace adl_range {
 struct range {
     int values[3] = {2, 4, 6};
 };
-CANN_ASC_STL_API constexpr int* begin(range& value) noexcept
+asc_stl_lib_api constexpr int* begin(range& value) noexcept
 {
     return value.values;
 }
-CANN_ASC_STL_API constexpr int* end(range& value) noexcept
+asc_stl_lib_api constexpr int* end(range& value) noexcept
 {
     return value.values + 3;
 }
-CANN_ASC_STL_API constexpr unsigned size(range&) noexcept
+asc_stl_lib_api constexpr unsigned size(range&) noexcept
 {
     return 3;
 }
@@ -97,11 +97,11 @@ CANN_ASC_STL_API constexpr unsigned size(range&) noexcept
 struct reference_result_range {
     int* first;
     int* last;
-    CANN_ASC_STL_API constexpr int*& begin() noexcept
+    asc_stl_lib_api constexpr int*& begin() noexcept
     {
         return first;
     }
-    CANN_ASC_STL_API constexpr int*& end() noexcept
+    asc_stl_lib_api constexpr int*& end() noexcept
     {
         return last;
     }
@@ -110,11 +110,11 @@ struct reference_result_range {
 struct borrowed_lvalue_only {
     int* first;
     int* last;
-    CANN_ASC_STL_API constexpr int* begin() & noexcept
+    asc_stl_lib_api constexpr int* begin() & noexcept
     {
         return first;
     }
-    CANN_ASC_STL_API constexpr int* end() & noexcept
+    asc_stl_lib_api constexpr int* end() & noexcept
     {
         return last;
     }
@@ -123,7 +123,7 @@ struct borrowed_lvalue_only {
 };
 
 struct small_size_range {
-    CANN_ASC_STL_API constexpr unsigned char size() const noexcept
+    asc_stl_lib_api constexpr unsigned char size() const noexcept
     {
         return 2;
     }
@@ -132,13 +132,13 @@ struct small_size_range {
 struct plain_view : asc::std::ranges::view_base {
     int* first;
     int* last;
-    CANN_ASC_STL_API constexpr plain_view(int* begin, int* end) noexcept : first(begin), last(end)
+    asc_stl_lib_api constexpr plain_view(int* begin, int* end) noexcept : first(begin), last(end)
     {}
-    CANN_ASC_STL_API constexpr int* begin() const noexcept
+    asc_stl_lib_api constexpr int* begin() const noexcept
     {
         return first;
     }
-    CANN_ASC_STL_API constexpr int* end() const noexcept
+    asc_stl_lib_api constexpr int* end() const noexcept
     {
         return last;
     }
@@ -147,13 +147,13 @@ struct plain_view : asc::std::ranges::view_base {
 struct owned_nonview_range {
     int* first;
     int* last;
-    CANN_ASC_STL_API constexpr owned_nonview_range(int* begin, int* end) noexcept : first(begin), last(end)
+    asc_stl_lib_api constexpr owned_nonview_range(int* begin, int* end) noexcept : first(begin), last(end)
     {}
-    CANN_ASC_STL_API constexpr int* begin() const noexcept
+    asc_stl_lib_api constexpr int* begin() const noexcept
     {
         return first;
     }
-    CANN_ASC_STL_API constexpr int* end() const noexcept
+    asc_stl_lib_api constexpr int* end() const noexcept
     {
         return last;
     }
@@ -170,9 +170,9 @@ namespace asc_stl_b010_test {
 
 struct lifetime_probe {
     int value;
-    CANN_ASC_STL_API explicit constexpr lifetime_probe(int input) noexcept : value(input)
+    asc_stl_lib_api explicit constexpr lifetime_probe(int input) noexcept : value(input)
     {}
-    CANN_ASC_STL_API ~lifetime_probe() noexcept
+    asc_stl_lib_api ~lifetime_probe() noexcept
     {
         value = -1;
     }
@@ -205,7 +205,7 @@ static_assert(asc::std::contiguous_iterator<int*>);
 static_assert(asc::std::indirectly_swappable<int*>);
 #endif
 
-CANN_ASC_STL_API constexpr int evaluate_constexpr() noexcept
+asc_stl_lib_api constexpr int evaluate_constexpr() noexcept
 {
     int values[4] = {8, 3, 5, 1};
     auto bounded = asc::std::__make_bounded_iter(values, values, values + 4);
@@ -236,7 +236,7 @@ CANN_ASC_STL_API constexpr int evaluate_constexpr() noexcept
 
 static_assert(evaluate_constexpr() == 0);
 
-CANN_ASC_STL_API bool evaluate_runtime_ranges() noexcept
+asc_stl_lib_api bool evaluate_runtime_ranges() noexcept
 {
     volatile int runtime_input = 19;
     int values[2] = {runtime_input, 23};
@@ -247,7 +247,7 @@ CANN_ASC_STL_API bool evaluate_runtime_ranges() noexcept
     return *copied_view.begin() == 19 && *owned_nonview.begin() == 19 && asc::std::ranges::ssize(small) == 2;
 }
 
-CANN_ASC_STL_API int evaluate_runtime() noexcept
+asc_stl_lib_api int evaluate_runtime() noexcept
 {
     alignas(lifetime_probe) unsigned char storage[sizeof(lifetime_probe)] = {};
     auto* value = asc::std::construct_at(reinterpret_cast<lifetime_probe*>(storage), 23);

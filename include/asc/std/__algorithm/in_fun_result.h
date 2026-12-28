@@ -31,7 +31,7 @@
 #include <asc/std/__concepts/convertible_to.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -50,7 +50,7 @@ struct in_fun_result {
     template <class _InIter2, class _Func2,
         typename __in_fun_enable<is_convertible_v<const _InIter1&, _InIter2> && is_convertible_v<const _Func1&, _Func2>,
             int>::type = 0>
-    CANN_ASC_STL_API constexpr operator in_fun_result<_InIter2, _Func2>() const&
+    asc_stl_lib_api constexpr operator in_fun_result<_InIter2, _Func2>() const&
     {
         return {in, fun};
     }
@@ -58,7 +58,7 @@ struct in_fun_result {
     template <class _InIter2, class _Func2,
         typename __in_fun_enable<is_convertible_v<_InIter1, _InIter2> && is_convertible_v<_Func1, _Func2>, int>::type =
             0>
-    CANN_ASC_STL_API constexpr operator in_fun_result<_InIter2, _Func2>() &&
+    asc_stl_lib_api constexpr operator in_fun_result<_InIter2, _Func2>() &&
     {
         return {::asc::std::move(in), ::asc::std::move(fun)};  // NOLINT(build/include_what_you_use)
     }
@@ -66,6 +66,6 @@ struct in_fun_result {
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_in_fun_result_h

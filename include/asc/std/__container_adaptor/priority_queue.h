@@ -30,12 +30,12 @@
 #include <asc/__detail/assert.h>
 #include <asc/std/__type_traits/is_same.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace detail {
 template <class T>
 struct priority_less {
-    CANN_ASC_STL_API constexpr bool operator()(const T& left, const T& right) const
+    asc_stl_lib_api constexpr bool operator()(const T& left, const T& right) const
     {
         return left < right;
     }
@@ -55,44 +55,44 @@ public:
     using reference = typename Container::reference;
     using const_reference = typename Container::const_reference;
 
-    CANN_ASC_STL_API constexpr priority_queue() = default;
-    CANN_ASC_STL_API constexpr explicit priority_queue(const Compare& compare) : comp(compare)
+    asc_stl_lib_api constexpr priority_queue() = default;
+    asc_stl_lib_api constexpr explicit priority_queue(const Compare& compare) : comp(compare)
     {}
-    CANN_ASC_STL_API constexpr priority_queue(const Compare& compare, const Container& container)
+    asc_stl_lib_api constexpr priority_queue(const Compare& compare, const Container& container)
         : c(container), comp(compare)
     {
         heapify();
     }
-    CANN_ASC_STL_API constexpr bool empty() const
+    asc_stl_lib_api constexpr bool empty() const
     {
         return c.empty();
     }
-    CANN_ASC_STL_API constexpr size_type size() const
+    asc_stl_lib_api constexpr size_type size() const
     {
         return c.size();
     }
-    CANN_ASC_STL_API constexpr const_reference top() const
+    asc_stl_lib_api constexpr const_reference top() const
     {
         asc_stl_lib_detail_assert(!empty(), "priority_queue::top: empty container");
         return c.front();
     }
-    CANN_ASC_STL_API constexpr void push(const value_type& value)
+    asc_stl_lib_api constexpr void push(const value_type& value)
     {
         c.push_back(value);
         sift_up(c.size() - 1);
     }
-    CANN_ASC_STL_API constexpr void push(value_type&& value)
+    asc_stl_lib_api constexpr void push(value_type&& value)
     {
         c.push_back(static_cast<value_type&&>(value));
         sift_up(c.size() - 1);
     }
     template <class... Args>
-    CANN_ASC_STL_API constexpr void emplace(Args&&... args)
+    asc_stl_lib_api constexpr void emplace(Args&&... args)
     {
         c.emplace_back(static_cast<Args&&>(args)...);
         sift_up(c.size() - 1);
     }
-    CANN_ASC_STL_API constexpr void pop()
+    asc_stl_lib_api constexpr void pop()
     {
         asc_stl_lib_detail_assert(!empty(), "priority_queue::pop: empty container");
         exchange(c[0], c[c.size() - 1]);
@@ -101,7 +101,7 @@ public:
             sift_down(0);
         }
     }
-    CANN_ASC_STL_API constexpr void swap(priority_queue& other)  // NOLINT(build/include_what_you_use)
+    asc_stl_lib_api constexpr void swap(priority_queue& other)  // NOLINT(build/include_what_you_use)
     {
         c.swap(other.c);
         Compare temporary(static_cast<Compare&&>(comp));
@@ -114,13 +114,13 @@ protected:
     Compare comp{};
 
 private:
-    CANN_ASC_STL_API static constexpr void exchange(value_type& left, value_type& right)
+    asc_stl_lib_api static constexpr void exchange(value_type& left, value_type& right)
     {
         value_type temporary = static_cast<value_type&&>(left);
         left = static_cast<value_type&&>(right);
         right = static_cast<value_type&&>(temporary);
     }
-    CANN_ASC_STL_API constexpr void sift_up(size_type child)
+    asc_stl_lib_api constexpr void sift_up(size_type child)
     {
         while (child != 0) {
             const size_type parent = (child - 1) / 2;
@@ -131,7 +131,7 @@ private:
             child = parent;
         }
     }
-    CANN_ASC_STL_API constexpr void sift_down(size_type parent)
+    asc_stl_lib_api constexpr void sift_down(size_type parent)
     {
         while (parent * 2 + 1 < c.size()) {
             size_type child = parent * 2 + 1;
@@ -145,7 +145,7 @@ private:
             parent = child;
         }
     }
-    CANN_ASC_STL_API constexpr void heapify()
+    asc_stl_lib_api constexpr void heapify()
     {
         for (size_type parent = c.size() / 2; parent != 0; --parent) {
             sift_down(parent - 1);
@@ -154,13 +154,13 @@ private:
 };
 
 template <class T, class Container, class Compare>
-CANN_ASC_STL_API constexpr void swap(  // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr void swap(  // NOLINT(build/include_what_you_use)
     priority_queue<T, Container, Compare>& left,
     priority_queue<T, Container, Compare>& right)  // NOLINT(build/include_what_you_use)
 {
     left.swap(right);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_container_adaptor_priority_queue_h

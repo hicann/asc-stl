@@ -43,7 +43,7 @@
 #include <asc/std/__utility/to_underlying.h>
 #include <asc/std/cstdint>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // [charconv.syn] chars_format: when the facade <asc/std/charconv> is present
 // it provides the definition uniformly (the facade guard macro serves as the
@@ -61,39 +61,39 @@ enum class chars_format {
     general = fixed | scientific,
 };
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator~(chars_format value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr chars_format operator~(chars_format value) noexcept
 {
     return chars_format(~::asc::std::to_underlying(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator&(chars_format lhs, chars_format rhs) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr chars_format operator&(chars_format lhs, chars_format rhs) noexcept
 {
     return chars_format(::asc::std::to_underlying(lhs) & ::asc::std::to_underlying(rhs));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator|(chars_format lhs, chars_format rhs) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr chars_format operator|(chars_format lhs, chars_format rhs) noexcept
 {
     return chars_format(::asc::std::to_underlying(lhs) | ::asc::std::to_underlying(rhs));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chars_format operator^(chars_format lhs, chars_format rhs) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr chars_format operator^(chars_format lhs, chars_format rhs) noexcept
 {
     return chars_format(::asc::std::to_underlying(lhs) ^ ::asc::std::to_underlying(rhs));
 }
 
-CANN_ASC_STL_API constexpr chars_format& operator&=(chars_format& lhs, chars_format rhs) noexcept
+asc_stl_lib_api constexpr chars_format& operator&=(chars_format& lhs, chars_format rhs) noexcept
 {
     lhs = lhs & rhs;
     return lhs;
 }
 
-CANN_ASC_STL_API constexpr chars_format& operator|=(chars_format& lhs, chars_format rhs) noexcept
+asc_stl_lib_api constexpr chars_format& operator|=(chars_format& lhs, chars_format rhs) noexcept
 {
     lhs = lhs | rhs;
     return lhs;
 }
 
-CANN_ASC_STL_API constexpr chars_format& operator^=(chars_format& lhs, chars_format rhs) noexcept
+asc_stl_lib_api constexpr chars_format& operator^=(chars_format& lhs, chars_format rhs) noexcept
 {
     lhs = lhs ^ rhs;
     return lhs;
@@ -102,7 +102,7 @@ CANN_ASC_STL_API constexpr chars_format& operator^=(chars_format& lhs, chars_for
 
 namespace __charconv_detail {
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr char __to_chars_value_to_char(int value, int base) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr char __to_chars_value_to_char(int value, int base) noexcept
 {
     const int offset = (base < 10 || value < 10) ? '0' : ('a' - 10);
     return static_cast<char>(offset + value);
@@ -111,7 +111,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr char __to_chars_value_to_char(i
 // Width precomputation: compares in batches of 4 digits, used by the
 // direct-write path to decide value_too_large.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int __to_chars_int_width(T value, int base) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr int __to_chars_int_width(T value, int base) noexcept
 {
     using U = conditional_t<sizeof(T) >= sizeof(uint32_t), make_unsigned_t<T>, uint32_t>;
     auto unsigned_value = static_cast<U>(value);
@@ -142,7 +142,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr int __to_chars_int_width(T valu
 // Writes the digits backwards starting at last (the caller guarantees the
 // width has been validated).
 template <class T>
-CANN_ASC_STL_API constexpr void __to_chars_int_generic(char* last, T value, int base) noexcept
+asc_stl_lib_api constexpr void __to_chars_int_generic(char* last, T value, int base) noexcept
 {
     do {
         const int digit = static_cast<int>(value % base);
@@ -152,7 +152,7 @@ CANN_ASC_STL_API constexpr void __to_chars_int_generic(char* last, T value, int 
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr to_chars_result __to_chars_integer(char* first, char* last, T value, int base) noexcept
+asc_stl_lib_api constexpr to_chars_result __to_chars_integer(char* first, char* last, T value, int base) noexcept
 {
     if (base < 2 || base > 36) {
         return {first, errc::invalid_argument};
@@ -177,20 +177,19 @@ CANN_ASC_STL_API constexpr to_chars_result __to_chars_integer(char* first, char*
 }  // namespace __charconv_detail
 
 template <class T, enable_if_t<__is_integer_v<T>, int> = 0>
-CANN_ASC_STL_API constexpr to_chars_result to_chars(char* first, char* last, T value, int base = 10) noexcept
+asc_stl_lib_api constexpr to_chars_result to_chars(char* first, char* last, T value, int base = 10) noexcept
 {
     return __charconv_detail::__to_chars_integer(first, last, value, base);
 }
-CANN_ASC_STL_API constexpr to_chars_result to_chars(char* first, char* last, char value, int base = 10) noexcept
+asc_stl_lib_api constexpr to_chars_result to_chars(char* first, char* last, char value, int base = 10) noexcept
 {
     return __charconv_detail::__to_chars_integer(first, last, value, base);
 }
-CANN_ASC_STL_API constexpr to_chars_result to_chars(char* first, char* last, signed char value, int base = 10) noexcept
+asc_stl_lib_api constexpr to_chars_result to_chars(char* first, char* last, signed char value, int base = 10) noexcept
 {
     return __charconv_detail::__to_chars_integer(first, last, value, base);
 }
-CANN_ASC_STL_API constexpr to_chars_result to_chars(
-    char* first, char* last, unsigned char value, int base = 10) noexcept
+asc_stl_lib_api constexpr to_chars_result to_chars(char* first, char* last, unsigned char value, int base = 10) noexcept
 {
     return __charconv_detail::__to_chars_integer(first, last, value, base);
 }
@@ -203,7 +202,7 @@ to_chars_result to_chars(char*, char*, bool, int = 10) = delete;
 // absent).
 #if !defined(asc_stl_lib_guard_std_charconv)
 template <class T, enable_if_t<is_floating_point_v<T>, int> = 0>
-CANN_ASC_STL_API constexpr to_chars_result to_chars(char* first, char* last, T value, chars_format fmt) noexcept
+asc_stl_lib_api constexpr to_chars_result to_chars(char* first, char* last, T value, chars_format fmt) noexcept
 {
     static_assert(__always_false_v<T>, "asc::std::to_chars for floating point types is not yet implemented");
     (void)first;
@@ -214,7 +213,7 @@ CANN_ASC_STL_API constexpr to_chars_result to_chars(char* first, char* last, T v
 }
 
 template <class T, enable_if_t<is_floating_point_v<T>, int> = 0>
-CANN_ASC_STL_API constexpr to_chars_result to_chars(
+asc_stl_lib_api constexpr to_chars_result to_chars(
     char* first, char* last, T value, chars_format fmt, int precision) noexcept
 {
     static_assert(__always_false_v<T>, "asc::std::to_chars for floating point types is not yet implemented");
@@ -227,6 +226,6 @@ CANN_ASC_STL_API constexpr to_chars_result to_chars(
 }
 #endif  // !asc_stl_lib_guard_std_charconv
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_charconv_to_chars_h

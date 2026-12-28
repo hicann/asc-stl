@@ -63,95 +63,95 @@ class owning_view : public view_interface<owning_view<Range>> {
 
 public:
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
-    CANN_ASC_STL_API constexpr owning_view()
+    asc_stl_lib_api constexpr owning_view()
         requires default_initializable<Range>
     = default;
 #else
     template <bool __asc_enabled = true, enable_if_t<__asc_enabled && (default_initializable<Range>), int> = 0>
-    CANN_ASC_STL_API constexpr owning_view()
+    asc_stl_lib_api constexpr owning_view()
     {}
 #endif
-    CANN_ASC_STL_API constexpr owning_view(Range&& range) noexcept(is_nothrow_move_constructible_v<Range>)
+    asc_stl_lib_api constexpr owning_view(Range&& range) noexcept(is_nothrow_move_constructible_v<Range>)
         : range_(::asc::std::move(range))
     {}
-    CANN_ASC_STL_API constexpr owning_view(owning_view&&) = default;
-    CANN_ASC_STL_API constexpr owning_view& operator=(owning_view&&) = default;
+    asc_stl_lib_api constexpr owning_view(owning_view&&) = default;
+    asc_stl_lib_api constexpr owning_view& operator=(owning_view&&) = default;
 
-    CANN_ASC_STL_API constexpr auto begin()
+    asc_stl_lib_api constexpr auto begin()
     {
         return __begin_cpo{}(range_);
     }
     asc_stl_lib_detail_template(class Range2 = Range)
     asc_stl_lib_detail_requires((range<const Range2>))
-    CANN_ASC_STL_API constexpr auto begin() const
+    asc_stl_lib_api constexpr auto begin() const
     {
         return __begin_cpo{}(range_);
     }
-    CANN_ASC_STL_API constexpr auto end()
+    asc_stl_lib_api constexpr auto end()
     {
         return __end_cpo{}(range_);
     }
     asc_stl_lib_detail_template(class Range2 = Range)
     asc_stl_lib_detail_requires((range<const Range2>))
-    CANN_ASC_STL_API constexpr auto end() const
+    asc_stl_lib_api constexpr auto end() const
     {
         return __end_cpo{}(range_);
     }
     asc_stl_lib_detail_template(class Range2 = Range)
     asc_stl_lib_detail_requires((sized_range<Range2>))
-    CANN_ASC_STL_API constexpr auto size()
+    asc_stl_lib_api constexpr auto size()
     {
         return __size_cpo{}(range_);
     }
 
     asc_stl_lib_detail_template(class Range2 = Range)
     asc_stl_lib_detail_requires((sized_range<const Range2>))
-    CANN_ASC_STL_API constexpr auto size() const
+    asc_stl_lib_api constexpr auto size() const
     {
         return __size_cpo{}(range_);
     }
 
     asc_stl_lib_detail_template(class Range2 = Range)
     asc_stl_lib_detail_requires((invocable<__empty_cpo, Range2&>))
-    CANN_ASC_STL_API constexpr bool empty()
+    asc_stl_lib_api constexpr bool empty()
     {
         return __empty_cpo{}(range_);
     }
 
     asc_stl_lib_detail_template(class Range2 = Range)
     asc_stl_lib_detail_requires((invocable<__empty_cpo, const Range2&>))
-    CANN_ASC_STL_API constexpr bool empty() const
+    asc_stl_lib_api constexpr bool empty() const
     {
         return __empty_cpo{}(range_);
     }
 
     asc_stl_lib_detail_template(class Range2 = Range)
     asc_stl_lib_detail_requires((contiguous_range<Range2>))
-    CANN_ASC_STL_API constexpr auto data()
+    asc_stl_lib_api constexpr auto data()
     {
         return __data_cpo{}(range_);
     }
 
     asc_stl_lib_detail_template(class Range2 = Range)
     asc_stl_lib_detail_requires((contiguous_range<const Range2>))
-    CANN_ASC_STL_API constexpr auto data() const
+    asc_stl_lib_api constexpr auto data() const
     {
         return __data_cpo{}(range_);
     }
 
-    CANN_ASC_STL_API constexpr Range& base() & noexcept
+    asc_stl_lib_api constexpr Range& base() & noexcept
     {
         return range_;
     }
-    CANN_ASC_STL_API constexpr const Range& base() const& noexcept
+    asc_stl_lib_api constexpr const Range& base() const& noexcept
     {
         return range_;
     }
-    CANN_ASC_STL_API constexpr Range&& base() && noexcept
+    asc_stl_lib_api constexpr Range&& base() && noexcept
     {
         return ::asc::std::move(range_);  // NOLINT(build/include_what_you_use)
     }
-    CANN_ASC_STL_API constexpr const Range&& base() const&& noexcept
+    asc_stl_lib_api constexpr const Range&& base() const&& noexcept
     {
         return ::asc::std::move(range_);  // NOLINT(build/include_what_you_use)
     }

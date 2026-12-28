@@ -31,7 +31,7 @@ struct storage {
 template <class T>
 struct poisoning_allocator {
     storage* state;
-    CANN_ASC_STL_API T* allocate(__SIZE_TYPE__ count)
+    asc_stl_lib_api T* allocate(__SIZE_TYPE__ count)
     {
         const __SIZE_TYPE__ offset = (state->used + alignof(T) - 1) / alignof(T) * alignof(T);
         if (count > (sizeof(state->bytes) - offset) / sizeof(T))
@@ -41,7 +41,7 @@ struct poisoning_allocator {
         ++state->allocations;
         return result;
     }
-    CANN_ASC_STL_API void deallocate(T* address, __SIZE_TYPE__ count)
+    asc_stl_lib_api void deallocate(T* address, __SIZE_TYPE__ count)
     {
         unsigned char* bytes = reinterpret_cast<unsigned char*>(address);
         for (__SIZE_TYPE__ index = 0; index < count * sizeof(T); ++index)
@@ -52,23 +52,23 @@ struct poisoning_allocator {
 
 struct item {
     int value;
-    CANN_ASC_STL_API explicit item(int number) : value(number)
+    asc_stl_lib_api explicit item(int number) : value(number)
     {}
-    CANN_ASC_STL_API item(const int& left, const int& right) : value(left + right)
+    asc_stl_lib_api item(const int& left, const int& right) : value(left + right)
     {}
-    CANN_ASC_STL_API item(const item& other) : value(other.value)
+    asc_stl_lib_api item(const item& other) : value(other.value)
     {}
-    CANN_ASC_STL_API item(item&& other) : value(other.value)
+    asc_stl_lib_api item(item&& other) : value(other.value)
     {
         other.value = -1;
     }
-    CANN_ASC_STL_API ~item()
+    asc_stl_lib_api ~item()
     {
         value = -2;
     }
 };
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int integers()
+asc_stl_lib_api asc_stl_lib_detail_no_inline int integers()
 {
     storage memory;
     {
@@ -88,7 +88,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int integers()
     return memory.allocations == memory.deallocations ? 0 : 4;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int subobjects()
+asc_stl_lib_api asc_stl_lib_detail_no_inline int subobjects()
 {
     storage memory;
     {
@@ -108,7 +108,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int subobjects()
     return memory.allocations == memory.deallocations ? 0 : 8;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int move_alias()
+asc_stl_lib_api asc_stl_lib_detail_no_inline int move_alias()
 {
     storage memory;
     {
@@ -122,7 +122,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int move_alias()
     return memory.allocations == memory.deallocations ? 0 : 10;
 }
 
-CANN_ASC_STL_API int evaluate()
+asc_stl_lib_api int evaluate()
 {
     const int integer_result = integers();
     if (integer_result != 0)

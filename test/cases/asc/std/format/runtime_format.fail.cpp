@@ -16,7 +16,7 @@
 
 #include <asc/std/format>
 
-CANN_ASC_STL_API void rejected_runtime_format(asc::std::__format_detail::input_array<char, 3> text)
+asc_stl_lib_api void rejected_runtime_format(asc::std::__format_detail::input_array<char, 3> text)
 {
     char output[16]{};
     asc::std::format_to(output, text, 1);

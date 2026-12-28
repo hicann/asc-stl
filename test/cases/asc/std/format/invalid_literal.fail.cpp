@@ -16,7 +16,7 @@
 
 #include <asc/std/format>
 
-CANN_ASC_STL_API void rejected_invalid_literal()
+asc_stl_lib_api void rejected_invalid_literal()
 {
     char output[16]{};
     asc::std::format_to(output, "{:q}", 1);

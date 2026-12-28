@@ -33,26 +33,26 @@
 #include <asc/std/__type_traits/is_nothrow_constructible.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class... Types>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr tuple<Types&...> tie(Types&... values) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr tuple<Types&...> tie(Types&... values) noexcept
 {
     return tuple<Types&...>(values...);
 }
 template <class... Types>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr tuple<Types&&...> forward_as_tuple(Types&&... values) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr tuple<Types&&...> forward_as_tuple(Types&&... values) noexcept
 {
     return tuple<Types&&...>(::asc::std::forward<Types>(values)...);
 }
 template <class... Types>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr tuple<unwrap_ref_decay_t<Types>...> make_tuple(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr tuple<unwrap_ref_decay_t<Types>...> make_tuple(
     Types&&... values) noexcept(is_nothrow_constructible_v<tuple<unwrap_ref_decay_t<Types>...>, Types...>)
 {
     return tuple<unwrap_ref_decay_t<Types>...>(  // NOLINT(build/include_what_you_use)
         ::asc::std::forward<Types>(values)...);  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_tie_h

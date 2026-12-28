@@ -31,23 +31,23 @@
 #include <asc/std/__type_traits/remove_reference.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T&& forward(  // NOLINT(build/include_what_you_use)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr T&& forward(  // NOLINT(build/include_what_you_use)
     remove_reference_t<T>& value) noexcept
 {
     return static_cast<T&&>(value);
 }
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T&& forward(  // NOLINT(build/include_what_you_use)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr T&& forward(  // NOLINT(build/include_what_you_use)
     remove_reference_t<T>&& value) noexcept
 {
     static_assert(!is_lvalue_reference_v<T>, "cannot forward an rvalue as an lvalue");
     return static_cast<T&&>(value);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_forward_h

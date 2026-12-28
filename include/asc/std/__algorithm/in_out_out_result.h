@@ -31,7 +31,7 @@
 #include <asc/std/__concepts/convertible_to.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 template <class Input, class Output1, class Output2>
@@ -43,7 +43,7 @@ struct in_out_out_result {
     asc_stl_lib_detail_template(class OtherInput, class OtherOutput1, class OtherOutput2)
     asc_stl_lib_detail_requires(convertible_to<Input const&, OtherInput>&&
             convertible_to<Output1 const&, OtherOutput1>&& convertible_to<Output2 const&, OtherOutput2>)
-    CANN_ASC_STL_API constexpr operator in_out_out_result<OtherInput, OtherOutput1, OtherOutput2>() const&
+    asc_stl_lib_api constexpr operator in_out_out_result<OtherInput, OtherOutput1, OtherOutput2>() const&
     {
         return {in, out1, out2};
     }
@@ -51,7 +51,7 @@ struct in_out_out_result {
     asc_stl_lib_detail_template(class OtherInput, class OtherOutput1, class OtherOutput2)
     asc_stl_lib_detail_requires(convertible_to<Input, OtherInput>&& convertible_to<Output1, OtherOutput1>&&
             convertible_to<Output2, OtherOutput2>)
-    CANN_ASC_STL_API constexpr operator in_out_out_result<OtherInput, OtherOutput1, OtherOutput2>() &&
+    asc_stl_lib_api constexpr operator in_out_out_result<OtherInput, OtherOutput1, OtherOutput2>() &&
     {
         return {::asc::std::move(in), ::asc::std::move(out1),
             ::asc::std::move(out2)};  // NOLINT(build/include_what_you_use)
@@ -60,6 +60,6 @@ struct in_out_out_result {
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_in_out_out_result_h

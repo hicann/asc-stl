@@ -54,9 +54,9 @@ template<class T> struct is_member_function_pointer;
 #include <asc/std/type_traits>
 
 namespace traits_is_member_function_pointer {
-struct Channel { int bias; CANN_ASC_STL_API int center(int v) const { return v - bias; } };
+struct Channel { int bias; asc_stl_lib_api int center(int v) const { return v - bias; } };
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     constexpr auto field = &Channel::center;
     static_assert(asc::std::is_member_function_pointer<decltype(field)>::value);

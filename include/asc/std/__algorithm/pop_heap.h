@@ -39,15 +39,15 @@
 #include <asc/std/__type_traits/is_copy_constructible.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Policy-taking internal entry: reused by sort_heap / ranges and other
 // policy-based entries.
 // _AlgPolicy must provide static iter_move/iter_swap (e.g.
 // __classic_algorithm_iterator_operations).
 template <class _AlgPolicy, class _Compare, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void __pop_heap(_RandomAccessIterator __first, _RandomAccessIterator __last,
-    _Compare& __comp, typename iterator_traits<_RandomAccessIterator>::difference_type __len)
+asc_stl_lib_api constexpr void __pop_heap(_RandomAccessIterator __first, _RandomAccessIterator __last, _Compare& __comp,
+    typename iterator_traits<_RandomAccessIterator>::difference_type __len)
 {
     // Calling `pop_heap` on an empty range is undefined behavior, but in practice it will be a no-op.
     asc_stl_lib_detail_assert(__len > 0, "The heap given to pop_heap must be non-empty");
@@ -72,7 +72,7 @@ CANN_ASC_STL_API constexpr void __pop_heap(_RandomAccessIterator __first, _Rando
 }
 
 template <class _RandomAccessIterator, class _Compare>
-CANN_ASC_STL_API constexpr void pop_heap(_RandomAccessIterator __first, _RandomAccessIterator __last, _Compare __comp)
+asc_stl_lib_api constexpr void pop_heap(_RandomAccessIterator __first, _RandomAccessIterator __last, _Compare __comp)
 {
     static_assert(::asc::std::is_copy_constructible_v<_RandomAccessIterator>, "Iterators must be copy constructible.");
     static_assert(::asc::std::is_copy_assignable_v<_RandomAccessIterator>, "Iterators must be copy assignable.");
@@ -83,12 +83,12 @@ CANN_ASC_STL_API constexpr void pop_heap(_RandomAccessIterator __first, _RandomA
 }
 
 template <class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr void pop_heap(_RandomAccessIterator __first, _RandomAccessIterator __last)
+asc_stl_lib_api constexpr void pop_heap(_RandomAccessIterator __first, _RandomAccessIterator __last)
 {
     ::asc::std::pop_heap(                                                // NOLINT(build/include_what_you_use)
         ::asc::std::move(__first), ::asc::std::move(__last), __less{});  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_pop_heap_h

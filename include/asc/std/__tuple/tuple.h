@@ -66,7 +66,7 @@
 #include <utility>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Internal selection tag for the uses-allocator implementation constructors:
 // allocator_arg_t itself can show up as a regular element (e.g. the tuple
@@ -82,10 +82,10 @@ class __tuple_impl<__tuple_indices<Indices...>, Types...>
           (is_copy_assignable_v<Types> && ...), (is_move_assignable_v<Types> && ...)>,
       public __tuple_leaf<Indices, Types>... {
 public:
-    CANN_ASC_STL_API constexpr __tuple_impl() = default;
+    asc_stl_lib_api constexpr __tuple_impl() = default;
     template <class... Values,
         enable_if_t<sizeof...(Values) == sizeof...(Types) && (is_constructible_v<Types, Values> && ...), int> = 0>
-    CANN_ASC_STL_API constexpr explicit __tuple_impl(Values&&... values)
+    asc_stl_lib_api constexpr explicit __tuple_impl(Values&&... values)
         : __tuple_leaf<Indices, Types>(::asc::std::forward<Values>(values))...
     {}
     // Uses-allocator construction: each element is constructed with the
@@ -94,28 +94,28 @@ public:
     // form default-constructs every element; partial ordering keeps the two
     // forms unambiguous for zero values.
     template <class Alloc>
-    CANN_ASC_STL_API constexpr explicit __tuple_impl(__tuple_alloc_tag, const Alloc& alloc)
+    asc_stl_lib_api constexpr explicit __tuple_impl(__tuple_alloc_tag, const Alloc& alloc)
         : __tuple_leaf<Indices, Types>(integral_constant<int, __uses_alloc_ctor<Types, Alloc>::value>{}, alloc)...
     {}
     template <class Alloc, class... Values>
-    CANN_ASC_STL_API constexpr explicit __tuple_impl(__tuple_alloc_tag, const Alloc& alloc, Values&&... values)
+    asc_stl_lib_api constexpr explicit __tuple_impl(__tuple_alloc_tag, const Alloc& alloc, Values&&... values)
         : __tuple_leaf<Indices, Types>(integral_constant<int, __uses_alloc_ctor<Types, Alloc, Values&&>::value>{},
               alloc, ::asc::std::forward<Values>(values))...
     {}
     template <size_t Index>
-    CANN_ASC_STL_API constexpr tuple_element_t<Index, tuple<Types...>>& __get() & noexcept
+    asc_stl_lib_api constexpr tuple_element_t<Index, tuple<Types...>>& __get() & noexcept
     {
         using leaf = __tuple_leaf<Index, tuple_element_t<Index, tuple<Types...>>>;
         return static_cast<leaf&>(*this).__get();
     }
     template <size_t Index>
-    CANN_ASC_STL_API constexpr const tuple_element_t<Index, tuple<Types...>>& __get() const& noexcept
+    asc_stl_lib_api constexpr const tuple_element_t<Index, tuple<Types...>>& __get() const& noexcept
     {
         using leaf = __tuple_leaf<Index, tuple_element_t<Index, tuple<Types...>>>;
         return static_cast<const leaf&>(*this).__get();
     }
     template <size_t Index>
-    CANN_ASC_STL_API constexpr tuple_element_t<Index, tuple<Types...>>&& __get() && noexcept
+    asc_stl_lib_api constexpr tuple_element_t<Index, tuple<Types...>>&& __get() && noexcept
     {
         using leaf = __tuple_leaf<Index, tuple_element_t<Index, tuple<Types...>>>;
         // The leaf-level __get() preserves the element's reference category.
@@ -123,12 +123,12 @@ public:
         return static_cast<leaf&&>(*this).__get();
     }
     template <size_t Index>
-    CANN_ASC_STL_API constexpr const tuple_element_t<Index, tuple<Types...>>&& __get() const&& noexcept
+    asc_stl_lib_api constexpr const tuple_element_t<Index, tuple<Types...>>&& __get() const&& noexcept
     {
         using leaf = __tuple_leaf<Index, tuple_element_t<Index, tuple<Types...>>>;
         return static_cast<const leaf&&>(*this).__get();
     }
-    CANN_ASC_STL_API constexpr void swap(__tuple_impl& other) noexcept(
+    asc_stl_lib_api constexpr void swap(__tuple_impl& other) noexcept(
         (noexcept(static_cast<__tuple_leaf<Indices, Types>&>(*this).swap(
              static_cast<__tuple_leaf<Indices, Types>&>(other))) &&
             ...))
@@ -150,7 +150,7 @@ private:
     // the whole source tuple; a source of the same tuple type always loses to
     // the copy/move constructors.
     template <class SourceTuple>
-    CANN_ASC_STL_API static constexpr bool __tuple_use_other_ctor()
+    asc_stl_lib_api static constexpr bool __tuple_use_other_ctor()
     {
         if constexpr (sizeof...(Types) != 1) {
             return false;
@@ -165,27 +165,27 @@ private:
 public:
     template <bool Enable = (is_default_constructible_v<Types> && ...),
         enable_if_t<Enable && (__is_implicitly_default_constructible<Types>::value && ...), int> = 0>
-    CANN_ASC_STL_API constexpr tuple() noexcept((is_nothrow_default_constructible_v<Types> && ...)) : base()
+    asc_stl_lib_api constexpr tuple() noexcept((is_nothrow_default_constructible_v<Types> && ...)) : base()
     {}
     template <bool Enable = (is_default_constructible_v<Types> && ...),
         enable_if_t<Enable && !(__is_implicitly_default_constructible<Types>::value && ...), int> = 0>
-    CANN_ASC_STL_API constexpr explicit tuple() noexcept((is_nothrow_default_constructible_v<Types> && ...)) : base()
+    asc_stl_lib_api constexpr explicit tuple() noexcept((is_nothrow_default_constructible_v<Types> && ...)) : base()
     {}
-    CANN_ASC_STL_API tuple(const tuple&) = default;
-    CANN_ASC_STL_API tuple(tuple&&) = default;
+    asc_stl_lib_api tuple(const tuple&) = default;
+    asc_stl_lib_api tuple(tuple&&) = default;
 
     // tuple(const Types&...): the Enable guard keeps the empty tuple from
     // redeclaring its default constructor through this form.
     template <bool Enable = sizeof...(Types) >= 1,
         enable_if_t<Enable && (is_copy_constructible_v<Types> && ...) && (is_convertible_v<const Types&, Types> && ...),
             int> = 0>
-    CANN_ASC_STL_API constexpr tuple(const Types&... values) : base(values...)
+    asc_stl_lib_api constexpr tuple(const Types&... values) : base(values...)
     {}
     template <bool Enable = sizeof...(Types) >= 1,
         enable_if_t<
             Enable && (is_copy_constructible_v<Types> && ...) && !(is_convertible_v<const Types&, Types> && ...), int> =
             0>
-    CANN_ASC_STL_API constexpr explicit tuple(const Types&... values) : base(values...)
+    asc_stl_lib_api constexpr explicit tuple(const Types&... values) : base(values...)
     {}
 
     // tuple(UTypes&&...): gated on per-element constructibility so that
@@ -196,13 +196,13 @@ public:
         enable_if_t<sizeof...(Values) == sizeof...(Types) && (is_constructible_v<Types, Values> && ...) &&
                 (is_convertible_v<Values, Types> && ...),
             int> = 0>
-    CANN_ASC_STL_API constexpr tuple(Values&&... values) : base(::asc::std::forward<Values>(values)...)
+    asc_stl_lib_api constexpr tuple(Values&&... values) : base(::asc::std::forward<Values>(values)...)
     {}
     template <class... Values,
         enable_if_t<sizeof...(Values) == sizeof...(Types) && (is_constructible_v<Types, Values> && ...) &&
                 !(is_convertible_v<Values, Types> && ...),
             int> = 0>
-    CANN_ASC_STL_API constexpr explicit tuple(Values&&... values) : base(::asc::std::forward<Values>(values)...)
+    asc_stl_lib_api constexpr explicit tuple(Values&&... values) : base(::asc::std::forward<Values>(values)...)
     {}
 
     // Converting constructors from differently-typed tuples: without them,
@@ -217,50 +217,50 @@ public:
         enable_if_t<(sizeof...(UTypes) == sizeof...(Types)) && !__tuple_use_other_ctor<tuple<UTypes...>>() &&
                 (is_constructible_v<Types, const UTypes&> && ...) && (is_convertible_v<const UTypes&, Types> && ...),
             int> = 0>
-    CANN_ASC_STL_API constexpr tuple(const tuple<UTypes...>& other) : tuple(indices{}, other)
+    asc_stl_lib_api constexpr tuple(const tuple<UTypes...>& other) : tuple(indices{}, other)
     {}
     template <class... UTypes,
         enable_if_t<(sizeof...(UTypes) == sizeof...(Types)) && !__tuple_use_other_ctor<tuple<UTypes...>>() &&
                 (is_constructible_v<Types, const UTypes&> && ...) && !(is_convertible_v<const UTypes&, Types> && ...),
             int> = 0>
-    CANN_ASC_STL_API constexpr explicit tuple(const tuple<UTypes...>& other) : tuple(indices{}, other)
+    asc_stl_lib_api constexpr explicit tuple(const tuple<UTypes...>& other) : tuple(indices{}, other)
     {}
     template <class... UTypes,
         enable_if_t<(sizeof...(UTypes) == sizeof...(Types)) && !__tuple_use_other_ctor<tuple<UTypes...>>() &&
                 (is_constructible_v<Types, UTypes&&> && ...) && (is_convertible_v<UTypes&&, Types> && ...),
             int> = 0>
-    CANN_ASC_STL_API constexpr tuple(tuple<UTypes...>&& other) : tuple(indices{}, ::asc::std::move(other))
+    asc_stl_lib_api constexpr tuple(tuple<UTypes...>&& other) : tuple(indices{}, ::asc::std::move(other))
     {}
     template <class... UTypes,
         enable_if_t<(sizeof...(UTypes) == sizeof...(Types)) && !__tuple_use_other_ctor<tuple<UTypes...>>() &&
                 (is_constructible_v<Types, UTypes&&> && ...) && !(is_convertible_v<UTypes&&, Types> && ...),
             int> = 0>
-    CANN_ASC_STL_API constexpr explicit tuple(tuple<UTypes...>&& other) : tuple(indices{}, ::asc::std::move(other))
+    asc_stl_lib_api constexpr explicit tuple(tuple<UTypes...>&& other) : tuple(indices{}, ::asc::std::move(other))
     {}
 
     // Allocator-extended constructors: uses_allocator<tuple, Alloc> is true
     // for every allocator, so uses-allocator construction
     // (uses_allocator_construction_args / allocator_traits) must find these.
     template <class Alloc>
-    CANN_ASC_STL_API constexpr tuple(allocator_arg_t, const Alloc& alloc) : base(__tuple_alloc_tag{}, alloc)
+    asc_stl_lib_api constexpr tuple(allocator_arg_t, const Alloc& alloc) : base(__tuple_alloc_tag{}, alloc)
     {}
     template <class Alloc, bool Enable = sizeof...(Types) >= 1, enable_if_t<Enable, int> = 0>
-    CANN_ASC_STL_API constexpr tuple(allocator_arg_t, const Alloc& alloc, const Types&... values)
+    asc_stl_lib_api constexpr tuple(allocator_arg_t, const Alloc& alloc, const Types&... values)
         : tuple(indices{}, allocator_arg, alloc, values...)
     {}
     template <class Alloc>
-    CANN_ASC_STL_API constexpr tuple(allocator_arg_t, const Alloc& alloc, const tuple& other)
+    asc_stl_lib_api constexpr tuple(allocator_arg_t, const Alloc& alloc, const tuple& other)
         : tuple(indices{}, allocator_arg, alloc, other)
     {}
     template <class Alloc>
-    CANN_ASC_STL_API constexpr tuple(allocator_arg_t, const Alloc& alloc, tuple&& other)
+    asc_stl_lib_api constexpr tuple(allocator_arg_t, const Alloc& alloc, tuple&& other)
         : tuple(indices{}, allocator_arg, alloc, ::asc::std::move(other))
     {}
     template <class Alloc, class... UTypes,
         enable_if_t<(sizeof...(UTypes) == sizeof...(Types)) && !__tuple_use_other_ctor<tuple<UTypes...>>() &&
                 (is_constructible_v<Types, const UTypes&> && ...) && (is_convertible_v<const UTypes&, Types> && ...),
             int> = 0>
-    CANN_ASC_STL_API constexpr tuple(allocator_arg_t, const Alloc& alloc, const tuple<UTypes...>& other)
+    asc_stl_lib_api constexpr tuple(allocator_arg_t, const Alloc& alloc, const tuple<UTypes...>& other)
         : tuple(indices{}, allocator_arg, alloc, other)
     {}
 
@@ -269,34 +269,34 @@ public:
     // tell the truth (tuple<const int> has a deleted copy assignment instead
     // of passing the trait and failing in the body). The synthesize leaf
     // provides write-through assignment for reference elements.
-    CANN_ASC_STL_API tuple& operator=(const tuple&) = default;
-    CANN_ASC_STL_API tuple& operator=(tuple&&) = default;
+    asc_stl_lib_api tuple& operator=(const tuple&) = default;
+    asc_stl_lib_api tuple& operator=(tuple&&) = default;
     template <class... Other,
         enable_if_t<sizeof...(Other) == sizeof...(Types) && (is_assignable_v<Types&, const Other&> && ...), int> = 0>
-    CANN_ASC_STL_API constexpr tuple& operator=(const tuple<Other...>& other)
+    asc_stl_lib_api constexpr tuple& operator=(const tuple<Other...>& other)
     {
         __assign(other, indices{});
         return *this;
     }
     template <class... Other,
         enable_if_t<sizeof...(Other) == sizeof...(Types) && (is_assignable_v<Types&, Other> && ...), int> = 0>
-    CANN_ASC_STL_API constexpr tuple& operator=(tuple<Other...>&& other)
+    asc_stl_lib_api constexpr tuple& operator=(tuple<Other...>&& other)
     {
         __assign(::asc::std::move(other), indices{});
         return *this;
     }
     template <size_t Index>
-    CANN_ASC_STL_API constexpr decltype(auto) __get() & noexcept
+    asc_stl_lib_api constexpr decltype(auto) __get() & noexcept
     {
         return static_cast<base&>(*this).template __get<Index>();
     }
     template <size_t Index>
-    CANN_ASC_STL_API constexpr decltype(auto) __get() const& noexcept
+    asc_stl_lib_api constexpr decltype(auto) __get() const& noexcept
     {
         return static_cast<const base&>(*this).template __get<Index>();
     }
     template <size_t Index>
-    CANN_ASC_STL_API constexpr decltype(auto) __get() && noexcept
+    asc_stl_lib_api constexpr decltype(auto) __get() && noexcept
     {
         // Forwarding through the base preserves the element's reference
         // category; an unconditional move here would break tuples of
@@ -304,11 +304,11 @@ public:
         return static_cast<base&&>(*this).template __get<Index>();
     }
     template <size_t Index>
-    CANN_ASC_STL_API constexpr decltype(auto) __get() const&& noexcept
+    asc_stl_lib_api constexpr decltype(auto) __get() const&& noexcept
     {
         return static_cast<const base&&>(*this).template __get<Index>();
     }
-    CANN_ASC_STL_API constexpr void swap(tuple& other) noexcept(noexcept(static_cast<base&>(*this).swap(other)))
+    asc_stl_lib_api constexpr void swap(tuple& other) noexcept(noexcept(static_cast<base&>(*this).swap(other)))
     {
         base::swap(other);
     }
@@ -319,34 +319,34 @@ private:
     // The free get overloads cannot be used here (they are declared after
     // the class), and the member __get keeps each element's value category.
     template <size_t... Indices_, class... UTypes>
-    CANN_ASC_STL_API constexpr tuple(__tuple_indices<Indices_...>, const tuple<UTypes...>& other)
+    asc_stl_lib_api constexpr tuple(__tuple_indices<Indices_...>, const tuple<UTypes...>& other)
         : base(other.template __get<Indices_>()...)
     {}
     template <size_t... Indices_, class... UTypes>
-    CANN_ASC_STL_API constexpr tuple(__tuple_indices<Indices_...>, tuple<UTypes...>&& other)
+    asc_stl_lib_api constexpr tuple(__tuple_indices<Indices_...>, tuple<UTypes...>&& other)
         : base(::asc::std::move(other).template __get<Indices_>()...)
     {}
 
     // Allocator-extended construction: each element's construction flavor is
     // selected by __uses_alloc_ctor inside the implementation constructor.
     template <size_t... Indices_, class Alloc, class... Values>
-    CANN_ASC_STL_API constexpr tuple(
+    asc_stl_lib_api constexpr tuple(
         __tuple_indices<Indices_...>, allocator_arg_t, const Alloc& alloc, Values&&... values)
         : base(__tuple_alloc_tag{}, alloc, ::asc::std::forward<Values>(values)...)
     {}
     template <size_t... Indices_, class Alloc, class... UTypes>
-    CANN_ASC_STL_API constexpr tuple(
+    asc_stl_lib_api constexpr tuple(
         __tuple_indices<Indices_...>, allocator_arg_t, const Alloc& alloc, const tuple<UTypes...>& other)
         : tuple(__tuple_indices<Indices_...>{}, allocator_arg, alloc, other.template __get<Indices_>()...)
     {}
     template <size_t... Indices_, class Alloc>
-    CANN_ASC_STL_API constexpr tuple(__tuple_indices<Indices_...>, allocator_arg_t, const Alloc& alloc, tuple&& other)
+    asc_stl_lib_api constexpr tuple(__tuple_indices<Indices_...>, allocator_arg_t, const Alloc& alloc, tuple&& other)
         : tuple(__tuple_indices<Indices_...>{}, allocator_arg, alloc,
               ::asc::std::move(other).template __get<Indices_>()...)
     {}
 
     template <class Other, size_t... Indices_>
-    CANN_ASC_STL_API constexpr void __assign(Other&& other, __tuple_indices<Indices_...>)
+    asc_stl_lib_api constexpr void __assign(Other&& other, __tuple_indices<Indices_...>)
     {
         ((this->template __get<Indices_>() = ::asc::std::forward<Other>(other).template __get<Indices_>()), ...);
     }
@@ -355,17 +355,17 @@ private:
 template <>
 class tuple<> : public __tuple_impl<__tuple_indices<>> {
 public:
-    CANN_ASC_STL_API constexpr tuple() = default;
+    asc_stl_lib_api constexpr tuple() = default;
     template <class Alloc>
-    CANN_ASC_STL_API constexpr tuple(allocator_arg_t, const Alloc&) noexcept
+    asc_stl_lib_api constexpr tuple(allocator_arg_t, const Alloc&) noexcept
     {}
     template <class Alloc>
-    CANN_ASC_STL_API constexpr tuple(allocator_arg_t, const Alloc&, const tuple&) noexcept
+    asc_stl_lib_api constexpr tuple(allocator_arg_t, const Alloc&, const tuple&) noexcept
     {}
     template <class Alloc>
-    CANN_ASC_STL_API constexpr tuple(allocator_arg_t, const Alloc&, tuple&&) noexcept
+    asc_stl_lib_api constexpr tuple(allocator_arg_t, const Alloc&, tuple&&) noexcept
     {}
-    CANN_ASC_STL_API constexpr void swap(tuple&) noexcept
+    asc_stl_lib_api constexpr void swap(tuple&) noexcept
     {}
 };
 template <class... Types>
@@ -382,12 +382,12 @@ struct tuple_element<Index, tuple<>> {};
 // line with swap/__assign below - no per-element template recursion, so the
 // instantiated call chain depth does not grow with the number of elements.
 template <class Left, class Right, size_t... Indices>
-CANN_ASC_STL_API constexpr bool __tuple_equal(const Left& left, const Right& right, __tuple_indices<Indices...>)
+asc_stl_lib_api constexpr bool __tuple_equal(const Left& left, const Right& right, __tuple_indices<Indices...>)
 {
     return ((left.template __get<Indices>() == right.template __get<Indices>()) && ...);
 }
 template <class Left, class Right, size_t... Indices>
-CANN_ASC_STL_API constexpr bool __tuple_less(const Left& left, const Right& right, __tuple_indices<Indices...>)
+asc_stl_lib_api constexpr bool __tuple_less(const Left& left, const Right& right, __tuple_indices<Indices...>)
 {
     // Lexicographical order in one flat pass: __state stays 0 while the
     // elements compared so far are equal, then records the first difference
@@ -401,46 +401,46 @@ CANN_ASC_STL_API constexpr bool __tuple_less(const Left& left, const Right& righ
     return __state == 1;
 }
 template <class... Left, class... Right>
-CANN_ASC_STL_API constexpr bool operator==(const tuple<Left...>& left, const tuple<Right...>& right)
+asc_stl_lib_api constexpr bool operator==(const tuple<Left...>& left, const tuple<Right...>& right)
 {
     static_assert(sizeof...(Left) == sizeof...(Right), "tuple sizes must match");
     return __tuple_equal(left, right, __make_tuple_indices_t<sizeof...(Left)>{});
 }
 template <class... Left, class... Right>
-CANN_ASC_STL_API constexpr bool operator!=(const tuple<Left...>& left, const tuple<Right...>& right)
+asc_stl_lib_api constexpr bool operator!=(const tuple<Left...>& left, const tuple<Right...>& right)
 {
     return !(left == right);
 }
 template <class... Left, class... Right>
-CANN_ASC_STL_API constexpr bool operator<(const tuple<Left...>& left, const tuple<Right...>& right)
+asc_stl_lib_api constexpr bool operator<(const tuple<Left...>& left, const tuple<Right...>& right)
 {
     static_assert(sizeof...(Left) == sizeof...(Right), "tuple sizes must match");
     return __tuple_less(left, right, __make_tuple_indices_t<sizeof...(Left)>{});
 }
 template <class... Left, class... Right>
-CANN_ASC_STL_API constexpr bool operator>(const tuple<Left...>& left, const tuple<Right...>& right)
+asc_stl_lib_api constexpr bool operator>(const tuple<Left...>& left, const tuple<Right...>& right)
 {
     return right < left;
 }
 template <class... Left, class... Right>
-CANN_ASC_STL_API constexpr bool operator<=(const tuple<Left...>& left, const tuple<Right...>& right)
+asc_stl_lib_api constexpr bool operator<=(const tuple<Left...>& left, const tuple<Right...>& right)
 {
     return !(right < left);
 }
 template <class... Left, class... Right>
-CANN_ASC_STL_API constexpr bool operator>=(const tuple<Left...>& left, const tuple<Right...>& right)
+asc_stl_lib_api constexpr bool operator>=(const tuple<Left...>& left, const tuple<Right...>& right)
 {
     return !(left < right);
 }
 template <class... Types>
-CANN_ASC_STL_API constexpr void swap(
+asc_stl_lib_api constexpr void swap(
     tuple<Types...>& left, tuple<Types...>& right) noexcept(  // NOLINT(build/include_what_you_use)
     noexcept(left.swap(right)))                               // NOLINT(build/include_what_you_use)
 {
     left.swap(right);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 // Structured-binding support: all member accessors are named __get so that
 // class-scope lookup for get finds nothing and the tuple protocol resolves

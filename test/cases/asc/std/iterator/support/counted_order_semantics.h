@@ -25,7 +25,7 @@
 
 namespace asc_stl_counted_order_test {
 
-CANN_ASC_STL_API int evaluate_order(
+asc_stl_lib_api int evaluate_order(
     const asc::std::counted_iterator<int*>& first, const asc::std::counted_iterator<int*>& later)
 {
     if (!(first.base() < later.base()) || later - first != 2 || first - later != -2) {
@@ -40,7 +40,7 @@ CANN_ASC_STL_API int evaluate_order(
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_equality(const asc::std::counted_iterator<int*>& first,
+asc_stl_lib_api int evaluate_equality(const asc::std::counted_iterator<int*>& first,
     const asc::std::counted_iterator<int*>& later, const asc::std::counted_iterator<int*>& same,
     const asc::std::counted_iterator<const int*>& const_later)
 {
@@ -54,7 +54,7 @@ CANN_ASC_STL_API int evaluate_equality(const asc::std::counted_iterator<int*>& f
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_endpoint(const asc::std::counted_iterator<int*>& first,
+asc_stl_lib_api int evaluate_endpoint(const asc::std::counted_iterator<int*>& first,
     const asc::std::counted_iterator<int*>& later, const asc::std::counted_iterator<int*>& last)
 {
     if (!(later < last) || !(last > later) || !(last >= last) || !(last <= last) || last - first != 4 ||
@@ -65,7 +65,7 @@ CANN_ASC_STL_API int evaluate_endpoint(const asc::std::counted_iterator<int*>& f
 }
 
 #if !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_cxx20()
-CANN_ASC_STL_HOST_API int evaluate_standard_order(
+asc_stl_lib_host_api int evaluate_standard_order(
     int* values, const asc::std::counted_iterator<int*>& first, const asc::std::counted_iterator<int*>& later)
 {
     const std::counted_iterator<int*> standard_first(values, 4);
@@ -82,7 +82,7 @@ CANN_ASC_STL_HOST_API int evaluate_standard_order(
 }
 #endif
 
-CANN_ASC_STL_API int evaluate()
+asc_stl_lib_api int evaluate()
 {
     int values[4] = {2, 4, 6, 8};
     const asc::std::counted_iterator<int*> first(values, 4);

@@ -66,7 +66,7 @@ template<class If, class Then> struct conditional<false, If, Then>;
 
 namespace traits_conditional {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Acc = typename asc::std::conditional<(sizeof(T) < sizeof(int)), int, T>::type;
     return static_cast<Acc>(x) + static_cast<Acc>(y);

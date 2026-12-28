@@ -74,7 +74,7 @@
 #endif  // !defined(asc_stl_lib_detail_endian_native)
 #endif  // asc_stl_lib_detail_endian_native
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 enum class endian {
     little = asc_stl_lib_detail_endian_little(),
@@ -86,6 +86,6 @@ static_assert(endian::native == endian::little || endian::native == endian::big,
     "mixed endianness is not a scalar representation");
 static_assert(endian::little != endian::big, "the little and big encodings must be distinct");
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_bit_endian_h

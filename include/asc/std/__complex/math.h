@@ -43,25 +43,25 @@
 #include <asc/std/__type_traits/is_integral.h>
 #include <asc/std/limits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T abs(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api T abs(const complex<T>& value) noexcept
 {
     return ::asc::std::hypot(value.real(), value.imag());
 }
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T norm(T value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr T norm(T value) noexcept
 {
     return value * value;
 }
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr complex<T> conj(T value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr complex<T> conj(T value) noexcept
 {
     return complex<T>(value, -T(0));
 }
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> proj(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> proj(const complex<T>& value) noexcept
 {
     if (::asc::std::isinf(value.real()) || ::asc::std::isinf(value.imag())) {
         return complex<T>(numeric_limits<T>::infinity(),  // NOLINT(build/include_what_you_use)
@@ -70,12 +70,12 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> proj(const complex<T
     return value;
 }
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> proj(T value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> proj(T value) noexcept
 {
     return ::asc::std::isinf(value) ? complex<T>(::asc::std::fabs(value), 0) : complex<T>(value, 0);
 }
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> polar(const T& radius, const T& angle = T()) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> polar(const T& radius, const T& angle = T()) noexcept
 {
     // C99 contract: a negative or NaN radius -> (NaN, NaN); NaN-angle and
     // infinite-angle combinations are separated by isinf(radius) (an
@@ -112,6 +112,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> polar(const T& radiu
     return complex<T>(x, y);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_complex_math_h

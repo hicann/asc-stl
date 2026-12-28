@@ -50,7 +50,7 @@ struct pool_statistics {
 template <__SIZE_TYPE__ Capacity>
 class software_pool {
 public:
-    CANN_ASC_STL_HOST_API constexpr bool register_block(
+    asc_stl_lib_host_api constexpr bool register_block(
         void* pointer, __SIZE_TYPE__ bytes, __SIZE_TYPE__ alignment = alignof(void*)) noexcept
     {
         // Alignments are powers of two by contract (same rule as the buffer
@@ -105,7 +105,7 @@ public:
         return true;
     }
 
-    CANN_ASC_STL_HOST_API constexpr void* acquire(
+    asc_stl_lib_host_api constexpr void* acquire(
         __SIZE_TYPE__ bytes, __SIZE_TYPE__ alignment, unsigned long long completed_token) noexcept
     {
         // Alignment sufficiency is divisibility, not magnitude: a block is
@@ -125,7 +125,7 @@ public:
         return nullptr;
     }
 
-    CANN_ASC_STL_HOST_API constexpr bool release(void* pointer, unsigned long long completion_token) noexcept
+    asc_stl_lib_host_api constexpr bool release(void* pointer, unsigned long long completion_token) noexcept
     {
         for (__SIZE_TYPE__ index = 0; index != size_; ++index) {
             pool_block& block = blocks_[index];
@@ -138,7 +138,7 @@ public:
         return false;
     }
 
-    CANN_ASC_STL_HOST_API constexpr pool_statistics statistics(unsigned long long completed_token) const noexcept
+    asc_stl_lib_host_api constexpr pool_statistics statistics(unsigned long long completed_token) const noexcept
     {
         pool_statistics result{size_, 0, total_bytes_, reuse_hits_, reuse_misses_};
         for (__SIZE_TYPE__ index = 0; index != size_; ++index)

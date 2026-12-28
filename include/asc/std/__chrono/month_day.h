@@ -32,7 +32,7 @@
 #include <asc/std/__chrono/day.h>
 #include <asc/std/__chrono/month.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace chrono {
 
@@ -42,22 +42,22 @@ private:
     chrono::day __day_;
 
 public:
-    CANN_ASC_STL_API month_day() = default;
-    CANN_ASC_STL_API constexpr month_day(const chrono::month& __month, const chrono::day& __day) noexcept
+    asc_stl_lib_api month_day() = default;
+    asc_stl_lib_api constexpr month_day(const chrono::month& __month, const chrono::day& __day) noexcept
         : __month_{__month}, __day_{__day}
     {}
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::month month() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr chrono::month month() const noexcept
     {
         return __month_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::day day() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr chrono::day day() const noexcept
     {
         return __day_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool ok() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool ok() const noexcept
     {
         if (!__month_.ok()) {
             return false;
@@ -81,13 +81,13 @@ public:
     }
 
     // comparisons
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator==(
         const month_day& __lhs, const month_day& __rhs) noexcept
     {
         return __lhs.month() == __rhs.month() && __lhs.day() == __rhs.day();
     }
 #if !asc_stl_lib_detail_has_cxx20()
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator!=(
         const month_day& __lhs, const month_day& __rhs) noexcept
     {
         return __lhs.month() != __rhs.month() || __lhs.day() != __rhs.day();
@@ -96,25 +96,25 @@ public:
 
     // Traditional relational operators (spaceship not supported)
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator<(
         const month_day& __lhs, const month_day& __rhs) noexcept
     {
         return __lhs.month() != __rhs.month() ? __lhs.month() < __rhs.month() : __lhs.day() < __rhs.day();
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator>(
         const month_day& __lhs, const month_day& __rhs) noexcept
     {
         return __rhs < __lhs;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator<=(
         const month_day& __lhs, const month_day& __rhs) noexcept
     {
         return !(__rhs < __lhs);
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator>=(
         const month_day& __lhs, const month_day& __rhs) noexcept
     {
         return !(__lhs < __rhs);
@@ -122,29 +122,29 @@ public:
 };
 
 // arithmetics
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_day operator/(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_day operator/(
     const chrono::month& __lhs, const chrono::day& __rhs) noexcept
 {
     return month_day{__lhs, __rhs};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_day operator/(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_day operator/(
     const chrono::day& __lhs, const chrono::month& __rhs) noexcept
 {
     return month_day{__rhs, __lhs};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_day operator/(const chrono::month& __lhs, int __rhs) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_day operator/(const chrono::month& __lhs, int __rhs) noexcept
 {
     return month_day{__lhs, chrono::day(__rhs)};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_day operator/(int __lhs, const chrono::day& __rhs) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_day operator/(int __lhs, const chrono::day& __rhs) noexcept
 {
     return month_day{chrono::month(__lhs), __rhs};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_day operator/(const chrono::day& __lhs, int __rhs) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_day operator/(const chrono::day& __lhs, int __rhs) noexcept
 {
     return month_day{chrono::month(__rhs), __lhs};
 }
@@ -154,29 +154,29 @@ private:
     chrono::month __month_;
 
 public:
-    CANN_ASC_STL_API explicit constexpr month_day_last(const chrono::month& __month) noexcept : __month_{__month}
+    asc_stl_lib_api explicit constexpr month_day_last(const chrono::month& __month) noexcept : __month_{__month}
     {}
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::month month() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr chrono::month month() const noexcept
     {
         return __month_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool ok() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool ok() const noexcept
     {
         return __month_.ok();
     }
 
     // comparisons
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator==(
         const month_day_last& __lhs, const month_day_last& __rhs) noexcept
     {
         return __lhs.month() == __rhs.month();
     }
 
 #if !asc_stl_lib_detail_has_cxx20()
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator!=(
         const month_day_last& __lhs, const month_day_last& __rhs) noexcept
     {
         return __lhs.month() != __rhs.month();
@@ -185,25 +185,25 @@ public:
 
     // Traditional relational operators (spaceship not supported)
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator<(
         const month_day_last& __lhs, const month_day_last& __rhs) noexcept
     {
         return __lhs.month() < __rhs.month();
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator>(
         const month_day_last& __lhs, const month_day_last& __rhs) noexcept
     {
         return __lhs.month() > __rhs.month();
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator<=(
         const month_day_last& __lhs, const month_day_last& __rhs) noexcept
     {
         return __lhs.month() <= __rhs.month();
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator>=(
         const month_day_last& __lhs, const month_day_last& __rhs) noexcept
     {
         return __lhs.month() >= __rhs.month();
@@ -211,30 +211,28 @@ public:
 };
 
 // arithmetics
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_day_last operator/(
-    const chrono::month& __lhs, last_spec) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_day_last operator/(const chrono::month& __lhs, last_spec) noexcept
 {
     return month_day_last{__lhs};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_day_last operator/(
-    last_spec, const chrono::month& __rhs) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_day_last operator/(last_spec, const chrono::month& __rhs) noexcept
 {
     return month_day_last{__rhs};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_day_last operator/(int __lhs, last_spec) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_day_last operator/(int __lhs, last_spec) noexcept
 {
     return month_day_last{chrono::month(__lhs)};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_day_last operator/(last_spec, int __rhs) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_day_last operator/(last_spec, int __rhs) noexcept
 {
     return month_day_last{chrono::month(__rhs)};
 }
 
 }  // namespace chrono
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_chrono_month_day_h

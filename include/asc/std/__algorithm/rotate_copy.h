@@ -30,16 +30,16 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__algorithm/copy.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class ForwardIterator, class OutputIterator>
-CANN_ASC_STL_API constexpr OutputIterator rotate_copy(
+asc_stl_lib_api constexpr OutputIterator rotate_copy(
     ForwardIterator first, ForwardIterator middle, ForwardIterator last, OutputIterator result)
 {
     return ::asc::std::copy(                                     // NOLINT(build/include_what_you_use)
         first, middle, ::asc::std::copy(middle, last, result));  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_rotate_copy_h

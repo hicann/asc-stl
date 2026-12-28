@@ -58,7 +58,7 @@ inline constexpr bool enable_borrowed_range<asc::std::span<T, Extent>> = true;
 #include "c_api/asc_simd.h"
 
 template <class Range>
-CANN_ASC_STL_API auto borrowed_start(Range range)
+asc_stl_lib_api auto borrowed_start(Range range)
 {
     static_assert(asc::std::ranges::enable_borrowed_range<Range>);
     return range.begin();
@@ -92,7 +92,7 @@ __global__ __vector__ void borrow_payload(__gm__ unsigned* input, __gm__ unsigne
 #include <asc/std/span>
 
 template <class Range>
-CANN_ASC_STL_API auto peak_position(Range range)
+asc_stl_lib_api auto peak_position(Range range)
 {
     static_assert(asc::std::ranges::enable_borrowed_range<Range>);
     auto best = range.begin();

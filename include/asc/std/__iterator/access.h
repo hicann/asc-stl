@@ -30,24 +30,24 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __begin {
 struct __fn {
     template <class _Tp, size_t _Np>
-    CANN_ASC_STL_API constexpr _Tp* operator()(_Tp (&__array)[_Np]) const noexcept
+    asc_stl_lib_api constexpr _Tp* operator()(_Tp (&__array)[_Np]) const noexcept
     {
         return __array;
     }
 
     template <class _Cp>
-    CANN_ASC_STL_API constexpr auto operator()(_Cp& __c) const noexcept(noexcept(__c.begin())) -> decltype(__c.begin())
+    asc_stl_lib_api constexpr auto operator()(_Cp& __c) const noexcept(noexcept(__c.begin())) -> decltype(__c.begin())
     {
         return __c.begin();
     }
 
     template <class _Cp>
-    CANN_ASC_STL_API constexpr auto operator()(const _Cp& __c) const
+    asc_stl_lib_api constexpr auto operator()(const _Cp& __c) const
         noexcept(noexcept(__c.begin())) -> decltype(__c.begin())
     {
         return __c.begin();
@@ -65,20 +65,19 @@ using __begin_cpo = __begin::__fn;
 namespace __end {
 struct __fn {
     template <class _Tp, size_t _Np>
-    CANN_ASC_STL_API constexpr _Tp* operator()(_Tp (&__array)[_Np]) const noexcept
+    asc_stl_lib_api constexpr _Tp* operator()(_Tp (&__array)[_Np]) const noexcept
     {
         return __array + _Np;
     }
 
     template <class _Cp>
-    CANN_ASC_STL_API constexpr auto operator()(_Cp& __c) const noexcept(noexcept(__c.end())) -> decltype(__c.end())
+    asc_stl_lib_api constexpr auto operator()(_Cp& __c) const noexcept(noexcept(__c.end())) -> decltype(__c.end())
     {
         return __c.end();
     }
 
     template <class _Cp>
-    CANN_ASC_STL_API constexpr auto operator()(const _Cp& __c) const
-        noexcept(noexcept(__c.end())) -> decltype(__c.end())
+    asc_stl_lib_api constexpr auto operator()(const _Cp& __c) const noexcept(noexcept(__c.end())) -> decltype(__c.end())
     {
         return __c.end();
     }
@@ -95,7 +94,7 @@ using __end_cpo = __end::__fn;
 namespace __cbegin {
 struct __fn {
     template <class _Cp>
-    CANN_ASC_STL_API constexpr auto operator()(const _Cp& __c) const
+    asc_stl_lib_api constexpr auto operator()(const _Cp& __c) const
         noexcept(noexcept(::asc::std::__begin_cpo{}(__c))) -> decltype(::asc::std::__begin_cpo{}(__c))
     {
         return ::asc::std::__begin_cpo{}(__c);
@@ -113,7 +112,7 @@ using __cbegin_cpo = __cbegin::__fn;
 namespace __cend {
 struct __fn {
     template <class _Cp>
-    CANN_ASC_STL_API constexpr auto operator()(const _Cp& __c) const
+    asc_stl_lib_api constexpr auto operator()(const _Cp& __c) const
         noexcept(noexcept(::asc::std::__end_cpo{}(__c))) -> decltype(::asc::std::__end_cpo{}(__c))
     {
         return ::asc::std::__end_cpo{}(__c);
@@ -128,6 +127,6 @@ inline constexpr auto cend = __cend::__fn{};
 using __cend_cpo = __cend::__fn;
 }  // namespace __cpo
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_access_h

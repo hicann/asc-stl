@@ -69,7 +69,7 @@ T 是待检查的类型。可以传入对象类型、引用类型或带 const、
 
 namespace concept_totally_ordered {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::totally_ordered<T>);
     return x < y ? x : y;
@@ -95,7 +95,7 @@ __global__ void apply_totally_ordered(const int* left, const int* right,
 
 namespace concept_totally_ordered {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::totally_ordered<T>);
     return x < y ? x : y;

@@ -31,7 +31,7 @@
 #include <asc/std/__exception/terminate.h>
 #include <asc/std/__string/char_traits.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Byte-oriented traits for arena-domain strings: the same observable
 // semantics as char_traits, kept as a distinct type for arena call sites.
@@ -56,11 +56,11 @@ public:
     using iterator = CharT*;
     using const_iterator = const CharT*;
 
-    CANN_ASC_STL_API explicit basic_string(const Allocator& allocator) noexcept : allocator_(allocator)
+    asc_stl_lib_api explicit basic_string(const Allocator& allocator) noexcept : allocator_(allocator)
     {
         adopt_inline_storage();
     }
-    CANN_ASC_STL_API basic_string(const CharT* text, const Allocator& allocator) : allocator_(allocator)
+    asc_stl_lib_api basic_string(const CharT* text, const Allocator& allocator) : allocator_(allocator)
     {
         adopt_inline_storage();
         // Measure once and reserve once: constructing from a literal must not
@@ -76,7 +76,7 @@ public:
     basic_string& operator=(const basic_string&) = delete;
     basic_string(basic_string&&) = delete;
     basic_string& operator=(basic_string&&) = delete;
-    CANN_ASC_STL_API basic_string& operator=(const CharT* text)
+    asc_stl_lib_api basic_string& operator=(const CharT* text)
     {
         // Measure before modifying the old contents: text can designate this
         // string or one of its suffixes. Such a suffix already fits capacity_.
@@ -87,93 +87,93 @@ public:
         traits_type::assign(data_[size_], CharT{});
         return *this;
     }
-    CANN_ASC_STL_API ~basic_string()
+    asc_stl_lib_api ~basic_string()
     {
         if (heap_allocated_) {
             allocator_.deallocate(data_, capacity_ + 1);
         }
     }
 
-    CANN_ASC_STL_API allocator_type get_allocator() const noexcept
+    asc_stl_lib_api allocator_type get_allocator() const noexcept
     {
         return allocator_;
     }
-    CANN_ASC_STL_API bool empty() const noexcept
+    asc_stl_lib_api bool empty() const noexcept
     {
         return size_ == 0;
     }
-    CANN_ASC_STL_API size_type size() const noexcept
+    asc_stl_lib_api size_type size() const noexcept
     {
         return size_;
     }
-    CANN_ASC_STL_API size_type length() const noexcept
+    asc_stl_lib_api size_type length() const noexcept
     {
         return size_;
     }
-    CANN_ASC_STL_API size_type capacity() const noexcept
+    asc_stl_lib_api size_type capacity() const noexcept
     {
         return capacity_;
     }
-    CANN_ASC_STL_API pointer data() noexcept
+    asc_stl_lib_api pointer data() noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API const_pointer data() const noexcept
+    asc_stl_lib_api const_pointer data() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API const_pointer c_str() const noexcept
+    asc_stl_lib_api const_pointer c_str() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API iterator begin() noexcept
+    asc_stl_lib_api iterator begin() noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API const_iterator begin() const noexcept
+    asc_stl_lib_api const_iterator begin() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API iterator end() noexcept
+    asc_stl_lib_api iterator end() noexcept
     {
         return data_ + size_;
     }
-    CANN_ASC_STL_API const_iterator end() const noexcept
+    asc_stl_lib_api const_iterator end() const noexcept
     {
         return data_ + size_;
     }
-    CANN_ASC_STL_API reference operator[](size_type index) noexcept
+    asc_stl_lib_api reference operator[](size_type index) noexcept
     {
         asc_stl_lib_detail_assert(index <= size(), "basic_string::operator[]: index out of range");
         return data_[index];
     }
-    CANN_ASC_STL_API const_reference operator[](size_type index) const noexcept
+    asc_stl_lib_api const_reference operator[](size_type index) const noexcept
     {
         asc_stl_lib_detail_assert(index <= size(), "basic_string::operator[]: index out of range");
         return data_[index];
     }
-    CANN_ASC_STL_API reference front() noexcept
+    asc_stl_lib_api reference front() noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "basic_string::front: empty container");
         return data_[0];
     }
-    CANN_ASC_STL_API const_reference front() const noexcept
+    asc_stl_lib_api const_reference front() const noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "basic_string::front: empty container");
         return data_[0];
     }
-    CANN_ASC_STL_API reference back() noexcept
+    asc_stl_lib_api reference back() noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "basic_string::back: empty container");
         return data_[size_ - 1];
     }
-    CANN_ASC_STL_API const_reference back() const noexcept
+    asc_stl_lib_api const_reference back() const noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "basic_string::back: empty container");
         return data_[size_ - 1];
     }
 
-    CANN_ASC_STL_API void reserve(size_type requested)
+    asc_stl_lib_api void reserve(size_type requested)
     {
         if (requested == static_cast<size_type>(-1))
             terminate();
@@ -195,14 +195,14 @@ public:
         capacity_ = requested;
         heap_allocated_ = true;
     }
-    CANN_ASC_STL_API void push_back(CharT value)
+    asc_stl_lib_api void push_back(CharT value)
     {
         ensure(size_ + 1);
         traits_type::assign(data_[size_], value);
         ++size_;
         traits_type::assign(data_[size_], CharT{});
     }
-    CANN_ASC_STL_API basic_string& append(const CharT* text)
+    asc_stl_lib_api basic_string& append(const CharT* text)
     {
         const size_type count = traits_type::length(text);
         const size_type limit = static_cast<size_type>(-1) - 1;
@@ -231,29 +231,29 @@ public:
         traits_type::assign(data_[size_], CharT{});
         return *this;
     }
-    CANN_ASC_STL_API basic_string& operator+=(const CharT* text)
+    asc_stl_lib_api basic_string& operator+=(const CharT* text)
     {
         return append(text);
     }
-    CANN_ASC_STL_API basic_string& operator+=(CharT value)
+    asc_stl_lib_api basic_string& operator+=(CharT value)
     {
         push_back(value);
         return *this;
     }
-    CANN_ASC_STL_API void clear() noexcept
+    asc_stl_lib_api void clear() noexcept
     {
         size_ = 0;
         traits_type::assign(data_[0], CharT{});
     }
 
 private:
-    CANN_ASC_STL_API void adopt_inline_storage() noexcept
+    asc_stl_lib_api void adopt_inline_storage() noexcept
     {
         data_ = inline_storage_;
         capacity_ = short_capacity;
         traits_type::assign(data_[0], CharT{});
     }
-    CANN_ASC_STL_API void ensure(size_type requested)
+    asc_stl_lib_api void ensure(size_type requested)
     {
         if (requested > capacity_) {
             // If doubling wrapped around it lands below the request, so
@@ -273,6 +273,6 @@ private:
     value_type inline_storage_[short_capacity + 1];  // NOLINT(runtime/arrays)
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_string_basic_string_h

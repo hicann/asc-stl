@@ -44,83 +44,83 @@
 #include <cctype>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace detail {
 
-CANN_ASC_STL_API constexpr bool is_upper(int value) noexcept
+asc_stl_lib_api constexpr bool is_upper(int value) noexcept
 {
     return value >= 'A' && value <= 'Z';
 }
 
-CANN_ASC_STL_API constexpr bool is_lower(int value) noexcept
+asc_stl_lib_api constexpr bool is_lower(int value) noexcept
 {
     return value >= 'a' && value <= 'z';
 }
 
-CANN_ASC_STL_API constexpr bool is_alpha(int value) noexcept
+asc_stl_lib_api constexpr bool is_alpha(int value) noexcept
 {
     return is_upper(value) || is_lower(value);
 }
 
-CANN_ASC_STL_API constexpr bool is_digit(int value) noexcept
+asc_stl_lib_api constexpr bool is_digit(int value) noexcept
 {
     return value >= '0' && value <= '9';
 }
 
-CANN_ASC_STL_API constexpr bool is_xdigit(int value) noexcept
+asc_stl_lib_api constexpr bool is_xdigit(int value) noexcept
 {
     return is_digit(value) || (value >= 'A' && value <= 'F') || (value >= 'a' && value <= 'f');
 }
 
-CANN_ASC_STL_API constexpr bool is_alnum(int value) noexcept
+asc_stl_lib_api constexpr bool is_alnum(int value) noexcept
 {
     return is_alpha(value) || is_digit(value);
 }
 
-CANN_ASC_STL_API constexpr bool is_blank(int value) noexcept
+asc_stl_lib_api constexpr bool is_blank(int value) noexcept
 {
     return value == ' ' || value == '\t';
 }
 
-CANN_ASC_STL_API constexpr bool is_space(int value) noexcept
+asc_stl_lib_api constexpr bool is_space(int value) noexcept
 {
     return value == ' ' || (value >= '\t' && value <= '\r');
 }
 
-CANN_ASC_STL_API constexpr bool is_cntrl(int value) noexcept
+asc_stl_lib_api constexpr bool is_cntrl(int value) noexcept
 {
     return (value >= 0 && value < 0x20) || value == 0x7f;
 }
 
-CANN_ASC_STL_API constexpr bool is_print(int value) noexcept
+asc_stl_lib_api constexpr bool is_print(int value) noexcept
 {
     return value >= 0x20 && value <= 0x7e;
 }
 
-CANN_ASC_STL_API constexpr bool is_graph(int value) noexcept
+asc_stl_lib_api constexpr bool is_graph(int value) noexcept
 {
     return value >= 0x21 && value <= 0x7e;
 }
 
-CANN_ASC_STL_API constexpr bool is_punct(int value) noexcept
+asc_stl_lib_api constexpr bool is_punct(int value) noexcept
 {
     return is_graph(value) && !is_alnum(value);
 }
 
-CANN_ASC_STL_API constexpr int to_lower(int value) noexcept
+asc_stl_lib_api constexpr int to_lower(int value) noexcept
 {
     return is_upper(value) ? value + ('a' - 'A') : value;
 }
 
-CANN_ASC_STL_API constexpr int to_upper(int value) noexcept
+asc_stl_lib_api constexpr int to_upper(int value) noexcept
 {
     return is_lower(value) ? value - ('a' - 'A') : value;
 }
 
 }  // namespace detail
 
-CANN_ASC_STL_API int isupper(int value) noexcept
+asc_stl_lib_api int isupper(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_upper(value);
@@ -129,7 +129,7 @@ CANN_ASC_STL_API int isupper(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int islower(int value) noexcept
+asc_stl_lib_api int islower(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_lower(value);
@@ -138,7 +138,7 @@ CANN_ASC_STL_API int islower(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int isalpha(int value) noexcept
+asc_stl_lib_api int isalpha(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_alpha(value);
@@ -147,7 +147,7 @@ CANN_ASC_STL_API int isalpha(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int isdigit(int value) noexcept
+asc_stl_lib_api int isdigit(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_digit(value);
@@ -156,7 +156,7 @@ CANN_ASC_STL_API int isdigit(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int isxdigit(int value) noexcept
+asc_stl_lib_api int isxdigit(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_xdigit(value);
@@ -165,7 +165,7 @@ CANN_ASC_STL_API int isxdigit(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int isalnum(int value) noexcept
+asc_stl_lib_api int isalnum(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_alnum(value);
@@ -174,7 +174,7 @@ CANN_ASC_STL_API int isalnum(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int isblank(int value) noexcept
+asc_stl_lib_api int isblank(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_blank(value);
@@ -183,7 +183,7 @@ CANN_ASC_STL_API int isblank(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int isspace(int value) noexcept
+asc_stl_lib_api int isspace(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_space(value);
@@ -192,7 +192,7 @@ CANN_ASC_STL_API int isspace(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int iscntrl(int value) noexcept
+asc_stl_lib_api int iscntrl(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_cntrl(value);
@@ -201,7 +201,7 @@ CANN_ASC_STL_API int iscntrl(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int isprint(int value) noexcept
+asc_stl_lib_api int isprint(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_print(value);
@@ -210,7 +210,7 @@ CANN_ASC_STL_API int isprint(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int isgraph(int value) noexcept
+asc_stl_lib_api int isgraph(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_graph(value);
@@ -219,7 +219,7 @@ CANN_ASC_STL_API int isgraph(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int ispunct(int value) noexcept
+asc_stl_lib_api int ispunct(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_punct(value);
@@ -228,7 +228,7 @@ CANN_ASC_STL_API int ispunct(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int tolower(int value) noexcept
+asc_stl_lib_api int tolower(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::to_lower(value);
@@ -237,7 +237,7 @@ CANN_ASC_STL_API int tolower(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int toupper(int value) noexcept
+asc_stl_lib_api int toupper(int value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::to_upper(value);
@@ -246,6 +246,6 @@ CANN_ASC_STL_API int toupper(int value) noexcept
 #endif
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cctype_classification_h

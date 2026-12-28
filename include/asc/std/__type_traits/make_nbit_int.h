@@ -49,10 +49,10 @@
 #endif
 #endif  // asc_stl_lib_detail_unreachable
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <size_t NBits, bool IsSigned>
-CANN_ASC_STL_API constexpr auto __make_nbit_int_impl() noexcept
+asc_stl_lib_api constexpr auto __make_nbit_int_impl() noexcept
 {
     if constexpr (IsSigned) {
         if constexpr (NBits == 8) {
@@ -97,6 +97,6 @@ using __make_nbit_int_t = decltype(__make_nbit_int_impl<NBits, IsSigned>());
 template <size_t NBits>
 using __make_nbit_uint_t = __make_nbit_int_t<NBits, false>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_make_nbit_int_h

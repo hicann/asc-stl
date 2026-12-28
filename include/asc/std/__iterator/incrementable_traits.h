@@ -43,7 +43,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Tp, class = void>
 inline constexpr bool __has_member_difference_type_v = false;
@@ -106,6 +106,6 @@ template <class _Ip>
 using iter_difference_t = typename __incrementable_select_traits<remove_cvref_t<_Ip>,
     incrementable_traits<remove_cvref_t<_Ip>>>::type::difference_type;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_incrementable_traits_h

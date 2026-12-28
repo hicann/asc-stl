@@ -47,7 +47,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -64,7 +64,7 @@ template <class _Tp>
 void size(const _Tp&) = delete;
 
 template <class T>
-CANN_ASC_STL_API constexpr auto __adl_size(T& value) noexcept(noexcept(size(value))) -> decltype(size(value))
+asc_stl_lib_api constexpr auto __adl_size(T& value) noexcept(noexcept(size(value))) -> decltype(size(value))
 {
     return size(value);
 }
@@ -99,30 +99,30 @@ struct __has_difference<T, void_t<iterator_t<T>, decltype(__end_cpo{}(::asc::std
 
 struct __fn {
     template <class T, size_t N>
-    CANN_ASC_STL_API constexpr size_t operator()(T (&&)[N]) const noexcept
+    asc_stl_lib_api constexpr size_t operator()(T (&&)[N]) const noexcept
     {
         return N;
     }
     template <class T, size_t N>
-    CANN_ASC_STL_API constexpr size_t operator()(T (&)[N]) const noexcept
+    asc_stl_lib_api constexpr size_t operator()(T (&)[N]) const noexcept
     {
         return N;
     }
     template <class T, enable_if_t<__has_member_size<T>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const noexcept(
+    asc_stl_lib_api constexpr auto operator()(T&& value) const noexcept(
         noexcept(static_cast<decay_t<decltype(value.size())>>(value.size()))) -> decay_t<decltype(value.size())>
     {
         return static_cast<decay_t<decltype(value.size())>>(value.size());
     }
     template <class T, enable_if_t<!__has_member_size<T>::value && __has_adl_size<T>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const noexcept(noexcept(
+    asc_stl_lib_api constexpr auto operator()(T&& value) const noexcept(noexcept(
         static_cast<decay_t<decltype(__adl_size(value))>>(__adl_size(value)))) -> decay_t<decltype(__adl_size(value))>
     {
         return static_cast<decay_t<decltype(__adl_size(value))>>(__adl_size(value));
     }
     template <class T,
         enable_if_t<!__has_member_size<T>::value && !__has_adl_size<T>::value && __has_difference<T>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const
+    asc_stl_lib_api constexpr auto operator()(T&& value) const
         noexcept(noexcept(::asc::std::__to_unsigned_like(__end_cpo{}(value)-__begin_cpo{}(
             value)))) -> decltype(::asc::std::__to_unsigned_like(__end_cpo{}(value)-__begin_cpo{}(value)))
     {
@@ -145,8 +145,7 @@ struct __fn {
     // Requires-expression equivalent: `ranges::size(__t)` must be a valid call. Unbounded arrays
     // are rejected because no array-bound overload exists for them.
     template <class _Tp>
-    CANN_ASC_STL_API constexpr auto operator()(_Tp&& __t) const noexcept(
-        noexcept(::asc::std::ranges::__size_cpo{}(__t)))
+    asc_stl_lib_api constexpr auto operator()(_Tp&& __t) const noexcept(noexcept(::asc::std::ranges::__size_cpo{}(__t)))
         -> conditional_t<(sizeof(ptrdiff_t) > sizeof(make_signed_t<decltype(::asc::std::ranges::__size_cpo{}(__t))>)),
             ptrdiff_t, make_signed_t<decltype(::asc::std::ranges::__size_cpo{}(__t))>>
     {
@@ -165,6 +164,6 @@ using __ssize_cpo = __ssize::__fn;
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_size_h

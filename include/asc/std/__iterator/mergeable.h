@@ -36,7 +36,7 @@
 
 #if asc_stl_lib_detail_has_concepts()
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Input1, class _Input2, class _Output, class _Comp = ::asc::std::ranges::less, class _Proj1 = identity,
     class _Proj2 = identity>
@@ -53,11 +53,11 @@ concept mergeable = input_iterator<_Input1> && input_iterator<_Input2> && weakly
     predicate<_Comp&, indirect_result_t<_Proj1&, _Input1>, indirect_result_t<_Proj2&, _Input2>>;
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #else
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Input1, class Input2, class Output, class Comp, class Proj1, class Proj2, class = void>
 inline constexpr bool __mergeable_impl = false;
@@ -71,7 +71,7 @@ template <class Input1, class Input2, class Output, class Comp = ::asc::std::ran
     class Proj2 = identity>
 inline constexpr bool mergeable = __mergeable_impl<Input1, Input2, Output, Comp, Proj1, Proj2>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif
 

@@ -29,18 +29,18 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, T Value>
 struct integral_constant {
     static constexpr T value = Value;
     using value_type = T;
     using type = integral_constant;
-    CANN_ASC_STL_API constexpr operator value_type() const noexcept
+    asc_stl_lib_api constexpr operator value_type() const noexcept
     {
         return value;
     }
-    CANN_ASC_STL_API constexpr value_type operator()() const noexcept
+    asc_stl_lib_api constexpr value_type operator()() const noexcept
     {
         return value;
     }
@@ -50,6 +50,6 @@ using false_type = integral_constant<bool, false>;
 template <bool Value>
 using bool_constant = integral_constant<bool, Value>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_integral_constant_h

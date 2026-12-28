@@ -33,7 +33,7 @@
 
 namespace asc_stl_cxx17_views_test {
 
-CANN_ASC_STL_API int evaluate_storage()
+asc_stl_lib_api int evaluate_storage()
 {
     asc::std::ranges::__movable_box<reconstructible> left(asc::std::in_place, 3);
     asc::std::ranges::__movable_box<reconstructible> right(asc::std::in_place, 7);
@@ -49,7 +49,7 @@ CANN_ASC_STL_API int evaluate_storage()
     return first.__has_value() && first->value == 13 && second->value == -1 ? 0 : 3;
 }
 
-CANN_ASC_STL_API int evaluate_factory_constraints()
+asc_stl_lib_api int evaluate_factory_constraints()
 {
     using array = int(&)[4];
     using function_reference = void (&)();
@@ -98,7 +98,7 @@ CANN_ASC_STL_API int evaluate_factory_constraints()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_count_captures()
+asc_stl_lib_api int evaluate_count_captures()
 {
     int values[] = {1, 2, 3, 4};
     using array = int(&)[4];
@@ -139,7 +139,7 @@ CANN_ASC_STL_API int evaluate_count_captures()
     return consumed.size() == 2 && *consumed.begin() == 3 ? 0 : 103;
 }
 
-CANN_ASC_STL_API int evaluate_explicit_copy_boundaries()
+asc_stl_lib_api int evaluate_explicit_copy_boundaries()
 {
     using array = int(&)[4];
     using asc::std::is_invocable_v;
@@ -154,7 +154,7 @@ CANN_ASC_STL_API int evaluate_explicit_copy_boundaries()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_input_take()
+asc_stl_lib_api int evaluate_input_take()
 {
     int values[] = {3, 5, 7, 11};
     int position = 0;
@@ -172,7 +172,7 @@ CANN_ASC_STL_API int evaluate_input_take()
     return sum == 8 && count == 2 && position == 2 ? 0 : 11;
 }
 
-CANN_ASC_STL_API int evaluate_predicate_caches()
+asc_stl_lib_api int evaluate_predicate_caches()
 {
     int values[] = {1, 2, 3, 4};
     int calls = 0;
@@ -200,7 +200,7 @@ CANN_ASC_STL_API int evaluate_predicate_caches()
     return calls == 6 ? 0 : 25;
 }
 
-CANN_ASC_STL_API int evaluate_filter_transform()
+asc_stl_lib_api int evaluate_filter_transform()
 {
 #if asc_stl_lib_detail_compiler_pure_simt
     // Exercise runtime view operations independently of the constant-array
@@ -243,7 +243,7 @@ CANN_ASC_STL_API int evaluate_filter_transform()
 }
 
 template <class Category>
-CANN_ASC_STL_API int evaluate_reverse_cache()
+asc_stl_lib_api int evaluate_reverse_cache()
 {
     int values[] = {2, 3, 5, 7};
     int increments = 0;
@@ -259,7 +259,7 @@ CANN_ASC_STL_API int evaluate_reverse_cache()
     return increments == 8 ? 0 : 42;
 }
 
-CANN_ASC_STL_API int evaluate_subrange_advance()
+asc_stl_lib_api int evaluate_subrange_advance()
 {
     int values[] = {2, 3, 5, 7};
     using iterator = cursor<asc::std::bidirectional_iterator_tag>;
@@ -280,7 +280,7 @@ CANN_ASC_STL_API int evaluate_subrange_advance()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_move_only_subrange()
+asc_stl_lib_api int evaluate_move_only_subrange()
 {
     int values[] = {2, 3, 5, 7};
     using range_type = asc::std::ranges::subrange<move_only_cursor, unsized_end<move_only_cursor>>;
@@ -291,7 +291,7 @@ CANN_ASC_STL_API int evaluate_move_only_subrange()
     return *first == 5 && first != advanced.end() ? 0 : 53;
 }
 
-CANN_ASC_STL_API int evaluate_factory_dispatch()
+asc_stl_lib_api int evaluate_factory_dispatch()
 {
     int values[] = {1, 2, 3, 4};
     asc::std::span<int, 4> original(values);
@@ -328,7 +328,7 @@ CANN_ASC_STL_API int evaluate_factory_dispatch()
         63;
 }
 
-CANN_ASC_STL_API int evaluate_counted_and_common()
+asc_stl_lib_api int evaluate_counted_and_common()
 {
     int values[] = {1, 2, 3, 4};
     using iterator = cursor<asc::std::forward_iterator_tag>;
@@ -346,7 +346,7 @@ CANN_ASC_STL_API int evaluate_counted_and_common()
     return sum == 16 ? 0 : 71;
 }
 
-CANN_ASC_STL_API int evaluate_reconstructible_values()
+asc_stl_lib_api int evaluate_reconstructible_values()
 {
     auto single = asc::std::ranges::views::single(reconstructible(3));
     auto other_single = asc::std::ranges::views::single(reconstructible(7));
@@ -361,7 +361,7 @@ CANN_ASC_STL_API int evaluate_reconstructible_values()
     return repeated.size() == 3 && (*repeated.begin()).value == 13 ? 0 : 81;
 }
 
-CANN_ASC_STL_API int evaluate_reconstructible_callables()
+asc_stl_lib_api int evaluate_reconstructible_callables()
 {
     int values[] = {1, 2, 3, 4};
     auto transformed = asc::std::ranges::views::transform(values, nonassign_operation(3));
@@ -392,7 +392,7 @@ CANN_ASC_STL_API int evaluate_reconstructible_callables()
     return *dropped.begin() == 2 ? 0 : 85;
 }
 
-CANN_ASC_STL_API int evaluate_iota_boundaries()
+asc_stl_lib_api int evaluate_iota_boundaries()
 {
     constexpr int minimum = -2147483647 - 1;
     asc::std::ranges::iota_view<int, int> low(minimum, minimum + 3);
@@ -418,7 +418,7 @@ CANN_ASC_STL_API int evaluate_iota_boundaries()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate()
+asc_stl_lib_api int evaluate()
 {
     const int results[] = {evaluate_storage(), evaluate_input_take(), evaluate_predicate_caches(),
         evaluate_filter_transform(), evaluate_reverse_cache<asc::std::bidirectional_iterator_tag>(),

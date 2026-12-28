@@ -23,7 +23,7 @@ namespace asc_stl_test_memory {
 struct generous {
     using value_type = int;
     int* storage;
-    CANN_ASC_STL_API asc::std::allocation_result<int*> allocate_at_least(asc::std::size_t n)
+    asc_stl_lib_api asc::std::allocation_result<int*> allocate_at_least(asc::std::size_t n)
     {
         return {storage, n + 1};
     }
@@ -31,12 +31,12 @@ struct generous {
 struct fallback {
     using value_type = int;
     int* storage;
-    CANN_ASC_STL_API int* allocate(asc::std::size_t)
+    asc_stl_lib_api int* allocate(asc::std::size_t)
     {
         return storage;
     }
 };
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check(int seed)
 {
     namespace s = asc::std;
     int space[4] = {};

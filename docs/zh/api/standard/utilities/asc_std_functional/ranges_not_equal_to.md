@@ -54,7 +54,7 @@ struct not_equal_to;
 #include <asc/std/functional>
 
 namespace functional_ranges_not_equal_to {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::ranges::not_equal_to operation{};
     return operation(x, y);

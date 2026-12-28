@@ -129,27 +129,27 @@ public:
 
         asc_stl_lib_detail_template(class _View2 = _View)
         asc_stl_lib_detail_requires((default_initializable<iterator_t<_View2>>))
-        CANN_ASC_STL_API constexpr __iterator() noexcept(is_nothrow_default_constructible_v<iterator_t<_View2>>)
+        asc_stl_lib_api constexpr __iterator() noexcept(is_nothrow_default_constructible_v<iterator_t<_View2>>)
             : __current_()
         {}
 
-        CANN_ASC_STL_API constexpr __iterator(filter_view& __parent, iterator_t<_View> __current) noexcept(
+        asc_stl_lib_api constexpr __iterator(filter_view& __parent, iterator_t<_View> __current) noexcept(
             is_nothrow_move_constructible_v<iterator_t<_View>>)
             : __current_{::asc::std::move(__current)}, __parent_{::asc::std::addressof(__parent)}
         {}
 
-        CANN_ASC_STL_API constexpr const iterator_t<_View>& base() const& noexcept
+        asc_stl_lib_api constexpr const iterator_t<_View>& base() const& noexcept
         {
             return __current_;
         }
 
-        CANN_ASC_STL_API constexpr iterator_t<_View> base() && noexcept(
+        asc_stl_lib_api constexpr iterator_t<_View> base() && noexcept(
             is_nothrow_move_constructible_v<iterator_t<_View>>)
         {
             return ::asc::std::move(__current_);
         }
 
-        CANN_ASC_STL_API constexpr range_reference_t<_View> operator*() const
+        asc_stl_lib_api constexpr range_reference_t<_View> operator*() const
             noexcept(is_nothrow_constructible_v<range_reference_t<_View>, decltype(*__current_)>)
         {
             return *__current_;
@@ -157,13 +157,13 @@ public:
 
         asc_stl_lib_detail_template(class _View2 = _View)
         asc_stl_lib_detail_requires((__filter_iterator_has_arrow<iterator_t<_View2>> && copyable<iterator_t<_View2>>))
-        CANN_ASC_STL_API constexpr iterator_t<_View> operator->() const
+        asc_stl_lib_api constexpr iterator_t<_View> operator->() const
             noexcept(is_nothrow_copy_constructible_v<iterator_t<_View2>>)
         {
             return __current_;
         }
 
-        CANN_ASC_STL_API constexpr __iterator& operator++()
+        asc_stl_lib_api constexpr __iterator& operator++()
         {
             __current_ = ::asc::std::ranges::find_if(::asc::std::move(++__current_),
                 ::asc::std::ranges::__end_cpo{}(__parent_->__base_), ::asc::std::ref(*__parent_->__pred_));
@@ -172,14 +172,14 @@ public:
 
         asc_stl_lib_detail_template(class _View2 = _View)
         asc_stl_lib_detail_requires(((!forward_range<_View2>)))
-        CANN_ASC_STL_API constexpr void operator++(int)
+        asc_stl_lib_api constexpr void operator++(int)
         {
             ++*this;
         }
 
         asc_stl_lib_detail_template(class _View2 = _View)
         asc_stl_lib_detail_requires((forward_range<_View2>))
-        CANN_ASC_STL_API constexpr __iterator operator++(int)
+        asc_stl_lib_api constexpr __iterator operator++(int)
         {
             auto __tmp = *this;
             ++*this;
@@ -188,7 +188,7 @@ public:
 
         asc_stl_lib_detail_template(class _View2 = _View)
         asc_stl_lib_detail_requires((bidirectional_range<_View2>))
-        CANN_ASC_STL_API constexpr __iterator& operator--()
+        asc_stl_lib_api constexpr __iterator& operator--()
         {
             do {
                 --__current_;
@@ -198,7 +198,7 @@ public:
 
         asc_stl_lib_detail_template(class _View2 = _View)
         asc_stl_lib_detail_requires((bidirectional_range<_View2>))
-        CANN_ASC_STL_API constexpr __iterator operator--(int)
+        asc_stl_lib_api constexpr __iterator operator--(int)
         {
             auto __tmp = *this;
             --*this;
@@ -207,7 +207,7 @@ public:
 
         asc_stl_lib_detail_template(class _View2 = _View)
         asc_stl_lib_detail_requires((equality_comparable<iterator_t<_View2>>))
-        CANN_ASC_STL_API friend constexpr bool operator==(const __iterator& __x, const __iterator& __y) noexcept(
+        asc_stl_lib_api friend constexpr bool operator==(const __iterator& __x, const __iterator& __y) noexcept(
             __is_cpp17_nothrow_equality_comparable_v<iterator_t<_View>, iterator_t<_View>>)
         {
             return __x.__current_ == __y.__current_;
@@ -216,21 +216,21 @@ public:
 #if !asc_stl_lib_detail_has_cxx20()
         asc_stl_lib_detail_template(class _View2 = _View)
         asc_stl_lib_detail_requires(equality_comparable<iterator_t<_View2>>)
-        CANN_ASC_STL_API friend constexpr bool operator!=(const __iterator& __x, const __iterator& __y)
+        asc_stl_lib_api friend constexpr bool operator!=(const __iterator& __x, const __iterator& __y)
         {
             return !(__x == __y);
         }
 #endif
 
 #if defined(__cpp_impl_three_way_comparison) && __cpp_impl_three_way_comparison >= 201907L
-        CANN_ASC_STL_API friend constexpr auto operator<=>(const __iterator& __x, const __iterator& __y) noexcept(
+        asc_stl_lib_api friend constexpr auto operator<=>(const __iterator& __x, const __iterator& __y) noexcept(
             noexcept(__x.__current_ <=> __y.__current_))
         {
             return __x.__current_ <=> __y.__current_;
         }
 #endif
 
-        CANN_ASC_STL_API friend constexpr range_rvalue_reference_t<_View> iter_move(const __iterator& __it) noexcept(
+        asc_stl_lib_api friend constexpr range_rvalue_reference_t<_View> iter_move(const __iterator& __it) noexcept(
             noexcept(::asc::std::iter_move(__it.__current_)))
         {
             return ::asc::std::iter_move(__it.__current_);
@@ -247,32 +247,32 @@ public:
 
         constexpr __sentinel() = default;
 
-        CANN_ASC_STL_API constexpr explicit __sentinel(filter_view& __parent)
+        asc_stl_lib_api constexpr explicit __sentinel(filter_view& __parent)
             : __end_{::asc::std::ranges::__end_cpo{}(__parent.__base_)}
         {}
 
-        CANN_ASC_STL_API constexpr sentinel_t<_View> base() const
+        asc_stl_lib_api constexpr sentinel_t<_View> base() const
             noexcept(is_nothrow_copy_constructible_v<sentinel_t<_View>>)
         {
             return __end_;
         }
 
-        CANN_ASC_STL_API friend constexpr bool operator==(const __iterator& __x, const __sentinel& __y) noexcept(
+        asc_stl_lib_api friend constexpr bool operator==(const __iterator& __x, const __sentinel& __y) noexcept(
             __is_cpp17_nothrow_equality_comparable_v<iterator_t<_View>, sentinel_t<_View>>)
         {
             return __x.__current_ == __y.__end_;
         }
 
 #if !asc_stl_lib_detail_has_cxx20()
-        CANN_ASC_STL_API friend constexpr bool operator==(const __sentinel& __x, const __iterator& __y)
+        asc_stl_lib_api friend constexpr bool operator==(const __sentinel& __x, const __iterator& __y)
         {
             return __y == __x;
         }
-        CANN_ASC_STL_API friend constexpr bool operator!=(const __iterator& __x, const __sentinel& __y)
+        asc_stl_lib_api friend constexpr bool operator!=(const __iterator& __x, const __sentinel& __y)
         {
             return !(__x == __y);
         }
-        CANN_ASC_STL_API friend constexpr bool operator!=(const __sentinel& __x, const __iterator& __y)
+        asc_stl_lib_api friend constexpr bool operator!=(const __sentinel& __x, const __iterator& __y)
         {
             return !(__y == __x);
         }
@@ -281,12 +281,12 @@ public:
 
     asc_stl_lib_detail_template(class _View2 = _View, class _Pred2 = _Pred)
     asc_stl_lib_detail_requires((default_initializable<_View2> && default_initializable<_Pred2>))
-    CANN_ASC_STL_API constexpr filter_view() noexcept(
+    asc_stl_lib_api constexpr filter_view() noexcept(
         is_nothrow_default_constructible_v<_View2> && is_nothrow_default_constructible_v<_Pred2>)
         : view_interface<filter_view<_View, _Pred>>{}, __base_(), __pred_(), __cached_begin_()
     {}
 
-    CANN_ASC_STL_API constexpr explicit filter_view(_View __base, _Pred __pred) noexcept(
+    asc_stl_lib_api constexpr explicit filter_view(_View __base, _Pred __pred) noexcept(
         is_nothrow_move_constructible_v<_View> &&
         is_nothrow_constructible_v<__movable_box<_Pred>, in_place_t, add_rvalue_reference_t<_Pred>>)
         : __base_{::asc::std::move(__base)}, __pred_{in_place_t{}, ::asc::std::move(__pred)}
@@ -294,22 +294,22 @@ public:
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((copy_constructible<_View2>))
-    CANN_ASC_STL_API constexpr _View base() const& noexcept(is_nothrow_copy_constructible_v<_View2>)
+    asc_stl_lib_api constexpr _View base() const& noexcept(is_nothrow_copy_constructible_v<_View2>)
     {
         return __base_;
     }
 
-    CANN_ASC_STL_API constexpr _View base() && noexcept(is_nothrow_move_constructible_v<_View>)
+    asc_stl_lib_api constexpr _View base() && noexcept(is_nothrow_move_constructible_v<_View>)
     {
         return ::asc::std::move(__base_);
     }
 
-    CANN_ASC_STL_API constexpr const _Pred& pred() const noexcept
+    asc_stl_lib_api constexpr const _Pred& pred() const noexcept
     {
         return *__pred_;
     }
 
-    CANN_ASC_STL_API constexpr __iterator begin()
+    asc_stl_lib_api constexpr __iterator begin()
     {
         asc_stl_lib_detail_assert(
             __pred_.__has_value(), "filter_view needs to have a valid predicate before calling begin()");
@@ -324,7 +324,7 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr auto end()
+    asc_stl_lib_api constexpr auto end()
     {
         if constexpr (common_range<_View>) {
             return __iterator{*this, ::asc::std::ranges::__end_cpo{}(__base_)};
@@ -342,12 +342,12 @@ namespace views {
 template <class Predicate>
 class __filter_closure : public range_adaptor_closure<__filter_closure<Predicate>> {
 public:
-    CANN_ASC_STL_API constexpr explicit __filter_closure(Predicate value) : predicate_(::asc::std::move(value))
+    asc_stl_lib_api constexpr explicit __filter_closure(Predicate value) : predicate_(::asc::std::move(value))
     {}
     asc_stl_lib_detail_template(class Range, class View = all_t<Range>)
     asc_stl_lib_detail_requires(input_range<View>&& view<View>&& is_object_v<Predicate>&&
             indirect_unary_predicate<Predicate, iterator_t<View>>&& constructible_from<Predicate, const Predicate&>)
-    CANN_ASC_STL_API constexpr auto operator()(Range&& range) const -> filter_view<View, Predicate>
+    asc_stl_lib_api constexpr auto operator()(Range&& range) const -> filter_view<View, Predicate>
     {
         auto view = views::all(::asc::std::forward<Range>(range));
         return filter_view<decltype(view), Predicate>(::asc::std::move(view), predicate_);
@@ -361,14 +361,14 @@ struct __filter_fn {
     asc_stl_lib_detail_template(class Range, class Predicate, class View = all_t<Range>)
     asc_stl_lib_detail_requires(
         input_range<View>&& view<View>&& is_object_v<Predicate>&& indirect_unary_predicate<Predicate, iterator_t<View>>)
-    CANN_ASC_STL_API constexpr auto operator()(Range&& range, Predicate predicate) const -> filter_view<View, Predicate>
+    asc_stl_lib_api constexpr auto operator()(Range&& range, Predicate predicate) const -> filter_view<View, Predicate>
     {
         auto view = views::all(::asc::std::forward<Range>(range));
         return filter_view<decltype(view), Predicate>(::asc::std::move(view), ::asc::std::move(predicate));
     }
     asc_stl_lib_detail_template(class Predicate)
     asc_stl_lib_detail_requires(is_object_v<Predicate>&& move_constructible<Predicate>)
-    CANN_ASC_STL_API constexpr auto operator()(Predicate predicate) const
+    asc_stl_lib_api constexpr auto operator()(Predicate predicate) const
     {
         return __filter_closure<Predicate>(::asc::std::move(predicate));  // NOLINT(build/include_what_you_use)
     }

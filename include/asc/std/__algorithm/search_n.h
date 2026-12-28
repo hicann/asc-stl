@@ -36,7 +36,7 @@
 #include <asc/std/__utility/cmp.h>
 #include <asc/std/__utility/convert_to_integral.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __search_n_detail {
 
@@ -91,7 +91,7 @@ inline constexpr bool __has_member_iterator_concept<Iter, void_t<typename Iter::
 // deduce the effective category from the maximum of iterator_concept and
 // iterator_category, mirroring __iterator_traits_category_or_concept.
 template <class Iter>
-CANN_ASC_STL_API constexpr auto __iterator_traits_category_or_concept() noexcept
+asc_stl_lib_api constexpr auto __iterator_traits_category_or_concept() noexcept
 {
     if constexpr (!__has_member_iterator_concept<Iter>) {
         return typename iterator_traits<Iter>::iterator_category{};
@@ -116,7 +116,7 @@ using __iterator_traits_category_or_concept_t = decltype(__iterator_traits_categ
 }  // namespace __search_n_detail
 
 template <class _BinaryPredicate, class _ForwardIterator, class _Size, class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr _ForwardIterator __search_n(_ForwardIterator __first, _ForwardIterator __last,
+[[nodiscard]] asc_stl_lib_api constexpr _ForwardIterator __search_n(_ForwardIterator __first, _ForwardIterator __last,
     _Size __count, const _Tp& __value_, _BinaryPredicate __pred, forward_iterator_tag)
 {
     if (__count <= 0) {
@@ -157,7 +157,7 @@ template <class _BinaryPredicate, class _ForwardIterator, class _Size, class _Tp
 }
 
 template <class _BinaryPredicate, class _RandomAccessIterator, class _Size, class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr _RandomAccessIterator __search_n(_RandomAccessIterator __first,
+[[nodiscard]] asc_stl_lib_api constexpr _RandomAccessIterator __search_n(_RandomAccessIterator __first,
     _RandomAccessIterator __last, _Size __count, const _Tp& __value_, _BinaryPredicate __pred,
     random_access_iterator_tag)
 {
@@ -200,7 +200,7 @@ template <class _BinaryPredicate, class _RandomAccessIterator, class _Size, clas
 }
 
 template <class _ForwardIterator, class _Size, class _Tp, class _BinaryPredicate>
-[[nodiscard]] CANN_ASC_STL_API constexpr _ForwardIterator search_n(
+[[nodiscard]] asc_stl_lib_api constexpr _ForwardIterator search_n(
     _ForwardIterator __first, _ForwardIterator __last, _Size __count, const _Tp& __value_, _BinaryPredicate __pred)
 {
     return ::asc::std::__search_n<add_lvalue_reference_t<_BinaryPredicate>>(__first, __last,
@@ -209,12 +209,12 @@ template <class _ForwardIterator, class _Size, class _Tp, class _BinaryPredicate
 }
 
 template <class _ForwardIterator, class _Size, class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr _ForwardIterator search_n(
+[[nodiscard]] asc_stl_lib_api constexpr _ForwardIterator search_n(
     _ForwardIterator __first, _ForwardIterator __last, _Size __count, const _Tp& __value_)
 {
     return ::asc::std::search_n(__first, __last, __convert_to_integral(__count), __value_, __equal_to{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_search_n_h

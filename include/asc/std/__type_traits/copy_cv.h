@@ -29,7 +29,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/copy_cvref.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Let __copy_cv_t<From, To> be an alias for type To with the addition of
 // From's top-level cv-qualifiers. Reference qualifiers of From are ignored.
@@ -48,6 +48,6 @@ using __apply_cv_fn = decltype(__apply_cv<T>);
 template <class From, class To>
 using __copy_cv_t = typename __apply_cv_fn<From>::template __call<To>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_copy_cv_h

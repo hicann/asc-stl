@@ -58,9 +58,9 @@ Each thread schedules up to four tiles, ignoring zero and normalizing negative I
 #include <asc/std/inplace_vector>
 
 struct TileBuffer : asc::std::inplace_vector<int, 4> {
-    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
-    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
-    CANN_ASC_STL_API void pop_front() { erase(begin()); }
+    asc_stl_lib_api void push_back(int tile) { unchecked_push_back(tile); }
+    asc_stl_lib_api int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+    asc_stl_lib_api void pop_front() { erase(begin()); }
 };
 using Tasks = asc::std::queue<int, TileBuffer>;
 
@@ -94,9 +94,9 @@ Each core reads four signed IDs, selects the next tile (FIFO), and broadcasts it
 #include "c_api/asc_simd.h"
 
 struct TileBuffer : asc::std::inplace_vector<int, 4> {
-    CANN_ASC_STL_API void push_back(int tile) { unchecked_push_back(tile); }
-    CANN_ASC_STL_API int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
-    CANN_ASC_STL_API void pop_front() { erase(begin()); }
+    asc_stl_lib_api void push_back(int tile) { unchecked_push_back(tile); }
+    asc_stl_lib_api int& emplace_back(int tile) { return unchecked_emplace_back(tile); }
+    asc_stl_lib_api void pop_front() { erase(begin()); }
 };
 using Tasks = asc::std::queue<int, TileBuffer>;
 

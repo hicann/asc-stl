@@ -33,21 +33,21 @@
 #include <asc/std/__algorithm/is_sorted_until.h>
 #include <asc/std/__iterator/iterator_traits.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _ForwardIterator, class _Compare>
-[[nodiscard]] CANN_ASC_STL_API constexpr bool is_sorted(
+[[nodiscard]] asc_stl_lib_api constexpr bool is_sorted(
     _ForwardIterator __first, _ForwardIterator __last, _Compare __comp)
 {
     return ::asc::std::__is_sorted_until<__comp_ref_type<_Compare>>(__first, __last, __comp) == __last;
 }
 
 template <class _ForwardIterator>
-[[nodiscard]] CANN_ASC_STL_API constexpr bool is_sorted(_ForwardIterator __first, _ForwardIterator __last)
+[[nodiscard]] asc_stl_lib_api constexpr bool is_sorted(_ForwardIterator __first, _ForwardIterator __last)
 {
     return ::asc::std::is_sorted(__first, __last, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_is_sorted_h

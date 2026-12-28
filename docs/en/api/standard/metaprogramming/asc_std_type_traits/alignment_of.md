@@ -56,7 +56,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 
 namespace traits_alignment_of {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     constexpr auto alignment = asc::std::alignment_of<T>::value;
     return static_cast<T>(x % alignment == 0);

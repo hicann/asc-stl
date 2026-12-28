@@ -20,7 +20,7 @@
 namespace {
 struct counted_even {
     int* calls;
-    CANN_ASC_STL_DEVICE_API bool operator()(int value) const
+    asc_stl_lib_device_api bool operator()(int value) const
     {
         ++*calls;
         return value % 2 == 0;

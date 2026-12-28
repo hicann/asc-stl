@@ -43,10 +43,10 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class InputIterator, class RandomAccessIterator, class Compare>
-CANN_ASC_STL_API constexpr RandomAccessIterator partial_sort_copy(InputIterator first, InputIterator last,
+asc_stl_lib_api constexpr RandomAccessIterator partial_sort_copy(InputIterator first, InputIterator last,
     RandomAccessIterator result_first, RandomAccessIterator result_last, Compare compare)
 {
     static_assert(
@@ -72,12 +72,12 @@ CANN_ASC_STL_API constexpr RandomAccessIterator partial_sort_copy(InputIterator 
 }
 
 template <class InputIterator, class RandomAccessIterator>
-CANN_ASC_STL_API constexpr RandomAccessIterator partial_sort_copy(
+asc_stl_lib_api constexpr RandomAccessIterator partial_sort_copy(
     InputIterator first, InputIterator last, RandomAccessIterator result_first, RandomAccessIterator result_last)
 {
     return ::asc::std::partial_sort_copy(first, last, result_first, result_last, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_partial_sort_copy_h

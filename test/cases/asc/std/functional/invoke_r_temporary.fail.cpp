@@ -16,7 +16,7 @@
 
 #include <asc/std/functional>
 
-CANN_ASC_STL_API void rejected_reference_to_temporary()
+asc_stl_lib_api void rejected_reference_to_temporary()
 {
     (void)asc::std::invoke_r<const int&>([] { return 7; });
 }

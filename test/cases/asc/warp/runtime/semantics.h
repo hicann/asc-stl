@@ -28,7 +28,7 @@ void launch_asc_stl_b017(int*, aclrtStream);
 #if asc_stl_lib_detail_device_compilation()
 namespace asc_stl_b017_runtime {
 template <class OutputPointer>
-CANN_ASC_STL_DEVICE_API void evaluate(OutputPointer output)
+asc_stl_lib_device_api void evaluate(OutputPointer output)
 {
     unsigned int failures = 0;
 #if asc_stl_lib_detail_simt_compilation()

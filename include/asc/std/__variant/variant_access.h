@@ -31,14 +31,14 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/in_place.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <__SIZE_TYPE__ Index, class Variant>
-CANN_ASC_STL_API constexpr decltype(auto) __variant_get_alt(Variant&& value) noexcept
+asc_stl_lib_api constexpr decltype(auto) __variant_get_alt(Variant&& value) noexcept
 {
     return ::asc::std::forward<Variant>(value).template __get<Index>();  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_variant_variant_access_h

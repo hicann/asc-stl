@@ -25,13 +25,13 @@ namespace asc_stl_standard_algorithm_test {
 namespace ast = asc::std;
 
 struct even {
-    CANN_ASC_STL_API bool operator()(int value) const
+    asc_stl_lib_api bool operator()(int value) const
     {
         return value % 2 == 0;
     }
 };
 
-CANN_ASC_STL_API int evaluate_mutations(int seed)
+asc_stl_lib_api int check_partition_and_heap(int seed)
 {
     const int sorted[] = {seed, seed + 1, seed + 1, seed + 3, seed + 7};
     if (ast::lower_bound(sorted, sorted + 5, seed + 1) != sorted + 1 ||
@@ -57,7 +57,11 @@ CANN_ASC_STL_API int evaluate_mutations(int seed)
         if (letters[index] != seed + 3 - index)
             return 5;
     }
+    return 0;
+}
 
+asc_stl_lib_api int check_intersection_and_unique(int seed)
+{
     const int left[] = {seed, seed + 1, seed + 2, seed + 6};
     const int right[] = {seed + 1, seed + 2, seed + 5};
     // Materialize the guard words with scalar stores. The CANN 9.3 SIMT
@@ -80,7 +84,14 @@ CANN_ASC_STL_API int evaluate_mutations(int seed)
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_reordering(int seed)
+asc_stl_lib_api int evaluate_mutations(int seed)
+{
+    if (const int failure = check_partition_and_heap(seed))
+        return failure;
+    return check_intersection_and_unique(seed);
+}
+
+asc_stl_lib_api int evaluate_reordering(int seed)
 {
     ast::minstd_rand generator(static_cast<unsigned>(seed));
     const int source[] = {seed, seed + 1, seed + 2, seed + 3, seed + 4};

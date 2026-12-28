@@ -30,7 +30,7 @@
 #include <asc/std/__system_error/errc.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // UnaryTypeTrait protocol: inheriting integral_constant keeps ::type, the
 // bool conversion and trait composition available to generic code.
@@ -41,6 +41,6 @@ struct is_error_condition_enum : false_type {};
 template <>
 struct is_error_condition_enum<errc> : true_type {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_system_error_lightweight_error_h

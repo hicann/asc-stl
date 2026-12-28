@@ -36,7 +36,7 @@
 #include <asc/std/__type_traits/is_unsigned_integer.h>
 #include <asc/std/__type_traits/remove_cv.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 asc_stl_lib_detail_concept integral = is_integral_v<T>;
@@ -49,6 +49,6 @@ asc_stl_lib_detail_concept floating_point = is_floating_point_v<T>;
 template <class T>
 asc_stl_lib_detail_concept __asc_signed_integer = __is_signed_integer_v<remove_cv_t<T>>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_concepts_arithmetic_h

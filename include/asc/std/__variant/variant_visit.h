@@ -35,15 +35,15 @@
 #include <asc/std/__utility/integer_sequence.h>
 #include <asc/std/__variant/variant_access.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <__SIZE_TYPE__ Index, class Visitor, class Variant>
-CANN_ASC_STL_API constexpr decltype(auto) __variant_visit_at(Visitor&& visitor, Variant&& value)
+asc_stl_lib_api constexpr decltype(auto) __variant_visit_at(Visitor&& visitor, Variant&& value)
 {
     return ::asc::std::invoke(::asc::std::forward<Visitor>(visitor),     // NOLINT(build/include_what_you_use)
         __variant_get_alt<Index>(::asc::std::forward<Variant>(value)));  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_variant_variant_visit_h

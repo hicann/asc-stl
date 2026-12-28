@@ -50,7 +50,7 @@
 #define asc_stl_lib_atomic_flag_init \
     {}
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 using atomic_bool = atomic<bool>;
 using atomic_char = atomic<char>;
@@ -104,7 +104,7 @@ using atomic_signed_lock_free = atomic<int>;
 using atomic_unsigned_lock_free = atomic<unsigned int>;
 
 template <class T>
-CANN_ASC_STL_API constexpr T kill_dependency(T value) noexcept
+asc_stl_lib_api constexpr T kill_dependency(T value) noexcept
 {
     return value;
 }
@@ -136,135 +136,135 @@ inline void atomic_thread_fence(memory_order order) noexcept
 #endif
 
 template <class T>
-CANN_ASC_STL_API bool atomic_is_lock_free(const atomic<T>* object) noexcept
+asc_stl_lib_api bool atomic_is_lock_free(const atomic<T>* object) noexcept
 {
     return object->is_lock_free();
 }
 
 template <class T>
-CANN_ASC_STL_API void atomic_store(atomic<T>* object, T value) noexcept
+asc_stl_lib_api void atomic_store(atomic<T>* object, T value) noexcept
 {
     object->store(value);
 }
 
 template <class T>
-CANN_ASC_STL_API void atomic_store_explicit(atomic<T>* object, T value, memory_order order) noexcept
+asc_stl_lib_api void atomic_store_explicit(atomic<T>* object, T value, memory_order order) noexcept
 {
     object->store(value, order);
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_load(const atomic<T>* object) noexcept
+asc_stl_lib_api T atomic_load(const atomic<T>* object) noexcept
 {
     return object->load();
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_load_explicit(const atomic<T>* object, memory_order order) noexcept
+asc_stl_lib_api T atomic_load_explicit(const atomic<T>* object, memory_order order) noexcept
 {
     return object->load(order);
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_exchange(atomic<T>* object, T value) noexcept
+asc_stl_lib_api T atomic_exchange(atomic<T>* object, T value) noexcept
 {
     return object->exchange(value);
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_exchange_explicit(atomic<T>* object, T value, memory_order order) noexcept
+asc_stl_lib_api T atomic_exchange_explicit(atomic<T>* object, T value, memory_order order) noexcept
 {
     return object->exchange(value, order);
 }
 
 template <class T>
-CANN_ASC_STL_API bool atomic_compare_exchange_weak(atomic<T>* object, T* expected, T desired) noexcept
+asc_stl_lib_api bool atomic_compare_exchange_weak(atomic<T>* object, T* expected, T desired) noexcept
 {
     return object->compare_exchange_weak(*expected, desired, memory_order_seq_cst, memory_order_seq_cst);
 }
 
 template <class T>
-CANN_ASC_STL_API bool atomic_compare_exchange_weak_explicit(
+asc_stl_lib_api bool atomic_compare_exchange_weak_explicit(
     atomic<T>* object, T* expected, T desired, memory_order success, memory_order failure) noexcept
 {
     return object->compare_exchange_weak(*expected, desired, success, failure);
 }
 
 template <class T>
-CANN_ASC_STL_API bool atomic_compare_exchange_strong(atomic<T>* object, T* expected, T desired) noexcept
+asc_stl_lib_api bool atomic_compare_exchange_strong(atomic<T>* object, T* expected, T desired) noexcept
 {
     return object->compare_exchange_strong(*expected, desired, memory_order_seq_cst, memory_order_seq_cst);
 }
 
 template <class T>
-CANN_ASC_STL_API bool atomic_compare_exchange_strong_explicit(
+asc_stl_lib_api bool atomic_compare_exchange_strong_explicit(
     atomic<T>* object, T* expected, T desired, memory_order success, memory_order failure) noexcept
 {
     return object->compare_exchange_strong(*expected, desired, success, failure);
 }
 
 template <class T>
-CANN_ASC_STL_API void atomic_init(atomic<T>* object, T value) noexcept
+asc_stl_lib_api void atomic_init(atomic<T>* object, T value) noexcept
 {
     object->store(value, memory_order_relaxed);
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_fetch_add(atomic<T>* object, T value) noexcept
+asc_stl_lib_api T atomic_fetch_add(atomic<T>* object, T value) noexcept
 {
     return object->fetch_add(value);
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_fetch_add_explicit(atomic<T>* object, T value, memory_order order) noexcept
+asc_stl_lib_api T atomic_fetch_add_explicit(atomic<T>* object, T value, memory_order order) noexcept
 {
     return object->fetch_add(value, order);
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_fetch_sub(atomic<T>* object, T value) noexcept
+asc_stl_lib_api T atomic_fetch_sub(atomic<T>* object, T value) noexcept
 {
     return object->fetch_sub(value);
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_fetch_sub_explicit(atomic<T>* object, T value, memory_order order) noexcept
+asc_stl_lib_api T atomic_fetch_sub_explicit(atomic<T>* object, T value, memory_order order) noexcept
 {
     return object->fetch_sub(value, order);
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_fetch_and(atomic<T>* object, T value) noexcept
+asc_stl_lib_api T atomic_fetch_and(atomic<T>* object, T value) noexcept
 {
     return object->fetch_and(value);
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_fetch_and_explicit(atomic<T>* object, T value, memory_order order) noexcept
+asc_stl_lib_api T atomic_fetch_and_explicit(atomic<T>* object, T value, memory_order order) noexcept
 {
     return object->fetch_and(value, order);
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_fetch_or(atomic<T>* object, T value) noexcept
+asc_stl_lib_api T atomic_fetch_or(atomic<T>* object, T value) noexcept
 {
     return object->fetch_or(value);
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_fetch_or_explicit(atomic<T>* object, T value, memory_order order) noexcept
+asc_stl_lib_api T atomic_fetch_or_explicit(atomic<T>* object, T value, memory_order order) noexcept
 {
     return object->fetch_or(value, order);
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_fetch_xor(atomic<T>* object, T value) noexcept
+asc_stl_lib_api T atomic_fetch_xor(atomic<T>* object, T value) noexcept
 {
     return object->fetch_xor(value);
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_fetch_xor_explicit(atomic<T>* object, T value, memory_order order) noexcept
+asc_stl_lib_api T atomic_fetch_xor_explicit(atomic<T>* object, T value, memory_order order) noexcept
 {
     return object->fetch_xor(value, order);
 }
@@ -274,38 +274,38 @@ CANN_ASC_STL_API T atomic_fetch_xor_explicit(atomic<T>* object, T value, memory_
 // The concrete atomic_flag parameter makes these functions non-templates, so
 // they are compiled in every translation unit and must be absent in ordinary
 // AICore mode, where the atomic_flag members do not exist.
-CANN_ASC_STL_HOST_SIMT_API bool atomic_flag_test(const atomic_flag* object) noexcept
+asc_stl_lib_host_simt_api bool atomic_flag_test(const atomic_flag* object) noexcept
 {
     return object->test();
 }
 
-CANN_ASC_STL_HOST_SIMT_API bool atomic_flag_test_explicit(const atomic_flag* object, memory_order order) noexcept
+asc_stl_lib_host_simt_api bool atomic_flag_test_explicit(const atomic_flag* object, memory_order order) noexcept
 {
     return object->test(order);
 }
 
-CANN_ASC_STL_HOST_SIMT_API bool atomic_flag_test_and_set(atomic_flag* object) noexcept
+asc_stl_lib_host_simt_api bool atomic_flag_test_and_set(atomic_flag* object) noexcept
 {
     return object->test_and_set();
 }
 
-CANN_ASC_STL_HOST_SIMT_API bool atomic_flag_test_and_set_explicit(atomic_flag* object, memory_order order) noexcept
+asc_stl_lib_host_simt_api bool atomic_flag_test_and_set_explicit(atomic_flag* object, memory_order order) noexcept
 {
     return object->test_and_set(order);
 }
 
-CANN_ASC_STL_HOST_SIMT_API void atomic_flag_clear(atomic_flag* object) noexcept
+asc_stl_lib_host_simt_api void atomic_flag_clear(atomic_flag* object) noexcept
 {
     object->clear();
 }
 
-CANN_ASC_STL_HOST_SIMT_API void atomic_flag_clear_explicit(atomic_flag* object, memory_order order) noexcept
+asc_stl_lib_host_simt_api void atomic_flag_clear_explicit(atomic_flag* object, memory_order order) noexcept
 {
     object->clear(order);
 }
 
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_atomic

@@ -22,7 +22,7 @@
 
 namespace asc_stl_test_cmath {
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool binary64_category(__UINT64_TYPE__ bits, int category, bool negative)
+asc_stl_lib_api asc_stl_lib_detail_no_inline bool binary64_category(__UINT64_TYPE__ bits, int category, bool negative)
 {
     namespace s = ::asc::std;
     const double value = s::bit_cast<double>(bits);
@@ -32,7 +32,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool binary64_category(__UINT64_TY
         s::isnormal(value) == (category == FP_NORMAL) && s::signbit(value) == negative;
 }
 
-CANN_ASC_STL_API bool check_binary64(int seed)
+asc_stl_lib_api bool check_binary64(int seed)
 {
     const auto payload = static_cast<unsigned>(seed);
     return binary64_category(0U, FP_ZERO, false) && binary64_category(0x8000000000000000ULL, FP_ZERO, true) &&

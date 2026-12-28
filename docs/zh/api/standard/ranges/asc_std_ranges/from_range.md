@@ -59,7 +59,7 @@ namespace row_from_range {
 struct RowMoment {
     int result = 0;
     template<class R>
-    CANN_ASC_STL_API RowMoment(asc::std::from_range_t, R&& row)
+    asc_stl_lib_api RowMoment(asc::std::from_range_t, R&& row)
     {
         int weight = 1;
         for (int value : row) {
@@ -68,7 +68,7 @@ struct RowMoment {
     }
 };
 
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     asc::std::ranges::subrange<int*> view(data, data + length);
     return RowMoment(asc::std::from_range, view).result;

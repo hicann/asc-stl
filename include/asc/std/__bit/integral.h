@@ -46,7 +46,7 @@
 #endif
 #endif  // asc_stl_lib_detail_assume
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Floor of log2: the position of the highest set bit.
 //!
@@ -56,7 +56,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! `digits - 1 - countl_zero`; for @p __t == 0 the result is -1, which wraps
 //! as unsigned and is relied on by the callers below.
 template <class _Tp>
-CANN_ASC_STL_API constexpr uint32_t __bit_log2(_Tp __t) noexcept
+asc_stl_lib_api constexpr uint32_t __bit_log2(_Tp __t) noexcept
 {
     return static_cast<uint32_t>(numeric_limits<_Tp>::digits - 1) - static_cast<uint32_t>(::asc::std::countl_zero(__t));
 }
@@ -66,7 +66,7 @@ CANN_ASC_STL_API constexpr uint32_t __bit_log2(_Tp __t) noexcept
 //!
 //! For @p value == 0, __bit_log2 wraps to 0xFFFFFFFF and adding 1 yields 0.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, int> bit_width(T value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr __unsigned_integer_result_t<T, int> bit_width(T value) noexcept
 {
     auto __ret = ::asc::std::__bit_log2(value) + 1;
     asc_stl_lib_detail_assume(__ret <= numeric_limits<T>::digits);
@@ -81,7 +81,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, 
 //! therefore used instead of the `max(1, shl)` shift trick, keeping the 0/1
 //! results on a constant branch.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, T> bit_ceil(T value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr __unsigned_integer_result_t<T, T> bit_ceil(T value) noexcept
 {
     using _Up = _If<(sizeof(T) <= 4), uint32_t, T>;
     asc_stl_lib_detail_assert(
@@ -99,7 +99,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, 
 //! As with bit_ceil: the 0 case lands on a constant branch and does not rely
 //! on over-wide shift semantics.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, T> bit_floor(T value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr __unsigned_integer_result_t<T, T> bit_floor(T value) noexcept
 {
     using _Up = _If<(sizeof(T) <= 4), uint32_t, T>;
     const auto __log2 = ::asc::std::__bit_log2(static_cast<_Up>(value));
@@ -108,6 +108,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, 
     return __ret;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_bit_integral_h

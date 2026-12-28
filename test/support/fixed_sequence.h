@@ -27,63 +27,63 @@ public:
     using size_type = __SIZE_TYPE__;
     using reference = T&;
     using const_reference = const T&;
-    CANN_ASC_STL_API bool empty() const
+    asc_stl_lib_api bool empty() const
     {
         return size_ == 0;
     }
-    CANN_ASC_STL_API size_type size() const
+    asc_stl_lib_api size_type size() const
     {
         return size_;
     }
-    CANN_ASC_STL_API reference front()
+    asc_stl_lib_api reference front()
     {
         return values_[0];
     }
-    CANN_ASC_STL_API const_reference front() const
+    asc_stl_lib_api const_reference front() const
     {
         return values_[0];
     }
-    CANN_ASC_STL_API reference back()
+    asc_stl_lib_api reference back()
     {
         return values_[size_ - 1];
     }
-    CANN_ASC_STL_API const_reference back() const
+    asc_stl_lib_api const_reference back() const
     {
         return values_[size_ - 1];
     }
-    CANN_ASC_STL_API reference operator[](size_type index)
+    asc_stl_lib_api reference operator[](size_type index)
     {
         return values_[index];
     }
-    CANN_ASC_STL_API const_reference operator[](size_type index) const
+    asc_stl_lib_api const_reference operator[](size_type index) const
     {
         return values_[index];
     }
-    CANN_ASC_STL_API void push_back(const T& value)
+    asc_stl_lib_api void push_back(const T& value)
     {
         values_[size_++] = value;
     }
-    CANN_ASC_STL_API void push_back(T&& value)
+    asc_stl_lib_api void push_back(T&& value)
     {
         values_[size_++] = static_cast<T&&>(value);
     }
     template <class... Args>
-    CANN_ASC_STL_API reference emplace_back(Args&&... args)
+    asc_stl_lib_api reference emplace_back(Args&&... args)
     {
         values_[size_] = T(static_cast<Args&&>(args)...);
         return values_[size_++];
     }
-    CANN_ASC_STL_API void pop_back()
+    asc_stl_lib_api void pop_back()
     {
         --size_;
     }
-    CANN_ASC_STL_API void pop_front()
+    asc_stl_lib_api void pop_front()
     {
         for (size_type index = 1; index < size_; ++index)
             values_[index - 1] = values_[index];
         --size_;
     }
-    CANN_ASC_STL_API void swap(fixed_sequence& other)  // NOLINT(build/include_what_you_use)
+    asc_stl_lib_api void swap(fixed_sequence& other)  // NOLINT(build/include_what_you_use)
     {
         fixed_sequence temporary(*this);
         *this = other;

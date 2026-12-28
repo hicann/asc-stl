@@ -30,7 +30,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Tp>
 struct remove_reference {
@@ -48,6 +48,6 @@ struct remove_reference<_Tp&&> {
 template <class _Tp>
 using remove_reference_t = typename remove_reference<_Tp>::type;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_remove_reference_h

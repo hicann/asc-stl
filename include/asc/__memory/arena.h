@@ -33,8 +33,8 @@ namespace asc {
 
 class monotonic_arena {
 public:
-    CANN_ASC_STL_API constexpr monotonic_arena() noexcept = default;
-    CANN_ASC_STL_API constexpr monotonic_arena(void* storage, __SIZE_TYPE__ size) noexcept
+    asc_stl_lib_api constexpr monotonic_arena() noexcept = default;
+    asc_stl_lib_api constexpr monotonic_arena(void* storage, __SIZE_TYPE__ size) noexcept
         : storage_(static_cast<unsigned char*>(storage)), size_(size)
     {}
 
@@ -42,7 +42,7 @@ public:
     // nullptr) so two zero-size allocations can never alias one address, and
     // the request is checked against the remaining bytes before any offset
     // arithmetic, which makes the offset+size addition below non-wrapping.
-    CANN_ASC_STL_API constexpr void* allocate(__SIZE_TYPE__ size, __SIZE_TYPE__ alignment) noexcept
+    asc_stl_lib_api constexpr void* allocate(__SIZE_TYPE__ size, __SIZE_TYPE__ alignment) noexcept
     {
         if (storage_ == nullptr || size == 0 || size > remaining()) {
             return nullptr;
@@ -62,19 +62,19 @@ public:
         used_ = next;
         return reinterpret_cast<void*>(aligned);
     }
-    CANN_ASC_STL_API constexpr void reset() noexcept
+    asc_stl_lib_api constexpr void reset() noexcept
     {
         used_ = 0;
     }
-    CANN_ASC_STL_API constexpr __SIZE_TYPE__ capacity() const noexcept
+    asc_stl_lib_api constexpr __SIZE_TYPE__ capacity() const noexcept
     {
         return size_;
     }
-    CANN_ASC_STL_API constexpr __SIZE_TYPE__ used() const noexcept
+    asc_stl_lib_api constexpr __SIZE_TYPE__ used() const noexcept
     {
         return used_;
     }
-    CANN_ASC_STL_API constexpr __SIZE_TYPE__ remaining() const noexcept
+    asc_stl_lib_api constexpr __SIZE_TYPE__ remaining() const noexcept
     {
         return size_ - used_;
     }
@@ -101,13 +101,13 @@ public:
     };
 
     arena_allocator() = delete;
-    CANN_ASC_STL_API explicit constexpr arena_allocator(monotonic_arena& arena) noexcept : arena_(&arena)
+    asc_stl_lib_api explicit constexpr arena_allocator(monotonic_arena& arena) noexcept : arena_(&arena)
     {}
     template <class U>
-    CANN_ASC_STL_API constexpr arena_allocator(const arena_allocator<U>& other) noexcept : arena_(other.arena())
+    asc_stl_lib_api constexpr arena_allocator(const arena_allocator<U>& other) noexcept : arena_(other.arena())
     {}
 
-    CANN_ASC_STL_API constexpr T* allocate(__SIZE_TYPE__ count) noexcept
+    asc_stl_lib_api constexpr T* allocate(__SIZE_TYPE__ count) noexcept
     {
         if (arena_ == nullptr || count == 0) {
             return nullptr;
@@ -117,20 +117,20 @@ public:
         const __SIZE_TYPE__ bytes = detail::buffer_element_bytes(sizeof(T), count);
         return bytes == 0 ? nullptr : static_cast<T*>(arena_->allocate(bytes, alignof(T)));
     }
-    CANN_ASC_STL_API constexpr void deallocate(T*, __SIZE_TYPE__) noexcept
+    asc_stl_lib_api constexpr void deallocate(T*, __SIZE_TYPE__) noexcept
     {}
-    CANN_ASC_STL_API constexpr monotonic_arena* arena() const noexcept
+    asc_stl_lib_api constexpr monotonic_arena* arena() const noexcept
     {
         return arena_;
     }
 
     template <class U>
-    CANN_ASC_STL_API constexpr bool operator==(const arena_allocator<U>& other) const noexcept
+    asc_stl_lib_api constexpr bool operator==(const arena_allocator<U>& other) const noexcept
     {
         return arena_ == other.arena();
     }
     template <class U>
-    CANN_ASC_STL_API constexpr bool operator!=(const arena_allocator<U>& other) const noexcept
+    asc_stl_lib_api constexpr bool operator!=(const arena_allocator<U>& other) const noexcept
     {
         return !(*this == other);
     }

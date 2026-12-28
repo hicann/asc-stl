@@ -31,7 +31,7 @@
 #include <asc/std/__type_traits/is_floating_point.h>
 #include <asc/std/__type_traits/is_integral.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 inline constexpr bool is_arithmetic_v = is_integral_v<T> || is_floating_point_v<T>;
@@ -39,6 +39,6 @@ inline constexpr bool is_arithmetic_v = is_integral_v<T> || is_floating_point_v<
 template <class T>
 struct is_arithmetic : bool_constant<is_arithmetic_v<T>> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_arithmetic_h

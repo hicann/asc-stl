@@ -50,7 +50,7 @@
 #include <asc/std/limits>
 #include <asc/std/span>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __mdspan_detail {
 
@@ -60,11 +60,11 @@ template <class T, size_t Size>
 struct __possibly_empty_array {
     T values_[Size];
 
-    CANN_ASC_STL_API constexpr T& operator[](size_t index)
+    asc_stl_lib_api constexpr T& operator[](size_t index)
     {
         return values_[index];
     }
-    CANN_ASC_STL_API constexpr const T& operator[](size_t index) const
+    asc_stl_lib_api constexpr const T& operator[](size_t index) const
     {
         return values_[index];
     }
@@ -72,11 +72,11 @@ struct __possibly_empty_array {
 
 template <class T>
 struct __possibly_empty_array<T, 0> {
-    CANN_ASC_STL_API constexpr T& operator[](size_t __index)
+    asc_stl_lib_api constexpr T& operator[](size_t __index)
     {
         asc_stl_lib_detail_unreachable();
     }
-    CANN_ASC_STL_API constexpr const T& operator[](size_t) const
+    asc_stl_lib_api constexpr const T& operator[](size_t) const
     {
         asc_stl_lib_detail_unreachable();
     }
@@ -126,7 +126,7 @@ struct __mapping_base<Extents, StrideArray, true> : __mdspan_ebco<Extents> {
     using base = __mdspan_ebco<Extents>;
     using base::base;
 
-    CANN_ASC_STL_API constexpr __mapping_base(const Extents& ext, const StrideArray&) noexcept(
+    asc_stl_lib_api constexpr __mapping_base(const Extents& ext, const StrideArray&) noexcept(
         is_nothrow_constructible_v<base, const Extents&>)
         : base(ext)
     {}
@@ -167,7 +167,7 @@ struct __constraints {
 // strides: slicing columns 0 and 2 of a 2x3 matrix yields strides {3, 2}.
 struct __slice_access {
     template <class E>
-    CANN_ASC_STL_API static constexpr auto __make(
+    asc_stl_lib_api static constexpr auto __make(
         const E& ext, const array<typename E::index_type, E::rank()>& strides) noexcept
     {
         return layout_stride::mapping<E>(ext, strides, __slice_access{});
@@ -202,7 +202,7 @@ private:
     using stride_array = __mdspan_detail::__possibly_empty_array<index_type, extents_type::rank()>;
 
     // Addition overflow detection, used by the default-construction checks and mandates.
-    CANN_ASC_STL_API static constexpr bool __add_overflow(index_type x, index_type y, index_type* res) noexcept
+    asc_stl_lib_api static constexpr bool __add_overflow(index_type x, index_type y, index_type* res) noexcept
     {
         if (x > (numeric_limits<index_type>::max)() - y)
             return true;
@@ -211,7 +211,7 @@ private:
     }
 
     template <class OtherIndexType>
-    CANN_ASC_STL_API static constexpr bool __conversion_may_overflow(OtherIndexType stride) noexcept
+    asc_stl_lib_api static constexpr bool __conversion_may_overflow(OtherIndexType stride) noexcept
     {
         if constexpr (is_integral_v<OtherIndexType>) {
             using common_type = common_type_t<index_type, OtherIndexType>;
@@ -223,7 +223,7 @@ private:
     }
 
     template <class StrideValues>
-    CANN_ASC_STL_API static constexpr bool __required_span_size_is_representable_from(
+    asc_stl_lib_api static constexpr bool __required_span_size_is_representable_from(
         const extents_type& ext, const StrideValues& strides) noexcept
     {
         bool result = true;
@@ -254,14 +254,14 @@ private:
 
     // Computes the base offset of a mapping from another layout.
     template <class StridedMapping, size_t... Position>
-    CANN_ASC_STL_API static constexpr auto __offset(
+    asc_stl_lib_api static constexpr auto __offset(
         const StridedMapping& mapping_value, index_sequence<Position...>) noexcept
     {
         return static_cast<typename StridedMapping::index_type>(mapping_value((Position ? 0 : 0)...));
     }
 
     template <class StridedMapping>
-    CANN_ASC_STL_API static constexpr index_type __offset(const StridedMapping& mapping_value) noexcept
+    asc_stl_lib_api static constexpr index_type __offset(const StridedMapping& mapping_value) noexcept
     {
         using strided_extents = typename StridedMapping::extents_type;
         if constexpr (strided_extents::rank() != 0) {
@@ -280,7 +280,7 @@ private:
 
 public:
     // [mdspan.layout.stride.cons], constructors
-    CANN_ASC_STL_API constexpr mapping() noexcept : base(extents_type())
+    asc_stl_lib_api constexpr mapping() noexcept : base(extents_type())
     {
         if constexpr (extents_type::rank() > 0) {
             // A zero extent may follow a partial product too large for a signed index.
@@ -293,17 +293,17 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr mapping(const mapping&) noexcept = default;
+    asc_stl_lib_api constexpr mapping(const mapping&) noexcept = default;
 
     template <class OtherIndexType, size_t... Position>
-    CANN_ASC_STL_API static constexpr auto __to_strides_array(
+    asc_stl_lib_api static constexpr auto __to_strides_array(
         span<OtherIndexType, extents_type::rank()> strides, index_sequence<Position...>) noexcept
     {
         return stride_array{static_cast<index_type>(::asc::std::as_const(strides[Position]))...};
     }
 
     template <class OtherIndexType, size_t... Position>
-    CANN_ASC_STL_API static constexpr auto __check_strides(
+    asc_stl_lib_api static constexpr auto __check_strides(
         span<OtherIndexType, extents_type::rank()> strides, index_sequence<Position...>) noexcept
     {
         if constexpr (is_integral_v<OtherIndexType>) {
@@ -314,7 +314,7 @@ public:
     }
 
     template <class OtherIndexType, size_t... Position>
-    CANN_ASC_STL_API static constexpr auto __check_strides(
+    asc_stl_lib_api static constexpr auto __check_strides(
         const array<OtherIndexType, extents_type::rank()>& strides, index_sequence<Position...>) noexcept
     {
         if constexpr (is_integral_v<OtherIndexType>) {
@@ -325,7 +325,7 @@ public:
     }
 
     // Computes the sort permutation by strides (the stride array itself is not sorted).
-    CANN_ASC_STL_API constexpr void __bubble_sort_by_strides(
+    asc_stl_lib_api constexpr void __bubble_sort_by_strides(
         array<rank_type, extents_type::rank()>& permute) const noexcept
     {
         for (rank_type i = rank_value - 1; i > 0; --i) {
@@ -344,7 +344,7 @@ public:
     }
 
     template <size_t... Position>
-    CANN_ASC_STL_API constexpr bool __check_unique_mapping(index_sequence<Position...>) const noexcept
+    asc_stl_lib_api constexpr bool __check_unique_mapping(index_sequence<Position...>) const noexcept
     {
         // Sort dimensions by strides and extents; the result is recorded in the permute array.
         array<rank_type, extents_type::rank()> permute{Position...};
@@ -362,7 +362,7 @@ public:
         }
         return result;
     }
-    CANN_ASC_STL_API constexpr bool __check_unique_mapping(index_sequence<>) const noexcept
+    asc_stl_lib_api constexpr bool __check_unique_mapping(index_sequence<>) const noexcept
     {
         return true;
     }
@@ -371,7 +371,7 @@ public:
         enable_if_t<is_constructible_v<index_type, const OtherIndexType&> &&
                 is_convertible_v<const OtherIndexType&, index_type>,
             int> = 0>
-    CANN_ASC_STL_API constexpr mapping(
+    asc_stl_lib_api constexpr mapping(
         const extents_type& ext, span<OtherIndexType, extents_type::rank()> strides) noexcept
         : base(ext, __to_strides_array(strides, rank_sequence))
     {
@@ -384,7 +384,7 @@ public:
     }
 
     template <class OtherIndexType, size_t... Position>
-    CANN_ASC_STL_API static constexpr auto __to_strides_array(
+    asc_stl_lib_api static constexpr auto __to_strides_array(
         const array<OtherIndexType, extents_type::rank()>& strides, index_sequence<Position...>) noexcept
     {
         return stride_array{static_cast<index_type>(::asc::std::as_const(strides[Position]))...};
@@ -393,7 +393,7 @@ public:
 private:
     friend struct __layout_stride_detail::__slice_access;
 
-    CANN_ASC_STL_API constexpr mapping(const extents_type& ext, const array<index_type, rank_value>& strides,
+    asc_stl_lib_api constexpr mapping(const extents_type& ext, const array<index_type, rank_value>& strides,
         __layout_stride_detail::__slice_access) noexcept
         : base(ext, __to_strides_array(strides, rank_sequence))
     {
@@ -410,7 +410,7 @@ public:
         enable_if_t<is_constructible_v<index_type, const OtherIndexType&> &&
                 is_convertible_v<const OtherIndexType&, index_type>,
             int> = 0>
-    CANN_ASC_STL_API constexpr mapping(
+    asc_stl_lib_api constexpr mapping(
         const extents_type& ext, const array<OtherIndexType, extents_type::rank()>& strides) noexcept
         : base(ext, __to_strides_array(strides, rank_sequence))
     {
@@ -423,7 +423,7 @@ public:
     }
 
     template <class StridedLayoutMapping, size_t... Position>
-    CANN_ASC_STL_API static constexpr auto __to_strides_array(
+    asc_stl_lib_api static constexpr auto __to_strides_array(
         const StridedLayoutMapping& other, index_sequence<Position...>) noexcept
     {
         return stride_array{static_cast<index_type>(other.stride(Position))...};
@@ -431,14 +431,13 @@ public:
 
     // stride() only compiles for rank > 0.
     template <class StridedLayoutMapping, size_t... Position>
-    CANN_ASC_STL_API static constexpr auto __check_mapped_strides(
+    asc_stl_lib_api static constexpr auto __check_mapped_strides(
         const StridedLayoutMapping& other, index_sequence<Position...>) noexcept
     {
         return ((static_cast<index_type>(other.stride(Position)) > index_type{0}) && ... && true);
     }
     template <class StridedLayoutMapping>
-    CANN_ASC_STL_API static constexpr auto __check_mapped_strides(
-        const StridedLayoutMapping&, index_sequence<>) noexcept
+    asc_stl_lib_api static constexpr auto __check_mapped_strides(const StridedLayoutMapping&, index_sequence<>) noexcept
     {
         return true;
     }
@@ -447,7 +446,7 @@ public:
         enable_if_t<__layout_stride_detail::__can_convert<StridedLayoutMapping, Extents> &&
                 __layout_stride_detail::__constraints::__converts_implicit<StridedLayoutMapping, Extents>,
             int> = 0>
-    CANN_ASC_STL_API constexpr mapping(const StridedLayoutMapping& other) noexcept
+    asc_stl_lib_api constexpr mapping(const StridedLayoutMapping& other) noexcept
         : base(extents_type(other.extents()), __to_strides_array(other, rank_sequence))
     {
         asc_stl_lib_detail_assert(__check_mapped_strides(other, rank_sequence),
@@ -463,7 +462,7 @@ public:
         enable_if_t<__layout_stride_detail::__can_convert<StridedLayoutMapping, Extents> &&
                 !__layout_stride_detail::__constraints::__converts_implicit<StridedLayoutMapping, Extents>,
             int> = 0>
-    CANN_ASC_STL_API explicit constexpr mapping(const StridedLayoutMapping& other) noexcept
+    asc_stl_lib_api explicit constexpr mapping(const StridedLayoutMapping& other) noexcept
         : base(extents_type(other.extents()), __to_strides_array(other, rank_sequence))
     {
         asc_stl_lib_detail_assert(__check_mapped_strides(other, rank_sequence),
@@ -475,38 +474,38 @@ public:
             "layout_stride::mapping converting ctor: base offset of mapping must be zero.");
     }
 
-    CANN_ASC_STL_API constexpr mapping& operator=(const mapping&) noexcept = default;
+    asc_stl_lib_api constexpr mapping& operator=(const mapping&) noexcept = default;
 
     // [mdspan.layout.stride.obs], observers
-    CANN_ASC_STL_API constexpr const extents_type& extents() const noexcept
+    asc_stl_lib_api constexpr const extents_type& extents() const noexcept
     {
         return this->template __get<0>();
     }
 
-    CANN_ASC_STL_API constexpr stride_array& strides_m() noexcept
+    asc_stl_lib_api constexpr stride_array& strides_m() noexcept
     {
         return this->template __get<1>();
     }
 
-    CANN_ASC_STL_API constexpr const stride_array& strides_m() const noexcept
+    asc_stl_lib_api constexpr const stride_array& strides_m() const noexcept
     {
         return this->template __get<1>();
     }
 
     template <size_t... Position>
-    CANN_ASC_STL_API constexpr array<index_type, extents_type::rank()> __to_strides(
+    asc_stl_lib_api constexpr array<index_type, extents_type::rank()> __to_strides(
         index_sequence<Position...>) const noexcept
     {
         return array<index_type, extents_type::rank()>{strides_m()[Position]...};
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr array<index_type, extents_type::rank()> strides() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr array<index_type, extents_type::rank()> strides() const noexcept
     {
         return __to_strides(rank_sequence);
     }
 
     template <size_t... Position>
-    CANN_ASC_STL_API constexpr index_type __required_span_size(index_sequence<Position...>) const noexcept
+    asc_stl_lib_api constexpr index_type __required_span_size(index_sequence<Position...>) const noexcept
     {
         if (((extents().extent(Position) == index_type{0}) || ...)) {
             return index_type{0};
@@ -515,7 +514,7 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr index_type required_span_size() const noexcept
+    asc_stl_lib_api constexpr index_type required_span_size() const noexcept
     {
         if constexpr (extents_type::rank() == 0) {
             return index_type{1};
@@ -525,7 +524,7 @@ public:
     }
 
     template <size_t... Position, class... Indices>
-    CANN_ASC_STL_API static constexpr index_type __op_index(
+    asc_stl_lib_api static constexpr index_type __op_index(
         const stride_array& strides, index_sequence<Position...>, Indices... index) noexcept
     {
         return (index_type{0} + ... + (static_cast<index_type>(index) * strides[Position]));
@@ -535,7 +534,7 @@ public:
         enable_if_t<(sizeof...(Indices) == extents_type::rank()) &&
                 __mdspan_detail::__all_convertible_to_index_type<index_type, Indices...>,
             int> = 0>
-    CANN_ASC_STL_API constexpr index_type operator()(Indices... index) const noexcept
+    asc_stl_lib_api constexpr index_type operator()(Indices... index) const noexcept
     {
         asc_stl_lib_detail_assert(__mdspan_detail::__is_multidimensional_index_in(extents(), index...),
             "layout_stride::mapping: out of bounds indexing");
@@ -546,20 +545,20 @@ public:
         }
     }
 
-    CANN_ASC_STL_API static constexpr bool is_always_unique() noexcept
+    asc_stl_lib_api static constexpr bool is_always_unique() noexcept
     {
         return true;
     }
-    CANN_ASC_STL_API static constexpr bool is_always_exhaustive() noexcept
+    asc_stl_lib_api static constexpr bool is_always_exhaustive() noexcept
     {
         return false;
     }
-    CANN_ASC_STL_API static constexpr bool is_always_strided() noexcept
+    asc_stl_lib_api static constexpr bool is_always_strided() noexcept
     {
         return true;
     }
 
-    CANN_ASC_STL_API static constexpr bool is_unique() noexcept
+    asc_stl_lib_api static constexpr bool is_unique() noexcept
     {
         return true;
     }
@@ -567,52 +566,49 @@ public:
     // With some extents zero the answer is subtle: the standard's definition admits no
     // simple true/false.
     template <size_t... Position>
-    CANN_ASC_STL_API constexpr index_type __to_total_size(index_sequence<Position...>) const noexcept
+    asc_stl_lib_api constexpr index_type __to_total_size(index_sequence<Position...>) const noexcept
     {
         return (index_type{1} * ... * (extents().extent(Position)));
     }
 
-    CANN_ASC_STL_API constexpr bool is_exhaustive() const noexcept
+    asc_stl_lib_api constexpr bool is_exhaustive() const noexcept
     {
         if constexpr (extents_type::rank() == 0) {
             return true;
         } else {
             const index_type span_size = required_span_size();
-            if (span_size == index_type{0}) {
-                if constexpr (extents_type::rank() == 1) {
-                    return strides_m()[0] == 1;
-                } else {
-                    rank_type r_largest = 0;
-                    for (rank_type r = 1; r < rank_value; ++r) {
-                        if (strides_m()[r] > strides_m()[r_largest]) {
-                            r_largest = r;
-                        }
-                    }
-
-                    bool result = true;
-                    for (rank_type r = 0; r != rank_value; ++r) {
-                        if (extents().extent(r) == 0 && r != r_largest) {
-                            result = false;
-                            break;
-                        }
-                    }
-                    return result;
-                }
-            } else {
+            if (span_size != index_type{0}) {
                 const index_type total_size = __to_total_size(rank_sequence);
                 return span_size == total_size;
+            }
+            if constexpr (extents_type::rank() == 1) {
+                return strides_m()[0] == 1;
+            } else {
+                rank_type r_largest = 0;
+                for (rank_type r = 1; r < rank_value; ++r) {
+                    if (strides_m()[r] > strides_m()[r_largest]) {
+                        r_largest = r;
+                    }
+                }
+
+                for (rank_type r = 0; r != rank_value; ++r) {
+                    if (extents().extent(r) == 0 && r != r_largest) {
+                        return false;
+                    }
+                }
+                return true;
             }
         }
     }
 
-    CANN_ASC_STL_API static constexpr bool is_strided() noexcept
+    asc_stl_lib_api static constexpr bool is_strided() noexcept
     {
         return true;
     }
 
     // The standard imposes no Constraints on stride(r) for rank > 0, but it still states
     // a precondition.
-    CANN_ASC_STL_API constexpr index_type stride(rank_type r) const noexcept
+    asc_stl_lib_api constexpr index_type stride(rank_type r) const noexcept
     {
         if constexpr (rank_value > 0) {  // avoid a pointless unsigned-vs-zero comparison warning
             asc_stl_lib_detail_assert(r < rank_value, "layout_stride::mapping::stride(): invalid rank index");
@@ -624,7 +620,7 @@ public:
     }
 
     template <class OtherMapping, size_t... Position>
-    CANN_ASC_STL_API static constexpr bool __op_eq(
+    asc_stl_lib_api static constexpr bool __op_eq(
         const mapping& left, const OtherMapping& right, index_sequence<Position...>) noexcept
     {
         // Compare in the common type to avoid signed/unsigned comparison warnings.
@@ -634,7 +630,7 @@ public:
     }
 
     template <class OtherMapping>
-    CANN_ASC_STL_API static constexpr bool __op_eq(const mapping& left, const OtherMapping& right) noexcept
+    asc_stl_lib_api static constexpr bool __op_eq(const mapping& left, const OtherMapping& right) noexcept
     {
         if constexpr (extents_type::rank() > 0) {
             if (__offset(right)) {
@@ -650,7 +646,7 @@ public:
         enable_if_t<__mdspan_detail::__layout_mapping_alike<OtherMapping> &&
                 (OtherExtents::rank() == Extents::rank()) && OtherMapping::is_always_strided(),
             int> = 0>
-    CANN_ASC_STL_API friend constexpr bool operator==(const mapping& left, const OtherMapping& right) noexcept
+    asc_stl_lib_api friend constexpr bool operator==(const mapping& left, const OtherMapping& right) noexcept
     {
         return __op_eq(left, right);
     }
@@ -661,7 +657,7 @@ public:
                 __mdspan_detail::__layout_mapping_alike<OtherMapping> && (OtherExtents::rank() == Extents::rank()) &&
                 OtherMapping::is_always_strided(),
             int> = 0>
-    CANN_ASC_STL_API friend constexpr bool operator==(const OtherMapping& left, const mapping& right) noexcept
+    asc_stl_lib_api friend constexpr bool operator==(const OtherMapping& left, const mapping& right) noexcept
     {
         return __op_eq(right, left);
     }
@@ -670,7 +666,7 @@ public:
         enable_if_t<__mdspan_detail::__layout_mapping_alike<OtherMapping> &&
                 (OtherExtents::rank() == Extents::rank()) && OtherMapping::is_always_strided(),
             int> = 0>
-    CANN_ASC_STL_API friend constexpr bool operator!=(const mapping& left, const OtherMapping& right) noexcept
+    asc_stl_lib_api friend constexpr bool operator!=(const mapping& left, const OtherMapping& right) noexcept
     {
         return !__op_eq(left, right);
     }
@@ -680,13 +676,13 @@ public:
                 __mdspan_detail::__layout_mapping_alike<OtherMapping> && (OtherExtents::rank() == Extents::rank()) &&
                 OtherMapping::is_always_strided(),
             int> = 0>
-    CANN_ASC_STL_API friend constexpr bool operator!=(const OtherMapping& left, const mapping& right) noexcept
+    asc_stl_lib_api friend constexpr bool operator!=(const OtherMapping& left, const mapping& right) noexcept
     {
         return !__op_eq(right, left);
     }
 #endif  // asc_stl_lib_detail_std_ver <= 2017
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mdspan_layout_stride_h

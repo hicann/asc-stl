@@ -28,7 +28,7 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class... Types>
 class variant;
@@ -50,6 +50,6 @@ inline constexpr __SIZE_TYPE__ variant_npos = static_cast<__SIZE_TYPE__>(-1);
 template <class T>
 inline constexpr T __variant_npos = static_cast<T>(-1);
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_variant_h

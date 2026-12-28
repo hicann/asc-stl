@@ -31,7 +31,7 @@
 #include <asc/std/__type_traits/always_false.h>
 #include <asc/std/version>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // The delivered *_v contract places the float variable templates directly in
 // asc::std (the frozen qualified names are asc::std::e_v and so on); the
@@ -46,7 +46,7 @@ struct __numbers {
         "variable template is ill-formed.");
 };
 
-// The accessors are plain constexpr: CANN_ASC_STL_API expands to a
+// The accessors are plain constexpr: asc_stl_lib_api expands to a
 // Device-only function in pure SIMT, and CCE rejects references to __device__
 // functions in the namespace-scope *_v initializers.
 template <>
@@ -189,6 +189,6 @@ inline constexpr Tp egamma_v = __numbers<Tp>::__egamma();
 template <class Tp>
 inline constexpr Tp phi_v = __numbers<Tp>::__phi();
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_numbers

@@ -23,7 +23,7 @@
 
 namespace asc_stl_test_cwchar {
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int private_conversions(int seed)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int private_conversions(int seed)
 {
     wchar_t local[] = {L'A', static_cast<wchar_t>(L'B' + seed - 7), 0};
     if (asc::std::wcslen(local) != 2 || asc::std::wcschr(local, L'B') != local + 1)
@@ -54,7 +54,7 @@ struct buffers {
     wchar_t wc = 0;
 };
 
-CANN_ASC_STL_API int check_empty_queries(buffers& data)
+asc_stl_lib_api int check_empty_queries(buffers& data)
 {
     namespace s = ::asc::std;
     const auto& empty = data.empty;
@@ -68,7 +68,7 @@ CANN_ASC_STL_API int check_empty_queries(buffers& data)
     return 0;
 }
 
-CANN_ASC_STL_API int check_zero_length_writes(buffers& data)
+asc_stl_lib_api int check_zero_length_writes(buffers& data)
 {
     namespace s = ::asc::std;
     auto& dst = data.buf;
@@ -88,7 +88,7 @@ CANN_ASC_STL_API int check_zero_length_writes(buffers& data)
     return 0;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int empty_ranges(buffers& data)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int empty_ranges(buffers& data)
 {
     namespace s = asc::std;
     if (const int failure = check_empty_queries(data))
@@ -106,7 +106,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int empty_ranges(buffers& data)
 }
 
 #if asc_stl_lib_detail_device_compilation()
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int conversion_edges(buffers& data)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int conversion_edges(buffers& data)
 {
     namespace s = asc::std;
     static_assert(WEOF == static_cast<s::wint_t>(-1));
@@ -128,20 +128,8 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int conversion_edges(buffers& data
 }
 #endif
 
-CANN_ASC_STL_API int check(int seed, void* workspace)
+asc_stl_lib_api int check_wide_search(buffers* storage, int seed)
 {
-    constexpr const wchar_t* absent = NULL;
-    static_assert(absent == nullptr);
-    static_assert(WCHAR_MIN == asc::std::numeric_limits<wchar_t>::min());
-    static_assert(WCHAR_MAX == asc::std::numeric_limits<wchar_t>::max() && WCHAR_MAX > WCHAR_MIN);
-    auto* storage = static_cast<buffers*>(workspace);
-    ::new (workspace) buffers{};
-    if (const int failure = empty_ranges(*storage))
-        return 20 + failure;
-#if asc_stl_lib_detail_device_compilation()
-    if (const int failure = conversion_edges(*storage))
-        return 30 + failure;
-#endif
     auto& word = storage->word;
     const wchar_t* read = word;
     const auto& needle = storage->needle;
@@ -155,6 +143,14 @@ CANN_ASC_STL_API int check(int seed, void* workspace)
         asc::std::wcspbrk(read, needle + 1) != read + 1 || asc::std::wcsspn(word, needle) != 3 ||
         asc::std::wcscspn(word, needle + 1) != 1)
         return 1;
+    return 0;
+}
+
+asc_stl_lib_api int check_wide_mutation(buffers* storage)
+{
+    auto& word = storage->word;
+    const wchar_t* read = word;
+    const auto& needle = storage->needle;
     auto& buf = storage->buf;
     if (asc::std::wcscpy(buf, word) != buf || asc::std::wcscat(buf, needle) != buf ||
         asc::std::wcsncat(buf, needle, 1) != buf || buf[5] != L'a' || buf[6] != 0 ||
@@ -164,15 +160,12 @@ CANN_ASC_STL_API int check(int seed, void* workspace)
         asc::std::wmemmove(buf + 1, buf, 4) != buf + 1 || asc::std::wmemcmp(buf + 1, word, 4) ||
         asc::std::wmemchr(buf, L'b', 5) != buf + 2 || asc::std::wmemchr(read, L'b', 1) || buf[5] != L'!')
         return 3;
-    auto& cursor = storage->cursor;
-    auto& tokens = storage->tokens;
-    const auto& separators = storage->separators;
-    if (asc::std::wcstok(tokens, separators, &cursor) != tokens ||
-        asc::std::wcstok(nullptr, separators, &cursor) != tokens + 3 || asc::std::wcstok(nullptr, separators, &cursor))
-        return 4;
-    if (asc::std::wcsxfrm(buf, needle, 5) != 2 || asc::std::wcscmp(buf, needle) || asc::std::btowc('A') != L'A' ||
-        asc::std::wctob(L'B') != 'B')
-        return 5;
+    return 0;
+}
+
+asc_stl_lib_api int check_wide_conversion(buffers* storage)
+{
+    auto& buf = storage->buf;
     auto& state = storage->state;
     auto& text = storage->text;
     auto& output = storage->output;
@@ -187,7 +180,19 @@ CANN_ASC_STL_API int check(int seed, void* workspace)
     wide = buf;
     if (asc::std::wcsrtombs(output, &wide, 3, &state) != 2 || wide || output[1] != 'B' || output[2] || output[3] != '!')
         return 7;
+    return 0;
+}
 
+asc_stl_lib_api int check_wide_errors(buffers* storage)
+{
+    auto& word = storage->word;
+    const auto& needle = storage->needle;
+    auto& buf = storage->buf;
+    auto& state = storage->state;
+    auto& text = storage->text;
+    auto& output = storage->output;
+    auto& input = storage->input;
+    auto& wide = storage->wide;
     const auto error = static_cast<__SIZE_TYPE__>(-1);
     const auto incomplete = static_cast<__SIZE_TYPE__>(-2);
     if (asc::std::mbrlen(text, 0, &state) != incomplete || asc::std::mbrtowc(nullptr, nullptr, 0, &state) != 0 ||
@@ -210,6 +215,50 @@ CANN_ASC_STL_API int check(int seed, void* workspace)
     state = {};
     if (asc::std::wcrtomb(output, word[1], &state) != error)
         return 12;
+    return 0;
+}
+
+asc_stl_lib_api int check_wide_tokens(buffers* storage)
+{
+    const auto& needle = storage->needle;
+    auto& buf = storage->buf;
+    auto& cursor = storage->cursor;
+    auto& tokens = storage->tokens;
+    const auto& separators = storage->separators;
+    if (asc::std::wcstok(tokens, separators, &cursor) != tokens ||
+        asc::std::wcstok(nullptr, separators, &cursor) != tokens + 3 || asc::std::wcstok(nullptr, separators, &cursor))
+        return 4;
+    if (asc::std::wcsxfrm(buf, needle, 5) != 2 || asc::std::wcscmp(buf, needle) || asc::std::btowc('A') != L'A' ||
+        asc::std::wctob(L'B') != 'B')
+        return 5;
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed, void* workspace)
+{
+    constexpr const wchar_t* absent = NULL;
+    static_assert(absent == nullptr);
+    static_assert(WCHAR_MIN == asc::std::numeric_limits<wchar_t>::min());
+    static_assert(WCHAR_MAX == asc::std::numeric_limits<wchar_t>::max() && WCHAR_MAX > WCHAR_MIN);
+    auto* storage = static_cast<buffers*>(workspace);
+    ::new (workspace) buffers{};
+    if (const int failure = empty_ranges(*storage))
+        return 20 + failure;
+#if asc_stl_lib_detail_device_compilation()
+    if (const int failure = conversion_edges(*storage))
+        return 30 + failure;
+#endif
+    if (const int failure = check_wide_search(storage, seed))
+        return failure;
+    if (const int failure = check_wide_mutation(storage))
+        return failure;
+    if (const int failure = check_wide_tokens(storage))
+        return failure;
+    if (const int failure = check_wide_conversion(storage))
+        return failure;
+
+    if (const int failure = check_wide_errors(storage))
+        return failure;
     return private_conversions(seed) ? 13 : 0;
 }
 

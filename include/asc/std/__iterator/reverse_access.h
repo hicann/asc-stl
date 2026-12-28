@@ -31,51 +31,51 @@
 #include <asc/std/__iterator/reverse_iterator.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class C>
-CANN_ASC_STL_API constexpr auto rbegin(C& value) noexcept(noexcept(value.rbegin())) -> decltype(value.rbegin())
+asc_stl_lib_api constexpr auto rbegin(C& value) noexcept(noexcept(value.rbegin())) -> decltype(value.rbegin())
 {
     return value.rbegin();
 }
 template <class C>
-CANN_ASC_STL_API constexpr auto rbegin(const C& value) noexcept(noexcept(value.rbegin())) -> decltype(value.rbegin())
+asc_stl_lib_api constexpr auto rbegin(const C& value) noexcept(noexcept(value.rbegin())) -> decltype(value.rbegin())
 {
     return value.rbegin();
 }
 template <class T, size_t N>
-CANN_ASC_STL_API constexpr reverse_iterator<T*> rbegin(T (&array)[N]) noexcept
+asc_stl_lib_api constexpr reverse_iterator<T*> rbegin(T (&array)[N]) noexcept
 {
     return reverse_iterator<T*>(array + N);
 }
 template <class C>
-CANN_ASC_STL_API constexpr auto rend(C& value) noexcept(noexcept(value.rend())) -> decltype(value.rend())
+asc_stl_lib_api constexpr auto rend(C& value) noexcept(noexcept(value.rend())) -> decltype(value.rend())
 {
     return value.rend();
 }
 template <class C>
-CANN_ASC_STL_API constexpr auto rend(const C& value) noexcept(noexcept(value.rend())) -> decltype(value.rend())
+asc_stl_lib_api constexpr auto rend(const C& value) noexcept(noexcept(value.rend())) -> decltype(value.rend())
 {
     return value.rend();
 }
 template <class T, size_t N>
-CANN_ASC_STL_API constexpr reverse_iterator<T*> rend(T (&array)[N]) noexcept
+asc_stl_lib_api constexpr reverse_iterator<T*> rend(T (&array)[N]) noexcept
 {
     return reverse_iterator<T*>(array);
 }
 template <class C>
-CANN_ASC_STL_API constexpr auto crbegin(const C& value) noexcept(
+asc_stl_lib_api constexpr auto crbegin(const C& value) noexcept(
     noexcept(::asc::std::rbegin(value))) -> decltype(::asc::std::rbegin(value))
 {
     return ::asc::std::rbegin(value);
 }
 template <class C>
-CANN_ASC_STL_API constexpr auto crend(const C& value) noexcept(
+asc_stl_lib_api constexpr auto crend(const C& value) noexcept(
     noexcept(::asc::std::rend(value))) -> decltype(::asc::std::rend(value))
 {
     return ::asc::std::rend(value);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_reverse_access_h

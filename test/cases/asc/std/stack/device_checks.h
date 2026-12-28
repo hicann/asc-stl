@@ -21,7 +21,7 @@
 #include "../../../../support/fixed_sequence.h"
 
 namespace asc_stl_test_stack {
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     using sequence = asc_stl_test::fixed_sequence<int, 8>;
     using adaptor = asc::std::stack<int, sequence>;

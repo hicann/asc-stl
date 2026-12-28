@@ -57,7 +57,7 @@
 #include <asc/std/__utility/in_place.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -105,31 +105,31 @@ public:
         friend class __sentinel<!_Const>;
 
     public:
-        CANN_ASC_STL_API constexpr __sentinel() = default;
+        asc_stl_lib_api constexpr __sentinel() = default;
 
-        CANN_ASC_STL_API constexpr explicit __sentinel(sentinel_t<_Base> __end, const _Pred* __pred)
+        asc_stl_lib_api constexpr explicit __sentinel(sentinel_t<_Base> __end, const _Pred* __pred)
             : __end_(::asc::std::move(__end)), __pred_(__pred)
         {}
 
         asc_stl_lib_detail_template(bool _OtherConst = _Const)
         asc_stl_lib_detail_requires((_OtherConst && convertible_to<sentinel_t<_View>, sentinel_t<_Base2<_OtherConst>>>))
-        CANN_ASC_STL_API constexpr __sentinel(__sentinel<!_OtherConst> __s)
+        asc_stl_lib_api constexpr __sentinel(__sentinel<!_OtherConst> __s)
             : __end_(::asc::std::move(__s.__end_)), __pred_(__s.__pred_)
         {}
 
-        [[nodiscard]] CANN_ASC_STL_API constexpr sentinel_t<_Base> base() const
+        [[nodiscard]] asc_stl_lib_api constexpr sentinel_t<_Base> base() const
         {
             return __end_;
         }
 
-        [[nodiscard]] CANN_ASC_STL_API friend constexpr bool operator==(
+        [[nodiscard]] asc_stl_lib_api friend constexpr bool operator==(
             const iterator_t<_Base>& __x, const __sentinel& __y)
         {
             return __x == __y.__end_ || !::asc::std::invoke(*__y.__pred_, *__x);
         }
         // The lazy sentinel's difference is computed by walking to the predicate
         // breakpoint (same value as an eager scan, O(n) complexity).
-        CANN_ASC_STL_API friend constexpr auto operator-(const __sentinel& __y, const iterator_t<_Base>& __x)
+        asc_stl_lib_api friend constexpr auto operator-(const __sentinel& __y, const iterator_t<_Base>& __x)
         {
             auto __it = __x;
             ::asc::std::iter_difference_t<iterator_t<_Base>> __n = 0;
@@ -139,24 +139,24 @@ public:
             }
             return __n;
         }
-        CANN_ASC_STL_API friend constexpr auto operator-(const iterator_t<_Base>& __x, const __sentinel& __y)
+        asc_stl_lib_api friend constexpr auto operator-(const iterator_t<_Base>& __x, const __sentinel& __y)
         {
             return -(__y - __x);
         }
         // Both reversed ==/!= overloads are kept for C++17 compatibility; under
         // C++20 the explicit candidates agree with the synthesized rewriting
         // semantics of == and !=.
-        [[nodiscard]] CANN_ASC_STL_API friend constexpr bool operator==(
+        [[nodiscard]] asc_stl_lib_api friend constexpr bool operator==(
             const __sentinel& __x, const iterator_t<_Base>& __y)
         {
             return __y == __x.__end_ || !::asc::std::invoke(*__x.__pred_, *__y);
         }
-        [[nodiscard]] CANN_ASC_STL_API friend constexpr bool operator!=(
+        [[nodiscard]] asc_stl_lib_api friend constexpr bool operator!=(
             const iterator_t<_Base>& __x, const __sentinel& __y)
         {
             return __x != __y.__end_ && ::asc::std::invoke(*__y.__pred_, *__x);
         }
-        [[nodiscard]] CANN_ASC_STL_API friend constexpr bool operator!=(
+        [[nodiscard]] asc_stl_lib_api friend constexpr bool operator!=(
             const __sentinel& __x, const iterator_t<_Base>& __y)
         {
             return __y != __x.__end_ && ::asc::std::invoke(*__x.__pred_, *__y);
@@ -164,28 +164,28 @@ public:
 
         asc_stl_lib_detail_template(bool _OtherConst = !_Const)
         asc_stl_lib_detail_requires(sentinel_for<sentinel_t<_Base>, iterator_t<_Base2<_OtherConst>>>)
-        [[nodiscard]] CANN_ASC_STL_API friend constexpr auto operator==(
+        [[nodiscard]] asc_stl_lib_api friend constexpr auto operator==(
             const iterator_t<_Base2<_OtherConst>>& __x, const __sentinel& __y)
         {
             return __x == __y.__end_ || !::asc::std::invoke(*__y.__pred_, *__x);
         }
         asc_stl_lib_detail_template(bool _OtherConst = !_Const)
         asc_stl_lib_detail_requires(sentinel_for<sentinel_t<_Base>, iterator_t<_Base2<_OtherConst>>>)
-        [[nodiscard]] CANN_ASC_STL_API friend constexpr auto operator==(
+        [[nodiscard]] asc_stl_lib_api friend constexpr auto operator==(
             const __sentinel& __x, const iterator_t<_Base2<_OtherConst>>& __y)
         {
             return __y == __x.__end_ || !::asc::std::invoke(*__x.__pred_, *__y);
         }
         asc_stl_lib_detail_template(bool _OtherConst = !_Const)
         asc_stl_lib_detail_requires(sentinel_for<sentinel_t<_Base>, iterator_t<_Base2<_OtherConst>>>)
-        [[nodiscard]] CANN_ASC_STL_API friend constexpr auto operator!=(
+        [[nodiscard]] asc_stl_lib_api friend constexpr auto operator!=(
             const iterator_t<_Base2<_OtherConst>>& __x, const __sentinel& __y)
         {
             return __x != __y.__end_ && ::asc::std::invoke(*__y.__pred_, *__x);
         }
         asc_stl_lib_detail_template(bool _OtherConst = !_Const)
         asc_stl_lib_detail_requires(sentinel_for<sentinel_t<_Base>, iterator_t<_Base2<_OtherConst>>>)
-        [[nodiscard]] CANN_ASC_STL_API friend constexpr auto operator!=(
+        [[nodiscard]] asc_stl_lib_api friend constexpr auto operator!=(
             const __sentinel& __x, const iterator_t<_Base2<_OtherConst>>& __y)
         {
             return __y != __x.__end_ && ::asc::std::invoke(*__x.__pred_, *__y);
@@ -193,7 +193,7 @@ public:
     };
 
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
-    CANN_ASC_STL_API constexpr take_while_view()
+    asc_stl_lib_api constexpr take_while_view()
         requires ::asc::std::default_initializable<_View> && ::asc::std::default_initializable<_Pred>
     = default;
 #else
@@ -201,11 +201,11 @@ public:
         enable_if_t<__asc_enabled &&
                 (::asc::std::default_initializable<_View> && ::asc::std::default_initializable<_Pred>),
             int> = 0>
-    CANN_ASC_STL_API constexpr take_while_view()
+    asc_stl_lib_api constexpr take_while_view()
     {}
 #endif
 
-    CANN_ASC_STL_API constexpr take_while_view(_View __base, _Pred __pred)
+    asc_stl_lib_api constexpr take_while_view(_View __base, _Pred __pred)
         : view_interface<take_while_view<_View, _Pred>>(),
           __pred_(in_place_t{}, ::asc::std::move(__pred)),
           __base_(::asc::std::move(__base))
@@ -213,45 +213,45 @@ public:
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((::asc::std::copy_constructible<_View2>))
-    CANN_ASC_STL_API constexpr _View base() const&
+    asc_stl_lib_api constexpr _View base() const&
     {
         return __base_;
     }
 
-    CANN_ASC_STL_API constexpr _View base() &&
+    asc_stl_lib_api constexpr _View base() &&
     {
         return ::asc::std::move(__base_);
     }
 
-    CANN_ASC_STL_API constexpr const _Pred& pred() const
+    asc_stl_lib_api constexpr const _Pred& pred() const
     {
         return *__pred_;
     }
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires(((!__take_while_simple_view<_View2>)))
-    CANN_ASC_STL_API constexpr auto begin()
+    asc_stl_lib_api constexpr auto begin()
     {
         return ::asc::std::ranges::__begin_cpo{}(__base_);
     }
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((__take_while_const_is_range<_View2, _Pred>))
-    CANN_ASC_STL_API constexpr auto begin() const
+    asc_stl_lib_api constexpr auto begin() const
     {
         return ::asc::std::ranges::__begin_cpo{}(__base_);
     }
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires(((!__take_while_simple_view<_View2>)))
-    CANN_ASC_STL_API constexpr auto end()
+    asc_stl_lib_api constexpr auto end()
     {
         return __sentinel<false>(::asc::std::ranges::__end_cpo{}(__base_), ::asc::std::addressof(*__pred_));
     }
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((__take_while_const_is_range<_View2, _Pred>))
-    CANN_ASC_STL_API constexpr auto end() const
+    asc_stl_lib_api constexpr auto end() const
     {
         return __sentinel<true>(::asc::std::ranges::__end_cpo{}(__base_), ::asc::std::addressof(*__pred_));
     }
@@ -272,7 +272,7 @@ struct __fn {
     asc_stl_lib_detail_requires(
         input_range<_View>&& is_object_v<decay_t<_Pred>>&& indirect_unary_predicate<const decay_t<_Pred>,
             iterator_t<_View>>&& constructible_from<decay_t<_Pred>, _Pred>)
-    CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Pred&& __pred) const
+    asc_stl_lib_api constexpr auto operator()(_Range&& __range, _Pred&& __pred) const
         noexcept(noexcept(take_while_view(::asc::std::forward<_Range>(__range), ::asc::std::forward<_Pred>(__pred))))
             -> take_while_view<::asc::std::ranges::views::all_t<_Range>, ::asc::std::remove_cvref_t<_Pred>>
     {
@@ -281,7 +281,7 @@ struct __fn {
 
     asc_stl_lib_detail_template(class _Pred)
     asc_stl_lib_detail_requires((::asc::std::constructible_from<::asc::std::decay_t<_Pred>, _Pred>))
-    CANN_ASC_STL_API constexpr auto operator()(_Pred&& __pred) const
+    asc_stl_lib_api constexpr auto operator()(_Pred&& __pred) const
         noexcept(::asc::std::is_nothrow_constructible_v<::asc::std::decay_t<_Pred>, _Pred>)
     {
         return ::asc::std::ranges::__pipeable(
@@ -295,6 +295,6 @@ inline constexpr __take_while::__fn take_while{};
 
 }  // namespace ranges::views
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_take_while_view_h

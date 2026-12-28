@@ -31,26 +31,26 @@
 #include <asc/std/__complex/complex.h>
 #include <asc/std/__complex/hyperbolic_functions.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> sin(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> sin(const complex<T>& value) noexcept
 {
     const complex<T> result = ::asc::std::sinh(complex<T>(-value.imag(), value.real()));
     return {result.imag(), -result.real()};
 }
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> cos(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> cos(const complex<T>& value) noexcept
 {
     return ::asc::std::cosh(complex<T>(-value.imag(), value.real()));
 }
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> tan(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> tan(const complex<T>& value) noexcept
 {
     const complex<T> result = ::asc::std::tanh(complex<T>(-value.imag(), value.real()));
     return {result.imag(), -result.real()};
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_complex_trigonometric_functions_h

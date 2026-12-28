@@ -46,42 +46,42 @@
 namespace asc_stl_b020_test {
 
 struct less_int {
-    CANN_ASC_STL_API constexpr bool operator()(int left, int right) const noexcept
+    asc_stl_lib_api constexpr bool operator()(int left, int right) const noexcept
     {
         return left < right;
     }
 };
 
 struct equal_int {
-    CANN_ASC_STL_API constexpr bool operator()(int left, int right) const noexcept
+    asc_stl_lib_api constexpr bool operator()(int left, int right) const noexcept
     {
         return left == right;
     }
 };
 
 struct even_int {
-    CANN_ASC_STL_API constexpr bool operator()(int value) const noexcept
+    asc_stl_lib_api constexpr bool operator()(int value) const noexcept
     {
         return value % 2 == 0;
     }
 };
 
 struct add_three {
-    CANN_ASC_STL_API constexpr int operator()(int a, int b, int c) const noexcept
+    asc_stl_lib_api constexpr int operator()(int a, int b, int c) const noexcept
     {
         return a + b + c;
     }
 };
 
 struct times_two {
-    CANN_ASC_STL_API constexpr int operator()(int value) const noexcept
+    asc_stl_lib_api constexpr int operator()(int value) const noexcept
     {
         return value * 2;
     }
 };
 
 struct plus_one {
-    CANN_ASC_STL_API constexpr int operator()(int value) const noexcept
+    asc_stl_lib_api constexpr int operator()(int value) const noexcept
     {
         return value + 1;
     }
@@ -91,22 +91,22 @@ struct deterministic_urbg {
     using result_type = unsigned int;
     unsigned int state = 7;
 
-    CANN_ASC_STL_API static constexpr result_type min() noexcept
+    asc_stl_lib_api static constexpr result_type min() noexcept
     {
         return 0;
     }
-    CANN_ASC_STL_API static constexpr result_type max() noexcept
+    asc_stl_lib_api static constexpr result_type max() noexcept
     {
         return 0xffffffffU;
     }
-    CANN_ASC_STL_API result_type operator()() noexcept
+    asc_stl_lib_api result_type operator()() noexcept
     {
         state = state * 1664525U + 1013904223U;
         return state;
     }
 };
 
-CANN_ASC_STL_API constexpr int evaluate_query_algorithms() noexcept
+asc_stl_lib_api constexpr int evaluate_query_algorithms() noexcept
 {
     int values[] = {1, 2, 2, 3, 5, 8};
     int subset[] = {2, 5};
@@ -120,7 +120,7 @@ CANN_ASC_STL_API constexpr int evaluate_query_algorithms() noexcept
     return failures;
 }
 
-CANN_ASC_STL_API constexpr int evaluate_selection_algorithms() noexcept
+asc_stl_lib_api constexpr int evaluate_selection_algorithms() noexcept
 {
     int values[] = {4, 1, 7, 1, 6};
     int other[] = {4, 1, 8, 1, 6};
@@ -136,7 +136,7 @@ CANN_ASC_STL_API constexpr int evaluate_selection_algorithms() noexcept
     return failures;
 }
 
-CANN_ASC_STL_API int evaluate_mutating_algorithms() noexcept
+asc_stl_lib_api int evaluate_mutating_algorithms() noexcept
 {
     int sorted[] = {1, 2, 2, 4, 7};
     int failures = asc::std::lower_bound(sorted, sorted + 5, 2, less_int{}) != sorted + 1;
@@ -187,7 +187,7 @@ CANN_ASC_STL_API int evaluate_mutating_algorithms() noexcept
     return failures;
 }
 
-CANN_ASC_STL_API constexpr int evaluate_functional() noexcept
+asc_stl_lib_api constexpr int evaluate_functional() noexcept
 {
     auto bound = asc::std::__bind_back(add_three{}, 3, 4);
     auto composed = asc::std::__compose(times_two{}, plus_one{});
@@ -197,7 +197,7 @@ CANN_ASC_STL_API constexpr int evaluate_functional() noexcept
 static_assert(asc_stl_copy_test::check_traits<asc::std::optional>());
 static_assert(asc::std::is_trivially_copyable_v<asc::std::optional<asc_stl_copy_test::move_only&>>);
 
-CANN_ASC_STL_API int evaluate_optional_copy(int input)
+asc_stl_lib_api int evaluate_optional_copy(int input)
 {
     using asc_stl_copy_test::payload;
     using optional = asc::std::optional<payload>;
@@ -227,7 +227,7 @@ CANN_ASC_STL_API int evaluate_optional_copy(int input)
     return failures + (&*alias != &object) + (calls.live != 0 || calls.copies != 2 || calls.assignments != 1);
 }
 
-CANN_ASC_STL_API constexpr bool check_optional_comparisons() noexcept
+asc_stl_lib_api constexpr bool check_optional_comparisons() noexcept
 {
     const asc::std::optional<int> empty;
     const asc::std::optional<long> also_empty;
@@ -243,7 +243,7 @@ CANN_ASC_STL_API constexpr bool check_optional_comparisons() noexcept
 
 static_assert(check_optional_comparisons());
 
-CANN_ASC_STL_API int evaluate_optional() noexcept
+asc_stl_lib_api int evaluate_optional() noexcept
 {
     asc::std::optional<int> empty;
     asc::std::optional<int> value(4);

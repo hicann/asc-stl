@@ -29,7 +29,7 @@
 
 #include <asc/std/__cmath/backend.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct __sincos_result {
@@ -74,7 +74,7 @@ asc_stl_lib_host_device inline __sincos_result<float> __sincos_poly(float value)
 }
 }  // namespace __soft_trig_detail
 
-CANN_ASC_STL_HOST_SIMT_API __sincos_result<float> __sincos(float value) noexcept
+asc_stl_lib_host_simt_api __sincos_result<float> __sincos(float value) noexcept
 {
 #if asc_stl_lib_detail_simt_compilation()
     // Device scalar lane, routed through the backend macro so the devkit
@@ -96,6 +96,6 @@ CANN_ASC_STL_HOST_SIMT_API __sincos_result<float> __sincos(float value) noexcept
 #endif
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_sincos_h

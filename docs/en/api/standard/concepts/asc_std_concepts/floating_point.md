@@ -69,7 +69,7 @@ A one-dimensional grid processes paired single-precision features. The generic h
 
 namespace concept_floating_point {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::floating_point<T>);
     return (x + y) * T(0.5);
@@ -95,7 +95,7 @@ Control code selects a gain from two metadata fields per channel. Scale eight co
 
 namespace concept_floating_point {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::floating_point<T>);
     return (x + y) * T(0.5);

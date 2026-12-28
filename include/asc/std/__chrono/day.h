@@ -56,7 +56,7 @@
 #endif
 #endif  // asc_stl_lib_detail_std_ver
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace chrono {
 class day {
@@ -65,85 +65,85 @@ private:
 
 public:
     asc_stl_lib_detail_hide_from_abi day() = default;
-    CANN_ASC_STL_API explicit constexpr day(unsigned __day) noexcept : __day_(static_cast<unsigned char>(__day))
+    asc_stl_lib_api explicit constexpr day(unsigned __day) noexcept : __day_(static_cast<unsigned char>(__day))
     {}
 
-    CANN_ASC_STL_API constexpr day& operator++() noexcept
+    asc_stl_lib_api constexpr day& operator++() noexcept
     {
         ++__day_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr day operator++(int) noexcept
+    asc_stl_lib_api constexpr day operator++(int) noexcept
     {
         day __tmp = *this;
         ++__day_;
         return __tmp;
     }
-    CANN_ASC_STL_API constexpr day& operator--() noexcept
+    asc_stl_lib_api constexpr day& operator--() noexcept
     {
         --__day_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr day operator--(int) noexcept
+    asc_stl_lib_api constexpr day operator--(int) noexcept
     {
         day __tmp = *this;
         --__day_;
         return __tmp;
     }
 
-    CANN_ASC_STL_API constexpr day& operator+=(const days& __dd) noexcept
+    asc_stl_lib_api constexpr day& operator+=(const days& __dd) noexcept
     {
         __day_ += static_cast<unsigned char>(__dd.count());
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr day& operator-=(const days& __dd) noexcept
+    asc_stl_lib_api constexpr day& operator-=(const days& __dd) noexcept
     {
         __day_ -= static_cast<unsigned char>(__dd.count());
         return *this;
     }
 
-    CANN_ASC_STL_API explicit constexpr operator unsigned() const noexcept
+    asc_stl_lib_api explicit constexpr operator unsigned() const noexcept
     {
         return __day_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool ok() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool ok() const noexcept
     {
         return __day_ >= 1 && __day_ <= 31;
     }
 
     // Arithmetics
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr day operator+(const day& __lhs, const days& __rhs) noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr day operator+(const day& __lhs, const days& __rhs) noexcept
     {
         return day{static_cast<unsigned>(__lhs) + static_cast<unsigned>(__rhs.count())};
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr day operator+(const days& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr day operator+(const days& __lhs, const day& __rhs) noexcept
     {
         return day{static_cast<unsigned>(__lhs.count()) + static_cast<unsigned>(__rhs)};
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr day operator-(const day& __lhs, const days& __rhs) noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr day operator-(const day& __lhs, const days& __rhs) noexcept
     {
         return day{static_cast<unsigned>(__lhs) - static_cast<unsigned>(__rhs.count())};
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr days operator-(const day& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr days operator-(const day& __lhs, const day& __rhs) noexcept
     {
         return days{static_cast<int>(static_cast<unsigned>(__lhs)) - static_cast<int>(static_cast<unsigned>(__rhs))};
     }
 
     // Comparisons
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(const day& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator==(const day& __lhs, const day& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) == static_cast<unsigned>(__rhs);
     }
 
 #if asc_stl_lib_detail_std_ver <= 2017
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(const day& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator!=(const day& __lhs, const day& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) != static_cast<unsigned>(__rhs);
     }
@@ -151,28 +151,28 @@ public:
 
     // Traditional relational operators (spaceship not supported)
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<(const day& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator<(const day& __lhs, const day& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) < static_cast<unsigned>(__rhs);
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>(const day& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator>(const day& __lhs, const day& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) > static_cast<unsigned>(__rhs);
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<=(const day& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator<=(const day& __lhs, const day& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) <= static_cast<unsigned>(__rhs);
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>=(const day& __lhs, const day& __rhs) noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator>=(const day& __lhs, const day& __rhs) noexcept
     {
         return static_cast<unsigned>(__lhs) >= static_cast<unsigned>(__rhs);
     }
 };
 }  // namespace chrono
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_chrono_day_h

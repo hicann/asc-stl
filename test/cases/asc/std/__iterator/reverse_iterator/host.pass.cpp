@@ -56,46 +56,46 @@ public:
     using pointer = IntBox*;
     using reference = IntBox&;
 
-    CANN_ASC_STL_API BoxIter() : pointer_(nullptr)
+    asc_stl_lib_api BoxIter() : pointer_(nullptr)
     {}
-    CANN_ASC_STL_API explicit BoxIter(IntBox* pointer) : pointer_(pointer)
+    asc_stl_lib_api explicit BoxIter(IntBox* pointer) : pointer_(pointer)
     {}
 
-    CANN_ASC_STL_API reference operator*() const
+    asc_stl_lib_api reference operator*() const
     {
         return *pointer_;
     }
-    CANN_ASC_STL_API pointer operator->() const
+    asc_stl_lib_api pointer operator->() const
     {
         return pointer_;
     }
-    CANN_ASC_STL_API BoxIter& operator++()
+    asc_stl_lib_api BoxIter& operator++()
     {
         ++pointer_;
         return *this;
     }
-    CANN_ASC_STL_API BoxIter operator++(int)
+    asc_stl_lib_api BoxIter operator++(int)
     {
         BoxIter temporary(*this);
         ++pointer_;
         return temporary;
     }
-    CANN_ASC_STL_API BoxIter& operator--()
+    asc_stl_lib_api BoxIter& operator--()
     {
         --pointer_;
         return *this;
     }
-    CANN_ASC_STL_API BoxIter operator--(int)
+    asc_stl_lib_api BoxIter operator--(int)
     {
         BoxIter temporary(*this);
         --pointer_;
         return temporary;
     }
-    CANN_ASC_STL_API friend bool operator==(const BoxIter& left, const BoxIter& right)
+    asc_stl_lib_api friend bool operator==(const BoxIter& left, const BoxIter& right)
     {
         return left.pointer_ == right.pointer_;
     }
-    CANN_ASC_STL_API friend bool operator!=(const BoxIter& left, const BoxIter& right)
+    asc_stl_lib_api friend bool operator!=(const BoxIter& left, const BoxIter& right)
     {
         return left.pointer_ != right.pointer_;
     }

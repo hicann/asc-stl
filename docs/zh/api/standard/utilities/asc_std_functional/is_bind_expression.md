@@ -54,7 +54,7 @@ template<class T> struct is_bind_expression;
 #include <asc/std/functional>
 
 namespace functional_is_bind_expression {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto add_bias = asc::std::bind(asc::std::plus<int>{}, asc::std::placeholders::_1, y);
     static_assert(asc::std::is_bind_expression<decltype(add_bias)>::value);

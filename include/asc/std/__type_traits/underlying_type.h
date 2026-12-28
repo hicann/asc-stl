@@ -29,7 +29,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/is_enum.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, bool = is_enum_v<T>>
 struct __underlying_type_impl {
@@ -45,6 +45,6 @@ struct underlying_type : __underlying_type_impl<T> {};
 template <class T>
 using underlying_type_t = typename underlying_type<T>::type;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_underlying_type_h

@@ -45,7 +45,7 @@ struct transform_reduce_operation {
     T* output;
     BinaryOperation binary;
     UnaryOperation unary;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         T value = init;
         for (; first != last; ++first)
@@ -60,7 +60,7 @@ struct reduce_operation {
     T init;
     T* output;
     BinaryOperation operation;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         T value = init;
         for (; first != last; ++first)
@@ -74,7 +74,7 @@ struct count_operation {
     Input last;
     __SIZE_TYPE__* output;
     Predicate predicate;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         __SIZE_TYPE__ value{};
         for (; first != last; ++first)
@@ -91,7 +91,7 @@ struct bool_reduce_operation {
     Predicate predicate;
     bool require_all;
     bool invert;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         // Deliberately no short circuit: the whole range is scanned even once
         // the accumulator is decided. A parallel evaluation cannot stop on the
@@ -116,7 +116,7 @@ struct equal_operation {
     Input2 last2;
     unsigned int* output;
     BinaryPredicate predicate;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         while (first1 != last1 && first2 != last2) {
             if (!predicate(*first1, *first2)) {
@@ -136,7 +136,7 @@ struct extremum_operation {
     __SIZE_TYPE__* output;
     Compare compare;
     bool maximum;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         if (first == last) {
             *output = 0;

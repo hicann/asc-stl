@@ -35,7 +35,7 @@
 #include <asc/std/__ranges/dangling.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 template <class Iterator, class Output>
@@ -45,7 +45,7 @@ struct __copy_fn {
     asc_stl_lib_detail_template(class I, class S, class O)
     asc_stl_lib_detail_requires(
         input_iterator<I>&& sentinel_for<S, I>&& weakly_incrementable<O>&& indirectly_copyable<I, O>)
-    CANN_ASC_STL_API constexpr copy_result<I, O> operator()(I first, S last, O out) const
+    asc_stl_lib_api constexpr copy_result<I, O> operator()(I first, S last, O out) const
     {
         for (; first != last; ++first, (void)++out) {
             *out = *first;
@@ -54,7 +54,7 @@ struct __copy_fn {
     }
     asc_stl_lib_detail_template(class R, class O)
     asc_stl_lib_detail_requires(input_range<R>&& weakly_incrementable<O>&& indirectly_copyable<iterator_t<R>, O>)
-    CANN_ASC_STL_API constexpr copy_result<borrowed_iterator_t<R>, O> operator()(R&& range, O out) const
+    asc_stl_lib_api constexpr copy_result<borrowed_iterator_t<R>, O> operator()(R&& range, O out) const
     {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range),
             ::asc::std::move(out));  // NOLINT(build/include_what_you_use)
@@ -64,6 +64,6 @@ inline constexpr __copy_fn copy{};
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_copy_h

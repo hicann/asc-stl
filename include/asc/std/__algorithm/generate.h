@@ -29,16 +29,16 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _ForwardIterator, class _Generator>
-CANN_ASC_STL_API constexpr void generate(_ForwardIterator __first, _ForwardIterator __last, _Generator __gen)
+asc_stl_lib_api constexpr void generate(_ForwardIterator __first, _ForwardIterator __last, _Generator __gen)
 {
     for (; __first != __last; ++__first) {
         *__first = __gen();
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_generate_h

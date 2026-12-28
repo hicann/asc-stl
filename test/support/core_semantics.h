@@ -47,7 +47,7 @@ namespace asc_stl_core_test {
 
 struct empty {};
 struct nontrivial_default {
-    CANN_ASC_STL_API nontrivial_default() : value(1)
+    asc_stl_lib_api nontrivial_default() : value(1)
     {}
     int value;
 };
@@ -94,11 +94,11 @@ static_assert(asc::std::to_integer<unsigned char>(asc::std::byte{0x0c} ^ asc::st
 static_assert(asc::std::to_integer<unsigned char>(~asc::std::byte{0x0c}) == golden_not);
 static_assert(asc::std::to_integer<int>(asc::std::byte{0x03} << 4) == (0x03 << 4));
 static_assert(asc::std::to_integer<int>(asc::std::byte{0x30} >> 4) == (0x30 >> 4));
-CANN_ASC_STL_API constexpr asc::std::byte compound_assign(asc::std::byte value)
+asc_stl_lib_api constexpr asc::std::byte compound_assign(asc::std::byte value)
 {
     return value |= asc::std::byte{0x22};
 }
-CANN_ASC_STL_API constexpr asc::std::byte compound_shift(asc::std::byte value)
+asc_stl_lib_api constexpr asc::std::byte compound_shift(asc::std::byte value)
 {
     return value >>= 1;
 }
@@ -133,13 +133,13 @@ static_assert(asc::std::tuple_size_v<const volatile asc_stl_core_test::pair_like
 
 // __type_traits/is_callable.h: callability and noexcept callability.
 struct callable_sum {
-    CANN_ASC_STL_API int operator()(int left, int right) const noexcept
+    asc_stl_lib_api int operator()(int left, int right) const noexcept
     {
         return left + right;
     }
 };
 struct throwing_callable {
-    CANN_ASC_STL_API int operator()(int value) const noexcept(false)
+    asc_stl_lib_api int operator()(int value) const noexcept(false)
     {
         return value;
     }
@@ -312,7 +312,7 @@ static_assert(alignof(asc::std::max_align_t) >= alignof(long double));
 static_assert(asc::std::is_same_v<decltype(offsetof(pair_like, first)), asc::std::size_t>);
 static_assert(offsetof(pair_like, second) == sizeof(int));
 
-CANN_ASC_STL_API constexpr int evaluate() noexcept
+asc_stl_lib_api constexpr int evaluate() noexcept
 {
     // Runtime independent golden: plain unsigned arithmetic mirrors the byte operators.
     const unsigned int lhs = 0x0cu;

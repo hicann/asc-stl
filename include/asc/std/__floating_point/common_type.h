@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__type_traits/is_integral.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Common type of two floating-point types: the one with the higher
 //! conversion rank (the __greater side). Unordered pairs, or pairs containing
@@ -48,6 +48,6 @@ template <class Lhs, class Rhs>
 using __fp_int_ext_common_type_t =
     __fp_common_type_t<conditional_t<is_integral_v<Lhs>, double, Lhs>, conditional_t<is_integral_v<Rhs>, double, Rhs>>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_floating_point_common_type_h

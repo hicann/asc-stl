@@ -42,7 +42,7 @@
 #include <asc/std/string_view>
 #include <asc/std/version>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <size_t Words, size_t Size>
 class __bitset {
@@ -54,7 +54,7 @@ protected:
 public:
     class reference {
     public:
-        CANN_ASC_STL_API constexpr reference& operator=(bool value) noexcept
+        asc_stl_lib_api constexpr reference& operator=(bool value) noexcept
         {
             if (value) {
                 *word_ |= mask_;
@@ -63,26 +63,26 @@ public:
             }
             return *this;
         }
-        CANN_ASC_STL_API constexpr reference& operator=(const reference& other) noexcept
+        asc_stl_lib_api constexpr reference& operator=(const reference& other) noexcept
         {
             return *this = static_cast<bool>(other);
         }
-        CANN_ASC_STL_API constexpr operator bool() const noexcept
+        asc_stl_lib_api constexpr operator bool() const noexcept
         {
             return (*word_ & mask_) != 0;
         }
-        CANN_ASC_STL_API constexpr bool operator~() const noexcept
+        asc_stl_lib_api constexpr bool operator~() const noexcept
         {
             return !static_cast<bool>(*this);
         }
-        CANN_ASC_STL_API constexpr void flip() noexcept
+        asc_stl_lib_api constexpr void flip() noexcept
         {
             *word_ ^= mask_;
         }
 
     private:
         friend class __bitset;
-        CANN_ASC_STL_API constexpr reference(storage_type* word, storage_type mask) noexcept : word_(word), mask_(mask)
+        asc_stl_lib_api constexpr reference(storage_type* word, storage_type mask) noexcept : word_(word), mask_(mask)
         {}
         storage_type* word_;
         storage_type mask_;
@@ -91,11 +91,11 @@ public:
     using const_reference = bool;
 
 protected:
-    CANN_ASC_STL_API constexpr reference reference_at(size_t position) noexcept
+    asc_stl_lib_api constexpr reference reference_at(size_t position) noexcept
     {
         return reference(words_ + position / word_bits, storage_type(1) << (position % word_bits));
     }
-    CANN_ASC_STL_API constexpr bool value_at(size_t position) const noexcept
+    asc_stl_lib_api constexpr bool value_at(size_t position) const noexcept
     {
         return (words_[position / word_bits] & (storage_type(1) << (position % word_bits))) != 0;
     }
@@ -113,35 +113,35 @@ public:
     using reference = typename base::reference;
     using const_reference = typename base::const_reference;
 
-    CANN_ASC_STL_API constexpr bitset() noexcept = default;
-    CANN_ASC_STL_API constexpr bitset(unsigned long long value) noexcept
+    asc_stl_lib_api constexpr bitset() noexcept = default;
+    asc_stl_lib_api constexpr bitset(unsigned long long value) noexcept
     {
         this->words_[0] = value;
         clear_unused_bits();
     }
 
-    CANN_ASC_STL_API constexpr bitset& operator&=(const bitset& other) noexcept
+    asc_stl_lib_api constexpr bitset& operator&=(const bitset& other) noexcept
     {
         for (size_t index = 0; index < word_count; ++index) {
             this->words_[index] &= other.words_[index];
         }
         return *this;
     }
-    CANN_ASC_STL_API constexpr bitset& operator|=(const bitset& other) noexcept
+    asc_stl_lib_api constexpr bitset& operator|=(const bitset& other) noexcept
     {
         for (size_t index = 0; index < word_count; ++index) {
             this->words_[index] |= other.words_[index];
         }
         return *this;
     }
-    CANN_ASC_STL_API constexpr bitset& operator^=(const bitset& other) noexcept
+    asc_stl_lib_api constexpr bitset& operator^=(const bitset& other) noexcept
     {
         for (size_t index = 0; index < word_count; ++index) {
             this->words_[index] ^= other.words_[index];
         }
         return *this;
     }
-    CANN_ASC_STL_API constexpr bitset& operator<<=(size_t shift) noexcept
+    asc_stl_lib_api constexpr bitset& operator<<=(size_t shift) noexcept
     {
         if (shift >= Size) {
             return reset();
@@ -163,7 +163,7 @@ public:
         clear_unused_bits();
         return *this;
     }
-    CANN_ASC_STL_API constexpr bitset& operator>>=(size_t shift) noexcept
+    asc_stl_lib_api constexpr bitset& operator>>=(size_t shift) noexcept
     {
         if (shift >= Size) {
             return reset();
@@ -176,19 +176,19 @@ public:
         }
         return *this;
     }
-    CANN_ASC_STL_API constexpr bitset operator<<(size_t shift) const noexcept
+    asc_stl_lib_api constexpr bitset operator<<(size_t shift) const noexcept
     {
         bitset result(*this);
         result <<= shift;
         return result;
     }
-    CANN_ASC_STL_API constexpr bitset operator>>(size_t shift) const noexcept
+    asc_stl_lib_api constexpr bitset operator>>(size_t shift) const noexcept
     {
         bitset result(*this);
         result >>= shift;
         return result;
     }
-    CANN_ASC_STL_API constexpr bitset& set() noexcept
+    asc_stl_lib_api constexpr bitset& set() noexcept
     {
         for (size_t index = 0; index < word_count; ++index) {
             this->words_[index] = ~0ULL;
@@ -196,14 +196,14 @@ public:
         clear_unused_bits();
         return *this;
     }
-    CANN_ASC_STL_API constexpr bitset& reset() noexcept
+    asc_stl_lib_api constexpr bitset& reset() noexcept
     {
         for (size_t index = 0; index < word_count; ++index) {
             this->words_[index] = 0;
         }
         return *this;
     }
-    CANN_ASC_STL_API constexpr bitset& flip() noexcept
+    asc_stl_lib_api constexpr bitset& flip() noexcept
     {
         for (size_t index = 0; index < word_count; ++index) {
             this->words_[index] = ~this->words_[index];
@@ -211,23 +211,23 @@ public:
         clear_unused_bits();
         return *this;
     }
-    CANN_ASC_STL_API constexpr bitset operator~() const noexcept
+    asc_stl_lib_api constexpr bitset operator~() const noexcept
     {
         bitset result(*this);
         result.flip();
         return result;
     }
-    CANN_ASC_STL_API constexpr reference operator[](size_t position) noexcept
+    asc_stl_lib_api constexpr reference operator[](size_t position) noexcept
     {
         asc_stl_lib_detail_assert(position < Size, "bitset index out of bounds");
         return this->reference_at(position);
     }
-    CANN_ASC_STL_API constexpr const_reference operator[](size_t position) const noexcept
+    asc_stl_lib_api constexpr const_reference operator[](size_t position) const noexcept
     {
         asc_stl_lib_detail_assert(position < Size, "bitset index out of bounds");
         return this->value_at(position);
     }
-    CANN_ASC_STL_API constexpr bool operator==(const bitset& other) const noexcept
+    asc_stl_lib_api constexpr bool operator==(const bitset& other) const noexcept
     {
         for (size_t index = 0; index < word_count; ++index) {
             if (this->words_[index] != other.words_[index]) {
@@ -236,15 +236,15 @@ public:
         }
         return true;
     }
-    CANN_ASC_STL_API constexpr bool operator!=(const bitset& other) const noexcept
+    asc_stl_lib_api constexpr bool operator!=(const bitset& other) const noexcept
     {
         return !(*this == other);
     }
-    CANN_ASC_STL_API constexpr bool all() const noexcept
+    asc_stl_lib_api constexpr bool all() const noexcept
     {
         return count() == Size;
     }
-    CANN_ASC_STL_API constexpr bool any() const noexcept
+    asc_stl_lib_api constexpr bool any() const noexcept
     {
         for (size_t index = 0; index < word_count; ++index) {
             if (this->words_[index] != 0) {
@@ -253,11 +253,11 @@ public:
         }
         return false;
     }
-    CANN_ASC_STL_API constexpr bool none() const noexcept
+    asc_stl_lib_api constexpr bool none() const noexcept
     {
         return !any();
     }
-    CANN_ASC_STL_API constexpr size_t count() const noexcept
+    asc_stl_lib_api constexpr size_t count() const noexcept
     {
         size_t result = 0;
         for (size_t position = 0; position < Size; ++position) {
@@ -265,27 +265,27 @@ public:
         }
         return result;
     }
-    CANN_ASC_STL_API static constexpr size_t size() noexcept
+    asc_stl_lib_api static constexpr size_t size() noexcept
     {
         return Size;
     }
 
     template <size_t Width = Size,
         enable_if_t<(Size <= sizeof(unsigned long) * CHAR_BIT && Width <= sizeof(unsigned long) * CHAR_BIT), int> = 0>
-    CANN_ASC_STL_API constexpr unsigned long to_ulong() const noexcept
+    asc_stl_lib_api constexpr unsigned long to_ulong() const noexcept
     {
         return static_cast<unsigned long>(this->words_[0]);
     }
     template <size_t Width = Size,
         enable_if_t<(Size <= sizeof(unsigned long long) * CHAR_BIT && Width <= sizeof(unsigned long long) * CHAR_BIT),
             int> = 0>
-    CANN_ASC_STL_API constexpr unsigned long long to_ullong() const noexcept
+    asc_stl_lib_api constexpr unsigned long long to_ullong() const noexcept
     {
         return this->words_[0];
     }
 
 private:
-    CANN_ASC_STL_API constexpr void clear_unused_bits() noexcept
+    asc_stl_lib_api constexpr void clear_unused_bits() noexcept
     {
         if constexpr (word_count == 0) {
             this->words_[0] = 0;
@@ -296,7 +296,7 @@ private:
 };
 
 template <size_t Size>
-CANN_ASC_STL_API constexpr bitset<Size> operator&(const bitset<Size>& left, const bitset<Size>& right) noexcept
+asc_stl_lib_api constexpr bitset<Size> operator&(const bitset<Size>& left, const bitset<Size>& right) noexcept
 {
     bitset<Size> result(left);
     result &= right;
@@ -304,7 +304,7 @@ CANN_ASC_STL_API constexpr bitset<Size> operator&(const bitset<Size>& left, cons
 }
 
 template <size_t Size>
-CANN_ASC_STL_API constexpr bitset<Size> operator|(const bitset<Size>& left, const bitset<Size>& right) noexcept
+asc_stl_lib_api constexpr bitset<Size> operator|(const bitset<Size>& left, const bitset<Size>& right) noexcept
 {
     bitset<Size> result(left);
     result |= right;
@@ -312,7 +312,7 @@ CANN_ASC_STL_API constexpr bitset<Size> operator|(const bitset<Size>& left, cons
 }
 
 template <size_t Size>
-CANN_ASC_STL_API constexpr bitset<Size> operator^(const bitset<Size>& left, const bitset<Size>& right) noexcept
+asc_stl_lib_api constexpr bitset<Size> operator^(const bitset<Size>& left, const bitset<Size>& right) noexcept
 {
     bitset<Size> result(left);
     result ^= right;
@@ -321,7 +321,7 @@ CANN_ASC_STL_API constexpr bitset<Size> operator^(const bitset<Size>& left, cons
 
 template <size_t Size>
 struct hash<bitset<Size>> {
-    CANN_ASC_STL_API constexpr size_t operator()(const bitset<Size>& value) const noexcept
+    asc_stl_lib_api constexpr size_t operator()(const bitset<Size>& value) const noexcept
     {
         size_t result = sizeof(size_t) == 8 ? static_cast<size_t>(1469598103934665603ULL) : 2166136261U;
         const size_t prime = sizeof(size_t) == 8 ? static_cast<size_t>(1099511628211ULL) : 16777619U;
@@ -332,6 +332,6 @@ struct hash<bitset<Size>> {
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_bitset

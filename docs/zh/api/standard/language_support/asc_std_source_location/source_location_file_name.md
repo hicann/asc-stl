@@ -64,7 +64,7 @@
 #include <asc/std/source_location>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_API constexpr unsigned basename_hash(const char* path)
+asc_stl_lib_api constexpr unsigned basename_hash(const char* path)
 {
     unsigned hash = 2166136261u;
     while (*path) {

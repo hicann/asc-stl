@@ -24,7 +24,29 @@
 #include "support/deduced_shapes.h"
 
 namespace asc_stl_test_mdspan {
-CANN_ASC_STL_API bool slice_boundaries(int seed)
+asc_stl_lib_api asc_stl_lib_detail_force_inline bool check_padded_slices(int (&values)[5])
+{
+    namespace s = ::asc::std;
+    using shape = s::extents<int, 2, 2>;
+    using padded = s::mdspan<int, shape, s::layout_stride>;
+    s::array<int, 2> wide{{3, 1}}, tight{{2, 1}};
+    padded with_gap(values, s::layout_stride::mapping<shape>(shape{}, wide));
+    const padded without_gap(values, s::layout_stride::mapping<shape>(shape{}, tight));
+    if (with_gap.is_exhaustive() || !without_gap.is_exhaustive() || !with_gap.is_unique() || !with_gap.is_strided() ||
+        with_gap.stride(0) != 3 || with_gap.mapping().required_span_size() != 5)
+        return false;
+    if (&(with_gap = without_gap) != &with_gap || !with_gap.is_exhaustive() || with_gap.stride(0) != 2)
+        return false;
+    s::array<int, 2> corner{{1, 1}};
+    if (&with_gap[corner] != values + 3 || &with_gap.accessor().access(with_gap.data_handle(), 3) != values + 3)
+        return false;
+    s::mdspan<int, s::extents<int>> scalar(values);
+    s::array<int, 0> indices{};
+    return scalar.rank() == 0 && scalar.rank_dynamic() == 0 && scalar.size() == 1 && !scalar.empty() &&
+        &scalar[indices] == values && &s::submdspan(scalar)() == values;
+}
+
+asc_stl_lib_api bool slice_boundaries(int seed)
 {
     namespace s = ::asc::std;
     int values[] = {seed, 0, 0, -seed, seed + 1};
@@ -49,26 +71,10 @@ CANN_ASC_STL_API bool slice_boundaries(int seed)
     if (whole.data_handle() != values || whole.size() != 5 || &whole[4] != values + 4)
         return false;
 
-    using shape = s::extents<int, 2, 2>;
-    using padded = s::mdspan<int, shape, s::layout_stride>;
-    s::array<int, 2> wide{{3, 1}}, tight{{2, 1}};
-    padded with_gap(values, s::layout_stride::mapping<shape>(shape{}, wide));
-    const padded without_gap(values, s::layout_stride::mapping<shape>(shape{}, tight));
-    if (with_gap.is_exhaustive() || !without_gap.is_exhaustive() || !with_gap.is_unique() || !with_gap.is_strided() ||
-        with_gap.stride(0) != 3 || with_gap.mapping().required_span_size() != 5)
-        return false;
-    if (&(with_gap = without_gap) != &with_gap || !with_gap.is_exhaustive() || with_gap.stride(0) != 2)
-        return false;
-    s::array<int, 2> corner{{1, 1}};
-    if (&with_gap[corner] != values + 3 || &with_gap.accessor().access(with_gap.data_handle(), 3) != values + 3)
-        return false;
-    s::mdspan<int, s::extents<int>> scalar(values);
-    s::array<int, 0> indices{};
-    return scalar.rank() == 0 && scalar.rank_dynamic() == 0 && scalar.size() == 1 && !scalar.empty() &&
-        &scalar[indices] == values && &s::submdspan(scalar)() == values;
+    return check_padded_slices(values);
 }
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api void check_accessor_types()
 {
     namespace s = asc::std;
     using aligned = s::aligned_accessor<const int, 32>;
@@ -103,14 +109,10 @@ CANN_ASC_STL_API int check(int seed = 7)
     static_assert(s::is_same_v<s::dims<0, short>, s::extents<short>> && s::dims<2, short>::rank_dynamic() == 2);
     static_assert(s::is_same_v<decltype(s::full_extent), const s::full_extent_t> &&
         !s::is_constructible_v<s::full_extent_t, int>);
-    if (!slice_boundaries(seed))
-        return 30;
-    if (int result = check_deduced_shapes())
-        return 20 + result;
-    if (int result = check_layout(seed))
-        return 20 + result;
-    using shape = asc::std::dextents<int, 2>;
-    int storage[32]{};
+}
+
+asc_stl_lib_api int check_mixed_extents(int seed)
+{
     using mixed = asc::std::extents<int, 2, asc::std::dynamic_extent>;
     using dense = asc::std::mdspan<int, mixed>;
     static_assert(mixed::rank() == 2 && mixed::rank_dynamic() == 1);
@@ -121,6 +123,55 @@ CANN_ASC_STL_API int check(int seed = 7)
     const mixed shape_with_padding(seed - 4);
     if (shape_with_padding.extent(0) != 2 || shape_with_padding.extent(1) != 3)
         return 10;
+    return 0;
+}
+
+template <class LeftType, class RightType, class PaddedType, class StorageType, class ExtType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_indexing(
+    LeftType& left, RightType& right, PaddedType& padded, StorageType& storage, ExtType& ext)
+{
+    const int rows = ext.extent(0);
+    const int cols = ext.extent(1);
+    for (int i = 0; i < rows; ++i) {
+        for (int j = 0; j < cols; ++j) {
+            asc::std::array<int, 2> indices{{i, j}};
+            asc::std::span<int, 2> span(indices);
+            if (&left(i, j) != storage + j * rows + i || &right[indices] != storage + i * cols + j ||
+                &padded[span] != storage + i * 7 + j ||
+                &padded.accessor().access(padded.data_handle(), i * 7 + j) != &padded(i, j))
+                return 2;
+        }
+    }
+    return 0;
+}
+
+template <class RightType, class LeftType, class PaddedType, class ExtType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_shape_properties(
+    RightType& right, LeftType& left, PaddedType& padded, ExtType& ext)
+{
+    const int rows = ext.extent(0);
+    const int cols = ext.extent(1);
+    if (right.rank() != 2 || right.rank_dynamic() != 2 || right.extents() != ext ||
+        right.size() != static_cast<unsigned>(rows * cols) || right.empty() != (rows * cols == 0) ||
+        !left.is_unique() || !right.is_exhaustive() || !padded.is_strided() || padded.stride(0) != 7 ||
+        padded.mapping().required_span_size() != (rows && cols ? (rows - 1) * 7 + cols : 0))
+        return 1;
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed = 7)
+{
+    check_accessor_types();
+    if (!slice_boundaries(seed))
+        return 30;
+    if (int result = check_deduced_shapes())
+        return 20 + result;
+    if (int result = check_layout(seed))
+        return 20 + result;
+    using shape = asc::std::dextents<int, 2>;
+    int storage[32]{};
+    if (const int failure = check_mixed_extents(seed))
+        return failure;
     for (int rows = 0; rows <= 3; ++rows) {
         for (int cols = 0; cols <= 4; ++cols) {
             shape ext(rows, cols);
@@ -129,21 +180,10 @@ CANN_ASC_STL_API int check(int seed = 7)
             asc::std::array<int, 2> strides{{7, 1}};
             asc::std::layout_stride::mapping<shape> mapping(ext, strides);
             asc::std::mdspan<int, shape, asc::std::layout_stride> padded(storage, mapping);
-            if (right.rank() != 2 || right.rank_dynamic() != 2 || right.extents() != ext ||
-                right.size() != static_cast<unsigned>(rows * cols) || right.empty() != (rows * cols == 0) ||
-                !left.is_unique() || !right.is_exhaustive() || !padded.is_strided() || padded.stride(0) != 7 ||
-                padded.mapping().required_span_size() != (rows && cols ? (rows - 1) * 7 + cols : 0))
-                return 1;
-            for (int i = 0; i < rows; ++i) {
-                for (int j = 0; j < cols; ++j) {
-                    asc::std::array<int, 2> indices{{i, j}};
-                    asc::std::span<int, 2> span(indices);
-                    if (&left(i, j) != storage + j * rows + i || &right[indices] != storage + i * cols + j ||
-                        &padded[span] != storage + i * 7 + j ||
-                        &padded.accessor().access(padded.data_handle(), i * 7 + j) != &padded(i, j))
-                        return 2;
-                }
-            }
+            if (const int failure = check_shape_properties(right, left, padded, ext))
+                return failure;
+            if (const int failure = check_indexing(left, right, padded, storage, ext))
+                return failure;
             if (rows && cols) {
                 auto column = asc::std::submdspan(padded, asc::std::full_extent, cols - 1);
                 column(rows - 1) = seed + 12;

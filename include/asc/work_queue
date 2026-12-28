@@ -83,15 +83,15 @@ public:
     Index begin{};
     Index end{};
 
-    CANN_ASC_STL_API constexpr work_chunk() noexcept = default;
-    CANN_ASC_STL_API constexpr work_chunk(Index first, Index last) noexcept : begin(first), end(last)
+    asc_stl_lib_api constexpr work_chunk() noexcept = default;
+    asc_stl_lib_api constexpr work_chunk(Index first, Index last) noexcept : begin(first), end(last)
     {}
 
-    CANN_ASC_STL_API constexpr bool empty() const noexcept
+    asc_stl_lib_api constexpr bool empty() const noexcept
     {
         return begin >= end;
     }
-    CANN_ASC_STL_API constexpr Index size() const noexcept
+    asc_stl_lib_api constexpr Index size() const noexcept
     {
         return begin >= end ? Index(0) : Index(end - begin);
     }
@@ -106,9 +106,9 @@ class work_queue_ref {
     static_assert(detail::work_index_supported<Index>::value, "work_queue_ref requires uint32_t or uint64_t");
 
 public:
-    CANN_ASC_STL_API constexpr work_queue_ref() noexcept = default;
+    asc_stl_lib_api constexpr work_queue_ref() noexcept = default;
 
-    CANN_ASC_STL_API constexpr explicit work_queue_ref(work_cursor& cursor) noexcept
+    asc_stl_lib_api constexpr explicit work_queue_ref(work_cursor& cursor) noexcept
         : cursor_(&cursor),
           end_(static_cast<Index>(cursor.end)),
           grain_(cursor.grain_size > 0 ? static_cast<Index>(cursor.grain_size) : Index(1))
@@ -117,19 +117,19 @@ public:
             end_ == cursor.end && (cursor.grain_size == 0 || grain_ == cursor.grain_size),
             "work queue bound or grain does not fit Index");
     }
-    CANN_ASC_STL_API constexpr work_queue_ref(work_cursor& cursor, Index end, Index grain_size) noexcept
+    asc_stl_lib_api constexpr work_queue_ref(work_cursor& cursor, Index end, Index grain_size) noexcept
         : cursor_(&cursor), end_(end), grain_(grain_size > 0 ? grain_size : Index(1))
     {}
 
-    CANN_ASC_STL_API constexpr work_cursor* cursor() const noexcept
+    asc_stl_lib_api constexpr work_cursor* cursor() const noexcept
     {
         return cursor_;
     }
-    CANN_ASC_STL_API constexpr Index end_value() const noexcept
+    asc_stl_lib_api constexpr Index end_value() const noexcept
     {
         return end_;
     }
-    CANN_ASC_STL_API constexpr Index grain_size() const noexcept
+    asc_stl_lib_api constexpr Index grain_size() const noexcept
     {
         return grain_;
     }
@@ -141,7 +141,7 @@ private:
 };
 
 template <class Index>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr work_queue_ref<Index> make_work_queue(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr work_queue_ref<Index> make_work_queue(
     work_cursor& cursor, Index end, Index grain_size) noexcept
 {
     return work_queue_ref<Index>(cursor, end, grain_size);
@@ -154,7 +154,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr work_queue_ref<Index> make_work
 // reach.
 #if !asc_stl_lib_detail_simd_compilation()
 template <class Index>
-CANN_ASC_STL_API bool acquire_work(work_queue_ref<Index> queue, work_chunk<Index>& chunk) noexcept
+asc_stl_lib_api bool acquire_work(work_queue_ref<Index> queue, work_chunk<Index>& chunk) noexcept
 {
     return acquire_work(queue.cursor(), queue.end_value(), queue.grain_size(), chunk);
 }
@@ -164,7 +164,7 @@ CANN_ASC_STL_API bool acquire_work(work_queue_ref<Index> queue, work_chunk<Index
 // write while the bound and grain travel as plain values, so no concurrent
 // claimer ever re-reads the fields sharing the cursor's cache line.
 template <class Index>
-CANN_ASC_STL_API bool acquire_work(work_cursor* cursor, Index end, Index grain_size, work_chunk<Index>& chunk) noexcept
+asc_stl_lib_api bool acquire_work(work_cursor* cursor, Index end, Index grain_size, work_chunk<Index>& chunk) noexcept
 {
     if (cursor == nullptr) {
         chunk = work_chunk<Index>();
@@ -195,7 +195,7 @@ CANN_ASC_STL_API bool acquire_work(work_cursor* cursor, Index end, Index grain_s
 // memory and the backend cannot select a generic fetch-add on it, so the
 // claim advances the __gm__-qualified cell through the CANN scalar atomic.
 template <class Index>
-CANN_ASC_STL_API bool acquire_work(
+asc_stl_lib_api bool acquire_work(
     __gm__ work_cursor* cursor, Index end, Index grain_size, work_chunk<Index>& chunk) noexcept
 {
     if (cursor == nullptr) {

@@ -31,19 +31,19 @@ struct insertion_log : asc_stl_insert_iterator_test::buffer {
     int copied = 0;
     int moved = 0;
 
-    CANN_ASC_STL_API iterator insert(iterator position, const int& value)
+    asc_stl_lib_api iterator insert(iterator position, const int& value)
     {
         ++copied;
         return buffer::insert(position, value);
     }
-    CANN_ASC_STL_API iterator insert(iterator position, int&& value)
+    asc_stl_lib_api iterator insert(iterator position, int&& value)
     {
         ++moved;
         return buffer::insert(position, value);
     }
 };
 
-CANN_ASC_STL_API bool insert_at_limits(int seed)
+asc_stl_lib_api bool insert_at_limits(int seed)
 {
     insertion_log target;
     target.size = 0;
@@ -61,11 +61,11 @@ CANN_ASC_STL_API bool insert_at_limits(int seed)
 
 struct proxy_cursor {
     short value;
-    CANN_ASC_STL_API int operator*() const
+    asc_stl_lib_api int operator*() const
     {
         return value;
     }
-    CANN_ASC_STL_API friend short iter_move(proxy_cursor cursor)
+    asc_stl_lib_api friend short iter_move(proxy_cursor cursor)
     {
         return static_cast<short>(-cursor.value);
     }
@@ -79,41 +79,41 @@ struct custom_move_cursor {
     using iterator_category = s::bidirectional_iterator_tag;
     int* p = nullptr;
     int* n = nullptr;
-    CANN_ASC_STL_API int& operator*() const noexcept
+    asc_stl_lib_api int& operator*() const noexcept
     {
         return *p;
     }
-    CANN_ASC_STL_API custom_move_cursor& operator++() noexcept
+    asc_stl_lib_api custom_move_cursor& operator++() noexcept
     {
         ++p;
         return *this;
     }
-    CANN_ASC_STL_API custom_move_cursor& operator--() noexcept
+    asc_stl_lib_api custom_move_cursor& operator--() noexcept
     {
         --p;
         return *this;
     }
-    CANN_ASC_STL_API custom_move_cursor operator++(int) noexcept
+    asc_stl_lib_api custom_move_cursor operator++(int) noexcept
     {
         auto t = *this;
         ++*this;
         return t;
     }
-    CANN_ASC_STL_API custom_move_cursor operator--(int) noexcept
+    asc_stl_lib_api custom_move_cursor operator--(int) noexcept
     {
         auto t = *this;
         --*this;
         return t;
     }
-    friend CANN_ASC_STL_API bool operator==(custom_move_cursor a, custom_move_cursor b) noexcept
+    friend asc_stl_lib_api bool operator==(custom_move_cursor a, custom_move_cursor b) noexcept
     {
         return a.p == b.p;
     }
-    friend CANN_ASC_STL_API bool operator!=(custom_move_cursor a, custom_move_cursor b) noexcept
+    friend asc_stl_lib_api bool operator!=(custom_move_cursor a, custom_move_cursor b) noexcept
     {
         return a.p != b.p;
     }
-    friend CANN_ASC_STL_API int iter_move(const custom_move_cursor& a) noexcept
+    friend asc_stl_lib_api int iter_move(const custom_move_cursor& a) noexcept
     {
         ++*a.n;
         return *a.p;
@@ -122,7 +122,7 @@ struct custom_move_cursor {
 
 struct by_value_cursor {
     int value;
-    CANN_ASC_STL_API int operator*() const
+    asc_stl_lib_api int operator*() const
     {
         return value;
     }
@@ -133,7 +133,7 @@ struct traits_have_value : s::false_type {};
 template <class T>
 struct traits_have_value<T, s::void_t<typename s::iterator_traits<T>::value_type>> : s::true_type {};
 
-CANN_ASC_STL_API bool movement(int seed)
+asc_stl_lib_api void check_move_traits()
 {
     using minimal = s::iterator<s::input_iterator_tag, short>;
     using custom = s::iterator<s::output_iterator_tag, int, short, const int*, const int&>;
@@ -149,11 +149,11 @@ CANN_ASC_STL_API bool movement(int seed)
     static_assert(s::mergeable<const int*, int*, int*> && !s::mergeable<int*, int*, const int*>);
     static_assert(s::is_same_v<s::iter_rvalue_reference_t<const int*>, const int&&>);
     static_assert(s::is_same_v<s::iter_rvalue_reference_t<proxy_cursor>, short>);
-    int data[] = {seed};
-    int&& reference = s::iter_move(data + 0);
-    if (&reference != data || s::iter_move(proxy_cursor{3}) != -3 || s::iter_move(by_value_cursor{4}) != 4)
-        return false;
+}
 
+template <class DataType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline bool check_move_dispatch(DataType& data, int seed)
+{
     int calls = 0;
     custom_move_cursor start{data, &calls};
     s::counted_iterator<custom_move_cursor> counted(start, 1);
@@ -164,6 +164,48 @@ CANN_ASC_STL_API bool movement(int seed)
     static_assert(s::is_same_v<decltype(s::iter_move(common)), int> && noexcept(s::iter_move(common)));
     if (s::iter_move(counted) != seed || calls != 1 || s::iter_move(reverse) != seed || calls != 2 ||
         s::iter_move(common) != seed || calls != 3)
+        return false;
+    return true;
+}
+
+template <class DataType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline bool check_reverse_move(DataType& data, int seed)
+{
+    const auto reverse_end = s::make_reverse_iterator(data + 0);
+    const auto reverse_begin = s::make_reverse_iterator(data + 1);
+    if (reverse_end - reverse_begin != 1 || *reverse_begin != seed || (reverse_begin + 1) != reverse_end)
+        return false;
+    return true;
+}
+
+template <class ItType, class EndType, class LimitType, class DataType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline bool check_move_arithmetic(
+    ItType& it, EndType& end, LimitType& limit, DataType& data)
+{
+    using const_iterator = s::move_iterator<const int*>;
+    if ((it + 0) != it || (1 + it) != end || (it - end) != -1 || (end - 1) != it)
+        return false;
+    if (it++ == limit || it != limit || !(it-- == limit) || it == limit)
+        return false;
+    if (&(++it) != &it || it != limit || &(--it) != &it || it == limit)
+        return false;
+    if (&(it -= -1) != &it || it != limit || &(it += -1) != &it || it.base() != data)
+        return false;
+    const_iterator observed(end);
+    if (&(observed = it) != &observed || observed.base() != data || s::move(it).base() != data)
+        return false;
+    return true;
+}
+
+asc_stl_lib_api bool movement(int seed)
+{
+    check_move_traits();
+    int data[] = {seed};
+    int&& reference = s::iter_move(data + 0);
+    if (&reference != data || s::iter_move(proxy_cursor{3}) != -3 || s::iter_move(by_value_cursor{4}) != 4)
+        return false;
+
+    if (!check_move_dispatch(data, seed))
         return false;
 
     using iterator = s::move_iterator<int*>;
@@ -182,31 +224,18 @@ CANN_ASC_STL_API bool movement(int seed)
     const_sentinel limit{sentinel{data + 1}};
     if (limit.base() != data + 1 || it == limit || end != limit || end - limit != 0 || limit - it != 1)
         return false;
-    const auto reverse_end = s::make_reverse_iterator(data + 0);
-    const auto reverse_begin = s::make_reverse_iterator(data + 1);
-    if (reverse_end - reverse_begin != 1 || *reverse_begin != seed || (reverse_begin + 1) != reverse_end)
+    if (!check_reverse_move(data, seed))
         return false;
     int&& last = end[-1];
     last = seed - 1;
     int&& first = *it;
     if (&last != data || &first != data || first != seed - 1 || it.operator->() != data)
         return false;
-    if ((it + 0) != it || (1 + it) != end || (it - end) != -1 || (end - 1) != it)
-        return false;
-    if (it++ == limit || it != limit || !(it-- == limit) || it == limit)
-        return false;
-    if (&(++it) != &it || it != limit || &(--it) != &it || it == limit)
-        return false;
-    if (&(it -= -1) != &it || it != limit || &(it += -1) != &it || it.base() != data)
-        return false;
-    const_iterator observed(end);
-    if (&(observed = it) != &observed || observed.base() != data || s::move(it).base() != data)
-        return false;
-    return true;
+    return check_move_arithmetic(it, end, limit, data);
 }
 }  // namespace move_boundaries
 
-CANN_ASC_STL_API int check_move_boundaries(int seed)
+asc_stl_lib_api int check_move_boundaries(int seed)
 {
     if (!move_boundaries::insert_at_limits(seed))
         return 1;

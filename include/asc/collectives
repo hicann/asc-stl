@@ -246,81 +246,81 @@ asc_stl_lib_simt_api bool block_any(block_collective_workspace<__UINT32_TYPE__> 
 
 #if asc_stl_lib_detail_simd_compilation()
 
-CANN_ASC_STL_DEVICE_API __INT32_TYPE__ ub_reduce_add(ub_span<const __INT32_TYPE__> input) noexcept
+asc_stl_lib_device_api __INT32_TYPE__ ub_reduce_add(ub_span<const __INT32_TYPE__> input) noexcept
 {
     return detail::ub_reduce_add_impl(input);
 }
 
-CANN_ASC_STL_DEVICE_API __UINT32_TYPE__ ub_reduce_add(ub_span<const __UINT32_TYPE__> input) noexcept
+asc_stl_lib_device_api __UINT32_TYPE__ ub_reduce_add(ub_span<const __UINT32_TYPE__> input) noexcept
 {
     return detail::ub_reduce_add_impl(input);
 }
 
-CANN_ASC_STL_DEVICE_API float ub_reduce_add(ub_span<const float> input) noexcept
+asc_stl_lib_device_api float ub_reduce_add(ub_span<const float> input) noexcept
 {
     return detail::ub_reduce_add_impl(input);
 }
 
-CANN_ASC_STL_DEVICE_API __INT32_TYPE__ ub_reduce_min(ub_span<const __INT32_TYPE__> input) noexcept
+asc_stl_lib_device_api __INT32_TYPE__ ub_reduce_min(ub_span<const __INT32_TYPE__> input) noexcept
 {
     return detail::ub_reduce_min_impl(input);
 }
 
-CANN_ASC_STL_DEVICE_API __UINT32_TYPE__ ub_reduce_min(ub_span<const __UINT32_TYPE__> input) noexcept
+asc_stl_lib_device_api __UINT32_TYPE__ ub_reduce_min(ub_span<const __UINT32_TYPE__> input) noexcept
 {
     return detail::ub_reduce_min_impl(input);
 }
 
-CANN_ASC_STL_DEVICE_API float ub_reduce_min(ub_span<const float> input) noexcept
+asc_stl_lib_device_api float ub_reduce_min(ub_span<const float> input) noexcept
 {
     return detail::ub_reduce_min_impl(input);
 }
 
-CANN_ASC_STL_DEVICE_API __INT32_TYPE__ ub_reduce_max(ub_span<const __INT32_TYPE__> input) noexcept
+asc_stl_lib_device_api __INT32_TYPE__ ub_reduce_max(ub_span<const __INT32_TYPE__> input) noexcept
 {
     return detail::ub_reduce_max_impl(input);
 }
 
-CANN_ASC_STL_DEVICE_API __UINT32_TYPE__ ub_reduce_max(ub_span<const __UINT32_TYPE__> input) noexcept
+asc_stl_lib_device_api __UINT32_TYPE__ ub_reduce_max(ub_span<const __UINT32_TYPE__> input) noexcept
 {
     return detail::ub_reduce_max_impl(input);
 }
 
-CANN_ASC_STL_DEVICE_API float ub_reduce_max(ub_span<const float> input) noexcept
+asc_stl_lib_device_api float ub_reduce_max(ub_span<const float> input) noexcept
 {
     return detail::ub_reduce_max_impl(input);
 }
 
-CANN_ASC_STL_DEVICE_API void ub_inclusive_scan(
+asc_stl_lib_device_api void ub_inclusive_scan(
     ub_span<__INT32_TYPE__> output, ub_span<const __INT32_TYPE__> input) noexcept
 {
     detail::ub_inclusive_scan_add_impl(output, input);
 }
 
-CANN_ASC_STL_DEVICE_API void ub_inclusive_scan(
+asc_stl_lib_device_api void ub_inclusive_scan(
     ub_span<__UINT32_TYPE__> output, ub_span<const __UINT32_TYPE__> input) noexcept
 {
     detail::ub_inclusive_scan_add_impl(output, input);
 }
 
-CANN_ASC_STL_DEVICE_API void ub_inclusive_scan(ub_span<float> output, ub_span<const float> input) noexcept
+asc_stl_lib_device_api void ub_inclusive_scan(ub_span<float> output, ub_span<const float> input) noexcept
 {
     detail::ub_inclusive_scan_add_impl(output, input);
 }
 
-CANN_ASC_STL_DEVICE_API void ub_exclusive_scan(
+asc_stl_lib_device_api void ub_exclusive_scan(
     ub_span<__INT32_TYPE__> output, ub_span<const __INT32_TYPE__> input) noexcept
 {
     detail::ub_exclusive_scan_add_impl(output, input);
 }
 
-CANN_ASC_STL_DEVICE_API void ub_exclusive_scan(
+asc_stl_lib_device_api void ub_exclusive_scan(
     ub_span<__UINT32_TYPE__> output, ub_span<const __UINT32_TYPE__> input) noexcept
 {
     detail::ub_exclusive_scan_add_impl(output, input);
 }
 
-CANN_ASC_STL_DEVICE_API void ub_exclusive_scan(ub_span<float> output, ub_span<const float> input) noexcept
+asc_stl_lib_device_api void ub_exclusive_scan(ub_span<float> output, ub_span<const float> input) noexcept
 {
     detail::ub_exclusive_scan_add_impl(output, input);
 }

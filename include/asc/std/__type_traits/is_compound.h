@@ -31,7 +31,7 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/__type_traits/is_fundamental.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_builtin(__is_compound)
 
@@ -51,6 +51,6 @@ struct is_compound : bool_constant<is_compound_v<_Tp> > {};
 
 #endif  // asc_stl_lib_detail_has_builtin(__is_compound)
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_compound_h

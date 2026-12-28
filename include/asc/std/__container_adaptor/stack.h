@@ -31,7 +31,7 @@
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, class Container>
 class stack {
@@ -44,48 +44,48 @@ public:
     using reference = typename Container::reference;
     using const_reference = typename Container::const_reference;
 
-    CANN_ASC_STL_API constexpr stack() = default;
-    CANN_ASC_STL_API constexpr explicit stack(const Container& container) : c(container)
+    asc_stl_lib_api constexpr stack() = default;
+    asc_stl_lib_api constexpr explicit stack(const Container& container) : c(container)
     {}
-    CANN_ASC_STL_API constexpr explicit stack(Container&& container) : c(static_cast<Container&&>(container))
+    asc_stl_lib_api constexpr explicit stack(Container&& container) : c(static_cast<Container&&>(container))
     {}
-    CANN_ASC_STL_API constexpr bool empty() const
+    asc_stl_lib_api constexpr bool empty() const
     {
         return c.empty();
     }
-    CANN_ASC_STL_API constexpr size_type size() const
+    asc_stl_lib_api constexpr size_type size() const
     {
         return c.size();
     }
-    CANN_ASC_STL_API constexpr reference top()
+    asc_stl_lib_api constexpr reference top()
     {
         asc_stl_lib_detail_assert(!empty(), "stack::top: empty container");
         return c.back();
     }
-    CANN_ASC_STL_API constexpr const_reference top() const
+    asc_stl_lib_api constexpr const_reference top() const
     {
         asc_stl_lib_detail_assert(!empty(), "stack::top: empty container");
         return c.back();
     }
-    CANN_ASC_STL_API constexpr void push(const value_type& value)
+    asc_stl_lib_api constexpr void push(const value_type& value)
     {
         c.push_back(value);
     }
-    CANN_ASC_STL_API constexpr void push(value_type&& value)
+    asc_stl_lib_api constexpr void push(value_type&& value)
     {
         c.push_back(static_cast<value_type&&>(value));
     }
     template <class... Args>
-    CANN_ASC_STL_API constexpr decltype(auto) emplace(Args&&... args)
+    asc_stl_lib_api constexpr decltype(auto) emplace(Args&&... args)
     {
         return c.emplace_back(static_cast<Args&&>(args)...);
     }
-    CANN_ASC_STL_API constexpr void pop()
+    asc_stl_lib_api constexpr void pop()
     {
         asc_stl_lib_detail_assert(!empty(), "stack::pop: empty container");
         c.pop_back();
     }
-    CANN_ASC_STL_API constexpr void swap(stack& other) noexcept(  // NOLINT(build/include_what_you_use)
+    asc_stl_lib_api constexpr void swap(stack& other) noexcept(  // NOLINT(build/include_what_you_use)
         noexcept(::asc::std::declval<Container&>().swap(::asc::std::declval<Container&>())))
     {
         c.swap(other.c);
@@ -96,13 +96,13 @@ protected:
 };
 
 template <class T, class Container>
-CANN_ASC_STL_API constexpr void swap(  // NOLINT(build/include_what_you_use)
+asc_stl_lib_api constexpr void swap(  // NOLINT(build/include_what_you_use)
     stack<T, Container>& left,
     stack<T, Container>& right) noexcept(noexcept(left.swap(right)))  // NOLINT(build/include_what_you_use)
 {
     left.swap(right);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_container_adaptor_stack_h

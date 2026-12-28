@@ -55,7 +55,7 @@
 #include <iterator>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 using iter_reference_t = decltype(*::asc::std::declval<T&>());
@@ -149,6 +149,6 @@ struct __iter_concept_cache<Iter, void_t<__iter_concept_t<Iter>>> {
 template <class Iter>
 using _ITER_CONCEPT = typename __iter_concept_cache<Iter>::type;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_iterator_traits_h

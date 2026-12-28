@@ -31,7 +31,7 @@
 #include <asc/std/__complex/complex.h>
 #include <asc/std/__type_traits/is_integral.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 asc_stl_lib_nodiscard
@@ -39,12 +39,12 @@ asc_stl_lib_nodiscard
     // Keep the local complex reference in its caller on the BiSheng SIMT backend.
     asc_stl_lib_detail_force_inline
 #endif
-        CANN_ASC_STL_HOST_SIMT_API T
+        asc_stl_lib_host_simt_api T
         arg(const complex<T>& value) noexcept
 {
     return ::asc::std::atan2(value.imag(), value.real());
 }
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API float arg(float value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api float arg(float value) noexcept
 {
     return ::asc::std::atan2(0.0F, value);
 }
@@ -63,6 +63,6 @@ asc_stl_lib_nodiscard inline double arg(T value) noexcept
     return ::asc::std::arg(static_cast<double>(value));
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_complex_arg_h

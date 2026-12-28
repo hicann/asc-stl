@@ -69,7 +69,7 @@ A one-dimensional grid processes paired integer inputs. The generic helper check
 
 namespace concept_integral {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::integral<T>);
     return (x & 3) == (y & 3) ? 1 : 0;

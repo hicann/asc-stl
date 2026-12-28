@@ -27,7 +27,7 @@
 #include <asc/std/__complex/trigonometric_functions.h>
 
 namespace asc_stl_b015_runtime {
-CANN_ASC_STL_API int evaluate_bit() noexcept
+asc_stl_lib_api int evaluate_bit() noexcept
 {
     int failures = asc::std::bit_ceil(11U) != 16U;
     failures += asc::std::bit_floor(11U) != 8U;
@@ -40,7 +40,7 @@ CANN_ASC_STL_API int evaluate_bit() noexcept
     return failures;
 }
 
-CANN_ASC_STL_API void evaluate(__INT32_TYPE__* output)
+asc_stl_lib_api void evaluate(__INT32_TYPE__* output)
 {
     int failures = evaluate_bit();
 #if !asc_stl_lib_detail_simd_compilation()

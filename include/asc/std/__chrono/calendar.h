@@ -37,7 +37,7 @@
 #define asc_stl_lib_detail_hide_from_abi inline
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace chrono {
 
@@ -56,6 +56,6 @@ inline constexpr last_spec last{};
 
 }  // namespace chrono
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_chrono_calendar_h

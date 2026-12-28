@@ -43,10 +43,10 @@
 #include <asc/std/limits>
 #include <limits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-CANN_ASC_STL_API constexpr enable_if_t<is_integral_v<T> && !is_same_v<bool, T> && !is_null_pointer_v<T>, T> midpoint(
+asc_stl_lib_api constexpr enable_if_t<is_integral_v<T> && !is_same_v<bool, T> && !is_null_pointer_v<T>, T> midpoint(
     T left, T right) noexcept
 {
     using unsigned_type = make_unsigned_t<T>;
@@ -61,19 +61,19 @@ CANN_ASC_STL_API constexpr enable_if_t<is_integral_v<T> && !is_same_v<bool, T> &
 }
 
 template <class T, enable_if_t<is_object_v<T> && !is_void_v<T> && (sizeof(T) > 0), int> = 0>
-CANN_ASC_STL_API constexpr T* midpoint(T* left, T* right) noexcept
+asc_stl_lib_api constexpr T* midpoint(T* left, T* right) noexcept
 {
     return left + ::asc::std::midpoint(ptrdiff_t(0), right - left);
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr T __fp_abs(T value) noexcept
+asc_stl_lib_api constexpr T __fp_abs(T value) noexcept
 {
     return value >= 0 ? value : -value;
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr enable_if_t<is_floating_point_v<T>, T> midpoint(T left, T right) noexcept
+asc_stl_lib_api constexpr enable_if_t<is_floating_point_v<T>, T> midpoint(T left, T right) noexcept
 {
     // Select extremes in T's own format; converting double extremes to float
     // would produce zero/infinity and defeat the overflow-safe branches.
@@ -88,6 +88,6 @@ CANN_ASC_STL_API constexpr enable_if_t<is_floating_point_v<T>, T> midpoint(T lef
                     left / 2 + right / 2);  // otherwise correct...  // NOLINT(whitespace/line_length)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_midpoint_h

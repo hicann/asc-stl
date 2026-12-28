@@ -29,7 +29,7 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // This header deliberately exports nothing. The former constraint primitives
 // (__tuple_constructible/__tuple_convertible/__tuple_assignable and the
@@ -37,6 +37,6 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // per-element enable_if constraints directly in tuple.h / tuple_leaf.h. The
 // file itself is retained because the frozen test assets still include it.
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_tuple_constraints_h

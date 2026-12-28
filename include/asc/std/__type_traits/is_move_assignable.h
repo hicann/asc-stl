@@ -31,7 +31,7 @@
 #include <asc/std/__type_traits/add_rvalue_reference.h>
 #include <asc/std/__type_traits/is_assignable.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Tp>
 struct is_move_assignable : public is_assignable<add_lvalue_reference_t<Tp>, add_rvalue_reference_t<Tp>> {};
@@ -39,6 +39,6 @@ struct is_move_assignable : public is_assignable<add_lvalue_reference_t<Tp>, add
 template <class Tp>
 inline constexpr bool is_move_assignable_v = is_move_assignable<Tp>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_move_assignable_h

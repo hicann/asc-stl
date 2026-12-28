@@ -40,7 +40,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __search_detail {
 
@@ -95,7 +95,7 @@ inline constexpr bool __has_member_iterator_concept<Iter, void_t<typename Iter::
 // deduce the effective category from the maximum of iterator_concept and
 // iterator_category, mirroring __iterator_traits_category_or_concept.
 template <class Iter>
-CANN_ASC_STL_API constexpr auto __iterator_traits_category_or_concept() noexcept
+asc_stl_lib_api constexpr auto __iterator_traits_category_or_concept() noexcept
 {
     if constexpr (!__has_member_iterator_concept<Iter>) {
         return typename iterator_traits<Iter>::iterator_category{};
@@ -120,7 +120,7 @@ using __iterator_traits_category_or_concept_t = decltype(__iterator_traits_categ
 }  // namespace __search_detail
 
 template <class _BinaryPredicate, class _ForwardIterator1, class _ForwardIterator2>
-CANN_ASC_STL_API constexpr pair<_ForwardIterator1, _ForwardIterator1> __search(_ForwardIterator1 __first1,
+asc_stl_lib_api constexpr pair<_ForwardIterator1, _ForwardIterator1> __search(_ForwardIterator1 __first1,
     _ForwardIterator1 __last1, _ForwardIterator2 __first2, _ForwardIterator2 __last2, _BinaryPredicate __pred,
     forward_iterator_tag, forward_iterator_tag)
 {
@@ -157,9 +157,9 @@ CANN_ASC_STL_API constexpr pair<_ForwardIterator1, _ForwardIterator1> __search(_
 }
 
 template <class _BinaryPredicate, class _RandomAccessIterator1, class _RandomAccessIterator2>
-CANN_ASC_STL_API constexpr pair<_RandomAccessIterator1, _RandomAccessIterator1> __search(
-    _RandomAccessIterator1 __first1, _RandomAccessIterator1 __last1, _RandomAccessIterator2 __first2,
-    _RandomAccessIterator2 __last2, _BinaryPredicate __pred, random_access_iterator_tag, random_access_iterator_tag)
+asc_stl_lib_api constexpr pair<_RandomAccessIterator1, _RandomAccessIterator1> __search(_RandomAccessIterator1 __first1,
+    _RandomAccessIterator1 __last1, _RandomAccessIterator2 __first2, _RandomAccessIterator2 __last2,
+    _BinaryPredicate __pred, random_access_iterator_tag, random_access_iterator_tag)
 {
     using _Diff1 = typename iterator_traits<_RandomAccessIterator1>::difference_type;
     using _Diff2 = typename iterator_traits<_RandomAccessIterator2>::difference_type;
@@ -201,7 +201,7 @@ CANN_ASC_STL_API constexpr pair<_RandomAccessIterator1, _RandomAccessIterator1> 
 }
 
 template <class ForwardIterator1, class ForwardIterator2, class BinaryPredicate>
-CANN_ASC_STL_API constexpr ForwardIterator1 search(ForwardIterator1 first, ForwardIterator1 last,
+asc_stl_lib_api constexpr ForwardIterator1 search(ForwardIterator1 first, ForwardIterator1 last,
     ForwardIterator2 pattern_first, ForwardIterator2 pattern_last, BinaryPredicate predicate)
 {
     return ::asc::std::__search(first, last, pattern_first, pattern_last, predicate,
@@ -211,18 +211,18 @@ CANN_ASC_STL_API constexpr ForwardIterator1 search(ForwardIterator1 first, Forwa
 }
 
 template <class ForwardIterator1, class ForwardIterator2>
-CANN_ASC_STL_API constexpr ForwardIterator1 search(
+asc_stl_lib_api constexpr ForwardIterator1 search(
     ForwardIterator1 first, ForwardIterator1 last, ForwardIterator2 pattern_first, ForwardIterator2 pattern_last)
 {
     return ::asc::std::search(first, last, pattern_first, pattern_last, __equal_to{});
 }
 
 template <class ForwardIterator, class Searcher>
-CANN_ASC_STL_API constexpr ForwardIterator search(ForwardIterator first, ForwardIterator last, const Searcher& searcher)
+asc_stl_lib_api constexpr ForwardIterator search(ForwardIterator first, ForwardIterator last, const Searcher& searcher)
 {
     return searcher(first, last).first;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_search_h

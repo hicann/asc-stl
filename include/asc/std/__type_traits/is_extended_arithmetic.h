@@ -30,11 +30,11 @@
 #include <asc/std/__type_traits/is_arithmetic.h>
 #include <asc/std/__type_traits/is_extended_floating_point.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 inline constexpr bool __is_extended_arithmetic_v = is_arithmetic_v<T> || __is_extended_floating_point_v<T>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_extended_arithmetic_h

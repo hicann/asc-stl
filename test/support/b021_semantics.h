@@ -40,7 +40,7 @@
 namespace asc_stl_b021_test {
 
 struct descending {
-    CANN_ASC_STL_API constexpr bool operator()(int left, int right) const noexcept
+    asc_stl_lib_api constexpr bool operator()(int left, int right) const noexcept
     {
         return left > right;
     }
@@ -52,24 +52,15 @@ struct stable_value {
 };
 
 struct stable_less {
-    CANN_ASC_STL_API constexpr bool operator()(const stable_value& left, const stable_value& right) const noexcept
+    asc_stl_lib_api constexpr bool operator()(const stable_value& left, const stable_value& right) const noexcept
     {
         return left.key < right.key;
     }
 };
 
-CANN_ASC_STL_API constexpr int evaluate_algorithms()
+asc_stl_lib_api constexpr int check_copies_and_permutations()
 {
     int failures = 0;
-    int sorted[] = {1, 2, 2, 4};
-    failures += !asc::std::binary_search(sorted, sorted + 4, 2);
-    failures += asc::std::binary_search(sorted, sorted + 4, 3);
-    failures += asc::std::binary_search(sorted, sorted, 1);
-    int reverse_sorted[] = {4, 3, 2, 1};
-    failures += !asc::std::binary_search(reverse_sorted, reverse_sorted + 4, 3, descending{});
-    const auto equal = asc::std::equal_range(sorted, sorted + 4, 2);
-    failures += equal.first != sorted + 1 || equal.second != sorted + 3;
-
     int backward[] = {1, 2, 3, 0, 0};
     failures += asc::std::copy_backward(backward, backward + 3, backward + 5) != backward + 2;
     failures += backward[2] != 1 || backward[3] != 2 || backward[4] != 3;
@@ -90,7 +81,22 @@ CANN_ASC_STL_API constexpr int evaluate_algorithms()
     failures += permutation[0] != 1 || permutation[1] != 3 || permutation[2] != 2;
     failures += !asc::std::prev_permutation(permutation, permutation + 3);
     failures += permutation[0] != 1 || permutation[1] != 2 || permutation[2] != 3;
+    return failures;
+}
 
+asc_stl_lib_api constexpr int evaluate_algorithms()
+{
+    int failures = 0;
+    int sorted[] = {1, 2, 2, 4};
+    failures += !asc::std::binary_search(sorted, sorted + 4, 2);
+    failures += asc::std::binary_search(sorted, sorted + 4, 3);
+    failures += asc::std::binary_search(sorted, sorted, 1);
+    int reverse_sorted[] = {4, 3, 2, 1};
+    failures += !asc::std::binary_search(reverse_sorted, reverse_sorted + 4, 3, descending{});
+    const auto equal = asc::std::equal_range(sorted, sorted + 4, 2);
+    failures += equal.first != sorted + 1 || equal.second != sorted + 3;
+
+    failures += check_copies_and_permutations();
     int rotated[4] = {};
     asc::std::rotate_copy(sorted, sorted + 2, sorted + 4, rotated);
     failures += rotated[0] != 2 || rotated[1] != 4 || rotated[2] != 1 || rotated[3] != 2;
@@ -116,7 +122,28 @@ CANN_ASC_STL_API constexpr int evaluate_algorithms()
     return failures;
 }
 
-CANN_ASC_STL_API constexpr int evaluate_chrono()
+asc_stl_lib_api constexpr int check_time_of_day()
+{
+    using asc::std::chrono::hh_mm_ss;
+    using asc::std::chrono::hours;
+    using asc::std::chrono::is_am;
+    using asc::std::chrono::is_pm;
+    using asc::std::chrono::last;
+    using asc::std::chrono::make12;
+    using asc::std::chrono::make24;
+    using asc::std::chrono::milliseconds;
+    using asc::std::chrono::minutes;
+    using asc::std::chrono::seconds;
+    int failures = 0;
+    failures += !is_am(hours{11}) || is_am(hours{12}) || !is_pm(hours{12});
+    failures += make12(hours{0}) != hours{12} || make24(hours{3}, true) != hours{15};
+    constexpr hh_mm_ss<milliseconds> split{milliseconds{3723004}};
+    failures += split.hours() != hours{1} || split.minutes() != minutes{2} || split.seconds() != seconds{3} ||
+        split.subseconds() != milliseconds{4};
+    return failures;
+}
+
+asc_stl_lib_api constexpr int evaluate_chrono()
 {
     using asc::std::chrono::day;
     using asc::std::chrono::February;
@@ -160,11 +187,7 @@ CANN_ASC_STL_API constexpr int evaluate_chrono()
 #else
     failures += 12y != year{12} || 7d != day{7};
 #endif
-    failures += !is_am(hours{11}) || is_am(hours{12}) || !is_pm(hours{12});
-    failures += make12(hours{0}) != hours{12} || make24(hours{3}, true) != hours{15};
-    constexpr hh_mm_ss<milliseconds> split{milliseconds{3723004}};
-    failures += split.hours() != hours{1} || split.minutes() != minutes{2} || split.seconds() != seconds{3} ||
-        split.subseconds() != milliseconds{4};
+    failures += check_time_of_day();
 #if !defined(__CCE__) && !defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__)
     failures += asc::std::difftime(9, 4) != 5.0;
 #endif
@@ -172,7 +195,7 @@ CANN_ASC_STL_API constexpr int evaluate_chrono()
     return failures;
 }
 
-CANN_ASC_STL_API constexpr int evaluate_common()
+asc_stl_lib_api constexpr int evaluate_common()
 {
     return evaluate_algorithms() + evaluate_chrono();
 }

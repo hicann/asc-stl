@@ -29,10 +29,10 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _InputIterator, class _OutputIterator, class _Tp, class _BinaryOp, class _UnaryOp>
-CANN_ASC_STL_API constexpr _OutputIterator transform_exclusive_scan(
+asc_stl_lib_api constexpr _OutputIterator transform_exclusive_scan(
     _InputIterator __first, _InputIterator __last, _OutputIterator __result, _Tp __init, _BinaryOp __b, _UnaryOp __u)
 {
     if (__first != __last) {
@@ -47,6 +47,6 @@ CANN_ASC_STL_API constexpr _OutputIterator transform_exclusive_scan(
     return __result;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_transform_exclusive_scan_h

@@ -29,7 +29,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 inline constexpr size_t dynamic_extent = static_cast<size_t>(-1);
 
@@ -42,6 +42,6 @@ inline constexpr bool __is_asc_std_span_v = false;
 template <class T, size_t Extent>
 inline constexpr bool __is_asc_std_span_v<span<T, Extent>> = true;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_span_h

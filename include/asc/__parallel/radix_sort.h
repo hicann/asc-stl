@@ -46,7 +46,7 @@ constexpr __SIZE_TYPE__ sort_insertion_threshold = 32;
 // not-greater into the sorted prefix. Stable, O(n^2) comparisons; serves as
 // the small-range and storage-less fallback of both sort kernels.
 template <class Random, class Compare>
-CANN_ASC_STL_DEVICE_API void insertion_sort_range(Random first, Random last, Compare compare)
+asc_stl_lib_device_api void insertion_sort_range(Random first, Random last, Compare compare)
 {
     if (first == last) {
         return;
@@ -67,7 +67,7 @@ CANN_ASC_STL_DEVICE_API void insertion_sort_range(Random first, Random last, Com
 // their sign bit, IEEE-754 floating point keys flip every bit of negative
 // values and set the sign bit of nonnegative ones.
 template <class Element>
-CANN_ASC_STL_DEVICE_API unsigned long long radix_key_pattern(const Element& value)
+asc_stl_lib_device_api unsigned long long radix_key_pattern(const Element& value)
 {
     static_assert(sizeof(Element) <= sizeof(unsigned long long), "radix key pattern must fit one pattern word");
     const unsigned long long sign = 1ULL << (8 * sizeof(Element) - 1);
@@ -108,7 +108,7 @@ struct radix_sort_operation {
     Compare compare;
     __SIZE_TYPE__* histogram;
     element* scratch;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         const __SIZE_TYPE__ count = static_cast<__SIZE_TYPE__>(last - first);
         if (count < 2) {

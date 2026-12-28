@@ -31,10 +31,10 @@
 #include <asc/std/__iterator/iterator_traits.h>
 #include <asc/std/__utility/convert_to_integral.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _OutputIterator, class _Size, class _Tp>
-CANN_ASC_STL_API constexpr _OutputIterator __fill_n(_OutputIterator __first, _Size __n, const _Tp& __value_)
+asc_stl_lib_api constexpr _OutputIterator __fill_n(_OutputIterator __first, _Size __n, const _Tp& __value_)
 {
     for (; __n > 0; ++__first, (void)--__n) {
         *__first = __value_;
@@ -43,11 +43,11 @@ CANN_ASC_STL_API constexpr _OutputIterator __fill_n(_OutputIterator __first, _Si
 }
 
 template <class _OutputIterator, class _Size, class _Tp>
-CANN_ASC_STL_API constexpr _OutputIterator fill_n(_OutputIterator __first, _Size __n, const _Tp& __value_)
+asc_stl_lib_api constexpr _OutputIterator fill_n(_OutputIterator __first, _Size __n, const _Tp& __value_)
 {
     return ::asc::std::__fill_n(__first, __convert_to_integral(__n), __value_);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_fill_n_h

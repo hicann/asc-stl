@@ -45,29 +45,29 @@ public:
     using pointer = asc_stl_lib_detail_memory_gm T*;
     using size_type = __SIZE_TYPE__;
 
-    CANN_ASC_STL_API constexpr gm_span() noexcept = default;
-    CANN_ASC_STL_API constexpr gm_span(pointer data, size_type size) noexcept : data_(data), size_(size)
+    asc_stl_lib_api constexpr gm_span() noexcept = default;
+    asc_stl_lib_api constexpr gm_span(pointer data, size_type size) noexcept : data_(data), size_(size)
     {}
 
-    CANN_ASC_STL_API constexpr pointer data() const noexcept
+    asc_stl_lib_api constexpr pointer data() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API constexpr size_type size() const noexcept
+    asc_stl_lib_api constexpr size_type size() const noexcept
     {
         return size_;
     }
-    CANN_ASC_STL_API constexpr size_type size_bytes() const noexcept
+    asc_stl_lib_api constexpr size_type size_bytes() const noexcept
     {
         asc_stl_lib_detail_shared_precondition(
             size_ <= static_cast<size_type>(-1) / sizeof(T), "span byte size is not representable");
         return size_ * sizeof(T);
     }
-    CANN_ASC_STL_API constexpr bool empty() const noexcept
+    asc_stl_lib_api constexpr bool empty() const noexcept
     {
         return size_ == 0;
     }
-    CANN_ASC_STL_API constexpr asc_stl_lib_detail_memory_gm T& operator[](size_type index) const noexcept
+    asc_stl_lib_api constexpr asc_stl_lib_detail_memory_gm T& operator[](size_type index) const noexcept
     {
         asc_stl_lib_detail_shared_precondition(index < size_, "span index out of range");
         return data_[index];
@@ -75,15 +75,15 @@ public:
     // Slicing is fail-closed like the rest of the memory layer: a count or
     // offset outside [0, size()] yields an empty span instead of a wrapped
     // pointer, both on host and device compilation.
-    CANN_ASC_STL_API constexpr gm_span first(size_type count) const noexcept
+    asc_stl_lib_api constexpr gm_span first(size_type count) const noexcept
     {
         return count > size_ ? gm_span{} : gm_span{data_, count};
     }
-    CANN_ASC_STL_API constexpr gm_span last(size_type count) const noexcept
+    asc_stl_lib_api constexpr gm_span last(size_type count) const noexcept
     {
         return count > size_ ? gm_span{} : gm_span{data_ + size_ - count, count};
     }
-    CANN_ASC_STL_API constexpr gm_span subspan(size_type offset, size_type count) const noexcept
+    asc_stl_lib_api constexpr gm_span subspan(size_type offset, size_type count) const noexcept
     {
         return offset > size_ || count > size_ - offset ? gm_span{} : gm_span{data_ + offset, count};
     }
@@ -101,43 +101,43 @@ public:
     using pointer = asc_stl_lib_detail_memory_ub T*;
     using size_type = __SIZE_TYPE__;
 
-    CANN_ASC_STL_API constexpr ub_span() noexcept = default;
-    CANN_ASC_STL_API constexpr ub_span(pointer data, size_type size) noexcept : data_(data), size_(size)
+    asc_stl_lib_api constexpr ub_span() noexcept = default;
+    asc_stl_lib_api constexpr ub_span(pointer data, size_type size) noexcept : data_(data), size_(size)
     {}
 
-    CANN_ASC_STL_API constexpr pointer data() const noexcept
+    asc_stl_lib_api constexpr pointer data() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API constexpr size_type size() const noexcept
+    asc_stl_lib_api constexpr size_type size() const noexcept
     {
         return size_;
     }
-    CANN_ASC_STL_API constexpr size_type size_bytes() const noexcept
+    asc_stl_lib_api constexpr size_type size_bytes() const noexcept
     {
         asc_stl_lib_detail_shared_precondition(
             size_ <= static_cast<size_type>(-1) / sizeof(T), "span byte size is not representable");
         return size_ * sizeof(T);
     }
-    CANN_ASC_STL_API constexpr bool empty() const noexcept
+    asc_stl_lib_api constexpr bool empty() const noexcept
     {
         return size_ == 0;
     }
-    CANN_ASC_STL_API constexpr asc_stl_lib_detail_memory_ub T& operator[](size_type index) const noexcept
+    asc_stl_lib_api constexpr asc_stl_lib_detail_memory_ub T& operator[](size_type index) const noexcept
     {
         asc_stl_lib_detail_shared_precondition(index < size_, "span index out of range");
         return data_[index];
     }
     // Slicing is fail-closed exactly as gm_span.
-    CANN_ASC_STL_API constexpr ub_span first(size_type count) const noexcept
+    asc_stl_lib_api constexpr ub_span first(size_type count) const noexcept
     {
         return count > size_ ? ub_span{} : ub_span{data_, count};
     }
-    CANN_ASC_STL_API constexpr ub_span last(size_type count) const noexcept
+    asc_stl_lib_api constexpr ub_span last(size_type count) const noexcept
     {
         return count > size_ ? ub_span{} : ub_span{data_ + size_ - count, count};
     }
-    CANN_ASC_STL_API constexpr ub_span subspan(size_type offset, size_type count) const noexcept
+    asc_stl_lib_api constexpr ub_span subspan(size_type offset, size_type count) const noexcept
     {
         return offset > size_ || count > size_ - offset ? ub_span{} : ub_span{data_ + offset, count};
     }

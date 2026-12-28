@@ -29,7 +29,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class>
 inline constexpr bool is_unbounded_array_v = false;
@@ -38,6 +38,6 @@ inline constexpr bool is_unbounded_array_v<T[]> = true;
 template <class T>
 struct is_unbounded_array : bool_constant<is_unbounded_array_v<T>> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_unbounded_array_h

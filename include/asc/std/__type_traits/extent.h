@@ -30,7 +30,7 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_builtin(__array_extent)
 
@@ -58,6 +58,6 @@ struct extent : integral_constant<size_t, extent_v<T, Ip> > {};
 
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_extent_h

@@ -23,14 +23,14 @@
 namespace asc_stl_test_cmath {
 
 template <class X, class Y>
-CANN_ASC_STL_API unsigned relation_mask(X x, Y y)
+asc_stl_lib_api unsigned relation_mask(X x, Y y)
 {
     namespace s = ::asc::std;
     return s::isgreater(x, y) | (s::isgreaterequal(x, y) << 1) | (s::isless(x, y) << 2) | (s::islessequal(x, y) << 3) |
         (s::islessgreater(x, y) << 4) | (s::isunordered(x, y) << 5);
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool check_relations(unsigned seed)
+asc_stl_lib_api asc_stl_lib_detail_no_inline bool check_relations(unsigned seed)
 {
     namespace s = ::asc::std;
     constexpr unsigned greater = 19;

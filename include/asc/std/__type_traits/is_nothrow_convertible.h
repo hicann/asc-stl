@@ -35,13 +35,13 @@
 #include <asc/std/__type_traits/lazy.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <typename Tp>
-CANN_ASC_STL_API void __test_noexcept(Tp) noexcept;
+asc_stl_lib_api void __test_noexcept(Tp) noexcept;
 
 template <typename Fm, typename To>
-CANN_ASC_STL_API bool_constant<noexcept(asc::std::__test_noexcept<To>(asc::std::declval<Fm>()))>
+asc_stl_lib_api bool_constant<noexcept(asc::std::__test_noexcept<To>(asc::std::declval<Fm>()))>
 __is_nothrow_convertible_test();
 
 template <typename Fm, typename To>
@@ -55,6 +55,6 @@ struct is_nothrow_convertible
 template <typename Fm, typename To>
 inline constexpr bool is_nothrow_convertible_v = is_nothrow_convertible<Fm, To>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_nothrow_convertible_h

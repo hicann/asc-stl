@@ -41,7 +41,7 @@ struct adjacent_difference_operation {
     Input last;
     Output result;
     BinaryOperation operation;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         if (first == last)
             return;

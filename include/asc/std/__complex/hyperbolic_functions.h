@@ -45,12 +45,12 @@
 #include <asc/std/limits>
 #include <asc/std/numbers>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // sinh
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> sinh(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> sinh(const complex<T>& value) noexcept
 {
     // Need to distinguish +-0.0, use signbit rather than >
     const bool x_neg = ::asc::std::signbit(value.real());
@@ -159,7 +159,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> sinh(const complex<T
 // cosh
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> cosh(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> cosh(const complex<T>& value) noexcept
 {
     // Need to distinguish +-0.0, use signbit rather than >
     const bool x_neg = ::asc::std::signbit(value.real());
@@ -244,7 +244,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> cosh(const complex<T
 
 // Reduce the real argument in place and return the scale for the imaginary part.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T __tanh_reduce(T& real_x_reduced) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api T __tanh_reduce(T& real_x_reduced) noexcept
 {
     // We can avoid under/overflow issues by scaling large real values
     // appropriately and correcting afterwards. floor(log(MAX_FLOAT) / 4):
@@ -303,7 +303,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T __tanh_reduce(T& real_x_reduc
 // tanh
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> tanh(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> tanh(const complex<T>& value) noexcept
 {
     const T real_x_abs = ::asc::std::fabs(value.real());
     const T imag_x = value.imag();
@@ -352,6 +352,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> tanh(const complex<T
     return complex<T>{::asc::std::copysign(ans_real, value.real()), ans_imag};
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_complex_hyperbolic_functions_h

@@ -41,7 +41,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/integer_sequence.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, class... Types>
 struct __variant_find_exact;
@@ -59,7 +59,7 @@ struct __variant_find_exact<T, Head, Tail...>
 // when Source converts implicitly to Destination (function-parameter style)
 // and no list-initialization narrowing occurs.
 template <class Destination>
-CANN_ASC_STL_API void __variant_accept_implicit_conversion(Destination) noexcept
+asc_stl_lib_api void __variant_accept_implicit_conversion(Destination) noexcept
 {}
 
 template <class Destination, class Source, class = void>
@@ -98,7 +98,7 @@ using __variant_check_for_narrowing = typename conditional_t<is_arithmetic_v<Des
 template <class T, __SIZE_TYPE__ Index>
 struct __variant_overload {
     template <class Source>
-    CANN_ASC_STL_API auto operator()(T, Source&&) const -> __variant_check_for_narrowing<T, Source>;
+    asc_stl_lib_api auto operator()(T, Source&&) const -> __variant_check_for_narrowing<T, Source>;
 };
 
 // The bool alternative accepts only genuine bool arguments, preventing
@@ -106,7 +106,7 @@ struct __variant_overload {
 template <class T, __SIZE_TYPE__>
 struct __variant_overload_bool {
     template <class Source, class Arg = remove_cvref_t<Source>>
-    CANN_ASC_STL_API auto operator()(bool, Source&&) const -> enable_if_t<is_same_v<Arg, bool>, type_identity<T>>;
+    asc_stl_lib_api auto operator()(bool, Source&&) const -> enable_if_t<is_same_v<Arg, bool>, type_identity<T>>;
 };
 
 template <__SIZE_TYPE__ Index>
@@ -120,7 +120,7 @@ struct __variant_overload<bool const volatile, Index> : __variant_overload_bool<
 
 template <class... Bases>
 struct __variant_all_overloads : Bases... {
-    CANN_ASC_STL_API void operator()() const;
+    asc_stl_lib_api void operator()() const;
     using Bases::operator()...;
 };
 
@@ -149,6 +149,6 @@ template <class T, class... Types>
 struct __variant_best_match<T, void_t<__variant_best_match_t<T, Types...>>, Types...>
     : integral_constant<__SIZE_TYPE__, __variant_find_exact<__variant_best_match_t<T, Types...>, Types...>::value> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_variant_variant_match_h

@@ -54,9 +54,9 @@ template<class Ret, class Fn, class ...Args> struct is_invocable_r;
 #include <asc/std/type_traits>
 
 namespace traits_is_invocable_r {
-struct Center { CANN_ASC_STL_API int operator()(int a, int b) const noexcept { return a - b; } };
+struct Center { asc_stl_lib_api int operator()(int a, int b) const noexcept { return a - b; } };
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_invocable_r<T, Center, T, T>::value);
     return Center{}(x, y);

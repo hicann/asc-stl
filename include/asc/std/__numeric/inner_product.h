@@ -30,10 +30,10 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class InputIterator1, class InputIterator2, class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T inner_product(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr T inner_product(
     InputIterator1 first1, InputIterator1 last1, InputIterator2 first2, T init)
 {
     for (; first1 != last1; ++first1, (void)++first2) {
@@ -43,7 +43,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T inner_product(
 }
 
 template <class InputIterator1, class InputIterator2, class T, class BinaryOperation1, class BinaryOperation2>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T inner_product(InputIterator1 first1, InputIterator1 last1,
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr T inner_product(InputIterator1 first1, InputIterator1 last1,
     InputIterator2 first2, T init, BinaryOperation1 binary_op1, BinaryOperation2 binary_op2)
 {
     for (; first1 != last1; ++first1, (void)++first2) {
@@ -52,6 +52,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T inner_product(InputIterator1 
     return init;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_inner_product_h

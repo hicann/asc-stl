@@ -50,7 +50,7 @@
 #include <initializer_list>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 inline constexpr bool __valid_unexpected =
@@ -71,75 +71,75 @@ public:
     unexpected(const unexpected&) = default;
     unexpected(unexpected&&) = default;
 
-    CANN_ASC_STL_API constexpr explicit unexpected(const Error& error) : error_(error)
+    asc_stl_lib_api constexpr explicit unexpected(const Error& error) : error_(error)
     {}
-    CANN_ASC_STL_API constexpr explicit unexpected(Error&& error) noexcept(is_nothrow_move_constructible_v<Error>)
+    asc_stl_lib_api constexpr explicit unexpected(Error&& error) noexcept(is_nothrow_move_constructible_v<Error>)
         : error_(::asc::std::move(error))
     {}
     template <class Error2 = Error,
         enable_if_t<!is_same_v<remove_cvref_t<Error2>, unexpected> && !is_same_v<remove_cvref_t<Error2>, in_place_t> &&
                 is_constructible_v<Error, Error2>,
             int> = 0>
-    CANN_ASC_STL_API constexpr explicit unexpected(Error2&& error) noexcept(is_nothrow_constructible_v<Error, Error2>)
+    asc_stl_lib_api constexpr explicit unexpected(Error2&& error) noexcept(is_nothrow_constructible_v<Error, Error2>)
         : error_(::asc::std::forward<Error2>(error))
     {}
 #if !asc_stl_lib_detail_device_compilation()
     template <class... Args>
-    CANN_ASC_STL_API constexpr explicit unexpected(in_place_t, Args&&... args)
+    asc_stl_lib_api constexpr explicit unexpected(in_place_t, Args&&... args)
         : error_(::asc::std::forward<Args>(args)...)
     {}
 #endif
 #if !asc_stl_lib_detail_device_compilation()
     template <class U, class... Args,
         enable_if_t<is_constructible_v<Error, ::std::initializer_list<U>&, Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr explicit unexpected(in_place_t, ::std::initializer_list<U> il, Args&&... args) noexcept(
+    asc_stl_lib_api constexpr explicit unexpected(in_place_t, ::std::initializer_list<U> il, Args&&... args) noexcept(
         is_nothrow_constructible_v<Error, ::std::initializer_list<U>&, Args...>)
         : error_(il, ::asc::std::forward<Args>(args)...)
     {}
 #endif
 
-    CANN_ASC_STL_API constexpr unexpected& operator=(const unexpected&) = default;
-    CANN_ASC_STL_API constexpr unexpected& operator=(unexpected&&) = default;
+    asc_stl_lib_api constexpr unexpected& operator=(const unexpected&) = default;
+    asc_stl_lib_api constexpr unexpected& operator=(unexpected&&) = default;
 
-    CANN_ASC_STL_API constexpr const Error& error() const& noexcept
+    asc_stl_lib_api constexpr const Error& error() const& noexcept
     {
         return error_;
     }
-    CANN_ASC_STL_API constexpr Error& error() & noexcept
+    asc_stl_lib_api constexpr Error& error() & noexcept
     {
         return error_;
     }
-    CANN_ASC_STL_API constexpr Error&& error() && noexcept
+    asc_stl_lib_api constexpr Error&& error() && noexcept
     {
         return ::asc::std::move(error_);  // NOLINT(build/include_what_you_use)
     }
-    CANN_ASC_STL_API constexpr const Error&& error() const&& noexcept
+    asc_stl_lib_api constexpr const Error&& error() const&& noexcept
     {
         return ::asc::std::move(error_);  // NOLINT(build/include_what_you_use)
     }
 
-    CANN_ASC_STL_API constexpr void swap(unexpected& other) noexcept(is_nothrow_swappable_v<Error>)
+    asc_stl_lib_api constexpr void swap(unexpected& other) noexcept(is_nothrow_swappable_v<Error>)
     {
         static_assert(is_swappable_v<Error>, "Error must be swappable");
         using ::asc::std::swap;
         swap(error_, other.error_);  // NOLINT(build/include_what_you_use)
     }
     template <class Error2 = Error, enable_if_t<is_swappable_v<Error2>, int> = 0>
-    CANN_ASC_STL_API friend constexpr void swap(unexpected& lhs,  // NOLINT(build/include_what_you_use)
+    asc_stl_lib_api friend constexpr void swap(unexpected& lhs,  // NOLINT(build/include_what_you_use)
         unexpected& rhs) noexcept(is_nothrow_swappable_v<Error2>)
     {
         lhs.swap(rhs);
     }
 
     template <class UError>
-    CANN_ASC_STL_API friend constexpr bool operator==(const unexpected& lhs, const unexpected<UError>& rhs) noexcept(
+    asc_stl_lib_api friend constexpr bool operator==(const unexpected& lhs, const unexpected<UError>& rhs) noexcept(
         noexcept(static_cast<bool>(lhs.error() == rhs.error())))
     {
         return lhs.error() == rhs.error();
     }
 #if !asc_stl_lib_detail_has_cxx20()
     template <class UError>
-    CANN_ASC_STL_API friend constexpr bool operator!=(const unexpected& lhs, const unexpected<UError>& rhs) noexcept(
+    asc_stl_lib_api friend constexpr bool operator!=(const unexpected& lhs, const unexpected<UError>& rhs) noexcept(
         noexcept(static_cast<bool>(lhs.error() == rhs.error())))
     {
         return !(lhs == rhs);
@@ -153,6 +153,6 @@ private:
 template <class Error>
 unexpected(Error) -> unexpected<Error>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_expected_unexpected_h

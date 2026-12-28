@@ -80,7 +80,7 @@ asc_stl_lib_detail_ndim_element(float);
 // type: this root cannot include the descriptor root, so the narrowing is
 // generic over the value exactly like the transfer functions around it.
 template <class SizeType>
-CANN_ASC_STL_DEVICE_API unsigned char tensor_copy_padding_count(SizeType padding) noexcept
+asc_stl_lib_device_api unsigned char tensor_copy_padding_count(SizeType padding) noexcept
 {
     if (static_cast<unsigned long long>(padding) > 255ull) {
         // The cce back end lowers builtin traps to an uncallable abort symbol; an
@@ -100,7 +100,7 @@ CANN_ASC_STL_DEVICE_API unsigned char tensor_copy_padding_count(SizeType padding
 // bypass the in-tree class, because the five-loop transfer vocabulary would
 // silently truncate a wider rank instead of failing.
 template <class Descriptor>
-CANN_ASC_STL_DEVICE_API void tensor_copy_configure_strides(const Descriptor& descriptor) noexcept
+asc_stl_lib_device_api void tensor_copy_configure_strides(const Descriptor& descriptor) noexcept
 {
     const unsigned rank = descriptor.rank();
     asc_set_ndim_loop0_stride(descriptor.destination_stride(rank - 1), descriptor.source_stride(rank - 1));
@@ -115,7 +115,7 @@ CANN_ASC_STL_DEVICE_API void tensor_copy_configure_strides(const Descriptor& des
 }
 
 template <class Descriptor, class T>
-CANN_ASC_STL_DEVICE_API void tensor_copy_configure_padding(const Descriptor& descriptor, T fill_value) noexcept
+asc_stl_lib_device_api void tensor_copy_configure_padding(const Descriptor& descriptor, T fill_value) noexcept
 {
     const unsigned rank = descriptor.rank();
     asc_ndim_pad_count_config pad_count{};
@@ -140,8 +140,7 @@ CANN_ASC_STL_DEVICE_API void tensor_copy_configure_padding(const Descriptor& des
 }
 
 template <class Descriptor>
-CANN_ASC_STL_DEVICE_API __UINT32_TYPE__ tensor_copy_loop_size(
-    const Descriptor& descriptor, unsigned loop_index) noexcept
+asc_stl_lib_device_api __UINT32_TYPE__ tensor_copy_loop_size(const Descriptor& descriptor, unsigned loop_index) noexcept
 {
     const unsigned rank = descriptor.rank();
     if (loop_index == 0) {
@@ -159,7 +158,7 @@ CANN_ASC_STL_DEVICE_API __UINT32_TYPE__ tensor_copy_loop_size(
 inline constexpr unsigned int tensor_copy_datablock_bytes = 32;
 
 template <class T>
-CANN_ASC_STL_DEVICE_API bool tensor_copy_address_aligned(const T* address) noexcept
+asc_stl_lib_device_api bool tensor_copy_address_aligned(const T* address) noexcept
 {
     return reinterpret_cast<unsigned long long>(address) % tensor_copy_datablock_bytes == 0;
 }
@@ -170,7 +169,7 @@ CANN_ASC_STL_DEVICE_API bool tensor_copy_address_aligned(const T* address) noexc
 // for callers whose global-memory read pattern justifies another policy; the
 // registered public signatures stay untouched.
 template <class Descriptor, class T>
-CANN_ASC_STL_DEVICE_API void tensor_copy_load_ndim(__ubuf__ T* destination, __gm__ const T* source,
+asc_stl_lib_device_api void tensor_copy_load_ndim(__ubuf__ T* destination, __gm__ const T* source,
     const Descriptor& descriptor, T fill_value,
     asc_load_l2_cache_mode cache_mode = asc_load_l2_cache_mode::NORMAL_FIRST_VICTIM) noexcept
 {
@@ -210,7 +209,7 @@ CANN_ASC_STL_DEVICE_API void tensor_copy_load_ndim(__ubuf__ T* destination, __gm
 // count before reaching this backend.  Descriptors describe at most rank 5,
 // matching the load path's loop budget.
 template <class Descriptor, class T>
-CANN_ASC_STL_DEVICE_API void tensor_copy_store_ndim(
+asc_stl_lib_device_api void tensor_copy_store_ndim(
     __gm__ T* destination, __ubuf__ const T* source, const Descriptor& descriptor) noexcept
 {
     static_assert(is_ndim_copy_element<T>::value, "the native UB-to-GM store supports the approved element set only");

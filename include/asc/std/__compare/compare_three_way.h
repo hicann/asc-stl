@@ -39,7 +39,7 @@
 #endif
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // The three-way comparison call operator is language-level C++20: it is
 // exposed only in C++20-or-newer modes, matching the conditional exposure
@@ -48,7 +48,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 #if asc_stl_lib_detail_has_three_way_comparison()
 struct compare_three_way {
     template <class T, class U>
-    CANN_ASC_STL_API constexpr auto operator()(T&& left, U&& right) const
+    asc_stl_lib_api constexpr auto operator()(T&& left, U&& right) const
     {
 #if asc_stl_lib_detail_device_compilation() || !defined(__cpp_lib_three_way_comparison)
         // Built-in <=> requires the native standard library's comparison categories.
@@ -69,6 +69,6 @@ struct compare_three_way {
 };
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_compare_compare_three_way_h

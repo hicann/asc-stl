@@ -58,7 +58,7 @@ inline constexpr bool is_unsigned_v = is_unsigned<T>::value;
 
 namespace traits_is_unsigned_v {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_unsigned_v<T>);
     return x & y;

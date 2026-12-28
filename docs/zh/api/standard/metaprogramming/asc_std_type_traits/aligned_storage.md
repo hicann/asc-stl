@@ -60,7 +60,7 @@ using DefaultStorage = asc::std::aligned_storage<16>::type;
 
 namespace traits_aligned_storage {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Storage = typename asc::std::aligned_storage<sizeof(T), alignof(T)>::type;
     Storage bytes;

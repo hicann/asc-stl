@@ -29,13 +29,13 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct from_range_t {
     explicit constexpr from_range_t() noexcept = default;
 };
 inline constexpr from_range_t from_range{};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_from_range_h

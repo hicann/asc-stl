@@ -31,12 +31,12 @@
 #include <asc/std/__iterator/concepts.h>
 #include <asc/std/__iterator/iter_swap.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Iterator>
 asc_stl_lib_detail_concept permutable = forward_iterator<_Iterator> &&
     indirectly_movable_storable<_Iterator, _Iterator> && indirectly_swappable<_Iterator, _Iterator>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_permutable_h

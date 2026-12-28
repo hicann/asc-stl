@@ -37,16 +37,16 @@
 #include <asc/std/__floating_point/properties.h>
 #include <asc/std/__floating_point/storage.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <__fp_format Fmt>
-CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_inf() noexcept
+asc_stl_lib_api constexpr __fp_storage_t<Fmt> __fp_inf() noexcept
 {
     static_assert(__fp_has_inf_v<Fmt>, "The format does not support infinity");
     return static_cast<__fp_storage_t<Fmt>>(__fp_exp_mask_v<Fmt> | __fp_explicit_bit_mask_v<Fmt>);
 }
 template <class T>
-CANN_ASC_STL_API constexpr T __fp_inf() noexcept
+asc_stl_lib_api constexpr T __fp_inf() noexcept
 {
     static_assert(__fp_has_inf_v<__fp_format_of_v<T>>, "The format does not support infinity");
     if constexpr (__fp_is_native_type_v<T>) {
@@ -56,7 +56,7 @@ CANN_ASC_STL_API constexpr T __fp_inf() noexcept
     }
 }
 template <__fp_format Fmt>
-CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_nan() noexcept
+asc_stl_lib_api constexpr __fp_storage_t<Fmt> __fp_nan() noexcept
 {
     static_assert(__fp_has_nan_v<Fmt>, "The format does not support nan");
     using Storage = __fp_storage_t<Fmt>;
@@ -71,7 +71,7 @@ CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_nan() noexcept
     }
 }
 template <class T>
-CANN_ASC_STL_API constexpr T __fp_nan() noexcept
+asc_stl_lib_api constexpr T __fp_nan() noexcept
 {
     static_assert(__fp_has_nan_v<__fp_format_of_v<T>>, "The format does not support nan");
     if constexpr (__fp_is_native_type_v<T>) {
@@ -81,7 +81,7 @@ CANN_ASC_STL_API constexpr T __fp_nan() noexcept
     }
 }
 template <__fp_format Fmt>
-CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_nans() noexcept
+asc_stl_lib_api constexpr __fp_storage_t<Fmt> __fp_nans() noexcept
 {
     static_assert(__fp_has_nans_v<Fmt>, "The format does not support nans");
     using Storage = __fp_storage_t<Fmt>;
@@ -89,14 +89,14 @@ CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_nans() noexcept
         (Storage(1) << (__fp_mant_nbits_v<Fmt> - 2 - !__fp_has_implicit_bit_v<Fmt>)));
 }
 template <class T>
-CANN_ASC_STL_API constexpr T __fp_nans() noexcept
+asc_stl_lib_api constexpr T __fp_nans() noexcept
 {
     constexpr auto Fmt = __fp_format_of_v<T>;
     static_assert(__fp_has_nans_v<Fmt>, "The format does not support nans");
     return __fp_from_storage<T>(__fp_nans<Fmt>());
 }
 template <__fp_format Fmt>
-CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_max() noexcept
+asc_stl_lib_api constexpr __fp_storage_t<Fmt> __fp_max() noexcept
 {
     if constexpr (Fmt == __fp_format::__fp8_e4m3) {
         return __fp_storage_t<Fmt>{0x7eu};
@@ -105,7 +105,7 @@ CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_max() noexcept
     }
 }
 template <class T>
-CANN_ASC_STL_API constexpr T __fp_max() noexcept
+asc_stl_lib_api constexpr T __fp_max() noexcept
 {
     if constexpr (__fp_format_of_v<T> == __fp_format::__binary32)
         return static_cast<T>(0x1.fffffep+127f);
@@ -114,12 +114,12 @@ CANN_ASC_STL_API constexpr T __fp_max() noexcept
     return __fp_from_storage<T>(__fp_max<__fp_format_of_v<T>>());
 }
 template <__fp_format Fmt>
-CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_min() noexcept
+asc_stl_lib_api constexpr __fp_storage_t<Fmt> __fp_min() noexcept
 {
     return __fp_set_exp<Fmt>(__fp_storage_t<Fmt>{0}, __fp_exp_min_v<Fmt>);
 }
 template <class T>
-CANN_ASC_STL_API constexpr T __fp_min() noexcept
+asc_stl_lib_api constexpr T __fp_min() noexcept
 {
     if constexpr (__fp_format_of_v<T> == __fp_format::__binary32)
         return static_cast<T>(0x1p-126f);
@@ -128,20 +128,20 @@ CANN_ASC_STL_API constexpr T __fp_min() noexcept
     return __fp_from_storage<T>(__fp_min<__fp_format_of_v<T>>());
 }
 template <__fp_format Fmt>
-CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_denorm_min() noexcept
+asc_stl_lib_api constexpr __fp_storage_t<Fmt> __fp_denorm_min() noexcept
 {
     static_assert(__fp_has_denorm_v<Fmt>, "The format does not support denormals");
     return __fp_storage_t<Fmt>{1};
 }
 template <class T>
-CANN_ASC_STL_API constexpr T __fp_denorm_min() noexcept
+asc_stl_lib_api constexpr T __fp_denorm_min() noexcept
 {
     constexpr auto Fmt = __fp_format_of_v<T>;
     static_assert(__fp_has_denorm_v<Fmt>, "The format does not support denormals");
     return __fp_from_storage<T>(__fp_denorm_min<Fmt>());
 }
 template <__fp_format Fmt>
-CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_lowest() noexcept
+asc_stl_lib_api constexpr __fp_storage_t<Fmt> __fp_lowest() noexcept
 {
     if constexpr (Fmt == __fp_format::__fp8_e8m0) {
         return __fp_min<Fmt>();
@@ -150,7 +150,7 @@ CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_lowest() noexcept
     }
 }
 template <class T>
-CANN_ASC_STL_API constexpr T __fp_lowest() noexcept
+asc_stl_lib_api constexpr T __fp_lowest() noexcept
 {
     if constexpr (__fp_format_of_v<T> == __fp_format::__fp8_e8m0) {
         return __fp_from_storage<T>(__fp_lowest<__fp_format_of_v<T>>());
@@ -159,22 +159,22 @@ CANN_ASC_STL_API constexpr T __fp_lowest() noexcept
     }
 }
 template <__fp_format Fmt>
-CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_zero() noexcept
+asc_stl_lib_api constexpr __fp_storage_t<Fmt> __fp_zero() noexcept
 {
     return __fp_storage_t<Fmt>{0};
 }
 template <class T>
-CANN_ASC_STL_API constexpr T __fp_zero() noexcept
+asc_stl_lib_api constexpr T __fp_zero() noexcept
 {
     return T{};
 }
 template <__fp_format Fmt>
-CANN_ASC_STL_API constexpr __fp_storage_t<Fmt> __fp_one() noexcept
+asc_stl_lib_api constexpr __fp_storage_t<Fmt> __fp_one() noexcept
 {
     return __fp_set_exp<Fmt>(__fp_storage_t<Fmt>{0}, 0);
 }
 template <class T>
-CANN_ASC_STL_API constexpr T __fp_one() noexcept
+asc_stl_lib_api constexpr T __fp_one() noexcept
 {
     if constexpr (__fp_format_of_v<T> == __fp_format::__fp8_e4m3 || __fp_format_of_v<T> == __fp_format::__fp8_e5m2 ||
         __fp_format_of_v<T> == __fp_format::__fp8_e8m0) {
@@ -184,6 +184,6 @@ CANN_ASC_STL_API constexpr T __fp_one() noexcept
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_floating_point_constants_h

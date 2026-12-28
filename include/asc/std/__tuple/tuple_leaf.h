@@ -45,7 +45,7 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/swap.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Storage strategy for one tuple element:
 //  - empty non-final types are stored through private inheritance (EBO);
@@ -84,13 +84,13 @@ inline constexpr bool __tuple_leaf_can_forward<U, T, Current, true> = is_constru
 template <size_t Index, class T>
 class __tuple_leaf<Index, T, __tuple_leaf_specialization::__default> {
 public:
-    CANN_ASC_STL_API constexpr __tuple_leaf() = default;
+    asc_stl_lib_api constexpr __tuple_leaf() = default;
 
     template <class U, enable_if_t<__tuple_leaf_can_forward<U, T, __tuple_leaf> && is_convertible_v<U, T>, int> = 0>
-    CANN_ASC_STL_API constexpr __tuple_leaf(U&& value) : value_(::asc::std::forward<U>(value))
+    asc_stl_lib_api constexpr __tuple_leaf(U&& value) : value_(::asc::std::forward<U>(value))
     {}
     template <class U, enable_if_t<__tuple_leaf_can_forward<U, T, __tuple_leaf> && !is_convertible_v<U, T>, int> = 0>
-    CANN_ASC_STL_API constexpr explicit __tuple_leaf(U&& value) : value_(::asc::std::forward<U>(value))
+    asc_stl_lib_api constexpr explicit __tuple_leaf(U&& value) : value_(::asc::std::forward<U>(value))
     {}
 
     // Uses-allocator construction: the integral_constant tag carries the
@@ -98,40 +98,40 @@ public:
     // (0: ignore the allocator, 1: (allocator_arg, alloc, args...),
     // 2: (args..., alloc)).
     template <class Alloc>
-    CANN_ASC_STL_API constexpr __tuple_leaf(integral_constant<int, 0>, const Alloc&) : value_()
+    asc_stl_lib_api constexpr __tuple_leaf(integral_constant<int, 0>, const Alloc&) : value_()
     {}
     template <class Alloc, class U, enable_if_t<is_constructible_v<T, U&&>, int> = 0>
-    CANN_ASC_STL_API constexpr __tuple_leaf(integral_constant<int, 0>, const Alloc&, U&& value)
+    asc_stl_lib_api constexpr __tuple_leaf(integral_constant<int, 0>, const Alloc&, U&& value)
         : value_(::asc::std::forward<U>(value))
     {}
     template <class Alloc, class... Args,
         enable_if_t<is_constructible_v<T, allocator_arg_t, const Alloc&, Args&&...>, int> = 0>
-    CANN_ASC_STL_API constexpr __tuple_leaf(integral_constant<int, 1>, const Alloc& alloc, Args&&... args)
+    asc_stl_lib_api constexpr __tuple_leaf(integral_constant<int, 1>, const Alloc& alloc, Args&&... args)
         : value_(allocator_arg, alloc, ::asc::std::forward<Args>(args)...)
     {}
     template <class Alloc, class... Args, enable_if_t<is_constructible_v<T, Args&&..., const Alloc&>, int> = 0>
-    CANN_ASC_STL_API constexpr __tuple_leaf(integral_constant<int, 2>, const Alloc& alloc, Args&&... args)
+    asc_stl_lib_api constexpr __tuple_leaf(integral_constant<int, 2>, const Alloc& alloc, Args&&... args)
         : value_(::asc::std::forward<Args>(args)..., alloc)
     {}
 
-    CANN_ASC_STL_API constexpr T& __get() & noexcept
+    asc_stl_lib_api constexpr T& __get() & noexcept
     {
         return value_;
     }
-    CANN_ASC_STL_API constexpr const T& __get() const& noexcept
+    asc_stl_lib_api constexpr const T& __get() const& noexcept
     {
         return value_;
     }
-    CANN_ASC_STL_API constexpr T&& __get() && noexcept
+    asc_stl_lib_api constexpr T&& __get() && noexcept
     {
         return ::asc::std::move(value_);
     }
-    CANN_ASC_STL_API constexpr const T&& __get() const&& noexcept
+    asc_stl_lib_api constexpr const T&& __get() const&& noexcept
     {
         return ::asc::std::move(value_);
     }
 
-    CANN_ASC_STL_API constexpr void swap(__tuple_leaf& other) noexcept(is_nothrow_swappable_v<T>)
+    asc_stl_lib_api constexpr void swap(__tuple_leaf& other) noexcept(is_nothrow_swappable_v<T>)
     {
         using ::asc::std::swap;
         swap(value_, other.value_);
@@ -149,58 +149,58 @@ private:
 template <size_t Index, class T>
 class __tuple_leaf<Index, T, __tuple_leaf_specialization::__synthesize_assignment> {
 public:
-    CANN_ASC_STL_API constexpr __tuple_leaf() noexcept(is_nothrow_default_constructible_v<T>) : value_()
+    asc_stl_lib_api constexpr __tuple_leaf() noexcept(is_nothrow_default_constructible_v<T>) : value_()
     {}
 
     template <class U, enable_if_t<is_constructible_v<T, U&&>, int> = 0>
-    CANN_ASC_STL_API constexpr explicit __tuple_leaf(U&& value) : value_(::asc::std::forward<U>(value))
+    asc_stl_lib_api constexpr explicit __tuple_leaf(U&& value) : value_(::asc::std::forward<U>(value))
     {}
 
     template <class Alloc>
-    CANN_ASC_STL_API constexpr __tuple_leaf(integral_constant<int, 0>, const Alloc&) : value_()
+    asc_stl_lib_api constexpr __tuple_leaf(integral_constant<int, 0>, const Alloc&) : value_()
     {}
     template <class Alloc, class U, enable_if_t<is_constructible_v<T, U&&>, int> = 0>
-    CANN_ASC_STL_API constexpr __tuple_leaf(integral_constant<int, 0>, const Alloc&, U&& value)
+    asc_stl_lib_api constexpr __tuple_leaf(integral_constant<int, 0>, const Alloc&, U&& value)
         : value_(::asc::std::forward<U>(value))
     {}
 
-    CANN_ASC_STL_API constexpr __tuple_leaf(const __tuple_leaf& other) : value_(static_cast<T>(other.value_))
+    asc_stl_lib_api constexpr __tuple_leaf(const __tuple_leaf& other) : value_(static_cast<T>(other.value_))
     {}
-    CANN_ASC_STL_API constexpr __tuple_leaf(__tuple_leaf&& other)
+    asc_stl_lib_api constexpr __tuple_leaf(__tuple_leaf&& other)
         : value_(static_cast<T>(::asc::std::move(other).value_))
     {}
 
     // Assignment is synthesized: it writes through the stored reference
     // (the implicit assignment would be deleted for reference members).
-    CANN_ASC_STL_API constexpr __tuple_leaf& operator=(const __tuple_leaf& other)
+    asc_stl_lib_api constexpr __tuple_leaf& operator=(const __tuple_leaf& other)
     {
         __get() = other.__get();
         return *this;
     }
-    CANN_ASC_STL_API constexpr __tuple_leaf& operator=(__tuple_leaf&& other)
+    asc_stl_lib_api constexpr __tuple_leaf& operator=(__tuple_leaf&& other)
     {
         __get() = static_cast<T&&>(other.__get());
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr T& __get() & noexcept
+    asc_stl_lib_api constexpr T& __get() & noexcept
     {
         return value_;
     }
-    CANN_ASC_STL_API constexpr const T& __get() const& noexcept
+    asc_stl_lib_api constexpr const T& __get() const& noexcept
     {
         return value_;
     }
-    CANN_ASC_STL_API constexpr T&& __get() && noexcept
+    asc_stl_lib_api constexpr T&& __get() && noexcept
     {
         return static_cast<T&&>(value_);
     }
-    CANN_ASC_STL_API constexpr const T&& __get() const&& noexcept
+    asc_stl_lib_api constexpr const T&& __get() const&& noexcept
     {
         return static_cast<const T&&>(value_);
     }
 
-    CANN_ASC_STL_API constexpr void swap(__tuple_leaf& other) noexcept(is_nothrow_swappable_v<T>)
+    asc_stl_lib_api constexpr void swap(__tuple_leaf& other) noexcept(is_nothrow_swappable_v<T>)
     {
         using ::asc::std::swap;
         swap(__get(), other.__get());
@@ -218,60 +218,60 @@ class __tuple_leaf<Index, T, __tuple_leaf_specialization::__empty_non_final> : p
     using storage = remove_cv_t<T>;
 
 public:
-    CANN_ASC_STL_API constexpr __tuple_leaf() noexcept(is_nothrow_default_constructible_v<T>) : storage()
+    asc_stl_lib_api constexpr __tuple_leaf() noexcept(is_nothrow_default_constructible_v<T>) : storage()
     {}
 
     template <class U,
         enable_if_t<__tuple_leaf_can_forward<U, T, __tuple_leaf> && is_convertible_v<U, storage>, int> = 0>
-    CANN_ASC_STL_API constexpr __tuple_leaf(U&& value) : storage(::asc::std::forward<U>(value))
+    asc_stl_lib_api constexpr __tuple_leaf(U&& value) : storage(::asc::std::forward<U>(value))
     {}
     template <class U,
         enable_if_t<__tuple_leaf_can_forward<U, T, __tuple_leaf> && !is_convertible_v<U, storage>, int> = 0>
-    CANN_ASC_STL_API constexpr explicit __tuple_leaf(U&& value) : storage(::asc::std::forward<U>(value))
+    asc_stl_lib_api constexpr explicit __tuple_leaf(U&& value) : storage(::asc::std::forward<U>(value))
     {}
 
     template <class Alloc>
-    CANN_ASC_STL_API constexpr __tuple_leaf(integral_constant<int, 0>, const Alloc&) : storage()
+    asc_stl_lib_api constexpr __tuple_leaf(integral_constant<int, 0>, const Alloc&) : storage()
     {}
     template <class Alloc, class U, enable_if_t<is_constructible_v<storage, U&&>, int> = 0>
-    CANN_ASC_STL_API constexpr __tuple_leaf(integral_constant<int, 0>, const Alloc&, U&& value)
+    asc_stl_lib_api constexpr __tuple_leaf(integral_constant<int, 0>, const Alloc&, U&& value)
         : storage(::asc::std::forward<U>(value))
     {}
 
     template <class Alloc, class... Args,
         enable_if_t<is_constructible_v<storage, allocator_arg_t, const Alloc&, Args&&...>, int> = 0>
-    CANN_ASC_STL_API constexpr __tuple_leaf(integral_constant<int, 1>, const Alloc& alloc, Args&&... args)
+    asc_stl_lib_api constexpr __tuple_leaf(integral_constant<int, 1>, const Alloc& alloc, Args&&... args)
         : storage(allocator_arg, alloc, ::asc::std::forward<Args>(args)...)
     {}
     template <class Alloc, class... Args, enable_if_t<is_constructible_v<storage, Args&&..., const Alloc&>, int> = 0>
-    CANN_ASC_STL_API constexpr __tuple_leaf(integral_constant<int, 2>, const Alloc& alloc, Args&&... args)
+    asc_stl_lib_api constexpr __tuple_leaf(integral_constant<int, 2>, const Alloc& alloc, Args&&... args)
         : storage(::asc::std::forward<Args>(args)..., alloc)
     {}
 
-    CANN_ASC_STL_API constexpr T& __get() & noexcept
+    asc_stl_lib_api constexpr T& __get() & noexcept
     {
         return *this;
     }
-    CANN_ASC_STL_API constexpr const T& __get() const& noexcept
+    asc_stl_lib_api constexpr const T& __get() const& noexcept
     {
         return *this;
     }
-    CANN_ASC_STL_API constexpr T&& __get() && noexcept
+    asc_stl_lib_api constexpr T&& __get() && noexcept
     {
         return static_cast<T&&>(*this);
     }
-    CANN_ASC_STL_API constexpr const T&& __get() const&& noexcept
+    asc_stl_lib_api constexpr const T&& __get() const&& noexcept
     {
         return static_cast<const T&&>(*this);
     }
 
-    CANN_ASC_STL_API constexpr void swap(__tuple_leaf& other) noexcept(is_nothrow_swappable_v<T>)
+    asc_stl_lib_api constexpr void swap(__tuple_leaf& other) noexcept(is_nothrow_swappable_v<T>)
     {
         using ::asc::std::swap;
         swap(__get(), other.__get());  // NOLINT(build/include_what_you_use)
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_tuple_leaf_h

@@ -66,7 +66,7 @@ template<class T> struct enable_if<true, T>;
 
 namespace traits_enable_if {
 template<class T, typename asc::std::enable_if<asc::std::is_integral_v<T>, int>::type = 0>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     return x & y;
 }

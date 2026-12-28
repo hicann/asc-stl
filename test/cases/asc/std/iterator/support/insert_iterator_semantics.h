@@ -28,26 +28,26 @@ struct buffer {
 
     int values[8]{1, 4};
     int size = 2;
-    CANN_ASC_STL_API constexpr int* begin()
+    asc_stl_lib_api constexpr int* begin()
     {
         return values;
     }
-    CANN_ASC_STL_API constexpr int* end()
+    asc_stl_lib_api constexpr int* end()
     {
         return values + size;
     }
 
-    CANN_ASC_STL_API constexpr void push_back(int value)
+    asc_stl_lib_api constexpr void push_back(int value)
     {
         values[size++] = value;
     }
 
-    CANN_ASC_STL_API constexpr void push_front(int value)
+    asc_stl_lib_api constexpr void push_front(int value)
     {
         insert(begin(), value);
     }
 
-    CANN_ASC_STL_API constexpr iterator insert(iterator pos, int value)
+    asc_stl_lib_api constexpr iterator insert(iterator pos, int value)
     {
         for (auto i = values + size; i != pos; --i) {
             *i = *(i - 1);
@@ -58,7 +58,7 @@ struct buffer {
     }
 };
 
-CANN_ASC_STL_API constexpr bool inserted_in_order(int seed = 0)
+asc_stl_lib_api constexpr bool inserted_in_order(int seed = 0)
 {
     buffer target{};
     target.values[0] += seed;
@@ -75,7 +75,36 @@ CANN_ASC_STL_API constexpr bool inserted_in_order(int seed = 0)
 }
 static_assert(inserted_in_order());
 
-CANN_ASC_STL_API int evaluate_adaptors(int seed)
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_insert_counted(const int* first, const int* last, int seed)
+{
+    asc::std::counted_iterator<const int*> counted(first, 6);
+    auto middle = counted + 4;
+    if (middle[1] != seed + 5 || middle.count() != 2 || (middle--).base() != first + 4)
+        return 3;
+    middle = counted;
+    middle += 6;
+    if (middle != asc::std::default_sentinel_t{} || middle.base() != last || (middle - 1).base() != last - 1)
+        return 4;
+    middle -= 2;
+    if (*(middle++) != seed + 4 || *--middle != seed + 4)
+        return 5;
+    return 0;
+}
+
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_insert_reverse(const int* last, int seed)
+{
+    asc::std::reverse_iterator<const int*> reverse(last);
+    auto cursor = reverse + 1;
+    if (*reverse != seed + 5 || cursor.base() != last - 1 || cursor[3] != seed + 2)
+        return 6;
+    cursor += 1;
+    cursor -= 1;
+    if ((cursor++).base() != last - 1 || (--cursor).base() != last - 1 || (cursor - 1).base() != last)
+        return 7;
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_adaptors(int seed)
 {
     if (!inserted_in_order(seed))
         return 1;
@@ -91,25 +120,10 @@ CANN_ASC_STL_API int evaluate_adaptors(int seed)
         return 2;
     const int* first = target.begin();
     const int* last = target.end();
-    asc::std::counted_iterator<const int*> counted(first, 6);
-    auto middle = counted + 4;
-    if (middle[1] != seed + 5 || middle.count() != 2 || (middle--).base() != first + 4)
-        return 3;
-    middle = counted;
-    middle += 6;
-    if (middle != asc::std::default_sentinel_t{} || middle.base() != last || (middle - 1).base() != last - 1)
-        return 4;
-    middle -= 2;
-    if (*(middle++) != seed + 4 || *--middle != seed + 4)
-        return 5;
-    asc::std::reverse_iterator<const int*> reverse(last);
-    auto cursor = reverse + 1;
-    if (*reverse != seed + 5 || cursor.base() != last - 1 || cursor[3] != seed + 2)
-        return 6;
-    cursor += 1;
-    cursor -= 1;
-    if ((cursor++).base() != last - 1 || (--cursor).base() != last - 1 || (cursor - 1).base() != last)
-        return 7;
+    if (const int failure = check_insert_counted(first, last, seed))
+        return failure;
+    if (const int failure = check_insert_reverse(last, seed))
+        return failure;
     asc::std::move_iterator<const int*> moved(first);
     auto selected = moved + 4;
     if (selected[1] != seed + 5 || selected.operator->() != first + 4 || (selected--).base() != first + 4)

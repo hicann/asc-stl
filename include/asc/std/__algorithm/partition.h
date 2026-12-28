@@ -36,7 +36,7 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __partition_detail {
 
@@ -91,7 +91,7 @@ inline constexpr bool __has_member_iterator_concept<Iter, void_t<typename Iter::
 // deduce the effective category from the maximum of iterator_concept and
 // iterator_category, mirroring __iterator_traits_category_or_concept.
 template <class Iter>
-CANN_ASC_STL_API constexpr auto __iterator_traits_category_or_concept() noexcept
+asc_stl_lib_api constexpr auto __iterator_traits_category_or_concept() noexcept
 {
     if constexpr (!__has_member_iterator_concept<Iter>) {
         return typename iterator_traits<Iter>::iterator_category{};
@@ -116,7 +116,7 @@ using __iterator_traits_category_or_concept_t = decltype(__iterator_traits_categ
 }  // namespace __partition_detail
 
 template <class _Predicate, class _AlgPolicy, class _ForwardIterator, class _Sentinel>
-CANN_ASC_STL_API constexpr pair<_ForwardIterator, _ForwardIterator> __partition_impl(
+asc_stl_lib_api constexpr pair<_ForwardIterator, _ForwardIterator> __partition_impl(
     _ForwardIterator __first, _Sentinel __last, _Predicate __pred, forward_iterator_tag)
 {
     while (true) {
@@ -140,7 +140,7 @@ CANN_ASC_STL_API constexpr pair<_ForwardIterator, _ForwardIterator> __partition_
 }
 
 template <class _Predicate, class _AlgPolicy, class _BidirectionalIterator, class _Sentinel>
-CANN_ASC_STL_API constexpr pair<_BidirectionalIterator, _BidirectionalIterator> __partition_impl(
+asc_stl_lib_api constexpr pair<_BidirectionalIterator, _BidirectionalIterator> __partition_impl(
     _BidirectionalIterator __first, _Sentinel __sentinel, _Predicate __pred, bidirectional_iterator_tag)
 {
     _BidirectionalIterator __original_last = __first;
@@ -170,7 +170,7 @@ CANN_ASC_STL_API constexpr pair<_BidirectionalIterator, _BidirectionalIterator> 
 }
 
 template <class _AlgPolicy, class _ForwardIterator, class _Sentinel, class _Predicate, class _IterCategory>
-CANN_ASC_STL_API constexpr pair<_ForwardIterator, _ForwardIterator> __partition(
+asc_stl_lib_api constexpr pair<_ForwardIterator, _ForwardIterator> __partition(
     _ForwardIterator __first, _Sentinel __last, _Predicate&& __pred, _IterCategory __iter_category)
 {
     return ::asc::std::__partition_impl<remove_cvref_t<_Predicate>&, _AlgPolicy>(
@@ -178,7 +178,7 @@ CANN_ASC_STL_API constexpr pair<_ForwardIterator, _ForwardIterator> __partition(
 }
 
 template <class _ForwardIterator, class _Predicate>
-CANN_ASC_STL_API constexpr _ForwardIterator partition(
+asc_stl_lib_api constexpr _ForwardIterator partition(
     _ForwardIterator __first, _ForwardIterator __last, _Predicate __pred)
 {
     using _IterCategory = __partition_detail::__iterator_traits_category_or_concept_t<_ForwardIterator>;
@@ -187,6 +187,6 @@ CANN_ASC_STL_API constexpr _ForwardIterator partition(
     return __result.first;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_partition_h

@@ -36,14 +36,14 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <size_t Index>
 struct __vector_get_element;
 template <>
 struct __vector_get_element<0> {
     template <class Vector>
-    CANN_ASC_STL_API static constexpr decltype(auto) get(Vector&& value) noexcept
+    asc_stl_lib_api static constexpr decltype(auto) get(Vector&& value) noexcept
     {
         return (::asc::std::forward<Vector>(value).x);
     }
@@ -51,7 +51,7 @@ struct __vector_get_element<0> {
 template <>
 struct __vector_get_element<1> {
     template <class Vector>
-    CANN_ASC_STL_API static constexpr decltype(auto) get(Vector&& value) noexcept
+    asc_stl_lib_api static constexpr decltype(auto) get(Vector&& value) noexcept
     {
         return (::asc::std::forward<Vector>(value).y);
     }
@@ -59,7 +59,7 @@ struct __vector_get_element<1> {
 template <>
 struct __vector_get_element<2> {
     template <class Vector>
-    CANN_ASC_STL_API static constexpr decltype(auto) get(Vector&& value) noexcept
+    asc_stl_lib_api static constexpr decltype(auto) get(Vector&& value) noexcept
     {
         return (::asc::std::forward<Vector>(value).z);
     }
@@ -67,12 +67,12 @@ struct __vector_get_element<2> {
 template <>
 struct __vector_get_element<3> {
     template <class Vector>
-    CANN_ASC_STL_API static constexpr decltype(auto) get(Vector&& value) noexcept
+    asc_stl_lib_api static constexpr decltype(auto) get(Vector&& value) noexcept
     {
         return (::asc::std::forward<Vector>(value).w);  // NOLINT(build/include_what_you_use)
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_tuple_vector_types_h

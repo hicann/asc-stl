@@ -24,19 +24,19 @@ using R = rounding_mode;
 using S = saturation_mode;
 
 template <class T>
-CANN_ASC_STL_API bool matches(float x, unsigned expected)
+asc_stl_lib_api bool matches(float x, unsigned expected)
 {
     return to_bits(numeric_convert<T>(x)) == expected;
 }
 template <class T>
-CANN_ASC_STL_API bool round_trip(unsigned raw)
+asc_stl_lib_api bool round_trip(unsigned raw)
 {
     const float x = numeric_convert<float>(from_bits<T>(raw));
     const auto bits = asc::std::bit_cast<unsigned>(x);
     return (bits & 0x7fffffff) > 0x7f800000u || matches<T>(x, raw);
 }
 
-CANN_ASC_STL_API bool known_values()
+asc_stl_lib_api bool known_values()
 {
     const auto f = asc::std::bit_cast<float>(0x7f800000u);
     const auto nan = asc::std::bit_cast<float>(0x7fc00000u);
@@ -68,7 +68,7 @@ CANN_ASC_STL_API bool known_values()
         to_bits(numeric_convert<asc::bfloat16>(from_bits<asc::float4_e2m1>(0x7))) == 0x40c0;
 }
 
-CANN_ASC_STL_API bool check_code(unsigned i)
+asc_stl_lib_api bool check_code(unsigned i)
 {
     return round_trip<asc::float8_e4m3fn>(i) && round_trip<asc::float8_e5m2>(i) && round_trip<asc::float8_e8m0>(i) &&
         round_trip<asc::hifloat8>(i) && round_trip<asc::float4_e2m1>(i & 15) && round_trip<asc::float4_e1m2>(i & 15);

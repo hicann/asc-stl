@@ -38,10 +38,10 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _AlgPolicy, class _ForwardIterator>
-CANN_ASC_STL_API constexpr _ForwardIterator __rotate_left(_ForwardIterator __first, _ForwardIterator __last)
+asc_stl_lib_api constexpr _ForwardIterator __rotate_left(_ForwardIterator __first, _ForwardIterator __last)
 {
     // Moves the leading element to the back of the range and returns the new
     // last position; valid when the rotated prefix is exactly one element.
@@ -54,7 +54,7 @@ CANN_ASC_STL_API constexpr _ForwardIterator __rotate_left(_ForwardIterator __fir
 }
 
 template <class _AlgPolicy, class _BidirectionalIterator>
-CANN_ASC_STL_API constexpr _BidirectionalIterator __rotate_right(
+asc_stl_lib_api constexpr _BidirectionalIterator __rotate_right(
     _BidirectionalIterator __first, _BidirectionalIterator __last)
 {
     // Rotates the trailing element to the front of the range and returns the
@@ -70,7 +70,7 @@ CANN_ASC_STL_API constexpr _BidirectionalIterator __rotate_right(
 }
 
 template <class _AlgPolicy, class _ForwardIterator>
-CANN_ASC_STL_API constexpr _ForwardIterator __rotate_forward(
+asc_stl_lib_api constexpr _ForwardIterator __rotate_forward(
     _ForwardIterator __first, _ForwardIterator __middle, _ForwardIterator __last)
 {
     // Universal swap-loop rotation for forward iterators; also correct for
@@ -106,7 +106,7 @@ CANN_ASC_STL_API constexpr _ForwardIterator __rotate_forward(
 }
 
 template <typename _Integral>
-CANN_ASC_STL_API constexpr _Integral __algo_gcd(_Integral __x, _Integral __y)
+asc_stl_lib_api constexpr _Integral __algo_gcd(_Integral __x, _Integral __y)
 {
     while (__y) {
         _Integral __t = __x % __y;
@@ -117,7 +117,7 @@ CANN_ASC_STL_API constexpr _Integral __algo_gcd(_Integral __x, _Integral __y)
 }
 
 template <class _AlgPolicy, typename _RandomAccessIterator>
-CANN_ASC_STL_API constexpr _RandomAccessIterator __rotate_gcd(
+asc_stl_lib_api constexpr _RandomAccessIterator __rotate_gcd(
     _RandomAccessIterator __first, _RandomAccessIterator __middle, _RandomAccessIterator __last)
 {
     using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
@@ -150,7 +150,7 @@ CANN_ASC_STL_API constexpr _RandomAccessIterator __rotate_gcd(
 }
 
 template <class _AlgPolicy, class _ForwardIterator>
-CANN_ASC_STL_API constexpr _ForwardIterator __rotate_impl(
+asc_stl_lib_api constexpr _ForwardIterator __rotate_impl(
     _ForwardIterator __first, _ForwardIterator __middle, _ForwardIterator __last, forward_iterator_tag)
 {
     using value_type = typename iterator_traits<_ForwardIterator>::value_type;
@@ -163,7 +163,7 @@ CANN_ASC_STL_API constexpr _ForwardIterator __rotate_impl(
 }
 
 template <class _AlgPolicy, class _BidirectionalIterator>
-CANN_ASC_STL_API constexpr _BidirectionalIterator __rotate_impl(_BidirectionalIterator __first,
+asc_stl_lib_api constexpr _BidirectionalIterator __rotate_impl(_BidirectionalIterator __first,
     _BidirectionalIterator __middle, _BidirectionalIterator __last, bidirectional_iterator_tag)
 {
     using value_type = typename iterator_traits<_BidirectionalIterator>::value_type;
@@ -179,7 +179,7 @@ CANN_ASC_STL_API constexpr _BidirectionalIterator __rotate_impl(_BidirectionalIt
 }
 
 template <class _AlgPolicy, typename _RandomAccessIterator>
-CANN_ASC_STL_API constexpr _RandomAccessIterator __rotate_impl(_RandomAccessIterator __first,
+asc_stl_lib_api constexpr _RandomAccessIterator __rotate_impl(_RandomAccessIterator __first,
     _RandomAccessIterator __middle, _RandomAccessIterator __last, random_access_iterator_tag)
 {
     using value_type = typename iterator_traits<_RandomAccessIterator>::value_type;
@@ -196,7 +196,7 @@ CANN_ASC_STL_API constexpr _RandomAccessIterator __rotate_impl(_RandomAccessIter
 }
 
 template <class _AlgPolicy, class _Iterator, class _Sentinel>
-CANN_ASC_STL_API constexpr pair<_Iterator, _Iterator> __rotate(_Iterator __first, _Iterator __middle, _Sentinel __last)
+asc_stl_lib_api constexpr pair<_Iterator, _Iterator> __rotate(_Iterator __first, _Iterator __middle, _Sentinel __last)
 {
     using _Ret = pair<_Iterator, _Iterator>;
     _Iterator __last_iter = __middle;
@@ -219,7 +219,7 @@ CANN_ASC_STL_API constexpr pair<_Iterator, _Iterator> __rotate(_Iterator __first
 }
 
 template <class _ForwardIterator>
-CANN_ASC_STL_API constexpr _ForwardIterator rotate(
+asc_stl_lib_api constexpr _ForwardIterator rotate(
     _ForwardIterator __first, _ForwardIterator __middle, _ForwardIterator __last)
 {
     return ::asc::std::__rotate<__classic_algorithm_iterator_operations>(
@@ -228,6 +228,6 @@ CANN_ASC_STL_API constexpr _ForwardIterator rotate(
         .first;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_rotate_h

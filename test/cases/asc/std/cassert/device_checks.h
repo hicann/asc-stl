@@ -25,7 +25,7 @@
 #define NDEBUG
 #include <asc/std/cassert>  // NOLINT(build/include)
 namespace asc_stl_test_cassert {
-CANN_ASC_STL_API int disabled_count()
+asc_stl_lib_api int disabled_count()
 {
     int count = 0;
     assert(++count == 1);
@@ -36,7 +36,7 @@ CANN_ASC_STL_API int disabled_count()
 #undef NDEBUG
 #include <asc/std/cassert>  // NOLINT(build/include)
 namespace asc_stl_test_cassert {
-CANN_ASC_STL_API int enabled_count()
+asc_stl_lib_api int enabled_count()
 {
     int count = 0;
     assert(++count == 1);
@@ -48,7 +48,7 @@ CANN_ASC_STL_API int enabled_count()
 #include <asc/std/cassert>  // NOLINT(build/include)
 namespace asc_stl_test_cassert {
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     int count = 0;
     assert((++count, seed >= 0));

@@ -55,7 +55,7 @@
 #endif
 #endif  // asc_stl_lib_detail_std_ver
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Container>
 using __insert_iterator_iter_t = typename _Container::iterator;
@@ -78,35 +78,35 @@ public:
     using reference = void;
     using container_type = _Container;
 
-    CANN_ASC_STL_API constexpr insert_iterator(_Container& __x, __insert_iterator_iter_t<_Container> __i)
+    asc_stl_lib_api constexpr insert_iterator(_Container& __x, __insert_iterator_iter_t<_Container> __i)
         : container(::asc::std::addressof(__x)), iter(__i)
     {}
 
-    CANN_ASC_STL_API constexpr insert_iterator& operator=(const typename _Container::value_type& __value)
+    asc_stl_lib_api constexpr insert_iterator& operator=(const typename _Container::value_type& __value)
     {
         iter = container->insert(iter, __value);
         ++iter;
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr insert_iterator& operator=(typename _Container::value_type&& __value)
+    asc_stl_lib_api constexpr insert_iterator& operator=(typename _Container::value_type&& __value)
     {
         iter = container->insert(iter, ::asc::std::move(__value));  // NOLINT(build/include_what_you_use)
         ++iter;
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr insert_iterator& operator*() noexcept
+    asc_stl_lib_api constexpr insert_iterator& operator*() noexcept
     {
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr insert_iterator& operator++() noexcept
+    asc_stl_lib_api constexpr insert_iterator& operator++() noexcept
     {
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr insert_iterator& operator++(int) noexcept
+    asc_stl_lib_api constexpr insert_iterator& operator++(int) noexcept
     {
         return *this;
     }
@@ -114,12 +114,12 @@ public:
 asc_stl_lib_detail_ctad_supported_for_type(insert_iterator);
 
 template <class _Container>
-CANN_ASC_STL_API constexpr insert_iterator<_Container> inserter(
+asc_stl_lib_api constexpr insert_iterator<_Container> inserter(
     _Container& __x, __insert_iterator_iter_t<_Container> __i)
 {
     return insert_iterator<_Container>(__x, __i);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_insert_iterator_h

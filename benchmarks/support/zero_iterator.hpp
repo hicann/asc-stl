@@ -25,9 +25,27 @@ struct Zeros {
     using reference = int;
     using pointer = void;
     int position;
-    CANN_ASC_STL_API int operator*() const { return 0; }
-    CANN_ASC_STL_API Zeros& operator++() { ++position; return *this; }
-    CANN_ASC_STL_API Zeros operator++(int) { const Zeros old = *this; ++*this; return old; }
-    CANN_ASC_STL_API bool operator==(Zeros rhs) const { return position == rhs.position; }
-    CANN_ASC_STL_API bool operator!=(Zeros rhs) const { return !(*this == rhs); }
+    asc_stl_lib_api int operator*() const
+    {
+        return 0;
+    }
+    asc_stl_lib_api Zeros& operator++()
+    {
+        ++position;
+        return *this;
+    }
+    asc_stl_lib_api Zeros operator++(int)
+    {
+        const Zeros old = *this;
+        ++*this;
+        return old;
+    }
+    asc_stl_lib_api bool operator==(Zeros rhs) const
+    {
+        return position == rhs.position;
+    }
+    asc_stl_lib_api bool operator!=(Zeros rhs) const
+    {
+        return !(*this == rhs);
+    }
 };

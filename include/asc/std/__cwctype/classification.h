@@ -48,7 +48,7 @@
 #include <cwctype>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_device_compilation()
 using wint_t = unsigned int;
@@ -58,72 +58,72 @@ using wint_t = ::std::wint_t;
 
 namespace detail {
 
-CANN_ASC_STL_API constexpr bool is_upper(wint_t value) noexcept
+asc_stl_lib_api constexpr bool is_upper(wint_t value) noexcept
 {
     return value >= L'A' && value <= L'Z';
 }
 
-CANN_ASC_STL_API constexpr bool is_lower(wint_t value) noexcept
+asc_stl_lib_api constexpr bool is_lower(wint_t value) noexcept
 {
     return value >= L'a' && value <= L'z';
 }
 
-CANN_ASC_STL_API constexpr bool is_alpha(wint_t value) noexcept
+asc_stl_lib_api constexpr bool is_alpha(wint_t value) noexcept
 {
     return is_upper(value) || is_lower(value);
 }
 
-CANN_ASC_STL_API constexpr bool is_digit(wint_t value) noexcept
+asc_stl_lib_api constexpr bool is_digit(wint_t value) noexcept
 {
     return value >= L'0' && value <= L'9';
 }
 
-CANN_ASC_STL_API constexpr bool is_xdigit(wint_t value) noexcept
+asc_stl_lib_api constexpr bool is_xdigit(wint_t value) noexcept
 {
     return is_digit(value) || (value >= L'A' && value <= L'F') || (value >= L'a' && value <= L'f');
 }
 
-CANN_ASC_STL_API constexpr bool is_alnum(wint_t value) noexcept
+asc_stl_lib_api constexpr bool is_alnum(wint_t value) noexcept
 {
     return is_alpha(value) || is_digit(value);
 }
 
-CANN_ASC_STL_API constexpr bool is_blank(wint_t value) noexcept
+asc_stl_lib_api constexpr bool is_blank(wint_t value) noexcept
 {
     return value == L' ' || value == L'\t';
 }
 
-CANN_ASC_STL_API constexpr bool is_space(wint_t value) noexcept
+asc_stl_lib_api constexpr bool is_space(wint_t value) noexcept
 {
     return value == L' ' || (value >= L'\t' && value <= L'\r');
 }
 
-CANN_ASC_STL_API constexpr bool is_cntrl(wint_t value) noexcept
+asc_stl_lib_api constexpr bool is_cntrl(wint_t value) noexcept
 {
     return value < wint_t(0x20) || value == wint_t(0x7f);
 }
 
-CANN_ASC_STL_API constexpr bool is_print(wint_t value) noexcept
+asc_stl_lib_api constexpr bool is_print(wint_t value) noexcept
 {
     return value >= wint_t(0x20) && value <= wint_t(0x7e);
 }
 
-CANN_ASC_STL_API constexpr bool is_graph(wint_t value) noexcept
+asc_stl_lib_api constexpr bool is_graph(wint_t value) noexcept
 {
     return value >= wint_t(0x21) && value <= wint_t(0x7e);
 }
 
-CANN_ASC_STL_API constexpr bool is_punct(wint_t value) noexcept
+asc_stl_lib_api constexpr bool is_punct(wint_t value) noexcept
 {
     return is_graph(value) && !is_alnum(value);
 }
 
-CANN_ASC_STL_API constexpr wint_t to_lower(wint_t value) noexcept
+asc_stl_lib_api constexpr wint_t to_lower(wint_t value) noexcept
 {
     return is_upper(value) ? value + (L'a' - L'A') : value;
 }
 
-CANN_ASC_STL_API constexpr wint_t to_upper(wint_t value) noexcept
+asc_stl_lib_api constexpr wint_t to_upper(wint_t value) noexcept
 {
     return is_lower(value) ? value - (L'a' - L'A') : value;
 }
@@ -143,7 +143,7 @@ static_assert(!(detail::is_upper(static_cast<wint_t>(-1)) || detail::is_lower(st
     "WEOF must not satisfy any wide classification predicate");
 #endif
 
-CANN_ASC_STL_API int iswupper(wint_t value) noexcept
+asc_stl_lib_api int iswupper(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_upper(value);
@@ -152,7 +152,7 @@ CANN_ASC_STL_API int iswupper(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int iswlower(wint_t value) noexcept
+asc_stl_lib_api int iswlower(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_lower(value);
@@ -161,7 +161,7 @@ CANN_ASC_STL_API int iswlower(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int iswalpha(wint_t value) noexcept
+asc_stl_lib_api int iswalpha(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_alpha(value);
@@ -170,7 +170,7 @@ CANN_ASC_STL_API int iswalpha(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int iswdigit(wint_t value) noexcept
+asc_stl_lib_api int iswdigit(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_digit(value);
@@ -179,7 +179,7 @@ CANN_ASC_STL_API int iswdigit(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int iswxdigit(wint_t value) noexcept
+asc_stl_lib_api int iswxdigit(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_xdigit(value);
@@ -188,7 +188,7 @@ CANN_ASC_STL_API int iswxdigit(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int iswalnum(wint_t value) noexcept
+asc_stl_lib_api int iswalnum(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_alnum(value);
@@ -197,7 +197,7 @@ CANN_ASC_STL_API int iswalnum(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int iswblank(wint_t value) noexcept
+asc_stl_lib_api int iswblank(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_blank(value);
@@ -206,7 +206,7 @@ CANN_ASC_STL_API int iswblank(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int iswspace(wint_t value) noexcept
+asc_stl_lib_api int iswspace(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_space(value);
@@ -215,7 +215,7 @@ CANN_ASC_STL_API int iswspace(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int iswcntrl(wint_t value) noexcept
+asc_stl_lib_api int iswcntrl(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_cntrl(value);
@@ -224,7 +224,7 @@ CANN_ASC_STL_API int iswcntrl(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int iswprint(wint_t value) noexcept
+asc_stl_lib_api int iswprint(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_print(value);
@@ -233,7 +233,7 @@ CANN_ASC_STL_API int iswprint(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int iswgraph(wint_t value) noexcept
+asc_stl_lib_api int iswgraph(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_graph(value);
@@ -242,7 +242,7 @@ CANN_ASC_STL_API int iswgraph(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API int iswpunct(wint_t value) noexcept
+asc_stl_lib_api int iswpunct(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::is_punct(value);
@@ -251,7 +251,7 @@ CANN_ASC_STL_API int iswpunct(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API wint_t towlower(wint_t value) noexcept
+asc_stl_lib_api wint_t towlower(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::to_lower(value);
@@ -260,7 +260,7 @@ CANN_ASC_STL_API wint_t towlower(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_API wint_t towupper(wint_t value) noexcept
+asc_stl_lib_api wint_t towupper(wint_t value) noexcept
 {
 #if asc_stl_lib_detail_device_compilation()
     return ::asc::std::detail::to_upper(value);
@@ -269,6 +269,6 @@ CANN_ASC_STL_API wint_t towupper(wint_t value) noexcept
 #endif
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cwctype_classification_h

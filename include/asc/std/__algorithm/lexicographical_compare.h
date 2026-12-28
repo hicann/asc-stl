@@ -32,10 +32,10 @@
 #include <asc/std/__algorithm/comp_ref_type.h>
 #include <asc/std/__iterator/iterator_traits.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class InputIterator1, class InputIterator2, class Compare>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool lexicographical_compare(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool lexicographical_compare(
     InputIterator1 first1, InputIterator1 last1, InputIterator2 first2, InputIterator2 last2, Compare compare)
 {
     for (; first1 != last1 && first2 != last2; ++first1, (void)++first2) {
@@ -50,12 +50,12 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool lexicographical_compare(
 }
 
 template <class InputIterator1, class InputIterator2>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool lexicographical_compare(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool lexicographical_compare(
     InputIterator1 first1, InputIterator1 last1, InputIterator2 first2, InputIterator2 last2)
 {
     return ::asc::std::lexicographical_compare(first1, last1, first2, last2, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_lexicographical_compare_h

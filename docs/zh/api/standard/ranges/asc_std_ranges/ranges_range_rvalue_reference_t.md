@@ -54,7 +54,7 @@ template<class Rp> using range_rvalue_reference_t = iter_rvalue_reference_t<iter
 #include <asc/std/ranges>
 
 namespace row_range_rvalue_reference_t {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Row = asc::std::ranges::subrange<int*>;
     Row view(data, data + length);

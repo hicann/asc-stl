@@ -35,7 +35,7 @@ static_assert(asc::std::is_nothrow_copy_constructible_v<engine>);
 static_assert(asc::std::is_nothrow_copy_assignable_v<engine>);
 static_assert(!asc::std::is_convertible_v<word, engine>);
 
-CANN_ASC_STL_API constexpr bool state_contracts()
+asc_stl_lib_api constexpr bool state_contracts()
 {
     engine a;
     engine b(engine::default_seed);
@@ -73,7 +73,7 @@ CANN_ASC_STL_API constexpr bool state_contracts()
     return a == b && !(a != b);
 }
 
-CANN_ASC_STL_API constexpr bool large_discard()
+asc_stl_lib_api constexpr bool large_discard()
 {
     engine a(42), b(42);
     a.discard(~0ULL);
@@ -85,7 +85,7 @@ CANN_ASC_STL_API constexpr bool large_discard()
 static_assert(state_contracts());
 static_assert(large_discard());
 
-CANN_ASC_STL_API bool composition(word seed)
+asc_stl_lib_api bool composition(word seed)
 {
     engine source(seed);
     asc::std::uniform_int_distribution<int> integers(-17, 29);
@@ -101,7 +101,7 @@ CANN_ASC_STL_API bool composition(word seed)
         canonical < 1.0F;
 }
 
-CANN_ASC_STL_API bool short_discard(word seed, unsigned count)
+asc_stl_lib_api bool short_discard(word seed, unsigned count)
 {
     engine advanced(seed), stepped(seed);
     advanced.discard(count);

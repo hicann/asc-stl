@@ -29,10 +29,10 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _InputIterator, class _Function>
-CANN_ASC_STL_API constexpr _Function for_each(_InputIterator __first, _InputIterator __last, _Function __f)
+asc_stl_lib_api constexpr _Function for_each(_InputIterator __first, _InputIterator __last, _Function __f)
 {
     for (; __first != __last; ++__first) {
         __f(*__first);
@@ -40,6 +40,6 @@ CANN_ASC_STL_API constexpr _Function for_each(_InputIterator __first, _InputIter
     return __f;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_for_each_h

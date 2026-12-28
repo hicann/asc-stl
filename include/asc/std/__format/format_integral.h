@@ -31,11 +31,11 @@
 #include <asc/std/__type_traits/is_signed.h>
 #include <asc/std/__type_traits/make_unsigned.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __format_detail {
 template <class T>
-CANN_ASC_STL_API constexpr __SIZE_TYPE__ integral_digits(char* output, T value, unsigned int base, bool upper) noexcept
+asc_stl_lib_api constexpr __SIZE_TYPE__ integral_digits(char* output, T value, unsigned int base, bool upper) noexcept
 {
     using unsigned_type = make_unsigned_t<T>;
     unsigned_type magnitude = static_cast<unsigned_type>(value);
@@ -64,6 +64,6 @@ CANN_ASC_STL_API constexpr __SIZE_TYPE__ integral_digits(char* output, T value, 
 }
 }  // namespace __format_detail
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_format_format_integral_h

@@ -35,7 +35,7 @@
 #include <asc/std/__type_traits/is_signed.h>
 #include <asc/std/cstdint>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __saturating_add_detail {
 
@@ -45,13 +45,13 @@ namespace __saturating_add_detail {
 // expressions cannot overflow for the operand signs that reach them, so no
 // signed-overflow undefined behaviour exists on any path.
 template <class T>
-CANN_ASC_STL_API constexpr T add_maximum() noexcept
+asc_stl_lib_api constexpr T add_maximum() noexcept
 {
     return saturating_cast<T>(UINT64_MAX);
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr T add_minimum() noexcept
+asc_stl_lib_api constexpr T add_minimum() noexcept
 {
     return saturating_cast<T>(INT64_MIN);
 }
@@ -59,7 +59,7 @@ CANN_ASC_STL_API constexpr T add_minimum() noexcept
 }  // namespace __saturating_add_detail
 
 template <class T>
-CANN_ASC_STL_API constexpr T saturating_add(T left, T right) noexcept
+asc_stl_lib_api constexpr T saturating_add(T left, T right) noexcept
 {
     static_assert(__is_integer_v<T>, "saturating_add requires an integer type");
     if constexpr (is_signed_v<T>) {
@@ -75,6 +75,6 @@ CANN_ASC_STL_API constexpr T saturating_add(T left, T right) noexcept
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_saturating_add_h

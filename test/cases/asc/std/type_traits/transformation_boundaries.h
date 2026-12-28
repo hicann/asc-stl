@@ -24,30 +24,31 @@ struct left_tag {};
 struct right_tag {};
 }  // namespace asc_stl_test_transformations
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
+
 template <template <class> class LeftQual, template <class> class RightQual>
 struct basic_common_reference<::asc_stl_test_transformations::left_tag, ::asc_stl_test_transformations::right_tag,
     LeftQual, RightQual> {
     using type = LeftQual<int>;
 };
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 namespace asc_stl_test_transformations {
 namespace s = ::asc::std;
 using qualified_function = int() const;
 using matrix = const int[][3];
 struct changes {
-    CANN_ASC_STL_API changes() noexcept(false);
-    CANN_ASC_STL_API changes(const changes&) noexcept(false);
-    CANN_ASC_STL_API changes(changes&&) noexcept(false);
-    CANN_ASC_STL_API changes& operator=(const changes&) noexcept(false);
-    CANN_ASC_STL_API changes& operator=(changes&&) noexcept(false);
+    asc_stl_lib_api changes() noexcept(false);
+    asc_stl_lib_api changes(const changes&) noexcept(false);
+    asc_stl_lib_api changes(changes&&) noexcept(false);
+    asc_stl_lib_api changes& operator=(const changes&) noexcept(false);
+    asc_stl_lib_api changes& operator=(changes&&) noexcept(false);
 };
 struct converted {
-    CANN_ASC_STL_API operator int() const noexcept(false);
+    asc_stl_lib_api operator int() const noexcept(false);
 };
 struct risky_destructor {
-    CANN_ASC_STL_API ~risky_destructor() noexcept(false);
+    asc_stl_lib_api ~risky_destructor() noexcept(false);
 };
 struct virtual_base {
     virtual ~virtual_base() = default;

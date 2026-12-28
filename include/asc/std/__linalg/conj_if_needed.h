@@ -56,7 +56,7 @@ inline constexpr bool _HasConj = __has_conj_impl<T>;
 
 struct __conj_if_needed {
     template <class T>
-    CANN_ASC_STL_API constexpr auto operator()(const T& value) const
+    asc_stl_lib_api constexpr auto operator()(const T& value) const
     {
         // Arithmetic types are short-circuited first: evaluating _HasConj for an
         // arithmetic T would instantiate this library's float-only complex<T>

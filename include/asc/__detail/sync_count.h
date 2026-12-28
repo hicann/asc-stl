@@ -35,7 +35,7 @@ namespace asc::detail {
 // With diagnostics enabled, validate the value that the CAS will actually
 // replace. A competing arrival or acquire invalidates the previous check.
 template <class Counter, class T>
-CANN_ASC_STL_HOST_SIMT_API T sync_decrement(Counter counter, T update, std::memory_order order) noexcept
+asc_stl_lib_host_simt_api T sync_decrement(Counter counter, T update, std::memory_order order) noexcept
 {
 #if asc_stl_lib_detail_assertions_enabled
     T current = counter.load(std::memory_order_relaxed);
@@ -49,7 +49,7 @@ CANN_ASC_STL_HOST_SIMT_API T sync_decrement(Counter counter, T update, std::memo
 }
 
 template <class Counter, class T>
-CANN_ASC_STL_HOST_SIMT_API void sync_release(Counter counter, T update, [[maybe_unused]] T maximum) noexcept
+asc_stl_lib_host_simt_api void sync_release(Counter counter, T update, [[maybe_unused]] T maximum) noexcept
 {
 #if asc_stl_lib_detail_assertions_enabled
     T current = counter.load(std::memory_order_relaxed);

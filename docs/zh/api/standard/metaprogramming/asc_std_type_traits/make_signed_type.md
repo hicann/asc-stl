@@ -57,7 +57,7 @@ using type = make_signed_t<T>;
 
 namespace traits_make_signed_type {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Code = typename asc::std::make_signed<unsigned>::type;
     const Code delta = static_cast<Code>(x) - static_cast<Code>(y);

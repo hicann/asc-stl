@@ -57,7 +57,7 @@ inline constexpr bool enable_view<asc::std::basic_string_view<CharT, Traits>> = 
 #include <asc/std/string_view>
 
 template <class View>
-CANN_ASC_STL_API View after_colon(View tag)
+asc_stl_lib_api View after_colon(View tag)
 {
     static_assert(asc::std::ranges::enable_view<View>);
     const auto pos = tag.find(':');

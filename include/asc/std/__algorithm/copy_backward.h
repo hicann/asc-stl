@@ -39,10 +39,10 @@
 #include <asc/std/cstddef>
 #include <asc/std/cstring>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _BidirectionalIterator, class _OutputIterator>
-CANN_ASC_STL_API constexpr _OutputIterator __copy_backward(
+asc_stl_lib_api constexpr _OutputIterator __copy_backward(
     _BidirectionalIterator __first, _BidirectionalIterator __last, _OutputIterator __result)
 {
     while (__first != __last) {
@@ -57,7 +57,7 @@ CANN_ASC_STL_API constexpr _OutputIterator __copy_backward(
 // TU (the aicore link has no libc), so it always returns false to take the
 // constexpr loop, semantically equivalent but slower.
 template <class _Tp, class _Up>
-CANN_ASC_STL_API constexpr bool __dispatch_memmove(_Up* __result, _Tp* __first, const size_t __n)
+asc_stl_lib_api constexpr bool __dispatch_memmove(_Up* __result, _Tp* __first, const size_t __n)
 {
     if (!::asc::std::is_constant_evaluated()) {
 #if !asc_stl_lib_detail_device_compilation() && (defined(__GNUC__) || defined(__clang__))
@@ -73,7 +73,7 @@ CANN_ASC_STL_API constexpr bool __dispatch_memmove(_Up* __result, _Tp* __first, 
 
 template <class _Tp, class _Up, enable_if_t<is_same_v<remove_const_t<_Tp>, _Up>, int> = 0,
     enable_if_t<is_trivially_copyable_v<_Up>, int> = 0>
-CANN_ASC_STL_API constexpr _Up* __copy_backward(_Tp* __first, _Tp* __last, _Up* __result)
+asc_stl_lib_api constexpr _Up* __copy_backward(_Tp* __first, _Tp* __last, _Up* __result)
 {
     const ptrdiff_t __n = __last - __first;
     asc_stl_lib_detail_assert(__n >= 0, "copy_backward: invalid range");
@@ -89,12 +89,12 @@ CANN_ASC_STL_API constexpr _Up* __copy_backward(_Tp* __first, _Tp* __last, _Up* 
 }
 
 template <class _BidirectionalIterator1, class _BidirectionalIterator2>
-CANN_ASC_STL_API constexpr _BidirectionalIterator2 copy_backward(
+asc_stl_lib_api constexpr _BidirectionalIterator2 copy_backward(
     _BidirectionalIterator1 __first, _BidirectionalIterator1 __last, _BidirectionalIterator2 __result)
 {
     return ::asc::std::__copy_backward(::asc::std::__unwrap_iter(__first), ::asc::std::__unwrap_iter(__last), __result);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_copy_backward_h

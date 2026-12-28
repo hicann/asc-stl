@@ -107,7 +107,7 @@ struct pipeline_state {
     unsigned int war_event{};
 };
 
-CANN_ASC_STL_API constexpr bool pipeline_event_reserved(
+asc_stl_lib_api constexpr bool pipeline_event_reserved(
     const unsigned int* reserved, unsigned int count, unsigned int id) noexcept
 {
     for (unsigned int index = 0; index < count; ++index) {
@@ -123,7 +123,7 @@ CANN_ASC_STL_API constexpr bool pipeline_event_reserved(
 // always leaves at least two of the four budget slots free, so both derived
 // ids stay clear of every caller event; only a two-stage pipeline whose
 // caller events fill 0..3 reaches the fallback assignments.
-CANN_ASC_STL_API constexpr void pipeline_allocate_auxiliary_events(unsigned char stages,
+asc_stl_lib_api constexpr void pipeline_allocate_auxiliary_events(unsigned char stages,
     const unsigned int (&load_events)[2], const unsigned int (&store_events)[2], unsigned int& drain_event,
     unsigned int& war_event) noexcept
 {
@@ -149,22 +149,22 @@ CANN_ASC_STL_API constexpr void pipeline_allocate_auxiliary_events(unsigned char
 
 #if asc_stl_lib_detail_simd_compilation()
 
-CANN_ASC_STL_DEVICE_API void pipeline_load_commit(unsigned int load_event) noexcept
+asc_stl_lib_device_api void pipeline_load_commit(unsigned int load_event) noexcept
 {
     asc_sync_notify(pipe_t::PIPE_MTE2, pipe_t::PIPE_S, static_cast<event_t>(load_event));
 }
 
-CANN_ASC_STL_DEVICE_API void pipeline_load_wait(unsigned int load_event) noexcept
+asc_stl_lib_device_api void pipeline_load_wait(unsigned int load_event) noexcept
 {
     asc_sync_wait(pipe_t::PIPE_MTE2, pipe_t::PIPE_S, static_cast<event_t>(load_event));
 }
 
-CANN_ASC_STL_DEVICE_API void pipeline_store_release(unsigned int store_event) noexcept
+asc_stl_lib_device_api void pipeline_store_release(unsigned int store_event) noexcept
 {
     asc_sync_notify(pipe_t::PIPE_S, pipe_t::PIPE_MTE3, static_cast<event_t>(store_event));
 }
 
-CANN_ASC_STL_DEVICE_API void pipeline_store_wait(unsigned int store_event) noexcept
+asc_stl_lib_device_api void pipeline_store_wait(unsigned int store_event) noexcept
 {
     asc_sync_wait(pipe_t::PIPE_S, pipe_t::PIPE_MTE3, static_cast<event_t>(store_event));
 }
@@ -175,7 +175,7 @@ CANN_ASC_STL_DEVICE_API void pipeline_store_wait(unsigned int store_event) noexc
 // store engine's in-flight reads of the same buffer before the refill.  Both
 // edges are notify+wait self-pairs on their own direction-scoped slots, so
 // the gate is round-safe from the first acquisition onward.
-CANN_ASC_STL_DEVICE_API void pipeline_producer_acquire(unsigned int drain_event, unsigned int war_event) noexcept
+asc_stl_lib_device_api void pipeline_producer_acquire(unsigned int drain_event, unsigned int war_event) noexcept
 {
     asc_sync_notify(pipe_t::PIPE_S, pipe_t::PIPE_MTE2, static_cast<event_t>(war_event));
     asc_sync_wait(pipe_t::PIPE_S, pipe_t::PIPE_MTE2, static_cast<event_t>(war_event));
@@ -183,7 +183,7 @@ CANN_ASC_STL_DEVICE_API void pipeline_producer_acquire(unsigned int drain_event,
     asc_sync_wait(pipe_t::PIPE_MTE3, pipe_t::PIPE_S, static_cast<event_t>(drain_event));
 }
 
-CANN_ASC_STL_DEVICE_API void pipeline_drain() noexcept
+asc_stl_lib_device_api void pipeline_drain() noexcept
 {
     asc_sync_pipe(pipe_t::PIPE_ALL);
 }
@@ -192,14 +192,14 @@ CANN_ASC_STL_DEVICE_API void pipeline_drain() noexcept
 // API overloads resolve per element type; both ranges meet the alignment
 // requirement by caller precondition.
 template <class T>
-CANN_ASC_STL_DEVICE_API void pipeline_copy_gm2ub(
+asc_stl_lib_device_api void pipeline_copy_gm2ub(
     __ubuf__ T* destination, __gm__ const T* source, unsigned int bytes) noexcept
 {
     asc_copy_gm2ub_align(destination, const_cast<__gm__ T*>(source), bytes);  // NOLINT(build/include_what_you_use)
 }
 
 template <class T>
-CANN_ASC_STL_DEVICE_API void pipeline_copy_ub2gm(
+asc_stl_lib_device_api void pipeline_copy_ub2gm(
     unsigned int store_event, __gm__ T* destination, __ubuf__ const T* source, unsigned int bytes) noexcept
 {
     pipeline_store_wait(store_event);

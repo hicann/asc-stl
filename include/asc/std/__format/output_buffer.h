@@ -30,14 +30,14 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __format_detail {
 struct output_buffer {
     char* output;
     __SIZE_TYPE__ capacity;
     __SIZE_TYPE__ total;
-    CANN_ASC_STL_API constexpr void put(char value) noexcept
+    asc_stl_lib_api constexpr void put(char value) noexcept
     {
         if (total < capacity) {
             asc_stl_lib_detail_assert(output, "formatting requires writable output storage");
@@ -48,6 +48,6 @@ struct output_buffer {
 };
 }  // namespace __format_detail
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_format_output_buffer_h

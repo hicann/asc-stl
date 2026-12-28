@@ -56,7 +56,7 @@ template<class T> struct is_standard_layout;
 namespace traits_is_standard_layout {
 struct Channel final { int bias; };
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_standard_layout<Channel>::value);
     const Channel channel{y};

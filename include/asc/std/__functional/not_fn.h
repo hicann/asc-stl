@@ -40,7 +40,7 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // True when INVOKE(f, args...) is well-formed and its result can be negated.
 template <class F, class Void, class... Args>
@@ -59,12 +59,12 @@ class __not_fn_t {
 
 public:
     template <class Arg, enable_if_t<!is_same_v<decay_t<Arg>, __not_fn_t> && is_constructible_v<F, Arg&&>, int> = 0>
-    CANN_ASC_STL_API explicit constexpr __not_fn_t(Arg&& arg) noexcept(is_nothrow_constructible_v<F, Arg&&>)
+    asc_stl_lib_api explicit constexpr __not_fn_t(Arg&& arg) noexcept(is_nothrow_constructible_v<F, Arg&&>)
         : function_(::asc::std::forward<Arg>(arg))
     {}
 
     template <class... Args, enable_if_t<__can_invoke_and_negate<F&, Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Args&&... args) & noexcept(noexcept(
+    asc_stl_lib_api constexpr auto operator()(Args&&... args) & noexcept(noexcept(
         !::asc::std::invoke(function_, ::asc::std::forward<Args>(args)...))) -> decltype(!::asc::std::invoke(function_,
                                                                                  ::asc::std::forward<Args>(args)...))
     {
@@ -75,7 +75,7 @@ public:
     void operator()(Args&&...) & = delete;
 
     template <class... Args, enable_if_t<__can_invoke_and_negate<const F&, Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Args&&... args) const& noexcept(noexcept(
+    asc_stl_lib_api constexpr auto operator()(Args&&... args) const& noexcept(noexcept(
         !::asc::std::invoke(function_, ::asc::std::forward<Args>(args)...))) -> decltype(!::asc::std::invoke(function_,
                                                                                  ::asc::std::forward<Args>(args)...))
     {
@@ -86,7 +86,7 @@ public:
     void operator()(Args&&...) const& = delete;
 
     template <class... Args, enable_if_t<__can_invoke_and_negate<F, Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Args&&... args) && noexcept(
+    asc_stl_lib_api constexpr auto operator()(Args&&... args) && noexcept(
         noexcept(!::asc::std::invoke(::asc::std::move(function_), ::asc::std::forward<Args>(args)...)))
         -> decltype(!::asc::std::invoke(::asc::std::move(function_), ::asc::std::forward<Args>(args)...))
     {
@@ -97,7 +97,7 @@ public:
     void operator()(Args&&...) && = delete;
 
     template <class... Args, enable_if_t<__can_invoke_and_negate<const F, Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Args&&... args) const&& noexcept(
+    asc_stl_lib_api constexpr auto operator()(Args&&... args) const&& noexcept(
         noexcept(!::asc::std::invoke(::asc::std::move(function_), ::asc::std::forward<Args>(args)...)))
         -> decltype(!::asc::std::invoke(::asc::std::move(function_), ::asc::std::forward<Args>(args)...))
     {
@@ -110,11 +110,11 @@ public:
 
 template <class F, class Result = decay_t<F>,
     class = enable_if_t<is_constructible_v<Result, F&&> && is_move_constructible_v<Result>>>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto not_fn(F&& function)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr auto not_fn(F&& function)
 {
     return __not_fn_t<Result>(::asc::std::forward<F>(function));  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_not_fn_h

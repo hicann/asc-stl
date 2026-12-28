@@ -56,7 +56,7 @@ using remove_all_extents_t = typename remove_all_extents<T>::type;
 
 namespace traits_remove_all_extents_t {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Sample = asc::std::remove_all_extents_t<T[2][2]>;
     Sample baseline = y;

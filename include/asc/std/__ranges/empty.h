@@ -39,7 +39,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -78,13 +78,13 @@ struct __can_compare_begin_end<T,
 
 struct __fn {
     template <class T, enable_if_t<__has_member_empty<T>::value, int> = 0>
-    CANN_ASC_STL_API constexpr bool operator()(T&& value) const noexcept(noexcept(static_cast<bool>(value.empty())))
+    asc_stl_lib_api constexpr bool operator()(T&& value) const noexcept(noexcept(static_cast<bool>(value.empty())))
     {
         return static_cast<bool>(value.empty());
     }
 
     template <class T, enable_if_t<!__has_member_empty<T>::value && __can_invoke_size<T&&>::value, int> = 0>
-    CANN_ASC_STL_API constexpr bool operator()(T&& value) const
+    asc_stl_lib_api constexpr bool operator()(T&& value) const
         noexcept(noexcept(::asc::std::ranges::__size_cpo{}(value)))
     {
         return ::asc::std::ranges::__size_cpo{}(value) == 0;
@@ -94,7 +94,7 @@ struct __fn {
         enable_if_t<!__has_member_empty<T>::value && !__can_invoke_size<T&&>::value &&
                 __can_compare_begin_end<T&&>::value,
             int> = 0>
-    CANN_ASC_STL_API constexpr bool operator()(T&& value) const
+    asc_stl_lib_api constexpr bool operator()(T&& value) const
         noexcept(noexcept(::asc::std::ranges::__begin_cpo{}(value) == ::asc::std::ranges::__end_cpo{}(value)))
     {
         return ::asc::std::ranges::__begin_cpo{}(value) == ::asc::std::ranges::__end_cpo{}(value);
@@ -111,6 +111,6 @@ using __empty_cpo = __empty_detail::__fn;
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_empty_h

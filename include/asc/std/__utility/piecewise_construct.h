@@ -29,7 +29,7 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct asc_stl_lib_detail_visibility_default piecewise_construct_t {
     explicit constexpr piecewise_construct_t() noexcept = default;
@@ -37,6 +37,6 @@ struct asc_stl_lib_detail_visibility_default piecewise_construct_t {
 
 inline constexpr piecewise_construct_t piecewise_construct{};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_piecewise_construct_h

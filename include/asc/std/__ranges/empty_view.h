@@ -44,23 +44,23 @@ class empty_view : public view_interface<empty_view<T>> {
     static_assert((is_object_v<T>), "range view constraints are not satisfied");
 
 public:
-    CANN_ASC_STL_API static constexpr T* begin() noexcept
+    asc_stl_lib_api static constexpr T* begin() noexcept
     {
         return nullptr;
     }
-    CANN_ASC_STL_API static constexpr T* end() noexcept
+    asc_stl_lib_api static constexpr T* end() noexcept
     {
         return nullptr;
     }
-    CANN_ASC_STL_API static constexpr T* data() noexcept
+    asc_stl_lib_api static constexpr T* data() noexcept
     {
         return nullptr;
     }
-    CANN_ASC_STL_API static constexpr __SIZE_TYPE__ size() noexcept
+    asc_stl_lib_api static constexpr __SIZE_TYPE__ size() noexcept
     {
         return 0;
     }
-    CANN_ASC_STL_API static constexpr bool empty() noexcept
+    asc_stl_lib_api static constexpr bool empty() noexcept
     {
         return true;
     }

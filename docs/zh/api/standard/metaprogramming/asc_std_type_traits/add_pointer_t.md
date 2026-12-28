@@ -58,7 +58,7 @@ using add_pointer_t = typename add_pointer<T>::type;
 
 namespace traits_add_pointer_t {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using View = asc::std::add_pointer_t<T>;
     View value = &x;

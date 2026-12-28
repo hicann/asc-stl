@@ -71,7 +71,7 @@ constexpr subrange prev(ptrdiff_t amount = 1) const;
 #include <asc/std/ranges>
 
 namespace row_subrange_prev {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     const int skip = length == 0 ? 0 : 1;
     asc::std::ranges::subrange<int*> tail(data + skip, data + length);

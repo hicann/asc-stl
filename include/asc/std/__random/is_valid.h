@@ -37,7 +37,7 @@
 #include <asc/std/__type_traits/remove_cv.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // [rand.req.genl] (P4037R1 wording): the argument for a RealType template
 // parameter must be a cv-unqualified (extended) floating-point type, otherwise
@@ -73,6 +73,6 @@ inline constexpr bool __asc_random_is_valid_urng<G,
     enable_if_t<is_unsigned_v<typename G::result_type> &&
         is_same_v<decltype(::asc::std::declval<G&>()()), typename G::result_type>>> = true;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_random_is_valid_h

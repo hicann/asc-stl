@@ -48,7 +48,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -114,7 +114,7 @@ class view_interface {
 #endif
 
 private:
-    CANN_ASC_STL_API constexpr _Derived& __derived() noexcept
+    asc_stl_lib_api constexpr _Derived& __derived() noexcept
     {
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
         static_assert(sizeof(_Derived) && derived_from<_Derived, view_interface> && __vi_view<_Derived>);
@@ -122,7 +122,7 @@ private:
         return static_cast<_Derived&>(*this);
     }
 
-    CANN_ASC_STL_API constexpr const _Derived& __derived() const noexcept
+    asc_stl_lib_api constexpr const _Derived& __derived() const noexcept
     {
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
         static_assert(sizeof(_Derived) && derived_from<_Derived, view_interface> && __vi_view<_Derived>);
@@ -133,49 +133,49 @@ private:
 public:
     asc_stl_lib_detail_template(class _D2 = _Derived)
     asc_stl_lib_detail_requires(__vi_forward_range<_D2>)
-    CANN_ASC_STL_API constexpr bool empty()
+    asc_stl_lib_api constexpr bool empty()
     {
         return ::asc::std::ranges::__begin_cpo{}(__derived()) == ::asc::std::ranges::__end_cpo{}(__derived());
     }
 
     asc_stl_lib_detail_template(class _D2 = _Derived)
     asc_stl_lib_detail_requires(__vi_forward_range<const _D2>)
-    CANN_ASC_STL_API constexpr bool empty() const
+    asc_stl_lib_api constexpr bool empty() const
     {
         return ::asc::std::ranges::__begin_cpo{}(__derived()) == ::asc::std::ranges::__end_cpo{}(__derived());
     }
 
     asc_stl_lib_detail_template(class _D2 = _Derived)
     asc_stl_lib_detail_requires(__can_empty<_D2>)
-    CANN_ASC_STL_API constexpr explicit operator bool()
+    asc_stl_lib_api constexpr explicit operator bool()
     {
         return !::asc::std::ranges::__empty_cpo{}(__derived());
     }
 
     asc_stl_lib_detail_template(class _D2 = _Derived)
     asc_stl_lib_detail_requires(__can_empty<const _D2>)
-    CANN_ASC_STL_API constexpr explicit operator bool() const
+    asc_stl_lib_api constexpr explicit operator bool() const
     {
         return !::asc::std::ranges::__empty_cpo{}(__derived());
     }
 
     asc_stl_lib_detail_template(class _D2 = _Derived)
     asc_stl_lib_detail_requires(__vi_traits<_D2>::contiguous)
-    CANN_ASC_STL_API constexpr auto data()
+    asc_stl_lib_api constexpr auto data()
     {
         return ::asc::std::to_address(::asc::std::ranges::__begin_cpo{}(__derived()));
     }
 
     asc_stl_lib_detail_template(class _D2 = _Derived)
     asc_stl_lib_detail_requires(__vi_traits<const _D2>::contiguous)
-    CANN_ASC_STL_API constexpr auto data() const
+    asc_stl_lib_api constexpr auto data() const
     {
         return ::asc::std::to_address(::asc::std::ranges::__begin_cpo{}(__derived()));
     }
 
     asc_stl_lib_detail_template(class _D2 = _Derived)
     asc_stl_lib_detail_requires(__vi_traits<_D2>::sized)
-    CANN_ASC_STL_API constexpr auto size()
+    asc_stl_lib_api constexpr auto size()
     {
         return ::asc::std::__to_unsigned_like(
             ::asc::std::ranges::__end_cpo{}(__derived()) - ::asc::std::ranges::__begin_cpo{}(__derived()));
@@ -183,7 +183,7 @@ public:
 
     asc_stl_lib_detail_template(class _D2 = _Derived)
     asc_stl_lib_detail_requires(__vi_traits<const _D2>::sized)
-    CANN_ASC_STL_API constexpr auto size() const
+    asc_stl_lib_api constexpr auto size() const
     {
         return ::asc::std::__to_unsigned_like(
             ::asc::std::ranges::__end_cpo{}(__derived()) - ::asc::std::ranges::__begin_cpo{}(__derived()));
@@ -191,7 +191,7 @@ public:
 
     asc_stl_lib_detail_template(class _D2 = _Derived)
     asc_stl_lib_detail_requires(__vi_forward_range<_D2>)
-    CANN_ASC_STL_API constexpr decltype(auto) front()
+    asc_stl_lib_api constexpr decltype(auto) front()
     {
         asc_stl_lib_detail_assert(
             !empty(), "Precondition `!empty()` not satisfied. `.front()` called on an empty view.");
@@ -200,7 +200,7 @@ public:
 
     asc_stl_lib_detail_template(class _D2 = _Derived)
     asc_stl_lib_detail_requires(__vi_forward_range<const _D2>)
-    CANN_ASC_STL_API constexpr decltype(auto) front() const
+    asc_stl_lib_api constexpr decltype(auto) front() const
     {
         asc_stl_lib_detail_assert(
             !empty(), "Precondition `!empty()` not satisfied. `.front()` called on an empty view.");
@@ -209,7 +209,7 @@ public:
 
     asc_stl_lib_detail_template(class _D2 = _Derived)
     asc_stl_lib_detail_requires(__vi_bidirectional_range<_D2>&& __vi_common_range<_D2>)
-    CANN_ASC_STL_API constexpr decltype(auto) back()
+    asc_stl_lib_api constexpr decltype(auto) back()
     {
         asc_stl_lib_detail_assert(
             !empty(), "Precondition `!empty()` not satisfied. `.back()` called on an empty view.");
@@ -219,7 +219,7 @@ public:
 
     asc_stl_lib_detail_template(class _D2 = _Derived)
     asc_stl_lib_detail_requires(__vi_bidirectional_range<const _D2>&& __vi_common_range<const _D2>)
-    CANN_ASC_STL_API constexpr decltype(auto) back() const
+    asc_stl_lib_api constexpr decltype(auto) back() const
     {
         asc_stl_lib_detail_assert(
             !empty(), "Precondition `!empty()` not satisfied. `.back()` called on an empty view.");
@@ -229,14 +229,14 @@ public:
 
     asc_stl_lib_detail_template(class _RARange = _Derived)
     asc_stl_lib_detail_requires(__vi_random_access_range<_RARange>)
-    CANN_ASC_STL_API constexpr decltype(auto) operator[](__vi_difference_t<_RARange> __index)
+    asc_stl_lib_api constexpr decltype(auto) operator[](__vi_difference_t<_RARange> __index)
     {
         return ::asc::std::ranges::__begin_cpo{}(__derived())[__index];
     }
 
     asc_stl_lib_detail_template(class _RARange = const _Derived)
     asc_stl_lib_detail_requires(__vi_random_access_range<_RARange>)
-    CANN_ASC_STL_API constexpr decltype(auto) operator[](__vi_difference_t<_RARange> __index) const
+    asc_stl_lib_api constexpr decltype(auto) operator[](__vi_difference_t<_RARange> __index) const
     {
         return ::asc::std::ranges::__begin_cpo{}(__derived())[__index];
     }
@@ -244,6 +244,6 @@ public:
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_view_interface_h

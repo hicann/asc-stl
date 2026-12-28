@@ -32,13 +32,13 @@
 
 namespace asc_stl_b017_test {
 struct greater_than_two {
-    CANN_ASC_STL_API constexpr bool operator()(int value) const noexcept
+    asc_stl_lib_api constexpr bool operator()(int value) const noexcept
     {
         return value > 2;
     }
 };
 
-CANN_ASC_STL_API int evaluate_common() noexcept
+asc_stl_lib_api int evaluate_common() noexcept
 {
     int failures = 0;
     int source[] = {1, 2, 3, 4};

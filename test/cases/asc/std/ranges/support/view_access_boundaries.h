@@ -27,13 +27,49 @@ namespace view_access {
 
 struct below {
     int limit = 0;
-    CANN_ASC_STL_API bool operator()(int value) const noexcept
+    asc_stl_lib_api bool operator()(int value) const noexcept
     {
         return value < limit;
     }
 };
 
-CANN_ASC_STL_API int adapted(int seed)
+template <class InputType, class ValuesType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_while_access(InputType& input, ValuesType& values, int seed)
+{
+    namespace r = ::asc::std::ranges;
+    namespace s = ::asc::std;
+    using base = r::subrange<int*, int*>;
+    using empty = r::empty_view<int>;
+    r::drop_while_view<empty, below> default_while;
+    r::drop_while_view<base, below> none(input, below{seed - 1}), all(input, below{seed + 2});
+    if (default_while.begin() != default_while.end() || none.begin() != values || all.begin() != values + 3)
+        return 2;
+    const auto& cw = none;
+    if (cw.pred()(seed - 1) || !all.pred()(seed + 1) || cw.base().begin() != values ||
+        s::move(none).base().end() != values + 3)
+        return 3;
+    return 0;
+}
+
+template <class InputType, class ValuesType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_filter_access(InputType& input, ValuesType& values, int seed)
+{
+    namespace r = ::asc::std::ranges;
+    namespace s = ::asc::std;
+    using base = r::subrange<int*, int*>;
+    using empty = r::empty_view<int>;
+    r::filter_view<empty, below> default_filter;
+    r::filter_view<base, below> reject(input, below{seed - 1}), accept(input, below{seed + 2});
+    if (default_filter.begin() != default_filter.end() || reject.begin() != reject.end() || *accept.begin() != seed - 1)
+        return 4;
+    const auto& cf = reject;
+    if (cf.pred()(seed - 1) || !accept.pred()(seed + 1) || cf.base().begin() != values ||
+        s::move(reject).base().end() != values + 3)
+        return 5;
+    return 0;
+}
+
+asc_stl_lib_api int adapted(int seed)
 {
     namespace r = ::asc::std::ranges;
     namespace s = ::asc::std;
@@ -47,22 +83,10 @@ CANN_ASC_STL_API int adapted(int seed)
     if (!default_drop.base().empty() || dropped.begin() != values + 3 || cd.base().begin() != values ||
         s::move(dropped).base().end() != values + 3)
         return 1;
-    r::drop_while_view<empty, below> default_while;
-    r::drop_while_view<base, below> none(input, below{seed - 1}), all(input, below{seed + 2});
-    if (default_while.begin() != default_while.end() || none.begin() != values || all.begin() != values + 3)
-        return 2;
-    const auto& cw = none;
-    if (cw.pred()(seed - 1) || !all.pred()(seed + 1) || cw.base().begin() != values ||
-        s::move(none).base().end() != values + 3)
-        return 3;
-    r::filter_view<empty, below> default_filter;
-    r::filter_view<base, below> reject(input, below{seed - 1}), accept(input, below{seed + 2});
-    if (default_filter.begin() != default_filter.end() || reject.begin() != reject.end() || *accept.begin() != seed - 1)
-        return 4;
-    const auto& cf = reject;
-    if (cf.pred()(seed - 1) || !accept.pred()(seed + 1) || cf.base().begin() != values ||
-        s::move(reject).base().end() != values + 3)
-        return 5;
+    if (const int failure = check_while_access(input, values, seed))
+        return failure;
+    if (const int failure = check_filter_access(input, values, seed))
+        return failure;
     r::reverse_view<empty> default_reverse;
     r::reverse_view<base> reversed(input);
     const auto& cr = reversed;
@@ -73,13 +97,10 @@ CANN_ASC_STL_API int adapted(int seed)
     return cr.base().begin() == values && s::move(reversed).base().end() == values + 3 ? 0 : 7;
 }
 
-CANN_ASC_STL_API int access(int seed)
+asc_stl_lib_api int check_owner_access(int seed)
 {
     namespace r = ::asc::std::ranges;
     namespace s = ::asc::std;
-    using no_values = r::empty_view<int>;
-    static_assert(no_values::begin() == nullptr && no_values::end() == nullptr);
-    static_assert(no_values::data() == nullptr && no_values::size() == 0 && no_values::empty());
     using array = s::array<int, 2>;
     using owner = r::owning_view<array>;
     static_assert(s::is_same_v<r::iterator_t<array>, int*> && s::is_same_v<r::iterator_t<const array>, const int*>);
@@ -96,10 +117,14 @@ CANN_ASC_STL_API int access(int seed)
     if (&owned.base() != &co.base() || co.data()[1] != seed + 1 || &const_base != &owned.base() ||
         &mutable_base != &co.base())
         return 9;
-    r::owning_view<s::array<int, 0>> empty_owner;
-    const auto& ce = empty_owner;
-    if (!ce.empty() || ce.size() != 0 || ce.begin() != ce.end())
-        return 10;
+    return 0;
+}
+
+asc_stl_lib_api int check_reference_access(int seed)
+{
+    namespace r = ::asc::std::ranges;
+    namespace s = ::asc::std;
+    using array = s::array<int, 2>;
     array external{{seed, -seed}};
     const r::ref_view<array> referenced(external);
     static_assert(!s::is_constructible_v<r::ref_view<array>, array&&>);
@@ -116,6 +141,24 @@ CANN_ASC_STL_API int access(int seed)
         r::size(external) != 2 || r::ssize(external) != 2 || r::ssize(zero) != 0)
         return 13;
     static_assert(s::is_signed_v<decltype(r::ssize(zero))>);
+    return 0;
+}
+
+asc_stl_lib_api int access(int seed)
+{
+    namespace r = ::asc::std::ranges;
+    namespace s = ::asc::std;
+    using no_values = r::empty_view<int>;
+    static_assert(no_values::begin() == nullptr && no_values::end() == nullptr);
+    static_assert(no_values::data() == nullptr && no_values::size() == 0 && no_values::empty());
+    if (const int failure = check_owner_access(seed))
+        return failure;
+    r::owning_view<s::array<int, 0>> empty_owner;
+    const auto& ce = empty_owner;
+    if (!ce.empty() || ce.size() != 0 || ce.begin() != ce.end())
+        return 10;
+    if (const int failure = check_reference_access(seed))
+        return failure;
     r::single_view<int> one(s::in_place, seed);
     const auto& cs = one;
     static_assert(s::is_same_v<decltype(cs.data()), const int*>);
@@ -127,7 +170,7 @@ CANN_ASC_STL_API int access(int seed)
 }
 }  // namespace view_access
 
-CANN_ASC_STL_API int check_view_access_boundaries(int seed)
+asc_stl_lib_api int check_view_access_boundaries(int seed)
 {
     if (int status = view_access::adapted(seed))
         return status;

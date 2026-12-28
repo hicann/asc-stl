@@ -39,7 +39,7 @@
 #include <cstdlib>
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // General-utilities umbrella: the floating-point abs/fabs family joins via
 // __cmath/abs.h, the integral abs/div family via __cstdlib. The aligned heap
@@ -48,7 +48,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 #if !asc_stl_lib_detail_device_compilation()
 // Preserve the bytes-first argument order of the source contract. A null
 // result reports unsatisfied alignment preconditions without throwing.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API void* aligned_alloc(size_t nbytes, size_t alignment) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api void* aligned_alloc(size_t nbytes, size_t alignment) noexcept
 {
     if (alignment == 0 || (alignment & (alignment - 1)) != 0 || nbytes % alignment != 0) {
         return nullptr;
@@ -57,6 +57,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API void* aligned_alloc(size_t nbytes, s
 }
 #endif  // !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_cstdlib

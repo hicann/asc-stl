@@ -32,19 +32,19 @@
 #include <asc/std/__algorithm/comp_ref_type.h>
 #include <asc/std/__algorithm/max_element.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, class Compare>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const T& max(const T& left, const T& right, Compare compare)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr const T& max(const T& left, const T& right, Compare compare)
 {
     return compare(left, right) ? right : left;
 }
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const T& max(const T& left, const T& right)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr const T& max(const T& left, const T& right)
 {
     return ::asc::std::max(left, right, __less{});  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_max_h

@@ -29,10 +29,10 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _InputIterator, class _Predicate>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool none_of(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool none_of(
     _InputIterator __first, _InputIterator __last, _Predicate __pred)
 {
     for (; __first != __last; ++__first) {
@@ -43,6 +43,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool none_of(
     return true;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_none_of_h

@@ -21,14 +21,14 @@
 
 namespace asc_stl_test_string_view {
 template <class View>
-CANN_ASC_STL_API bool compare_views(View lo, View hi)
+asc_stl_lib_api bool compare_views(View lo, View hi)
 {
     auto p = lo.data();
     auto q = hi.data();
     return lo < hi && lo <= q && p < hi && hi > lo && hi >= p && q > lo && lo != hi && lo == p && p == lo && lo != q &&
         q != lo && p <= lo && q >= lo && hi > p && lo < q && p <= hi && !(q > hi);
 }
-CANN_ASC_STL_API int check_comparison(int seed)
+asc_stl_lib_api int check_literal_views()
 {
     namespace s = asc::std;
     using asc::std::literals::string_view_literals::operator""sv;
@@ -50,14 +50,12 @@ CANN_ASC_STL_API int check_comparison(int seed)
     if (u8view.size() != 3 || u8view[1] != 0 || u8view.back() != u8'Z' || u8view == u8"A"sv)
         return 8;
 #endif
-    const auto short_text = "a"sv;
-    const auto with_zero = "a\0"sv;
-    const auto wide_zero = u"\0x"sv;
-    if (with_zero.size() != 2 || short_text == with_zero || !(short_text != with_zero) || !(short_text < with_zero) ||
-        with_zero <= short_text || !(with_zero > short_text) || short_text >= with_zero || !(with_zero <= with_zero) ||
-        !(with_zero >= with_zero) || wide_zero.size() != 2 || wide_zero[0] != 0 || wide_zero[1] != u'x' ||
-        !(""sv < short_text))
-        return 4;
+    return 0;
+}
+
+asc_stl_lib_api int check_character_traits(int seed)
+{
+    namespace s = asc::std;
     const char a[] = {static_cast<char>(seed + 90), 0, 'x', 0};
     const char b[] = {'a', 0, 'x', 0};
     const s::string_view lhs(a, 3), rhs(b, 3);
@@ -68,6 +66,22 @@ CANN_ASC_STL_API int check_comparison(int seed)
             lhs.compare(s::string_view(b, 1)) > 0 && s::string_view(b, 1).compare(rhs) < 0 ?
         0 :
         3;
+}
+
+asc_stl_lib_api int check_comparison(int seed)
+{
+    using asc::std::literals::string_view_literals::operator""sv;
+    if (const int failure = check_literal_views())
+        return failure;
+    const auto short_text = "a"sv;
+    const auto with_zero = "a\0"sv;
+    const auto wide_zero = u"\0x"sv;
+    if (with_zero.size() != 2 || short_text == with_zero || !(short_text != with_zero) || !(short_text < with_zero) ||
+        with_zero <= short_text || !(with_zero > short_text) || short_text >= with_zero || !(with_zero <= with_zero) ||
+        !(with_zero >= with_zero) || wide_zero.size() != 2 || wide_zero[0] != 0 || wide_zero[1] != u'x' ||
+        !(""sv < short_text))
+        return 4;
+    return check_character_traits(seed);
 }
 }  // namespace asc_stl_test_string_view
 

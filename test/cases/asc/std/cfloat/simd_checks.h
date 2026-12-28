@@ -36,7 +36,7 @@ inline constexpr bool long_max_matches = LDBL_MAX == long_limits::max() && LDBL_
 inline constexpr bool long_min_matches = LDBL_MIN == long_limits::min() && LDBL_MIN > 0;
 inline constexpr bool long_true_min_matches = LDBL_TRUE_MIN == long_limits::denorm_min() && LDBL_TRUE_MIN < LDBL_MIN;
 
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check(int seed)
 {
     (void)seed;
     using wide = asc::std::numeric_limits<double>;

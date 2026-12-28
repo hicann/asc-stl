@@ -41,7 +41,7 @@ struct aggregate_type {
     int value;
 };
 struct polymorphic_type {
-    CANN_ASC_STL_API virtual ~polymorphic_type() = default;
+    asc_stl_lib_api virtual ~polymorphic_type() = default;
 };
 struct padded_type {
     char first;
@@ -62,11 +62,11 @@ static_assert(!asc::std::has_unique_object_representations_v<padded_type>);
 struct callable {
     int value;
 
-    CANN_ASC_STL_API int add(int input) &
+    asc_stl_lib_api int add(int input) &
     {
         return value + input;
     }
-    CANN_ASC_STL_API int read() const&
+    asc_stl_lib_api int read() const&
     {
         return value;
     }
@@ -75,19 +75,19 @@ struct callable {
 struct predicate {
     int threshold;
 
-    CANN_ASC_STL_API bool operator()(int value) &
+    asc_stl_lib_api bool operator()(int value) &
     {
         return value > threshold;
     }
-    CANN_ASC_STL_API bool operator()(int value) const&
+    asc_stl_lib_api bool operator()(int value) const&
     {
         return value >= threshold;
     }
-    CANN_ASC_STL_API bool operator()(int value) &&
+    asc_stl_lib_api bool operator()(int value) &&
     {
         return value != threshold;
     }
-    CANN_ASC_STL_API bool operator()(int value) const&&
+    asc_stl_lib_api bool operator()(int value) const&&
     {
         return value == threshold;
     }
@@ -96,16 +96,16 @@ struct predicate {
 struct ordered_value {
     int value;
 };
-CANN_ASC_STL_API bool operator==(const ordered_value& left, const ordered_value& right)
+asc_stl_lib_api bool operator==(const ordered_value& left, const ordered_value& right)
 {
     return left.value == right.value;
 }
-CANN_ASC_STL_API bool operator<(const ordered_value& left, const ordered_value& right)
+asc_stl_lib_api bool operator<(const ordered_value& left, const ordered_value& right)
 {
     return left.value < right.value;
 }
 
-CANN_ASC_STL_API int evaluate_foundation()
+asc_stl_lib_api int check_byteswap()
 {
     if (asc::std::byteswap(static_cast<unsigned char>(0x5a)) != 0x5a)
         return 1;
@@ -115,7 +115,11 @@ CANN_ASC_STL_API int evaluate_foundation()
         return 3;
     if (asc::std::byteswap(0x0123456789abcdefULL) != 0xefcdab8967452301ULL)
         return 4;
+    return 0;
+}
 
+asc_stl_lib_api int check_callable_adapters()
+{
     callable value{7};
     const callable constant{9};
     if (asc::std::mem_fn(&callable::value)(value) != 7)
@@ -136,7 +140,11 @@ CANN_ASC_STL_API int evaluate_foundation()
         return 10;
     if (static_cast<const decltype(const_negated)&&>(const_negated)(5))
         return 11;
+    return 0;
+}
 
+asc_stl_lib_api int check_relational_operators()
+{
     using asc::std::rel_ops::operator!=;
     using asc::std::rel_ops::operator<=;
     using asc::std::rel_ops::operator>=;
@@ -145,7 +153,11 @@ CANN_ASC_STL_API int evaluate_foundation()
     const ordered_value two{2};
     if (!(one != two) || !(two > one) || !(one <= two) || !(two >= one))
         return 12;
+    return 0;
+}
 
+asc_stl_lib_api int check_lifetime_and_errors()
+{
     alignas(int) unsigned char storage[sizeof(int)]{};
     int* object = ::new (static_cast<void*>(storage)) int(23);  // NOLINT(readability/casting)
     if (*asc::std::launder(object) != 23)
@@ -163,13 +175,21 @@ CANN_ASC_STL_API int evaluate_foundation()
     return 0;
 }
 
-#if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__) || !asc_stl_lib_detail_device_compilation()
-template <class StoragePointer>
-CANN_ASC_STL_HOST_SIMT_API int evaluate_containers(StoragePointer storage, __SIZE_TYPE__ capacity)
+asc_stl_lib_api int evaluate_foundation()
 {
-    if (capacity < sizeof(asc_stl_test::inline_arena))
-        return 19;
-    auto& state = asc_stl_test::start_inline_arena(storage);
+    if (const int failure = check_byteswap())
+        return failure;
+    if (const int failure = check_callable_adapters())
+        return failure;
+    if (const int failure = check_relational_operators())
+        return failure;
+    return check_lifetime_and_errors();
+}
+
+#if defined(__NPU_COMPILER_INTERNAL_PURE_SIMT__) || !asc_stl_lib_detail_device_compilation()
+template <class StateType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int evaluate_arena_sequences(StateType& state)
+{
     using int_allocator = asc_stl_test::inline_arena_allocator<int>;
     {
         asc::std::list<int, int_allocator> values{int_allocator(&state)};
@@ -200,7 +220,28 @@ CANN_ASC_STL_HOST_SIMT_API int evaluate_containers(StoragePointer storage, __SIZ
     }
     if (state.allocations != state.deallocations)
         return 27;
+    return 0;
+}
 
+template <class ValuesType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int evaluate_map_order(ValuesType& values)
+{
+    if (values.size() != 3 || values.count(2) != 1 || values.count(9) != 0)
+        return 33;
+    auto iterator = values.begin();
+    if (iterator->first != 1 || (++iterator)->first != 2 || (++iterator)->first != 3)
+        return 34;
+    return 0;
+}
+
+template <class StoragePointer>
+asc_stl_lib_host_simt_api int evaluate_containers(StoragePointer storage, __SIZE_TYPE__ capacity)
+{
+    if (capacity < sizeof(asc_stl_test::inline_arena))
+        return 19;
+    auto& state = asc_stl_test::start_inline_arena(storage);
+    if (const int failure = evaluate_arena_sequences(state))
+        return failure;
     using pair_type = asc::std::__arena_pair<const int, int>;
     using pair_allocator = asc_stl_test::inline_arena_allocator<pair_type>;
     {
@@ -216,11 +257,8 @@ CANN_ASC_STL_HOST_SIMT_API int evaluate_containers(StoragePointer storage, __SIZ
             return 32;
         values[1] = 10;
         values[3] = 30;
-        if (values.size() != 3 || values.count(2) != 1 || values.count(9) != 0)
-            return 33;
-        auto iterator = values.begin();
-        if (iterator->first != 1 || (++iterator)->first != 2 || (++iterator)->first != 3)
-            return 34;
+        if (const int failure = evaluate_map_order(values))
+            return failure;
         map_type moved{static_cast<map_type&&>(values)};
         if (!values.empty() || moved.find(2)->second != 21)
             return 35;
@@ -239,7 +277,7 @@ CANN_ASC_STL_HOST_SIMT_API int evaluate_containers(StoragePointer storage, __SIZ
 #endif
 
 template <class StoragePointer>
-CANN_ASC_STL_API int evaluate_device(StoragePointer storage, __SIZE_TYPE__ capacity)
+asc_stl_lib_api int evaluate_device(StoragePointer storage, __SIZE_TYPE__ capacity)
 {
     const int foundation = evaluate_foundation();
     if (foundation != 0)

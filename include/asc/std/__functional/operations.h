@@ -31,7 +31,7 @@
 #include <asc/std/__utility/ctad_support.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Arithmetic operations
 
@@ -39,7 +39,7 @@ template <class _Tp = void>
 struct plus {
     using __result_type = _Tp;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x + __y;
     }
@@ -48,7 +48,7 @@ struct plus {
 template <>
 struct plus<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) +
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) + ::asc::std::forward<_T2>(__u))
     {
@@ -61,7 +61,7 @@ template <class _Tp = void>
 struct minus {
     using __result_type = _Tp;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x - __y;
     }
@@ -70,7 +70,7 @@ struct minus {
 template <>
 struct minus<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) -
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) - ::asc::std::forward<_T2>(__u))
     {
@@ -83,7 +83,7 @@ template <class _Tp = void>
 struct multiplies {
     using __result_type = _Tp;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x * __y;
     }
@@ -92,7 +92,7 @@ struct multiplies {
 template <>
 struct multiplies<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) *
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) * ::asc::std::forward<_T2>(__u))
     {
@@ -105,7 +105,7 @@ template <class _Tp = void>
 struct divides {
     using __result_type = _Tp;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x / __y;
     }
@@ -114,7 +114,7 @@ struct divides {
 template <>
 struct divides<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) /
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) / ::asc::std::forward<_T2>(__u))
     {
@@ -127,7 +127,7 @@ template <class _Tp = void>
 struct modulus {
     using __result_type = _Tp;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x % __y;
     }
@@ -136,7 +136,7 @@ struct modulus {
 template <>
 struct modulus<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) %
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) % ::asc::std::forward<_T2>(__u))
     {
@@ -149,7 +149,7 @@ template <class _Tp = void>
 struct negate {
     using __result_type = _Tp;  // used by valarray
 
-    constexpr CANN_ASC_STL_API _Tp operator()(const _Tp& __x) const
+    constexpr asc_stl_lib_api _Tp operator()(const _Tp& __x) const
     {
         return -__x;
     }
@@ -158,7 +158,7 @@ struct negate {
 template <>
 struct negate<void> {
     template <class _Tp>
-    constexpr CANN_ASC_STL_API auto operator()(_Tp&& __x) const
+    constexpr asc_stl_lib_api auto operator()(_Tp&& __x) const
         noexcept(noexcept(-::asc::std::forward<_Tp>(__x))) -> decltype(-::asc::std::forward<_Tp>(__x))
     {
         return -::asc::std::forward<_Tp>(__x);
@@ -172,7 +172,7 @@ template <class _Tp = void>
 struct bit_and {
     using __result_type = _Tp;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x & __y;
     }
@@ -181,7 +181,7 @@ struct bit_and {
 template <>
 struct bit_and<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) &
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) & ::asc::std::forward<_T2>(__u))
     {
@@ -192,7 +192,7 @@ struct bit_and<void> {
 
 template <class _Tp = void>
 struct bit_not {
-    constexpr CANN_ASC_STL_API _Tp operator()(const _Tp& __x) const
+    constexpr asc_stl_lib_api _Tp operator()(const _Tp& __x) const
     {
         return ~__x;
     }
@@ -201,7 +201,7 @@ struct bit_not {
 template <>
 struct bit_not<void> {
     template <class _Tp>
-    constexpr CANN_ASC_STL_API auto operator()(_Tp&& __x) const
+    constexpr asc_stl_lib_api auto operator()(_Tp&& __x) const
         noexcept(noexcept(~::asc::std::forward<_Tp>(__x))) -> decltype(~::asc::std::forward<_Tp>(__x))
     {
         return ~::asc::std::forward<_Tp>(__x);
@@ -213,7 +213,7 @@ template <class _Tp = void>
 struct bit_or {
     using __result_type = _Tp;  // used by valarray
 
-    constexpr CANN_ASC_STL_API _Tp operator()(const _Tp& __x, const _Tp& __y) const
+    constexpr asc_stl_lib_api _Tp operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x | __y;
     }
@@ -222,7 +222,7 @@ struct bit_or {
 template <>
 struct bit_or<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) |
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) | ::asc::std::forward<_T2>(__u))
     {
@@ -235,7 +235,7 @@ template <class _Tp = void>
 struct bit_xor {
     using __result_type = _Tp;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr _Tp operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x ^ __y;
     }
@@ -244,7 +244,7 @@ struct bit_xor {
 template <>
 struct bit_xor<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) ^
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) ^ ::asc::std::forward<_T2>(__u))
     {
@@ -259,7 +259,7 @@ template <class _Tp = void>
 struct equal_to {
     using __result_type = bool;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x == __y;
     }
@@ -268,7 +268,7 @@ struct equal_to {
 template <>
 struct equal_to<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) ==
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) == ::asc::std::forward<_T2>(__u))
     {
@@ -281,7 +281,7 @@ template <class _Tp = void>
 struct not_equal_to {
     using __result_type = bool;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x != __y;
     }
@@ -290,7 +290,7 @@ struct not_equal_to {
 template <>
 struct not_equal_to<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) !=
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) != ::asc::std::forward<_T2>(__u))
     {
@@ -303,7 +303,7 @@ template <class _Tp = void>
 struct less {
     using __result_type = bool;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x < __y;
     }
@@ -312,7 +312,7 @@ struct less {
 template <>
 struct less<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) <
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) < ::asc::std::forward<_T2>(__u))
     {
@@ -325,7 +325,7 @@ template <class _Tp = void>
 struct less_equal {
     using __result_type = bool;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x <= __y;
     }
@@ -334,7 +334,7 @@ struct less_equal {
 template <>
 struct less_equal<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) <=
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) <= ::asc::std::forward<_T2>(__u))
     {
@@ -347,7 +347,7 @@ template <class _Tp = void>
 struct greater_equal {
     using __result_type = bool;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x >= __y;
     }
@@ -356,7 +356,7 @@ struct greater_equal {
 template <>
 struct greater_equal<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) >=
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) >= ::asc::std::forward<_T2>(__u))
     {
@@ -369,7 +369,7 @@ template <class _Tp = void>
 struct greater {
     using __result_type = bool;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x > __y;
     }
@@ -378,7 +378,7 @@ struct greater {
 template <>
 struct greater<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) >
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) > ::asc::std::forward<_T2>(__u))
     {
@@ -393,7 +393,7 @@ template <class _Tp = void>
 struct logical_and {
     using __result_type = bool;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x && __y;
     }
@@ -402,7 +402,7 @@ struct logical_and {
 template <>
 struct logical_and<void> {
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) &&
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) && ::asc::std::forward<_T2>(__u))
     {
@@ -415,7 +415,7 @@ template <class _Tp = void>
 struct logical_not {
     using __result_type = bool;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(const _Tp& __x) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(const _Tp& __x) const
     {
         return !__x;
     }
@@ -424,7 +424,7 @@ struct logical_not {
 template <>
 struct logical_not<void> {
     template <class _Tp>
-    constexpr CANN_ASC_STL_API auto operator()(_Tp&& __x) const
+    constexpr asc_stl_lib_api auto operator()(_Tp&& __x) const
         noexcept(noexcept(!::asc::std::forward<_Tp>(__x))) -> decltype(!::asc::std::forward<_Tp>(__x))
     {
         return !::asc::std::forward<_Tp>(__x);
@@ -436,7 +436,7 @@ template <class _Tp = void>
 struct logical_or {
     using __result_type = bool;  // used by valarray
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
+    [[nodiscard]] asc_stl_lib_api constexpr bool operator()(const _Tp& __x, const _Tp& __y) const
     {
         return __x || __y;
     }
@@ -445,7 +445,7 @@ struct logical_or {
 template <>
 struct logical_or<void> {  // NOLINT(build/include_what_you_use)
     template <class _T1, class _T2>
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto operator()(_T1&& __t, _T2&& __u) const
+    [[nodiscard]] asc_stl_lib_api constexpr auto operator()(_T1&& __t, _T2&& __u) const
         noexcept(noexcept(::asc::std::forward<_T1>(__t) ||
             ::asc::std::forward<_T2>(__u))) -> decltype(::asc::std::forward<_T1>(__t) || ::asc::std::forward<_T2>(__u))
     {
@@ -454,6 +454,6 @@ struct logical_or<void> {  // NOLINT(build/include_what_you_use)
     using is_transparent = void;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_operations_h

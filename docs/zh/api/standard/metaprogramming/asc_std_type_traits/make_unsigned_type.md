@@ -57,7 +57,7 @@ using type = make_unsigned_t<T>;
 
 namespace traits_make_unsigned_type {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Code = typename asc::std::make_unsigned<int>::type;
     const Code block = static_cast<Code>(x);

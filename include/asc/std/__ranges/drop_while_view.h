@@ -52,7 +52,7 @@
 #include <asc/std/__utility/in_place.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -86,7 +86,7 @@ private:
 
 public:
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
-    CANN_ASC_STL_API constexpr drop_while_view()
+    asc_stl_lib_api constexpr drop_while_view()
         requires ::asc::std::default_initializable<_View> && ::asc::std::default_initializable<_Pred>
     = default;
 #else
@@ -94,11 +94,11 @@ public:
         enable_if_t<__asc_enabled &&
                 (::asc::std::default_initializable<_View> && ::asc::std::default_initializable<_Pred>),
             int> = 0>
-    CANN_ASC_STL_API constexpr drop_while_view()
+    asc_stl_lib_api constexpr drop_while_view()
     {}
 #endif
 
-    CANN_ASC_STL_API constexpr drop_while_view(_View __base, _Pred __pred)
+    asc_stl_lib_api constexpr drop_while_view(_View __base, _Pred __pred)
         : view_interface<drop_while_view<_View, _Pred>>(),
           __base_(::asc::std::move(__base)),
           __pred_(in_place_t{}, ::asc::std::move(__pred))
@@ -106,22 +106,22 @@ public:
 
     asc_stl_lib_detail_template(class _View2 = _View)
     asc_stl_lib_detail_requires((::asc::std::copy_constructible<_View2>))
-    CANN_ASC_STL_API constexpr _View base() const& noexcept(::asc::std::is_nothrow_copy_constructible_v<_View2>)
+    asc_stl_lib_api constexpr _View base() const& noexcept(::asc::std::is_nothrow_copy_constructible_v<_View2>)
     {
         return __base_;
     }
 
-    CANN_ASC_STL_API constexpr _View base() && noexcept(::asc::std::is_nothrow_move_constructible_v<_View>)
+    asc_stl_lib_api constexpr _View base() && noexcept(::asc::std::is_nothrow_move_constructible_v<_View>)
     {
         return ::asc::std::move(__base_);
     }
 
-    CANN_ASC_STL_API constexpr const _Pred& pred() const
+    asc_stl_lib_api constexpr const _Pred& pred() const
     {
         return *__pred_;
     }
 
-    CANN_ASC_STL_API constexpr auto begin()
+    asc_stl_lib_api constexpr auto begin()
     {
         asc_stl_lib_detail_assert(
             __pred_.__has_value(), "drop_while_view needs to have a valid predicate before calling begin()");
@@ -136,7 +136,7 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr auto end()
+    asc_stl_lib_api constexpr auto end()
     {
         return ::asc::std::ranges::__end_cpo{}(__base_);
     }
@@ -160,7 +160,7 @@ struct __fn {
     asc_stl_lib_detail_requires(
         input_range<_View>&& is_object_v<decay_t<_Pred>>&& indirect_unary_predicate<const decay_t<_Pred>,
             iterator_t<_View>>&& constructible_from<decay_t<_Pred>, _Pred>)
-    CANN_ASC_STL_API constexpr auto operator()(_Range&& __range, _Pred&& __pred) const
+    asc_stl_lib_api constexpr auto operator()(_Range&& __range, _Pred&& __pred) const
         noexcept(noexcept(drop_while_view{::asc::std::forward<_Range>(__range), ::asc::std::forward<_Pred>(__pred)}))
             -> decltype(drop_while_view{::asc::std::forward<_Range>(__range), ::asc::std::forward<_Pred>(__pred)})
     {
@@ -169,7 +169,7 @@ struct __fn {
 
     asc_stl_lib_detail_template(class _Pred)
     asc_stl_lib_detail_requires((::asc::std::constructible_from<::asc::std::decay_t<_Pred>, _Pred>))
-    CANN_ASC_STL_API constexpr auto operator()(_Pred&& __pred) const
+    asc_stl_lib_api constexpr auto operator()(_Pred&& __pred) const
         noexcept(::asc::std::is_nothrow_constructible_v<::asc::std::decay_t<_Pred>, _Pred>)
     {
         return ::asc::std::ranges::__pipeable(
@@ -183,6 +183,6 @@ inline constexpr __drop_while::__fn drop_while{};
 
 }  // namespace ranges::views
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_drop_while_view_h

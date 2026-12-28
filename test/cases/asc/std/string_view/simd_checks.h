@@ -21,7 +21,7 @@
 #include <asc/std/ranges>
 
 namespace asc_stl_test_string_view {
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check(int seed)
 {
     namespace s = asc::std;
     namespace r = s::ranges;

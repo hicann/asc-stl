@@ -40,13 +40,13 @@ struct arena_allocator {
     };
 
     arena_state* state = nullptr;
-    CANN_ASC_STL_HOST_SIMT_API arena_allocator() = default;
-    CANN_ASC_STL_HOST_SIMT_API explicit arena_allocator(arena_state* input) : state(input)
+    asc_stl_lib_host_simt_api arena_allocator() = default;
+    asc_stl_lib_host_simt_api explicit arena_allocator(arena_state* input) : state(input)
     {}
     template <class U>
-    CANN_ASC_STL_HOST_SIMT_API arena_allocator(const arena_allocator<U>& other) : state(other.state)
+    asc_stl_lib_host_simt_api arena_allocator(const arena_allocator<U>& other) : state(other.state)
     {}
-    CANN_ASC_STL_HOST_SIMT_API pointer allocate(size_type count)
+    asc_stl_lib_host_simt_api pointer allocate(size_type count)
     {
         const size_type alignment = alignof(T);
         const size_type begin = (state->offset + alignment - 1) / alignment * alignment;
@@ -57,14 +57,14 @@ struct arena_allocator {
         ++state->allocations;
         return result;
     }
-    CANN_ASC_STL_HOST_SIMT_API void deallocate(pointer, size_type) noexcept
+    asc_stl_lib_host_simt_api void deallocate(pointer, size_type) noexcept
     {
         ++state->deallocations;
     }
 };
 
 struct less_int {
-    CANN_ASC_STL_HOST_SIMT_API bool operator()(int left, int right) const noexcept
+    asc_stl_lib_host_simt_api bool operator()(int left, int right) const noexcept
     {
         return left < right;
     }

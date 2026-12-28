@@ -34,10 +34,10 @@
 #include <asc/std/__iterator/next.h>
 #include <asc/std/__type_traits/add_lvalue_reference.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _ForwardIterator1, class _ForwardIterator2, class _BinaryPredicate>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __permutation_counts_equal(_ForwardIterator1& __first1,
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool __permutation_counts_equal(_ForwardIterator1& __first1,
     _ForwardIterator1& __last1, _ForwardIterator2& __first2, _ForwardIterator2& __last2, _BinaryPredicate& __pred)
 {
     using _Diff1 = typename iterator_traits<_ForwardIterator1>::difference_type;
@@ -78,7 +78,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __permutation_counts_equal
 }
 
 template <class _ForwardIterator1, class _ForwardIterator2, class _BinaryPredicate>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_permutation(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool is_permutation(
     _ForwardIterator1 __first1, _ForwardIterator1 __last1, _ForwardIterator2 __first2, _BinaryPredicate __pred)
 {
     //  shorten sequences as much as possible by lopping off any equal prefix
@@ -101,14 +101,14 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_permutation(
 }
 
 template <class _ForwardIterator1, class _ForwardIterator2>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_permutation(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool is_permutation(
     _ForwardIterator1 __first1, _ForwardIterator1 __last1, _ForwardIterator2 __first2)
 {
     return ::asc::std::is_permutation(__first1, __last1, __first2, __equal_to{});
 }
 
 template <class _ForwardIterator1, class _ForwardIterator2, class _BinaryPredicate>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __is_permutation(_ForwardIterator1 __first1,
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool __is_permutation(_ForwardIterator1 __first1,
     _ForwardIterator1 __last1, _ForwardIterator2 __first2, _ForwardIterator2 __last2, _BinaryPredicate __pred,
     forward_iterator_tag, forward_iterator_tag)
 {
@@ -140,7 +140,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __is_permutation(_ForwardI
 }
 
 template <class _RandomAccessIterator1, class _RandomAccessIterator2, class _BinaryPredicate>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __is_permutation(_RandomAccessIterator1 __first1,
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool __is_permutation(_RandomAccessIterator1 __first1,
     _RandomAccessIterator1 __last1, _RandomAccessIterator2 __first2, _RandomAccessIterator2 __last2,
     _BinaryPredicate __pred, random_access_iterator_tag, random_access_iterator_tag)
 {
@@ -151,7 +151,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool __is_permutation(_RandomAc
 }
 
 template <class _ForwardIterator1, class _ForwardIterator2, class _BinaryPredicate>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_permutation(_ForwardIterator1 __first1,
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool is_permutation(_ForwardIterator1 __first1,
     _ForwardIterator1 __last1, _ForwardIterator2 __first2, _ForwardIterator2 __last2, _BinaryPredicate __pred)
 {
     return ::asc::std::__is_permutation(__first1, __last1, __first2, __last2, __pred,
@@ -160,7 +160,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_permutation(_ForwardIte
 }
 
 template <class _ForwardIterator1, class _ForwardIterator2>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_permutation(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool is_permutation(
     _ForwardIterator1 __first1, _ForwardIterator1 __last1, _ForwardIterator2 __first2, _ForwardIterator2 __last2)
 {
     return ::asc::std::__is_permutation(__first1, __last1, __first2, __last2, __equal_to{},
@@ -168,6 +168,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_permutation(
         typename iterator_traits<_ForwardIterator2>::iterator_category{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_is_permutation_h

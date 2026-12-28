@@ -33,10 +33,10 @@
 #include <asc/std/__algorithm/comp_ref_type.h>
 #include <asc/std/__iterator/iterator_traits.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Compare, class _RandomAccessIterator>
-CANN_ASC_STL_API constexpr _RandomAccessIterator __is_heap_until(
+asc_stl_lib_api constexpr _RandomAccessIterator __is_heap_until(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _Compare&& __comp)
 {
     using difference_type = typename iterator_traits<_RandomAccessIterator>::difference_type;
@@ -68,19 +68,19 @@ CANN_ASC_STL_API constexpr _RandomAccessIterator __is_heap_until(
 }
 
 template <class _RandomAccessIterator, class _Compare>
-[[nodiscard]] CANN_ASC_STL_API constexpr _RandomAccessIterator is_heap_until(
+[[nodiscard]] asc_stl_lib_api constexpr _RandomAccessIterator is_heap_until(
     _RandomAccessIterator __first, _RandomAccessIterator __last, _Compare __comp)
 {
     return ::asc::std::__is_heap_until(__first, __last, static_cast<__comp_ref_type<_Compare>>(__comp));
 }
 
 template <class _RandomAccessIterator>
-[[nodiscard]] CANN_ASC_STL_API constexpr _RandomAccessIterator is_heap_until(
+[[nodiscard]] asc_stl_lib_api constexpr _RandomAccessIterator is_heap_until(
     _RandomAccessIterator __first, _RandomAccessIterator __last)
 {
     return ::asc::std::__is_heap_until(__first, __last, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_is_heap_until_h

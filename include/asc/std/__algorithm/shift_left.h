@@ -32,10 +32,10 @@
 #include <asc/std/__algorithm/move.h>
 #include <asc/std/__iterator/iterator_traits.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _ForwardIterator>
-CANN_ASC_STL_API constexpr _ForwardIterator shift_left(
+asc_stl_lib_api constexpr _ForwardIterator shift_left(
     _ForwardIterator __first, _ForwardIterator __last, typename iterator_traits<_ForwardIterator>::difference_type __n)
 {
     asc_stl_lib_detail_assert(__n >= 0, "shift_left: count must be nonnegative");
@@ -52,6 +52,6 @@ CANN_ASC_STL_API constexpr _ForwardIterator shift_left(
     return ::asc::std::move(__m, __last, __first);  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_shift_left_h

@@ -24,70 +24,70 @@
 namespace asc_stl_functional_objects {
 struct explicit_bool {
     bool value;
-    CANN_ASC_STL_API constexpr explicit operator bool() const noexcept
+    asc_stl_lib_api constexpr explicit operator bool() const noexcept
     {
         return value;
     }
 };
 struct box {
     int value;
-    CANN_ASC_STL_API friend constexpr explicit_bool operator<(const box& left, const box& right) noexcept
+    asc_stl_lib_api friend constexpr explicit_bool operator<(const box& left, const box& right) noexcept
     {
         return {left.value < right.value};
     }
-    CANN_ASC_STL_API friend constexpr explicit_bool operator==(int left, const box& right) noexcept
+    asc_stl_lib_api friend constexpr explicit_bool operator==(int left, const box& right) noexcept
     {
         return {left == right.value};
     }
 };
 struct move_only {
     int value;
-    CANN_ASC_STL_API explicit constexpr move_only(int input) noexcept : value(input)
+    asc_stl_lib_api explicit constexpr move_only(int input) noexcept : value(input)
     {}
     move_only(const move_only&) = delete;
     move_only& operator=(const move_only&) = delete;
-    CANN_ASC_STL_API constexpr move_only(move_only&& other) noexcept : value(other.value)
+    asc_stl_lib_api constexpr move_only(move_only&& other) noexcept : value(other.value)
     {
         other.value = -1;
     }
-    CANN_ASC_STL_API friend constexpr bool operator<(const move_only& left, const move_only& right) noexcept
+    asc_stl_lib_api friend constexpr bool operator<(const move_only& left, const move_only& right) noexcept
     {
         return left.value < right.value;
     }
-    CANN_ASC_STL_API friend constexpr bool operator==(int left, const move_only& right) noexcept
+    asc_stl_lib_api friend constexpr bool operator==(int left, const move_only& right) noexcept
     {
         return left == right.value;
     }
 };
 struct no_comparison {};
 struct right_only_comparison {
-    CANN_ASC_STL_API friend bool operator<(right_only_comparison&&, right_only_comparison&&) noexcept;
+    asc_stl_lib_api friend bool operator<(right_only_comparison&&, right_only_comparison&&) noexcept;
 };
 struct incomplete;
 struct maybe_throwing_bool {
-    CANN_ASC_STL_API explicit operator bool() const noexcept(false);
+    asc_stl_lib_api explicit operator bool() const noexcept(false);
 };
 struct maybe_throwing_comparison {
-    CANN_ASC_STL_API friend maybe_throwing_bool operator<(
+    asc_stl_lib_api friend maybe_throwing_bool operator<(
         const maybe_throwing_comparison&, const maybe_throwing_comparison&) noexcept;
-    CANN_ASC_STL_API friend maybe_throwing_bool operator==(int, const maybe_throwing_comparison&) noexcept;
+    asc_stl_lib_api friend maybe_throwing_bool operator==(int, const maybe_throwing_comparison&) noexcept;
 };
 struct maybe_throwing_copy {
-    CANN_ASC_STL_API maybe_throwing_copy() noexcept = default;
-    CANN_ASC_STL_API maybe_throwing_copy(const maybe_throwing_copy&) noexcept(false);
-    CANN_ASC_STL_API maybe_throwing_copy(maybe_throwing_copy&&) noexcept;
-    CANN_ASC_STL_API friend bool operator<(const maybe_throwing_copy&, const maybe_throwing_copy&) noexcept;
+    asc_stl_lib_api maybe_throwing_copy() noexcept = default;
+    asc_stl_lib_api maybe_throwing_copy(const maybe_throwing_copy&) noexcept(false);
+    asc_stl_lib_api maybe_throwing_copy(maybe_throwing_copy&&) noexcept;
+    asc_stl_lib_api friend bool operator<(const maybe_throwing_copy&, const maybe_throwing_copy&) noexcept;
 };
 struct maybe_throwing_destructor {
-    CANN_ASC_STL_API ~maybe_throwing_destructor() noexcept(false);
-    CANN_ASC_STL_API explicit operator bool() const noexcept;
+    asc_stl_lib_api ~maybe_throwing_destructor() noexcept(false);
+    asc_stl_lib_api explicit operator bool() const noexcept;
 };
 struct destructor_comparison {
-    CANN_ASC_STL_API friend maybe_throwing_destructor operator<(
+    asc_stl_lib_api friend maybe_throwing_destructor operator<(
         const destructor_comparison&, const destructor_comparison&) noexcept;
 };
 
-CANN_ASC_STL_API constexpr bool constraints()
+asc_stl_lib_api constexpr bool constraints()
 {
     using asc::std::is_invocable_v;
     static_assert(!is_invocable_v<asc::maximum<>, no_comparison, no_comparison>);
@@ -108,7 +108,7 @@ CANN_ASC_STL_API constexpr bool constraints()
     return true;
 }
 
-CANN_ASC_STL_API constexpr bool exception_specifications()
+asc_stl_lib_api constexpr bool exception_specifications()
 {
     using asc::std::declval;
     static_assert(noexcept(asc::maximum<int>{}(1, 2)));
@@ -126,7 +126,7 @@ CANN_ASC_STL_API constexpr bool exception_specifications()
     return true;
 }
 
-CANN_ASC_STL_API constexpr bool values()
+asc_stl_lib_api constexpr bool values()
 {
     static_assert(asc::std::is_same_v<decltype(asc::maximum<>{}(1, 2L)), long>);
     static_assert(
@@ -150,27 +150,27 @@ struct counted {
     int key;
     int identity;
     int* events;
-    CANN_ASC_STL_API constexpr counted(int value, int id, int* state) noexcept : key(value), identity(id), events(state)
+    asc_stl_lib_api constexpr counted(int value, int id, int* state) noexcept : key(value), identity(id), events(state)
     {}
-    CANN_ASC_STL_API constexpr counted(const counted& other) noexcept
+    asc_stl_lib_api constexpr counted(const counted& other) noexcept
         : key(other.key), identity(other.identity), events(other.events)
     {
         ++events[0];
     }
-    CANN_ASC_STL_API constexpr counted(counted&& other) noexcept
+    asc_stl_lib_api constexpr counted(counted&& other) noexcept
         : key(other.key), identity(other.identity), events(other.events)
     {
         ++events[1];
         other.key = -1;
     }
-    CANN_ASC_STL_API friend constexpr bool operator<(const counted& left, const counted& right) noexcept
+    asc_stl_lib_api friend constexpr bool operator<(const counted& left, const counted& right) noexcept
     {
         ++left.events[2];
         return left.key < right.key;
     }
 };
 
-CANN_ASC_STL_API constexpr bool selection(unsigned input)
+asc_stl_lib_api constexpr bool selection(unsigned input)
 {
     int events[3] = {};
     counted left(static_cast<int>(input % 100), 1, events);
@@ -194,7 +194,7 @@ CANN_ASC_STL_API constexpr bool selection(unsigned input)
     return owned.value == 9 && predicate(9) && !predicate(3) && ignored && !ignored_false && evaluated == 2;
 }
 
-CANN_ASC_STL_API constexpr bool matches_float_bits(float value, unsigned expected) noexcept
+asc_stl_lib_api constexpr bool matches_float_bits(float value, unsigned expected) noexcept
 {
     const unsigned actual = __builtin_bit_cast(unsigned, value);
     if ((expected & 0x7fffffffU) > 0x7f800000U) {
@@ -203,7 +203,7 @@ CANN_ASC_STL_API constexpr bool matches_float_bits(float value, unsigned expecte
     return actual == expected;
 }
 
-CANN_ASC_STL_API constexpr bool floating_selection(unsigned input)
+asc_stl_lib_api constexpr bool floating_selection(unsigned input)
 {
     static_assert(sizeof(float) == sizeof(unsigned));
     // Left, right, expected maximum, expected minimum. NaNs are compared by class, not payload.
@@ -224,7 +224,7 @@ CANN_ASC_STL_API constexpr bool floating_selection(unsigned input)
     return true;
 }
 
-CANN_ASC_STL_API constexpr bool evaluate(unsigned input)
+asc_stl_lib_api constexpr bool evaluate(unsigned input)
 {
     return constraints() && exception_specifications() && values() && selection(input) && floating_selection(input);
 }

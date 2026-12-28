@@ -47,7 +47,7 @@ class subrange;
 
 }  // namespace asc::std::ranges
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class>
 inline constexpr bool __is_asc_std_ranges_subrange_v = false;
@@ -55,6 +55,6 @@ inline constexpr bool __is_asc_std_ranges_subrange_v = false;
 template <class Iter, class Sent, ranges::subrange_kind Kind>
 inline constexpr bool __is_asc_std_ranges_subrange_v<ranges::subrange<Iter, Sent, Kind>> = true;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_subrange_h

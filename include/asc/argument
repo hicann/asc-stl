@@ -42,11 +42,11 @@ template <auto Lower, auto Upper>
 class static_bounds {
 public:
     static_assert(Lower <= Upper, "lower bound must not exceed upper bound");
-    CANN_ASC_STL_API static constexpr decltype(Lower) lower() noexcept
+    asc_stl_lib_api static constexpr decltype(Lower) lower() noexcept
     {
         return Lower;
     }
-    CANN_ASC_STL_API static constexpr decltype(Upper) upper() noexcept
+    asc_stl_lib_api static constexpr decltype(Upper) upper() noexcept
     {
         return Upper;
     }
@@ -55,19 +55,19 @@ public:
 template <class T>
 class runtime_bounds {
 public:
-    CANN_ASC_STL_API constexpr runtime_bounds() noexcept : lower_{}, upper_{}
+    asc_stl_lib_api constexpr runtime_bounds() noexcept : lower_{}, upper_{}
     {}
-    CANN_ASC_STL_API constexpr runtime_bounds(T lower, T upper) noexcept : lower_(lower), upper_(upper)
+    asc_stl_lib_api constexpr runtime_bounds(T lower, T upper) noexcept : lower_(lower), upper_(upper)
     {
         if constexpr (::asc::std::is_arithmetic_v<T>) {
             asc_stl_lib_detail_shared_precondition(lower <= upper, "lower bound exceeds upper bound");
         }
     }
-    CANN_ASC_STL_API constexpr T lower() const noexcept
+    asc_stl_lib_api constexpr T lower() const noexcept
     {
         return lower_;
     }
-    CANN_ASC_STL_API constexpr T upper() const noexcept
+    asc_stl_lib_api constexpr T upper() const noexcept
     {
         return upper_;
     }
@@ -80,7 +80,7 @@ private:
 template <auto Value>
 class constant {
 public:
-    CANN_ASC_STL_API static constexpr decltype(Value) value() noexcept
+    asc_stl_lib_api static constexpr decltype(Value) value() noexcept
     {
         return Value;
     }
@@ -89,15 +89,15 @@ public:
 template <class T, class Bounds = no_bounds>
 class immediate {
 public:
-    CANN_ASC_STL_API constexpr explicit immediate(T value) noexcept : value_(value), bounds_{}
+    asc_stl_lib_api constexpr explicit immediate(T value) noexcept : value_(value), bounds_{}
     {}
-    CANN_ASC_STL_API constexpr explicit immediate(T value, Bounds bounds) noexcept : value_(value), bounds_(bounds)
+    asc_stl_lib_api constexpr explicit immediate(T value, Bounds bounds) noexcept : value_(value), bounds_(bounds)
     {}
-    CANN_ASC_STL_API constexpr T& value() & noexcept
+    asc_stl_lib_api constexpr T& value() & noexcept
     {
         return value_;
     }
-    CANN_ASC_STL_API constexpr const T& value() const& noexcept
+    asc_stl_lib_api constexpr const T& value() const& noexcept
     {
         return value_;
     }
@@ -110,11 +110,11 @@ private:
 template <class T, class Bounds = no_bounds>
 class deferred {
 public:
-    CANN_ASC_STL_API constexpr explicit deferred(const T* data) noexcept : data_(data), bounds_{}
+    asc_stl_lib_api constexpr explicit deferred(const T* data) noexcept : data_(data), bounds_{}
     {}
-    CANN_ASC_STL_API constexpr explicit deferred(const T* data, Bounds bounds) noexcept : data_(data), bounds_(bounds)
+    asc_stl_lib_api constexpr explicit deferred(const T* data, Bounds bounds) noexcept : data_(data), bounds_(bounds)
     {}
-    CANN_ASC_STL_API constexpr const T* data() const noexcept
+    asc_stl_lib_api constexpr const T* data() const noexcept
     {
         return data_;
     }
@@ -127,17 +127,17 @@ private:
 template <class T, class Bounds = no_bounds>
 class deferred_sequence {
 public:
-    CANN_ASC_STL_API constexpr explicit deferred_sequence(const T* data, __SIZE_TYPE__ size) noexcept
+    asc_stl_lib_api constexpr explicit deferred_sequence(const T* data, __SIZE_TYPE__ size) noexcept
         : data_(data), size_(size), bounds_{}
     {}
-    CANN_ASC_STL_API constexpr explicit deferred_sequence(const T* data, __SIZE_TYPE__ size, Bounds bounds) noexcept
+    asc_stl_lib_api constexpr explicit deferred_sequence(const T* data, __SIZE_TYPE__ size, Bounds bounds) noexcept
         : data_(data), size_(size), bounds_(bounds)
     {}
-    CANN_ASC_STL_API constexpr const T* data() const noexcept
+    asc_stl_lib_api constexpr const T* data() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API constexpr __SIZE_TYPE__ size() const noexcept
+    asc_stl_lib_api constexpr __SIZE_TYPE__ size() const noexcept
     {
         return size_;
     }
@@ -149,18 +149,18 @@ private:
 };
 
 // Bounds factories.  Reviewed against the device freeze contract: the library
-// itself never initializes a constexpr variable through these CANN_ASC_STL_API
+// itself never initializes a constexpr variable through these asc_stl_lib_api
 // functions (constant-expression evaluation inside function bodies is the
 // recorded usage); a constexpr global initializer would reference an
 // API-marked function and must not be added without revisiting the chrono-style
 // tag-construction plus friend-factory shape.
 template <auto Lower, auto Upper>
-CANN_ASC_STL_API constexpr static_bounds<Lower, Upper> bounds() noexcept
+asc_stl_lib_api constexpr static_bounds<Lower, Upper> bounds() noexcept
 {
     return {};
 }
 template <class T>
-CANN_ASC_STL_API constexpr runtime_bounds<T> bounds(T lower, T upper) noexcept
+asc_stl_lib_api constexpr runtime_bounds<T> bounds(T lower, T upper) noexcept
 {
     return {lower, upper};
 }

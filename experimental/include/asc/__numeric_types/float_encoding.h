@@ -28,9 +28,9 @@
 #pragma system_header
 #endif
 
-#include "bits.h"
-
 #include <asc/std/bit>
+
+#include "bits.h"
 
 namespace asc::detail {
 using fp_word = asc::std::uint32_t;
@@ -61,7 +61,7 @@ template <>
 struct binary_encoding<float4_e1m2> : binary_layout<8, 2, 1, 7> {};
 
 template <rounding_mode R>
-CANN_ASC_STL_API unsigned round_significand(unsigned sig, unsigned shift, bool negative)
+asc_stl_lib_api unsigned round_significand(unsigned sig, unsigned shift, bool negative)
 {
     // All inputs have at most 24 significant bits. Avoid oversized shifts
     // for tiny values, including float subnormals.
@@ -77,7 +77,7 @@ CANN_ASC_STL_API unsigned round_significand(unsigned sig, unsigned shift, bool n
 }
 
 template <class T, rounding_mode R, saturation_mode S>
-CANN_ASC_STL_API unsigned encode_binary(fp_word bits)
+asc_stl_lib_api unsigned encode_binary(fp_word bits)
 {
     using F = binary_encoding<T>;
     const unsigned sign = bits >> 31 ? F::sign : 0;
@@ -106,7 +106,7 @@ CANN_ASC_STL_API unsigned encode_binary(fp_word bits)
 }
 
 template <class T>
-CANN_ASC_STL_API fp_word decode_binary(unsigned code)
+asc_stl_lib_api fp_word decode_binary(unsigned code)
 {
     using F = binary_encoding<T>;
     const unsigned sign = (code & F::sign) ? 0x80000000u : 0;
@@ -132,7 +132,7 @@ CANN_ASC_STL_API fp_word decode_binary(unsigned code)
 // E8M0 has neither a sign nor a zero. Use an unsigned scale, with 255
 // reserved for NaN. Midpoints are measured in value space.
 template <rounding_mode R, saturation_mode S>
-CANN_ASC_STL_API unsigned encode_scale(fp_word bits)
+asc_stl_lib_api unsigned encode_scale(fp_word bits)
 {
     const unsigned mag = bits & 0x7fffffffu;
     if ((bits >> 31 && mag) || mag > 0x7f800000u)
@@ -153,7 +153,7 @@ CANN_ASC_STL_API unsigned encode_scale(fp_word bits)
 
 // HiFloat8 uses a signed exponent whose prefix also selects the fraction
 // width. Magnitudes 1..7 represent the isolated powers 2^-22 .. 2^-16.
-CANN_ASC_STL_API fp_word decode_hif(unsigned code)
+asc_stl_lib_api fp_word decode_hif(unsigned code)
 {
     const unsigned mag = code & 127;
     const unsigned sign = (code & 128) << 24;
@@ -171,8 +171,19 @@ CANN_ASC_STL_API fp_word decode_hif(unsigned code)
     return sign | (exponent << 23) | ((mag & ((1u << n) - 1)) << (23 - n));
 }
 
+asc_stl_lib_api unsigned pack_hif_significand(unsigned sign, int e, unsigned m)
+{
+    const unsigned a = static_cast<unsigned>(e < 0 ? -e : e);
+    if (!a)
+        return sign | 8 | m;
+    const unsigned n = a < 4 ? 3 : (a < 8 ? 2 : 1);
+    const unsigned base = a < 2 ? 1 : (a < 4 ? 2 : (a < 8 ? 4 : 8));
+    const unsigned prefix = base == 1 ? 16 : (base == 2 ? 32 : (base == 4 ? 64 : 96));
+    return sign | prefix | ((a - base + (e < 0 ? base : 0)) << n) | m;
+}
+
 template <saturation_mode S>
-CANN_ASC_STL_API unsigned encode_hif(fp_word bits)
+asc_stl_lib_api unsigned encode_hif(fp_word bits)
 {
     const unsigned sign = (bits >> 31) << 7;
     const unsigned mag = bits & 0x7fffffffu;
@@ -191,23 +202,17 @@ CANN_ASC_STL_API unsigned encode_hif(fp_word bits)
         return sign | (code == 8 ? 0x7eu : (code ? code : 1u));
     }
     const int abs_exp = e < 0 ? -e : e;
-    unsigned n = abs_exp < 4 ? 3 : (abs_exp < 8 ? 2 : 1);
+    const unsigned n = abs_exp < 4 ? 3 : (abs_exp < 8 ? 2 : 1);
     unsigned m = round_significand<rounding_mode::nearest_even>(frac, 23 - n, false);
     if (m == (1u << n)) {
         ++e;
         m = 0;
     }
-    const unsigned a = static_cast<unsigned>(e < 0 ? -e : e);
-    if (!a)
-        return sign | 8 | m;
-    n = a < 4 ? 3 : (a < 8 ? 2 : 1);
-    const unsigned base = a < 2 ? 1 : (a < 4 ? 2 : (a < 8 ? 4 : 8));
-    const unsigned prefix = base == 1 ? 16 : (base == 2 ? 32 : (base == 4 ? 64 : 96));
-    return sign | prefix | ((a - base + (e < 0 ? base : 0)) << n) | m;
+    return pack_hif_significand(sign, e, m);
 }
 
 template <class T, rounding_mode R, saturation_mode S>
-CANN_ASC_STL_API T narrow_float(float value)
+asc_stl_lib_api T narrow_float(float value)
 {
     const auto bits = asc::std::bit_cast<fp_word>(value);
     if constexpr (asc::std::is_same_v<T, float8_e8m0>)
@@ -219,7 +224,7 @@ CANN_ASC_STL_API T narrow_float(float value)
 }
 
 template <class T>
-CANN_ASC_STL_API float widen_float(T x)
+asc_stl_lib_api float widen_float(T x)
 {
     const unsigned code = to_bits(x);
     fp_word raw;

@@ -31,16 +31,16 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Compare>
 struct __debug_less {
     _Compare& __comp_;
-    CANN_ASC_STL_API constexpr __debug_less(_Compare& __c) : __comp_(__c)
+    asc_stl_lib_api constexpr __debug_less(_Compare& __c) : __comp_(__c)
     {}
 
     template <class _Tp, class _Up>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool operator()(const _Tp& __x, const _Up& __y)
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool operator()(const _Tp& __x, const _Up& __y)
     {
         bool __r = __comp_(__x, __y);
         if (__r) {
@@ -50,7 +50,7 @@ struct __debug_less {
     }
 
     template <class _Tp, class _Up>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool operator()(_Tp& __x, _Up& __y)
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool operator()(_Tp& __x, _Up& __y)
     {
         bool __r = __comp_(__x, __y);
         if (__r) {
@@ -60,14 +60,14 @@ struct __debug_less {
     }
 
     template <class _LHS, class _RHS>
-    CANN_ASC_STL_API constexpr decltype((void)declval<_Compare&>()(declval<_LHS&>(), declval<_RHS&>()))
+    asc_stl_lib_api constexpr decltype((void)declval<_Compare&>()(declval<_LHS&>(), declval<_RHS&>()))
     __do_compare_assert(int, [[maybe_unused]] _LHS& __l, [[maybe_unused]] _RHS& __r)
     {
         asc_stl_lib_detail_assert(!__comp_(__l, __r), "Comparator does not induce a strict weak ordering");
     }
 
     template <class _LHS, class _RHS>
-    CANN_ASC_STL_API constexpr void __do_compare_assert(long, _LHS&, _RHS&)
+    asc_stl_lib_api constexpr void __do_compare_assert(long, _LHS&, _RHS&)
     {}
 };
 
@@ -80,6 +80,6 @@ template <class _Comp>
 using __comp_ref_type = _Comp&;
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_comp_ref_type_h

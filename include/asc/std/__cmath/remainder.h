@@ -51,7 +51,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // remainder/remquo/nextafter, three-layer dispatch: the float primary name
 // and suffix aliases route through the backend — pure SIMT TUs go to the
@@ -71,13 +71,13 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 //! @brief IEEE remainder x - n*y (n is the nearest quotient, ties to even):
 //! |result| <= |y|/2; the nearest-even quotient can produce either sign.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float remainder(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float remainder(
     float x, float y) noexcept
 {
     return asc_stl_lib_detail_float_math_call(remainderf, __builtin_remainderf, (x, y));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float remainderf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float remainderf(
     float x, float y) noexcept
 {
     return asc_stl_lib_detail_float_math_call(remainderf, __builtin_remainderf, (x, y));
@@ -86,7 +86,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! @brief Extended floating point (half/bfloat16/fp8 family) remainder:
 //! transits through float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp remainder(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp remainder(
     Tp x, Tp y) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(
@@ -95,7 +95,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 
 namespace __cmath_backend {
 // Return a 24-bit normalized significand and its unbiased base-two exponent.
-CANN_ASC_STL_API constexpr unsigned __remquo_normalize(unsigned magnitude, int& exponent) noexcept
+asc_stl_lib_api constexpr unsigned __remquo_normalize(unsigned magnitude, int& exponent) noexcept
 {
     const unsigned biased = magnitude >> 23;
     if (biased != 0) {
@@ -109,7 +109,7 @@ CANN_ASC_STL_API constexpr unsigned __remquo_normalize(unsigned magnitude, int& 
 
 // Integer long division preserves the required quotient bits for exact
 // powers of two, large exponent differences, and subnormal inputs.
-CANN_ASC_STL_API constexpr float __remquo_binary32(float x, float y, int* quotient) noexcept
+asc_stl_lib_api constexpr float __remquo_binary32(float x, float y, int* quotient) noexcept
 {
     const unsigned xbits = ::asc::std::__fp_get_storage(x);
     const unsigned ybits = ::asc::std::__fp_get_storage(y);
@@ -165,7 +165,7 @@ CANN_ASC_STL_API constexpr float __remquo_binary32(float x, float y, int* quotie
 //! a backend-defined power of two (at least three low quotient bits, with
 //! sign following x/y) into
 //! @p quotient. Returns the IEEE remainder.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float remquo(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float remquo(
     float x, float y, int* quotient) noexcept
 {
 #if !asc_stl_lib_detail_device_compilation()
@@ -178,7 +178,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 #endif
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float remquof(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float remquof(
     float x, float y, int* quotient) noexcept
 {
     return ::asc::std::remquo(x, y, quotient);
@@ -187,7 +187,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! @brief Extended floating point remquo: transits through float precision,
 //! returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp remquo(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp remquo(
     Tp x, Tp y, int* quotient) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(
@@ -196,7 +196,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 
 //! @brief Next representable value in the direction of @p y (returns x when
 //! x == y; equal signed zero returns y).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float nextafter(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float nextafter(
     float x, float y) noexcept
 {
 #if asc_stl_lib_detail_simt_compilation()
@@ -221,7 +221,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
     return asc_stl_lib_detail_float_math_call(nextafterf, __builtin_nextafterf, (x, y));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float nextafterf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float nextafterf(
     float x, float y) noexcept
 {
     return ::asc::std::nextafter(x, y);
@@ -230,7 +230,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! @brief Step one encoding in the original format, avoiding a float step
 //! that can round back to the original half/bfloat16/fp8 value.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp nextafter(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp nextafter(
     Tp x, Tp y) noexcept
 {
     using storage_type = __fp_storage_of_t<Tp>;
@@ -261,18 +261,18 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 // alias, and mixed-type promote (a mixed int+float call normalizes to the
 // common width through __promote_t, same shape as libstdc++).
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double remainder(double x, double y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double remainder(double x, double y) noexcept
 {
     return __builtin_remainder(x, y);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double remainder(long double x, long double y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double remainder(long double x, long double y) noexcept
 {
     return __builtin_remainderl(x, y);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double remainderl(long double x, long double y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double remainderl(long double x, long double y) noexcept
 {
     return __builtin_remainderl(x, y);
 }
@@ -281,25 +281,25 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double remainderl(lon
 //! @brief remainder over two arithmetic operands of different types: both
 //! promote to the common width first.
 template <class Tp, class Up, ::asc::std::enable_if_t<is_arithmetic_v<Tp> && is_arithmetic_v<Up>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> remainder(Tp x, Up y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr __promote_t<Tp, Up> remainder(Tp x, Up y) noexcept
 {
     using result_type = __promote_t<Tp, Up>;
     static_assert(!(is_same_v<Tp, result_type> && is_same_v<Up, result_type>));
     return ::asc::std::remainder(static_cast<result_type>(x), static_cast<result_type>(y));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double nextafter(double x, double y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double nextafter(double x, double y) noexcept
 {
     return __builtin_nextafter(x, y);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double nextafter(long double x, long double y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double nextafter(long double x, long double y) noexcept
 {
     return __builtin_nextafterl(x, y);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double nextafterl(long double x, long double y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double nextafterl(long double x, long double y) noexcept
 {
     return __builtin_nextafterl(x, y);
 }
@@ -308,7 +308,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double nextafterl(lon
 //! @brief nextafter over two arithmetic operands of different types: both
 //! promote to the common width first.
 template <class Tp, class Up, ::asc::std::enable_if_t<is_arithmetic_v<Tp> && is_arithmetic_v<Up>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> nextafter(Tp x, Up y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr __promote_t<Tp, Up> nextafter(Tp x, Up y) noexcept
 {
     using result_type = __promote_t<Tp, Up>;
     static_assert(!(is_same_v<Tp, result_type> && is_same_v<Up, result_type>));
@@ -317,6 +317,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> nextaf
 
 #endif  // !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_remainder_h

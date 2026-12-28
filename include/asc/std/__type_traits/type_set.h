@@ -36,7 +36,7 @@
 #include <asc/std/__type_traits/type_identity.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class...>
 struct __type_list;
@@ -56,7 +56,7 @@ struct __tupl<> {
     template <class Ty>
     using __maybe_insert = __tupl<Ty>;
 
-    static CANN_ASC_STL_API constexpr size_t __size() noexcept
+    static asc_stl_lib_api constexpr size_t __size() noexcept
     {
         return 0;
     }
@@ -67,7 +67,7 @@ struct __tupl<Ty, Ts...> : type_identity<Ty>, __tupl<Ts...> {
     template <class Uy>
     using __maybe_insert = conditional_t<__type_set_contains_v<__tupl, Uy>, __tupl, __tupl<Uy, Ty, Ts...>>;
 
-    static CANN_ASC_STL_API constexpr size_t __size() noexcept
+    static asc_stl_lib_api constexpr size_t __size() noexcept
     {
         return sizeof...(Ts) + 1;
     }
@@ -111,6 +111,6 @@ struct __is_included_in : __fold_or<is_same_v<Ty, Ts>...> {};
 template <class Ty, class... Ts>
 inline constexpr bool __is_included_in_v = (is_same_v<Ty, Ts> || ...);
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_type_set_h

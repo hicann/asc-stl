@@ -42,7 +42,7 @@
 #include <asc/std/__type_traits/remove_extent.h>
 #include <asc/std/__type_traits/void_t.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Tp, class = void>
 inline constexpr bool __has_member_value_type_v = false;
@@ -121,6 +121,6 @@ template <class _Ip>
 using iter_value_t = typename __readable_select_traits<remove_cvref_t<_Ip>,
     indirectly_readable_traits<remove_cvref_t<_Ip>>>::type::value_type;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_readable_traits_h

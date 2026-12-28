@@ -58,7 +58,7 @@
 #endif
 #endif  // asc_stl_lib_detail_pragma_unroll_full
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 //! @brief Core implementation of trailing-zero counting.
 //!
@@ -71,7 +71,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! primitives involved (negation, bitwise and, the countl_zero already verified
 //! on both backends) are reliable on host and device alike.
 template <typename _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr int __countr_zero_impl(_Tp __v) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr int __countr_zero_impl(_Tp __v) noexcept
 {
     static_assert(is_same_v<_Tp, uint32_t> || is_same_v<_Tp, uint64_t>);
     if (__v == 0) {
@@ -85,7 +85,7 @@ template <typename _Tp>
 //! @brief Counts the binary trailing zeros of @p value; returns the type's
 //! width when @p value is 0.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, int> countr_zero(T value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr __unsigned_integer_result_t<T, int> countr_zero(T value) noexcept
 {
     int __count{};
     if constexpr (sizeof(T) <= sizeof(uint64_t)) {
@@ -115,11 +115,11 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, 
 //! @brief Counts the binary trailing ones of @p value (as trailing zeros of
 //! the bitwise negation).
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, int> countr_one(T value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr __unsigned_integer_result_t<T, int> countr_one(T value) noexcept
 {
     return ::asc::std::countr_zero(static_cast<T>(~value));
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_bit_countr_h

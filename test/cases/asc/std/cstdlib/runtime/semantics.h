@@ -17,7 +17,7 @@
 #include "../../../../../support/b014_semantics.h"
 
 namespace asc_stl_b014_runtime {
-CANN_ASC_STL_API void evaluate(__INT32_TYPE__* output)
+asc_stl_lib_api void evaluate(__INT32_TYPE__* output)
 {
     output[0] = asc_stl_b014_test::evaluate_common();
 }

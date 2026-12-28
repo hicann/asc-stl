@@ -73,58 +73,58 @@ class zip_reference {
     tuple_type values_;
 
     template <class Tuple, ::asc::std::size_t... N>
-    CANN_ASC_STL_API constexpr zip_reference(Tuple&& value, ::asc::std::index_sequence<N...>) noexcept(
+    asc_stl_lib_api constexpr zip_reference(Tuple&& value, ::asc::std::index_sequence<N...>) noexcept(
         (::asc::std::is_nothrow_constructible_v<R, decltype(tuple_item<N>(::asc::std::forward<Tuple>(value)))> &&
             ...) &&
         (noexcept(tuple_item<N>(::asc::std::forward<Tuple>(value))) && ...))
         : values_(tuple_item<N>(::asc::std::forward<Tuple>(value))...)
     {}
     template <class Tuple, ::asc::std::size_t... N>
-    CANN_ASC_STL_API constexpr void assign(Tuple&& value, ::asc::std::index_sequence<N...>) const
+    asc_stl_lib_api constexpr void assign(Tuple&& value, ::asc::std::index_sequence<N...>) const
         noexcept((noexcept(::asc::std::get<N>(values_) = tuple_item<N>(::asc::std::forward<Tuple>(value))) && ...))
     {
         ((void)(::asc::std::get<N>(values_) = tuple_item<N>(::asc::std::forward<Tuple>(value))), ...);
     }
     template <class Target, class Self, ::asc::std::size_t... N>
-    CANN_ASC_STL_API static constexpr Target convert(Self&& self, ::asc::std::index_sequence<N...>) noexcept(
+    asc_stl_lib_api static constexpr Target convert(Self&& self, ::asc::std::index_sequence<N...>) noexcept(
         noexcept(Target(::asc::std::forward<Self>(self).template get<N>()...)))
     {
         return Target(::asc::std::forward<Self>(self).template get<N>()...);
     }
 
 public:
-    CANN_ASC_STL_API constexpr explicit zip_reference(zip_init, R... values) noexcept(
+    asc_stl_lib_api constexpr explicit zip_reference(zip_init, R... values) noexcept(
         (::asc::std::is_nothrow_constructible_v<R, R> && ...))
         : values_(::asc::std::forward<R>(values)...)
     {}
-    CANN_ASC_STL_API constexpr zip_reference(const zip_reference&) = default;
-    CANN_ASC_STL_API constexpr zip_reference(zip_reference&&) = default;
+    asc_stl_lib_api constexpr zip_reference(const zip_reference&) = default;
+    asc_stl_lib_api constexpr zip_reference(zip_reference&&) = default;
     template <class Tuple,
         ::asc::std::enable_if_t<!::asc::std::is_same_v<::asc::std::remove_cvref_t<Tuple>, zip_reference> &&
                 tuple_constructible<tuple_type, Tuple, sequence>::value,
             int> = 0>
-    CANN_ASC_STL_API constexpr zip_reference(Tuple&& value) noexcept(
+    asc_stl_lib_api constexpr zip_reference(Tuple&& value) noexcept(
         noexcept(zip_reference(::asc::std::forward<Tuple>(value), sequence{})))
         : zip_reference(::asc::std::forward<Tuple>(value), sequence{})
     {}
 
     template <::asc::std::size_t N>
-    CANN_ASC_STL_API constexpr decltype(auto) get() & noexcept
+    asc_stl_lib_api constexpr decltype(auto) get() & noexcept
     {
         return ::asc::std::get<N>(values_);
     }
     template <::asc::std::size_t N>
-    CANN_ASC_STL_API constexpr decltype(auto) get() const& noexcept
+    asc_stl_lib_api constexpr decltype(auto) get() const& noexcept
     {
         return ::asc::std::get<N>(values_);
     }
     template <::asc::std::size_t N>
-    CANN_ASC_STL_API constexpr decltype(auto) get() && noexcept
+    asc_stl_lib_api constexpr decltype(auto) get() && noexcept
     {
         return static_cast<::asc::std::tuple_element_t<N, tuple_type>&&>(::asc::std::get<N>(values_));
     }
     template <::asc::std::size_t N>
-    CANN_ASC_STL_API constexpr decltype(auto) get() const&& noexcept
+    asc_stl_lib_api constexpr decltype(auto) get() const&& noexcept
     {
         return static_cast<::asc::std::add_const_t<::asc::std::tuple_element_t<N, tuple_type>>&&>(
             ::asc::std::get<N>(values_));
@@ -132,7 +132,7 @@ public:
 
     using copy_source = ::asc::std::conditional_t<(::asc::std::is_assignable_v<const R&, const R&> && ...),
         const zip_reference&, disabled_assignment>;
-    CANN_ASC_STL_API constexpr const zip_reference& operator=(copy_source other) const
+    asc_stl_lib_api constexpr const zip_reference& operator=(copy_source other) const
         noexcept((::asc::std::is_nothrow_assignable_v<const R&, const R&> && ...))
     {
         if constexpr ((::asc::std::is_assignable_v<const R&, const R&> && ...)) {
@@ -141,7 +141,7 @@ public:
         return *this;
     }
     template <class Tuple, ::asc::std::enable_if_t<tuple_assignable<tuple_type, Tuple, sequence>::value, int> = 0>
-    CANN_ASC_STL_API constexpr const zip_reference& operator=(Tuple&& value) const
+    asc_stl_lib_api constexpr const zip_reference& operator=(Tuple&& value) const
         noexcept(noexcept(assign(::asc::std::forward<Tuple>(value), sequence{})))
     {
         assign(::asc::std::forward<Tuple>(value), sequence{});
@@ -151,7 +151,7 @@ public:
     template <class... V,
         ::asc::std::enable_if_t<sizeof...(V) == sizeof...(R) && (::asc::std::is_constructible_v<V, const R&> && ...),
             int> = 0>
-    CANN_ASC_STL_API constexpr operator ::asc::std::tuple<V...>() const& noexcept(
+    asc_stl_lib_api constexpr operator ::asc::std::tuple<V...>() const& noexcept(
         (::asc::std::is_nothrow_constructible_v<V, const R&> && ...))
     {
         return convert<::asc::std::tuple<V...>>(*this, sequence{});
@@ -159,7 +159,7 @@ public:
     template <class... V,
         ::asc::std::enable_if_t<sizeof...(V) == sizeof...(R) && (::asc::std::is_constructible_v<V, R&&> && ...), int> =
             0>
-    CANN_ASC_STL_API constexpr operator ::asc::std::tuple<V...>() && noexcept(
+    asc_stl_lib_api constexpr operator ::asc::std::tuple<V...>() && noexcept(
         (::asc::std::is_nothrow_constructible_v<V, R&&> && ...))
     {
         return convert<::asc::std::tuple<V...>>(::asc::std::move(*this), sequence{});
@@ -167,22 +167,22 @@ public:
 };
 
 template <::asc::std::size_t N, class... R>
-CANN_ASC_STL_API constexpr decltype(auto) get(zip_reference<R...>& value) noexcept
+asc_stl_lib_api constexpr decltype(auto) get(zip_reference<R...>& value) noexcept
 {
     return value.template get<N>();
 }
 template <::asc::std::size_t N, class... R>
-CANN_ASC_STL_API constexpr decltype(auto) get(const zip_reference<R...>& value) noexcept
+asc_stl_lib_api constexpr decltype(auto) get(const zip_reference<R...>& value) noexcept
 {
     return value.template get<N>();
 }
 template <::asc::std::size_t N, class... R>
-CANN_ASC_STL_API constexpr decltype(auto) get(zip_reference<R...>&& value) noexcept
+asc_stl_lib_api constexpr decltype(auto) get(zip_reference<R...>&& value) noexcept
 {
     return ::asc::std::move(value).template get<N>();
 }
 template <::asc::std::size_t N, class... R>
-CANN_ASC_STL_API constexpr decltype(auto) get(const zip_reference<R...>&& value) noexcept
+asc_stl_lib_api constexpr decltype(auto) get(const zip_reference<R...>&& value) noexcept
 {
     return ::asc::std::move(value).template get<N>();
 }
@@ -204,7 +204,7 @@ struct zip_swappable<Left, Right, ::asc::std::index_sequence<N...>,
     ::asc::std::void_t<decltype(::asc::std::ranges::swap(tuple_item<N>(::asc::std::declval<Left>()),
         tuple_item<N>(::asc::std::declval<Right>())))...>> : ::asc::std::true_type {};
 template <class Left, class Right, ::asc::std::size_t... N>
-CANN_ASC_STL_API constexpr void swap_zip(Left&& left, Right&& right, ::asc::std::index_sequence<N...>) noexcept(
+asc_stl_lib_api constexpr void swap_zip(Left&& left, Right&& right, ::asc::std::index_sequence<N...>) noexcept(
     (noexcept(::asc::std::ranges::swap(tuple_item<N>(left), tuple_item<N>(right))) && ...))
 {
     (::asc::std::ranges::swap(tuple_item<N>(left), tuple_item<N>(right)), ...);
@@ -215,7 +215,7 @@ template <class... R, class... S,
                 ::asc::std::index_sequence_for<R...>>::value,
         int> = 0>
 // NOLINTNEXTLINE(build/include_what_you_use)
-CANN_ASC_STL_API constexpr void swap(const zip_reference<R...>& left, const zip_reference<S...>& right) noexcept(
+asc_stl_lib_api constexpr void swap(const zip_reference<R...>& left, const zip_reference<S...>& right) noexcept(
     noexcept(swap_zip(left, right, ::asc::std::index_sequence_for<R...>{})))
 {
     swap_zip(left, right, ::asc::std::index_sequence_for<R...>{});

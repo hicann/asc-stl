@@ -48,7 +48,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // fmod, three-layer dispatch: the float primary name and suffix aliases
 // route through the backend — pure SIMT TUs go to the simt_api scalar
@@ -65,13 +65,13 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 //! satisfies |result| < |y| (quotient truncated toward zero). Domain error
 //! when y is 0 or x is infinite; the contract is carried by native fmodf
 //! (returns NaN).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float fmod(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float fmod(
     float x, float y) noexcept
 {
     return asc_stl_lib_detail_float_math_call(fmodf, __builtin_fmodf, (x, y));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float fmodf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float fmodf(
     float x, float y) noexcept
 {
     return asc_stl_lib_detail_float_math_call(fmodf, __builtin_fmodf, (x, y));
@@ -80,7 +80,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! @brief Extended floating point (half/bfloat16/fp8 family) fmod: transits
 //! through float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp fmod(Tp x, Tp y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp fmod(Tp x, Tp y) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(
         ::asc::std::fmod(::asc::std::__fp_cast<float>(x), ::asc::std::__fp_cast<float>(y)));
@@ -91,18 +91,18 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 // alias, and mixed-type promote (a mixed int+float call normalizes to the
 // common width through __promote_t, same shape as libstdc++).
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double fmod(double x, double y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double fmod(double x, double y) noexcept
 {
     return __builtin_fmod(x, y);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double fmod(long double x, long double y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double fmod(long double x, long double y) noexcept
 {
     return __builtin_fmodl(x, y);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double fmodl(long double x, long double y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double fmodl(long double x, long double y) noexcept
 {
     return __builtin_fmodl(x, y);
 }
@@ -111,7 +111,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double fmodl(long dou
 //! @brief fmod over two arithmetic operands of different types: both promote
 //! to the common width first.
 template <class Tp, class Up, ::asc::std::enable_if_t<is_arithmetic_v<Tp> && is_arithmetic_v<Up>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> fmod(Tp x, Up y) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr __promote_t<Tp, Up> fmod(Tp x, Up y) noexcept
 {
     using result_type = __promote_t<Tp, Up>;
     static_assert(!(is_same_v<Tp, result_type> && is_same_v<Up, result_type>));
@@ -120,6 +120,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr __promote_t<Tp, Up> fmod(T
 
 #endif  // !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_modulo_h

@@ -47,7 +47,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Trigonometric family, three-layer dispatch: the primary float name and the
 // suffix aliases route through the backend — pure SIMT TUs go to the simt_api
@@ -58,13 +58,13 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // through float precision and round-trips in its original format.
 
 //! @brief Sine sin(@p value).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float sin(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float sin(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(sinf, __builtin_sinf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float sinf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float sinf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(sinf, __builtin_sinf, (value));
@@ -73,45 +73,45 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! @brief Extended floating point (half/bfloat16/fp8 family) sin: transits
 //! through float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp sin(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp sin(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::sin(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Cosine cos(@p value).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float cos(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float cos(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(cosf, __builtin_cosf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float cosf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float cosf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(cosf, __builtin_cosf, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp cos(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp cos(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::cos(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Tangent tan(@p value).
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float tan(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float tan(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(tanf, __builtin_tanf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float tanf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float tanf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(tanf, __builtin_tanf, (value));
 }
 
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp tan(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp tan(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::tan(::asc::std::__fp_cast<float>(value)));
 }
@@ -123,77 +123,77 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 // as double (asserted dual-context contract: double on host, float on
 // device).
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double sin(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double sin(double value) noexcept
 {
     return __builtin_sin(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double sin(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double sin(long double value) noexcept
 {
     return __builtin_sinl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double sinl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double sinl(long double value) noexcept
 {
     return __builtin_sinl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double sin(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double sin(Tp value) noexcept
 {
     return ::asc::std::sin(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double cos(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double cos(double value) noexcept
 {
     return __builtin_cos(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double cos(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double cos(long double value) noexcept
 {
     return __builtin_cosl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double cosl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double cosl(long double value) noexcept
 {
     return __builtin_cosl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double cos(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double cos(Tp value) noexcept
 {
     return ::asc::std::cos(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double tan(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double tan(double value) noexcept
 {
     return __builtin_tan(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double tan(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double tan(long double value) noexcept
 {
     return __builtin_tanl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double tanl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double tanl(long double value) noexcept
 {
     return __builtin_tanl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double tan(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double tan(Tp value) noexcept
 {
     return ::asc::std::tan(static_cast<double>(value));
 }
 
 #endif  // !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_trigonometric_functions_h

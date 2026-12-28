@@ -54,7 +54,7 @@ template <class T>
 inline constexpr bool is_scoped_atomic_integer_v = std::is_same_v<T, __INT32_TYPE__> ||
     std::is_same_v<T, __UINT32_TYPE__> || std::is_same_v<T, __INT64_TYPE__> || std::is_same_v<T, __UINT64_TYPE__>;
 
-CANN_ASC_STL_API constexpr std::memory_order atomic_failure_order(std::memory_order order) noexcept
+asc_stl_lib_api constexpr std::memory_order atomic_failure_order(std::memory_order order) noexcept
 {
     return order == std::memory_order_release ? std::memory_order_relaxed :
         order == std::memory_order_acq_rel    ? std::memory_order_acquire :
@@ -351,47 +351,47 @@ struct spin_backoff {
 
 // Host order checks run before the builtin and follow the library assertion switch.
 // Pure SIMT keeps its unconditional checks above.
-CANN_ASC_STL_API void atomic_validate_load([[maybe_unused]] std::memory_order order) noexcept
+asc_stl_lib_api void atomic_validate_load([[maybe_unused]] std::memory_order order) noexcept
 {
     asc_stl_lib_detail_assert(
         order != std::memory_order_release && order != std::memory_order_acq_rel, "invalid atomic load order");
 }
 
-CANN_ASC_STL_API void atomic_validate_store([[maybe_unused]] std::memory_order order) noexcept
+asc_stl_lib_api void atomic_validate_store([[maybe_unused]] std::memory_order order) noexcept
 {
     asc_stl_lib_detail_assert(
         order != std::memory_order_consume && order != std::memory_order_acquire && order != std::memory_order_acq_rel,
         "invalid atomic store order");
 }
 
-CANN_ASC_STL_API void atomic_validate_compare_exchange([[maybe_unused]] std::memory_order failure) noexcept
+asc_stl_lib_api void atomic_validate_compare_exchange([[maybe_unused]] std::memory_order failure) noexcept
 {
     asc_stl_lib_detail_assert(failure != std::memory_order_release && failure != std::memory_order_acq_rel,
         "invalid atomic compare-exchange failure order");
 }
 
 template <class T>
-CANN_ASC_STL_API T atomic_load(const T* address, std::memory_order order) noexcept
+asc_stl_lib_api T atomic_load(const T* address, std::memory_order order) noexcept
 {
     atomic_validate_load(order);
     return __atomic_load_n(address, static_cast<int>(order));
 }
 
 template <class T, class V>
-CANN_ASC_STL_API void atomic_store(T* address, V value, std::memory_order order) noexcept
+asc_stl_lib_api void atomic_store(T* address, V value, std::memory_order order) noexcept
 {
     atomic_validate_store(order);
     __atomic_store_n(address, value, static_cast<int>(order));
 }
 
 template <class T, class V>
-CANN_ASC_STL_API T atomic_exchange(T* address, V value, std::memory_order order) noexcept
+asc_stl_lib_api T atomic_exchange(T* address, V value, std::memory_order order) noexcept
 {
     return __atomic_exchange_n(address, value, static_cast<int>(order));
 }
 
 template <class T, class V>
-CANN_ASC_STL_API bool atomic_compare_exchange(
+asc_stl_lib_api bool atomic_compare_exchange(
     T* address, T& expected, V desired, bool weak, std::memory_order success, std::memory_order failure) noexcept
 {
     atomic_validate_compare_exchange(failure);
@@ -411,31 +411,31 @@ CANN_ASC_STL_API bool atomic_compare_exchange(
 }
 
 template <class T, class V>
-CANN_ASC_STL_API T atomic_fetch_add(T* address, V value, std::memory_order order) noexcept
+asc_stl_lib_api T atomic_fetch_add(T* address, V value, std::memory_order order) noexcept
 {
     return __atomic_fetch_add(address, value, static_cast<int>(order));
 }
 
 template <class T, class V>
-CANN_ASC_STL_API T atomic_fetch_sub(T* address, V value, std::memory_order order) noexcept
+asc_stl_lib_api T atomic_fetch_sub(T* address, V value, std::memory_order order) noexcept
 {
     return __atomic_fetch_sub(address, value, static_cast<int>(order));
 }
 
 template <class T, class V>
-CANN_ASC_STL_API T atomic_fetch_and(T* address, V value, std::memory_order order) noexcept
+asc_stl_lib_api T atomic_fetch_and(T* address, V value, std::memory_order order) noexcept
 {
     return __atomic_fetch_and(address, value, static_cast<int>(order));
 }
 
 template <class T, class V>
-CANN_ASC_STL_API T atomic_fetch_or(T* address, V value, std::memory_order order) noexcept
+asc_stl_lib_api T atomic_fetch_or(T* address, V value, std::memory_order order) noexcept
 {
     return __atomic_fetch_or(address, value, static_cast<int>(order));
 }
 
 template <class T, class V>
-CANN_ASC_STL_API T atomic_fetch_xor(T* address, V value, std::memory_order order) noexcept
+asc_stl_lib_api T atomic_fetch_xor(T* address, V value, std::memory_order order) noexcept
 {
     return __atomic_fetch_xor(address, value, static_cast<int>(order));
 }

@@ -33,7 +33,7 @@
 // macro-guard scheme is retired so the vocabulary can never drift between
 // translation units.
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __lock_detail {
 template <int Value>
@@ -47,6 +47,6 @@ inline constexpr defer_lock_t defer_lock{};
 inline constexpr try_to_lock_t try_to_lock{};
 inline constexpr adopt_lock_t adopt_lock{};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mutex_lock_tags_h

@@ -32,10 +32,10 @@
 #include <asc/std/__type_traits/add_lvalue_reference.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _ForwardIterator, class _Predicate>
-[[nodiscard]] CANN_ASC_STL_API constexpr _ForwardIterator remove_if(
+[[nodiscard]] asc_stl_lib_api constexpr _ForwardIterator remove_if(
     _ForwardIterator __first, _ForwardIterator __last, _Predicate __pred)
 {
     __first = ::asc::std::find_if<_ForwardIterator, add_lvalue_reference_t<_Predicate>>(__first, __last, __pred);
@@ -51,6 +51,6 @@ template <class _ForwardIterator, class _Predicate>
     return __first;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_remove_if_h

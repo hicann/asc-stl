@@ -53,11 +53,11 @@
 #include <asc/std/cstddef>
 #include <asc/std/tuple>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // [mdspan.sub.overview]-2.5: mapping from the slice sequence to the resulting rank.
 template <class IndexType, class... SliceTypes>
-CANN_ASC_STL_API constexpr array<size_t, sizeof...(SliceTypes)> __map_rank(size_t count = 0) noexcept
+asc_stl_lib_api constexpr array<size_t, sizeof...(SliceTypes)> __map_rank(size_t count = 0) noexcept
 {
     return {(is_convertible_v<SliceTypes, IndexType> ? dynamic_extent : count++)...};
 }
@@ -119,13 +119,13 @@ inline constexpr full_extent_t full_extent{};
 
 // [mdspan.submdspan.helpers]
 template <class T, enable_if_t<!__mdspan_detail::__integral_constant_like_v<T>, int> = 0>
-CANN_ASC_STL_API constexpr T __de_ice(T value) noexcept
+asc_stl_lib_api constexpr T __de_ice(T value) noexcept
 {
     return value;
 }
 
 template <class T, enable_if_t<__mdspan_detail::__integral_constant_like_v<T>, int> = 0>
-CANN_ASC_STL_API constexpr auto __de_ice(T) noexcept
+asc_stl_lib_api constexpr auto __de_ice(T) noexcept
 {
     return T::value;
 }
@@ -133,7 +133,7 @@ CANN_ASC_STL_API constexpr auto __de_ice(T) noexcept
 // Check each source dimension before removing scalar indices, narrowing
 // endpoints to index_type, or dividing by the stride.
 template <class Index, class Slice>
-CANN_ASC_STL_API constexpr bool __valid_submdspan_slice(Index bound, Slice& slice) noexcept
+asc_stl_lib_api constexpr bool __valid_submdspan_slice(Index bound, Slice& slice) noexcept
 {
     if constexpr (is_convertible_v<Slice, Index>) {
         return __mdspan_detail::__is_index_in_extent(bound, slice);
@@ -158,14 +158,14 @@ CANN_ASC_STL_API constexpr bool __valid_submdspan_slice(Index bound, Slice& slic
 }
 
 template <size_t... Indices, class Extents, class... Slices>
-CANN_ASC_STL_API constexpr bool __valid_submdspan_slices(
+asc_stl_lib_api constexpr bool __valid_submdspan_slices(
     index_sequence<Indices...>, const Extents& source, Slices&... slices) noexcept
 {
     return (::asc::std::__valid_submdspan_slice(source.extent(Indices), slices) && ...);
 }
 
 template <class IndexType, class From>
-CANN_ASC_STL_API constexpr auto __index_cast(From&& from) noexcept
+asc_stl_lib_api constexpr auto __index_cast(From&& from) noexcept
 {
     if constexpr (is_integral_v<From> && !is_same_v<From, bool>) {
         return from;
@@ -175,7 +175,7 @@ CANN_ASC_STL_API constexpr auto __index_cast(From&& from) noexcept
 }
 
 template <size_t Index, class... Slices>
-CANN_ASC_STL_API constexpr decltype(auto) __get_slice_at(Slices&&... slices) noexcept
+asc_stl_lib_api constexpr decltype(auto) __get_slice_at(Slices&&... slices) noexcept
 {
     // Introduce ::asc::std::get via ADL to support host-library types.
     using ::asc::std::get;
@@ -188,7 +188,7 @@ template <size_t Index, class... Slices>
 using __get_slice_type = __type_at_c<Index, __type_list<Slices...>>;
 
 template <class IndexType, size_t Index, class... Slices>
-CANN_ASC_STL_API constexpr IndexType __first_extent_from_slice(Slices... slices) noexcept
+asc_stl_lib_api constexpr IndexType __first_extent_from_slice(Slices... slices) noexcept
 {
     static_assert(is_signed_v<IndexType> || is_unsigned_v<IndexType>,
         "[mdspan.sub.helpers] mandates IndexType to be a signed or unsigned integral");
@@ -210,7 +210,7 @@ CANN_ASC_STL_API constexpr IndexType __first_extent_from_slice(Slices... slices)
 }
 
 template <size_t Index, class Extents, class... Slices>
-CANN_ASC_STL_API constexpr typename Extents::index_type __last_extent_from_slice(
+asc_stl_lib_api constexpr typename Extents::index_type __last_extent_from_slice(
     const Extents& source, Slices... slices) noexcept
 {
     static_assert(__mdspan_detail::__is_asc_std_extents_v<Extents>,
@@ -234,6 +234,6 @@ CANN_ASC_STL_API constexpr typename Extents::index_type __last_extent_from_slice
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mdspan_submdspan_helper_h

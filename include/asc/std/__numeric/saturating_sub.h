@@ -36,7 +36,7 @@
 #include <asc/std/__type_traits/is_signed.h>
 #include <asc/std/cstdint>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Delegates to the shared checked/saturating backend instead of deriving the
 // saturation bounds from a fixed 64-bit constant pair: the backend decides
@@ -45,12 +45,12 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 // saturating_cast width), and the overflow flag stays reusable. Valid in Host,
 // ordinary AICore and pure SIMT.
 template <class T>
-CANN_ASC_STL_API constexpr T saturating_sub(T left, T right) noexcept
+asc_stl_lib_api constexpr T saturating_sub(T left, T right) noexcept
 {
     static_assert(__is_integer_v<T>, "saturating_sub requires an integer type");
     return ::asc::detail::saturating_sub_impl(left, right).value;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_saturating_sub_h

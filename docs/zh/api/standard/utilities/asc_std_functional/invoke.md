@@ -78,10 +78,10 @@ template<class Fn, class ...Args> constexpr invoke_result_t<Fn, Args...> invoke(
 namespace functional_invoke {
 struct Calibration {
     int zero;
-    CANN_ASC_STL_API int center(int x) const noexcept { return x - zero; }
+    asc_stl_lib_api int center(int x) const noexcept { return x - zero; }
 };
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const Calibration channel{y};
     return asc::std::invoke(&Calibration::center, channel, x);
@@ -107,10 +107,10 @@ __global__ void apply_invoke(const int* input, const int* parameter, int* output
 namespace functional_invoke {
 struct Calibration {
     int zero;
-    CANN_ASC_STL_API int center(int x) const noexcept { return x - zero; }
+    asc_stl_lib_api int center(int x) const noexcept { return x - zero; }
 };
 
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const Calibration channel{y};
     return asc::std::invoke(&Calibration::center, channel, x);

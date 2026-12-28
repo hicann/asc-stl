@@ -47,7 +47,7 @@
 #endif
 #endif  // asc_stl_lib_detail_has_long_double
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // sqrt/cbrt, three-layer dispatch: the float primary name and suffix aliases
 // route through the backend — pure SIMT TUs go to the simt_api scalar
@@ -61,7 +61,7 @@ CANN_ASC_STL_BEGIN_NAMESPACE
 
 //! @brief Square root. Domain error for negative inputs (returns NaN);
 //! +0/-0 keep their sign; +inf -> +inf.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float sqrt(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float sqrt(
     float value) noexcept
 {
 #if asc_stl_lib_detail_simt_compilation()
@@ -75,7 +75,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
     return asc_stl_lib_detail_float_math_call(sqrtf, __builtin_sqrtf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float sqrtf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float sqrtf(
     float value) noexcept
 {
     return ::asc::std::sqrt(value);
@@ -84,20 +84,20 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! @brief Extended floating point (half/bfloat16/fp8 family) sqrt: transits
 //! through float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp sqrt(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp sqrt(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::sqrt(::asc::std::__fp_cast<float>(value)));
 }
 
 //! @brief Cube root. Negative inputs return the negative root (the domain is
 //! all reals); the sign is faithful.
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float cbrt(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float cbrt(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(cbrtf, __builtin_cbrtf, (value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr float cbrtf(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr float cbrtf(
     float value) noexcept
 {
     return asc_stl_lib_detail_float_math_call(cbrtf, __builtin_cbrtf, (value));
@@ -106,7 +106,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 //! @brief Extended floating point (half/bfloat16/fp8 family) cbrt: transits
 //! through float precision, returns in the original format.
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtime_constexpr Tp cbrt(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime_constexpr Tp cbrt(Tp value) noexcept
 {
     return ::asc::std::__fp_cast<Tp>(::asc::std::cbrt(::asc::std::__fp_cast<float>(value)));
 }
@@ -116,54 +116,54 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_cmath_runtim
 // alias, and integral promotion. Integral promotion goes through double
 // precision (same shape as ::std::sqrt(int)).
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double sqrt(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double sqrt(double value) noexcept
 {
     return __builtin_sqrt(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double sqrt(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double sqrt(long double value) noexcept
 {
     return __builtin_sqrtl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double sqrtl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double sqrtl(long double value) noexcept
 {
     return __builtin_sqrtl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double sqrt(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double sqrt(Tp value) noexcept
 {
     return ::asc::std::sqrt(static_cast<double>(value));
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double cbrt(double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double cbrt(double value) noexcept
 {
     return __builtin_cbrt(value);
 }
 
 #if asc_stl_lib_detail_has_long_double()
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double cbrt(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double cbrt(long double value) noexcept
 {
     return __builtin_cbrtl(value);
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr long double cbrtl(long double value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double cbrtl(long double value) noexcept
 {
     return __builtin_cbrtl(value);
 }
 #endif  // asc_stl_lib_detail_has_long_double()
 
 template <class Tp, ::asc::std::enable_if_t<is_integral_v<Tp>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_API constexpr double cbrt(Tp value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double cbrt(Tp value) noexcept
 {
     return ::asc::std::cbrt(static_cast<double>(value));
 }
 
 #endif  // !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cmath_roots_h

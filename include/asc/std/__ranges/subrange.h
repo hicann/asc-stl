@@ -141,7 +141,7 @@ public:
 private:
     struct _Empty {
         template <class T>
-        CANN_ASC_STL_API constexpr _Empty(T) noexcept
+        asc_stl_lib_api constexpr _Empty(T) noexcept
         {}
     };
 
@@ -157,13 +157,13 @@ public:
     = default;
 #else
     template <bool __asc_enabled = true, enable_if_t<__asc_enabled && (default_initializable<Iter>), int> = 0>
-    CANN_ASC_STL_API constexpr subrange()
+    asc_stl_lib_api constexpr subrange()
     {}
 #endif
 
     asc_stl_lib_detail_template(class It)
     asc_stl_lib_detail_requires((__subrange_from_iter_sent<Iter, It, _StoreSize>))
-    CANN_ASC_STL_API constexpr subrange(It first, Sent last)
+    asc_stl_lib_api constexpr subrange(It first, Sent last)
         : view_interface<subrange<Iter, Sent, Kind>>(),
           __begin_(::asc::std::move(first)),
           __end_(::asc::std::move(last)),
@@ -172,7 +172,7 @@ public:
 
     asc_stl_lib_detail_template(class It)
     asc_stl_lib_detail_requires((__subrange_from_iter_sent_size<Iter, Kind, It>))
-    CANN_ASC_STL_API constexpr subrange(It first, Sent last, make_unsigned_t<iter_difference_t<Iter>> size)
+    asc_stl_lib_api constexpr subrange(It first, Sent last, make_unsigned_t<iter_difference_t<Iter>> size)
         : view_interface<subrange<Iter, Sent, Kind>>(),
           __begin_(::asc::std::move(first)),
           __end_(::asc::std::move(last)),
@@ -185,20 +185,20 @@ public:
 
     asc_stl_lib_detail_template(class Range)
     asc_stl_lib_detail_requires((__subrange_from_range<Iter, Sent, Kind, Range, !_StoreSize>))
-    CANN_ASC_STL_API constexpr subrange(Range&& range)
+    asc_stl_lib_api constexpr subrange(Range&& range)
         : subrange(::asc::std::ranges::__begin_cpo{}(range), ::asc::std::ranges::__end_cpo{}(range))
     {}
 
     asc_stl_lib_detail_template(class Range)
     asc_stl_lib_detail_requires((__subrange_from_range<Iter, Sent, Kind, Range, _StoreSize>))
-    CANN_ASC_STL_API constexpr subrange(Range&& range)
+    asc_stl_lib_api constexpr subrange(Range&& range)
         : subrange(
               range, static_cast<make_unsigned_t<iter_difference_t<Iter>>>(::asc::std::ranges::__size_cpo{}(range)))
     {}
 
     asc_stl_lib_detail_template(class Range)
     asc_stl_lib_detail_requires((__subrange_from_range_size<Iter, Sent, Kind, Range>))
-    CANN_ASC_STL_API constexpr subrange(Range&& range, make_unsigned_t<iter_difference_t<Iter>> size)
+    asc_stl_lib_api constexpr subrange(Range&& range, make_unsigned_t<iter_difference_t<Iter>> size)
         : subrange(::asc::std::ranges::__begin_cpo{}(range), ::asc::std::ranges::__end_cpo{}(range), size)
     {}
 
@@ -207,38 +207,38 @@ public:
     asc_stl_lib_detail_template(class Pair)
     asc_stl_lib_detail_requires((__different_from<Pair, subrange<Iter, Sent, Kind>> &&
         __pair_like_convertible_from<Pair, const Iter&, const Sent&>))
-    CANN_ASC_STL_API constexpr operator Pair() const
+    asc_stl_lib_api constexpr operator Pair() const
     {
         return Pair(__begin_, __end_);
     }
 
     asc_stl_lib_detail_template(class It = Iter)
     asc_stl_lib_detail_requires((copyable<It>))
-    CANN_ASC_STL_API constexpr It begin() const
+    asc_stl_lib_api constexpr It begin() const
     {
         return __begin_;
     }
 
     asc_stl_lib_detail_template(class It = Iter)
     asc_stl_lib_detail_requires(((!copyable<It>)))
-    CANN_ASC_STL_API constexpr It begin()
+    asc_stl_lib_api constexpr It begin()
     {
         return ::asc::std::move(__begin_);
     }
 
-    CANN_ASC_STL_API constexpr Sent end() const
+    asc_stl_lib_api constexpr Sent end() const
     {
         return __end_;
     }
 
-    CANN_ASC_STL_API constexpr bool empty() const
+    asc_stl_lib_api constexpr bool empty() const
     {
         return __begin_ == __end_;
     }
 
     asc_stl_lib_detail_template(subrange_kind Kind_ = Kind)
     asc_stl_lib_detail_requires(((Kind_ == subrange_kind::sized)))
-    CANN_ASC_STL_API constexpr make_unsigned_t<iter_difference_t<Iter>> size() const
+    asc_stl_lib_api constexpr make_unsigned_t<iter_difference_t<Iter>> size() const
     {
         if constexpr (_StoreSize) {
             return __size_;
@@ -251,14 +251,14 @@ public:
 
     asc_stl_lib_detail_template(class It = Iter)
     asc_stl_lib_detail_requires((forward_iterator<It>))
-    CANN_ASC_STL_API constexpr subrange next(__PTRDIFF_TYPE__ amount = 1) const&
+    asc_stl_lib_api constexpr subrange next(__PTRDIFF_TYPE__ amount = 1) const&
     {
         auto tmp = *this;
         tmp.advance(amount);
         return tmp;
     }
 
-    CANN_ASC_STL_API constexpr subrange next(__PTRDIFF_TYPE__ amount = 1) &&
+    asc_stl_lib_api constexpr subrange next(__PTRDIFF_TYPE__ amount = 1) &&
     {
         advance(amount);
         return ::asc::std::move(*this);  // NOLINT(build/include_what_you_use)
@@ -266,14 +266,14 @@ public:
 
     asc_stl_lib_detail_template(class It = Iter)
     asc_stl_lib_detail_requires((bidirectional_iterator<It>))
-    CANN_ASC_STL_API constexpr subrange prev(__PTRDIFF_TYPE__ amount = 1) const
+    asc_stl_lib_api constexpr subrange prev(__PTRDIFF_TYPE__ amount = 1) const
     {
         auto tmp = *this;
         tmp.advance(-amount);
         return tmp;
     }
 
-    CANN_ASC_STL_API constexpr subrange& advance(__PTRDIFF_TYPE__ amount)
+    asc_stl_lib_api constexpr subrange& advance(__PTRDIFF_TYPE__ amount)
     {
         if constexpr (bidirectional_iterator<Iter>) {
             if (amount < 0) {
@@ -324,7 +324,7 @@ template <size_t Index, class Iter, class Sent, subrange_kind Kind>
 template <size_t Index, class Iter, class Sent, subrange_kind Kind,
     enable_if_t<((Index == 0) && copyable<Iter>) || (Index == 1), int> = 0>
 #endif
-CANN_ASC_STL_API constexpr auto get(const subrange<Iter, Sent, Kind>& value)
+asc_stl_lib_api constexpr auto get(const subrange<Iter, Sent, Kind>& value)
 {
     if constexpr (Index == 0) {
         return value.begin();
@@ -339,7 +339,7 @@ template <size_t Index, class Iter, class Sent, subrange_kind Kind>
 #else
 template <size_t Index, class Iter, class Sent, subrange_kind Kind, enable_if_t<Index < 2, int> = 0>
 #endif
-CANN_ASC_STL_API constexpr auto get(subrange<Iter, Sent, Kind>&& value)
+asc_stl_lib_api constexpr auto get(subrange<Iter, Sent, Kind>&& value)
 {
     if constexpr (Index == 0) {
         return ::asc::std::move(value).begin();  // NOLINT(build/include_what_you_use)
@@ -355,7 +355,7 @@ template <class R>
 using borrowed_subrange_t = enable_if_t<range<R>, _If<borrowed_range<R>, subrange<iterator_t<R>>, dangling>>;
 }  // namespace asc::std::ranges
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 using ::asc::std::ranges::get;
 
@@ -383,6 +383,6 @@ struct tuple_element<1, const ranges::subrange<I, S, K>> {
     using type = S;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_subrange_h

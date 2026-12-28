@@ -72,7 +72,7 @@ T 和 U 是要一起检查的两个类型，可分别带 const、volatile 或引
 
 namespace concept_totally_ordered_with {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::totally_ordered_with<T, short>);
     const short compact = static_cast<short>(y);

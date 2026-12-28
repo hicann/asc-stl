@@ -47,7 +47,7 @@ class basic_hash_table {
         node* iteration_next;
         Value value;
         template <class Input>
-        CANN_ASC_STL_API node(node* successor, node* iteration_successor, Input&& input)
+        asc_stl_lib_api node(node* successor, node* iteration_successor, Input&& input)
             : next(successor), iteration_next(iteration_successor), value(static_cast<Input&&>(input))
         {}
     };
@@ -62,30 +62,30 @@ public:
         using element_type = conditional_t<is_same_v<Key, Value>, const Value, Value>;
 
     public:
-        CANN_ASC_STL_API iterator() = default;
-        CANN_ASC_STL_API explicit iterator(node* current) : current_(current)
+        asc_stl_lib_api iterator() = default;
+        asc_stl_lib_api explicit iterator(node* current) : current_(current)
         {}
-        CANN_ASC_STL_API element_type& operator*() const
+        asc_stl_lib_api element_type& operator*() const
         {
             asc_stl_lib_detail_assert(current_ != nullptr, "hash_table iterator: invalid position");
             return current_->value;
         }
-        CANN_ASC_STL_API element_type* operator->() const
+        asc_stl_lib_api element_type* operator->() const
         {
             asc_stl_lib_detail_assert(current_ != nullptr, "hash_table iterator: invalid position");
             return ::asc::std::addressof(current_->value);
         }
-        CANN_ASC_STL_API iterator& operator++()
+        asc_stl_lib_api iterator& operator++()
         {
             asc_stl_lib_detail_assert(current_ != nullptr, "hash_table iterator: invalid position");
             current_ = current_->iteration_next;
             return *this;
         }
-        friend CANN_ASC_STL_API bool operator==(iterator left, iterator right)
+        friend asc_stl_lib_api bool operator==(iterator left, iterator right)
         {
             return left.current_ == right.current_;
         }
-        friend CANN_ASC_STL_API bool operator!=(iterator left, iterator right)
+        friend asc_stl_lib_api bool operator!=(iterator left, iterator right)
         {
             return !(left == right);
         }
@@ -94,19 +94,19 @@ public:
         node* current_ = nullptr;
     };
 
-    CANN_ASC_STL_API basic_hash_table(const Hash& hash, const Equal& equal, const Allocator& allocator)
+    asc_stl_lib_api basic_hash_table(const Hash& hash, const Equal& equal, const Allocator& allocator)
         : hash_(hash), equal_(equal), allocator_(allocator)
     {
         initialize_buckets(8);
     }
     basic_hash_table(const basic_hash_table&) = delete;
     basic_hash_table& operator=(const basic_hash_table&) = delete;
-    CANN_ASC_STL_API basic_hash_table(basic_hash_table&& other) noexcept
+    asc_stl_lib_api basic_hash_table(basic_hash_table&& other) noexcept
         : hash_(other.hash_), equal_(other.equal_), allocator_(other.allocator_), size_(other.size_)
     {
         take_buckets(other);
     }
-    CANN_ASC_STL_API basic_hash_table& operator=(basic_hash_table&& other) noexcept
+    asc_stl_lib_api basic_hash_table& operator=(basic_hash_table&& other) noexcept
     {
         if (this != &other) {
             clear();
@@ -119,34 +119,34 @@ public:
         }
         return *this;
     }
-    CANN_ASC_STL_API ~basic_hash_table()
+    asc_stl_lib_api ~basic_hash_table()
     {
         clear();
         release_buckets();
     }
 
-    CANN_ASC_STL_API bool empty() const noexcept
+    asc_stl_lib_api bool empty() const noexcept
     {
         return size_ == 0;
     }
-    CANN_ASC_STL_API size_type size() const noexcept
+    asc_stl_lib_api size_type size() const noexcept
     {
         return size_;
     }
-    CANN_ASC_STL_API size_type bucket_count() const noexcept
+    asc_stl_lib_api size_type bucket_count() const noexcept
     {
         return buckets_count_;
     }
-    CANN_ASC_STL_API iterator begin() noexcept
+    asc_stl_lib_api iterator begin() noexcept
     {
         return iterator(iteration_head_);
     }
-    CANN_ASC_STL_API iterator end() noexcept
+    asc_stl_lib_api iterator end() noexcept
     {
         return iterator(nullptr);
     }
     template <class Input>
-    CANN_ASC_STL_API __arena_pair<iterator, bool> insert(Input&& input)
+    asc_stl_lib_api __arena_pair<iterator, bool> insert(Input&& input)
     {
         const Key& key = key_of_(input);
         if (buckets_count_ == 0 && !initialize_buckets(8)) {
@@ -177,7 +177,7 @@ public:
         ++size_;
         return __arena_pair<iterator, bool>(iterator(created), true);
     }
-    CANN_ASC_STL_API iterator find(const Key& key) noexcept
+    asc_stl_lib_api iterator find(const Key& key) noexcept
     {
         if (buckets_count_ == 0)
             return end();
@@ -191,11 +191,11 @@ public:
         }
         return end();
     }
-    CANN_ASC_STL_API size_type count(const Key& key) noexcept
+    asc_stl_lib_api size_type count(const Key& key) noexcept
     {
         return find(key) == end() ? 0 : 1;
     }
-    CANN_ASC_STL_API void clear() noexcept
+    asc_stl_lib_api void clear() noexcept
     {
         node_allocator nodes(allocator_);
         node* current = iteration_head_;
@@ -213,13 +213,13 @@ public:
     }
 
 private:
-    CANN_ASC_STL_API static constexpr size_type bucket_index(size_type hash, size_type count) noexcept
+    asc_stl_lib_api static constexpr size_type bucket_index(size_type hash, size_type count) noexcept
     {
         // The first allocation has eight buckets and each rehash doubles that count, so count is a power of two.
         return hash & (count - 1);
     }
 
-    CANN_ASC_STL_API bool initialize_buckets(size_type count)
+    asc_stl_lib_api bool initialize_buckets(size_type count)
     {
         bucket_allocator bucket_nodes(allocator_);
         node** created = bucket_nodes.allocate(count);
@@ -232,7 +232,7 @@ private:
         return true;
     }
 
-    CANN_ASC_STL_API bool rehash_to(size_type count)
+    asc_stl_lib_api bool rehash_to(size_type count)
     {
         if (count == 0) {
             return false;
@@ -257,7 +257,7 @@ private:
         return true;
     }
 
-    CANN_ASC_STL_API void release_buckets() noexcept
+    asc_stl_lib_api void release_buckets() noexcept
     {
         if (buckets_ != nullptr) {
             bucket_allocator bucket_nodes(allocator_);
@@ -267,7 +267,7 @@ private:
         }
     }
 
-    CANN_ASC_STL_API void take_buckets(basic_hash_table& other) noexcept
+    asc_stl_lib_api void take_buckets(basic_hash_table& other) noexcept
     {
         buckets_ = other.buckets_;
         buckets_count_ = other.buckets_count_;

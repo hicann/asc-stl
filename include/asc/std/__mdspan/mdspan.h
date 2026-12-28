@@ -63,7 +63,7 @@
 #include <asc/std/limits>
 #include <asc/std/span>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __mdspan_detail {
 
@@ -176,19 +176,19 @@ public:
     using base =
         __mdspan_ebco<typename accessor_type::data_handle_type, typename Layout::template mapping<Extents>, Accessor>;
 
-    CANN_ASC_STL_API static constexpr rank_type rank() noexcept
+    asc_stl_lib_api static constexpr rank_type rank() noexcept
     {
         return extents_type::rank();
     }
-    CANN_ASC_STL_API static constexpr rank_type rank_dynamic() noexcept
+    asc_stl_lib_api static constexpr rank_type rank_dynamic() noexcept
     {
         return extents_type::rank_dynamic();
     }
-    CANN_ASC_STL_API static constexpr size_t static_extent(rank_type r) noexcept
+    asc_stl_lib_api static constexpr size_t static_extent(rank_type r) noexcept
     {
         return extents_type::static_extent(r);
     }
-    CANN_ASC_STL_API constexpr index_type extent(rank_type r) const noexcept
+    asc_stl_lib_api constexpr index_type extent(rank_type r) const noexcept
     {
         return mapping().extents().extent(r);
     }
@@ -198,7 +198,7 @@ public:
 
     template <class Extents2 = Extents,
         enable_if_t<__mdspan_constraints<Extents2, Layout, Accessor>::__can_default_construct, int> = 0>
-    CANN_ASC_STL_API constexpr mdspan() noexcept(is_nothrow_default_constructible_v<data_handle_type> &&
+    asc_stl_lib_api constexpr mdspan() noexcept(is_nothrow_default_constructible_v<data_handle_type> &&
         is_nothrow_default_constructible_v<mapping_type> && is_nothrow_default_constructible_v<accessor_type>)
         : base()
     {
@@ -209,12 +209,12 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr mdspan(const mdspan&) = default;
-    CANN_ASC_STL_API constexpr mdspan(mdspan&&) = default;
+    asc_stl_lib_api constexpr mdspan(const mdspan&) = default;
+    asc_stl_lib_api constexpr mdspan(mdspan&&) = default;
 
     template <class... OtherIndexTypes,
         enable_if_t<constraints::template __can_construct_from_handle_and_variadic<OtherIndexTypes...>, int> = 0>
-    CANN_ASC_STL_API explicit constexpr mdspan(data_handle_type pointer, OtherIndexTypes... exts)
+    asc_stl_lib_api explicit constexpr mdspan(data_handle_type pointer, OtherIndexTypes... exts)
         : base(::asc::std::move(pointer),
               extents_type(__mdspan_detail::__index_value<index_type>(::asc::std::move(exts))...))
     {
@@ -229,7 +229,7 @@ public:
         enable_if_t<__mdspan_detail::__matches_dynamic_rank_helper<extents_type, Size> &&
                 constraints::template __is_constructible_from_index_type<OtherIndexType>,
             int> = 0>
-    CANN_ASC_STL_API constexpr mdspan(data_handle_type pointer, const array<OtherIndexType, Size>& exts)
+    asc_stl_lib_api constexpr mdspan(data_handle_type pointer, const array<OtherIndexType, Size>& exts)
         : base(::asc::std::move(pointer), extents_type{exts})
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
@@ -243,7 +243,7 @@ public:
         enable_if_t<__mdspan_detail::__matches_static_rank_helper<extents_type, Size> &&
                 constraints::template __is_constructible_from_index_type<OtherIndexType>,
             int> = 0>
-    CANN_ASC_STL_API explicit constexpr mdspan(data_handle_type pointer, const array<OtherIndexType, Size>& exts)
+    asc_stl_lib_api explicit constexpr mdspan(data_handle_type pointer, const array<OtherIndexType, Size>& exts)
         : base(::asc::std::move(pointer), extents_type{exts})
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
@@ -257,7 +257,7 @@ public:
         enable_if_t<__mdspan_detail::__matches_dynamic_rank_helper<extents_type, Size> &&
                 constraints::template __is_constructible_from_index_type<OtherIndexType>,
             int> = 0>
-    CANN_ASC_STL_API constexpr mdspan(data_handle_type pointer, span<OtherIndexType, Size> exts)
+    asc_stl_lib_api constexpr mdspan(data_handle_type pointer, span<OtherIndexType, Size> exts)
         : base(::asc::std::move(pointer), extents_type{exts})
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
@@ -271,7 +271,7 @@ public:
         enable_if_t<__mdspan_detail::__matches_static_rank_helper<extents_type, Size> &&
                 constraints::template __is_constructible_from_index_type<OtherIndexType>,
             int> = 0>
-    CANN_ASC_STL_API explicit constexpr mdspan(data_handle_type pointer, span<OtherIndexType, Size> exts)
+    asc_stl_lib_api explicit constexpr mdspan(data_handle_type pointer, span<OtherIndexType, Size> exts)
         : base(::asc::std::move(pointer), extents_type{exts})
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
@@ -284,7 +284,7 @@ public:
     template <class AccessorPolicy2 = Accessor, class Mapping2 = mapping_type,
         enable_if_t<is_default_constructible_v<AccessorPolicy2> && is_constructible_v<Mapping2, const extents_type&>,
             int> = 0>
-    CANN_ASC_STL_API constexpr mdspan(data_handle_type pointer, const extents_type& exts)
+    asc_stl_lib_api constexpr mdspan(data_handle_type pointer, const extents_type& exts)
         : base(::asc::std::move(pointer), exts)
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
@@ -295,7 +295,7 @@ public:
     }
 
     template <class AccessorPolicy2 = Accessor, enable_if_t<is_default_constructible_v<AccessorPolicy2>, int> = 0>
-    CANN_ASC_STL_API constexpr mdspan(data_handle_type pointer, const mapping_type& m)
+    asc_stl_lib_api constexpr mdspan(data_handle_type pointer, const mapping_type& m)
         : base(::asc::std::move(pointer), m)
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
@@ -305,7 +305,7 @@ public:
         }
     }
 
-    CANN_ASC_STL_API constexpr mdspan(data_handle_type pointer, const mapping_type& m, const accessor_type& a)
+    asc_stl_lib_api constexpr mdspan(data_handle_type pointer, const mapping_type& m, const accessor_type& a)
         : base(::asc::std::move(pointer), m, a)
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
@@ -319,7 +319,7 @@ public:
         enable_if_t<constraints::template __is_convertible_from<OtherExtents, OtherLayoutPolicy, OtherAccessor> &&
                 constraints::template __is_implicit_convertible_from<OtherExtents, OtherLayoutPolicy, OtherAccessor>,
             int> = 0>
-    CANN_ASC_STL_API constexpr mdspan(
+    asc_stl_lib_api constexpr mdspan(
         const mdspan<OtherElementType, OtherExtents, OtherLayoutPolicy, OtherAccessor>& other)
         : base(other.data_handle(), other.mapping(), other.accessor())
     {
@@ -334,7 +334,7 @@ public:
         enable_if_t<constraints::template __is_convertible_from<OtherExtents, OtherLayoutPolicy, OtherAccessor> &&
                 !(constraints::template __is_implicit_convertible_from<OtherExtents, OtherLayoutPolicy, OtherAccessor>),
             int> = 0>
-    CANN_ASC_STL_API explicit constexpr mdspan(
+    asc_stl_lib_api explicit constexpr mdspan(
         const mdspan<OtherElementType, OtherExtents, OtherLayoutPolicy, OtherAccessor>& other)
         : base(other.data_handle(), other.mapping(), other.accessor())
     {
@@ -345,8 +345,8 @@ public:
         __assert_slices_match<OtherElementType, OtherExtents, OtherLayoutPolicy, OtherAccessor>(other);
     }
 
-    CANN_ASC_STL_API constexpr mdspan& operator=(const mdspan&) = default;
-    CANN_ASC_STL_API constexpr mdspan& operator=(mdspan&&) = default;
+    asc_stl_lib_api constexpr mdspan& operator=(const mdspan&) = default;
+    asc_stl_lib_api constexpr mdspan& operator=(mdspan&&) = default;
 
     //--------------------------------------------------------------------------------
     // [mdspan.mdspan.members], members
@@ -356,7 +356,7 @@ public:
         enable_if_t<(sizeof...(OtherIndexTypes) == extents_type::rank()) &&
                 __mdspan_detail::__all_convertible_to_index_type<index_type, OtherIndexTypes...>,
             int> = 0>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr reference operator[](OtherIndexTypes... indices) const
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr reference operator[](OtherIndexTypes... indices) const
     {
         // The standard layouts check this precondition, but user-defined layouts may not,
         // so check it here.
@@ -369,14 +369,14 @@ public:
         enable_if_t<(extents_type::rank() == 1) && is_convertible_v<OtherIndexType, index_type> &&
                 is_nothrow_constructible_v<index_type, OtherIndexType>,
             int> = 0>
-    CANN_ASC_STL_API constexpr reference operator[](OtherIndexType index) const
+    asc_stl_lib_api constexpr reference operator[](OtherIndexType index) const
     {
         return accessor().access(data_handle(), mapping()(static_cast<index_type>(::asc::std::move(index))));
     }
 #endif  // multidimensional subscript
 
     template <class OtherIndexType, size_t... Idxs>
-    CANN_ASC_STL_API constexpr decltype(auto) __op_bracket(
+    asc_stl_lib_api constexpr decltype(auto) __op_bracket(
         const array<OtherIndexType, Extents::rank()>& indices, index_sequence<Idxs...>) const noexcept
     {
         // The standard layouts check this precondition, but user-defined layouts may not,
@@ -387,7 +387,7 @@ public:
     }
 
     template <class OtherIndexType, size_t... Idxs>
-    CANN_ASC_STL_API constexpr decltype(auto) __op_bracket(
+    asc_stl_lib_api constexpr decltype(auto) __op_bracket(
         span<OtherIndexType, Extents::rank()> indices, index_sequence<Idxs...>) const noexcept
     {
         asc_stl_lib_detail_assert(__mdspan_detail::__is_multidimensional_index_in(extents(), indices[Idxs]...),
@@ -399,7 +399,7 @@ public:
         enable_if_t<is_convertible_v<const OtherIndexType&, index_type> &&
                 is_nothrow_constructible_v<index_type, const OtherIndexType&>,
             int> = 0>
-    CANN_ASC_STL_API constexpr reference operator[](const array<OtherIndexType, extents_type::rank()>& indices) const
+    asc_stl_lib_api constexpr reference operator[](const array<OtherIndexType, extents_type::rank()>& indices) const
     {
         return accessor().access(data_handle(), __op_bracket(indices, make_index_sequence<rank()>()));
     }
@@ -408,7 +408,7 @@ public:
         enable_if_t<is_convertible_v<const OtherIndexType&, index_type> &&
                 is_nothrow_constructible_v<index_type, const OtherIndexType&>,
             int> = 0>
-    CANN_ASC_STL_API constexpr reference operator[](span<OtherIndexType, extents_type::rank()> indices) const
+    asc_stl_lib_api constexpr reference operator[](span<OtherIndexType, extents_type::rank()> indices) const
     {
         return accessor().access(data_handle(), __op_bracket(indices, make_index_sequence<rank()>()));
     }
@@ -417,7 +417,7 @@ public:
     // kept to avoid breaking existing users.
     template <class... Indices,
         enable_if_t<__mdspan_detail::__all_convertible_to_index_type<index_type, Indices...>, int> = 0>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr reference operator()(Indices... indices) const
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr reference operator()(Indices... indices) const
     {
         // The standard layouts check this precondition, but user-defined layouts may not,
         // so check it here.
@@ -427,7 +427,7 @@ public:
     }
 
     template <size_t... Idxs>
-    CANN_ASC_STL_API constexpr bool __check_size() const noexcept
+    asc_stl_lib_api constexpr bool __check_size() const noexcept
     {
         bool result = true;
         if constexpr (extents_type::rank() > 0) {
@@ -448,14 +448,14 @@ public:
     }
 
     template <size_t... Idxs>
-    CANN_ASC_STL_API constexpr size_type __op_size(index_sequence<Idxs...>) const noexcept
+    asc_stl_lib_api constexpr size_type __op_size(index_sequence<Idxs...>) const noexcept
     {
         if (((mapping().extents().extent(Idxs) == 0) || ...))
             return size_type{0};
         return (size_type{1} * ... * static_cast<size_type>(mapping().extents().extent(Idxs)));
     }
 
-    CANN_ASC_STL_API constexpr size_type size() const noexcept
+    asc_stl_lib_api constexpr size_type size() const noexcept
     {
         // By its semantics size() is not guaranteed to relate to any accessible range;
         // only the representability check is kept.
@@ -464,71 +464,71 @@ public:
     }
 
     template <size_t... Idxs>
-    CANN_ASC_STL_API constexpr bool __op_empty(index_sequence<Idxs...>) const noexcept
+    asc_stl_lib_api constexpr bool __op_empty(index_sequence<Idxs...>) const noexcept
     {
         return (((mapping().extents().extent(Idxs) == index_type{0})) || ...);
     }
 
-    CANN_ASC_STL_API constexpr bool empty() const noexcept
+    asc_stl_lib_api constexpr bool empty() const noexcept
     {
         return __op_empty(make_index_sequence<rank()>());
     }
 
-    CANN_ASC_STL_API friend constexpr void swap(mdspan& x, mdspan& y) noexcept
+    asc_stl_lib_api friend constexpr void swap(mdspan& x, mdspan& y) noexcept
     {
         swap(static_cast<base&>(x), static_cast<base&>(y));  // NOLINT(build/include_what_you_use)
     }
 
-    CANN_ASC_STL_API constexpr const extents_type& extents() const noexcept
+    asc_stl_lib_api constexpr const extents_type& extents() const noexcept
     {
         return mapping().extents();
     }
-    CANN_ASC_STL_API constexpr data_handle_type data_handle() const noexcept
+    asc_stl_lib_api constexpr data_handle_type data_handle() const noexcept
     {
         return this->template __get<0>();
     }
-    CANN_ASC_STL_API constexpr const mapping_type& mapping() const noexcept
+    asc_stl_lib_api constexpr const mapping_type& mapping() const noexcept
     {
         return this->template __get<1>();
     }
-    CANN_ASC_STL_API constexpr const accessor_type& accessor() const noexcept
+    asc_stl_lib_api constexpr const accessor_type& accessor() const noexcept
     {
         return this->template __get<2>();
     }
 
-    CANN_ASC_STL_API static constexpr bool is_always_unique() noexcept(noexcept(mapping_type::is_always_unique()))
+    asc_stl_lib_api static constexpr bool is_always_unique() noexcept(noexcept(mapping_type::is_always_unique()))
     {
         return mapping_type::is_always_unique();
     }
-    CANN_ASC_STL_API static constexpr bool is_always_exhaustive() noexcept(
+    asc_stl_lib_api static constexpr bool is_always_exhaustive() noexcept(
         noexcept(mapping_type::is_always_exhaustive()))
     {
         return mapping_type::is_always_exhaustive();
     }
-    CANN_ASC_STL_API static constexpr bool is_always_strided() noexcept(noexcept(mapping_type::is_always_strided()))
+    asc_stl_lib_api static constexpr bool is_always_strided() noexcept(noexcept(mapping_type::is_always_strided()))
     {
         return mapping_type::is_always_strided();
     }
 
-    CANN_ASC_STL_API constexpr bool is_unique() const
+    asc_stl_lib_api constexpr bool is_unique() const
         noexcept(noexcept(::asc::std::declval<const mapping_type&>().is_unique()))
     {
         const auto& tmp = mapping();  // silence unused-result warnings
         return tmp.is_unique();
     }
-    CANN_ASC_STL_API constexpr bool is_exhaustive() const
+    asc_stl_lib_api constexpr bool is_exhaustive() const
         noexcept(noexcept(::asc::std::declval<const mapping_type&>().is_exhaustive()))
     {
         const auto& tmp = mapping();
         return tmp.is_exhaustive();
     }
-    CANN_ASC_STL_API constexpr bool is_strided() const
+    asc_stl_lib_api constexpr bool is_strided() const
         noexcept(noexcept(::asc::std::declval<const mapping_type&>().is_strided()))
     {
         const auto& tmp = mapping();
         return tmp.is_strided();
     }
-    CANN_ASC_STL_API constexpr index_type stride(rank_type r) const
+    asc_stl_lib_api constexpr index_type stride(rank_type r) const
     {
         const auto& tmp = mapping();
         return static_cast<index_type>(tmp.stride(r));
@@ -538,7 +538,7 @@ private:
     // Static-extent consistency assertion for cross-mdspan construction (a standard
     // precondition).
     template <class OtherElementType, class OtherExtents, class OtherLayoutPolicy, class OtherAccessor>
-    CANN_ASC_STL_API constexpr void __assert_slices_match(
+    asc_stl_lib_api constexpr void __assert_slices_match(
         [[maybe_unused]] const mdspan<OtherElementType, OtherExtents, OtherLayoutPolicy, OtherAccessor>& other) const
     {
         if constexpr (__mdspan_detail::__has_detect_invalidity<accessor_type>) {
@@ -595,6 +595,6 @@ asc_stl_lib_host_device mdspan(const typename AccessorType::data_handle_type, co
     const AccessorType&) -> mdspan<typename AccessorType::element_type, typename MappingType::extents_type,
                              typename MappingType::layout_type, AccessorType>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mdspan_mdspan_h

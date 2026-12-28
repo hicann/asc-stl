@@ -21,7 +21,7 @@
 
 namespace asc_stl_b027_runtime {
 template <class OutputPointer>
-CANN_ASC_STL_API void evaluate(OutputPointer result)
+asc_stl_lib_api void evaluate(OutputPointer result)
 {
     result[0] = static_cast<unsigned int>(asc_stl_b027_test::evaluate_core());
 }

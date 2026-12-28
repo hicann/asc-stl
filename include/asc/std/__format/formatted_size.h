@@ -33,17 +33,17 @@
 
 #if asc_stl_lib_detail_has_consteval()
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Measures the formatted length without writing: render_all runs against a
 // null sink and only the character count is reported.
 template <class... Args>
-CANN_ASC_STL_API constexpr size_t formatted_size(format_string<Args...> format, Args&&... args) noexcept
+asc_stl_lib_api constexpr size_t formatted_size(format_string<Args...> format, Args&&... args) noexcept
 {
     return __format_detail::render_all(nullptr, 0, format, static_cast<Args&&>(args)...).total;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_detail_has_consteval()
 

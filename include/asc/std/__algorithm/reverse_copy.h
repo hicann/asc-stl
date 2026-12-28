@@ -29,10 +29,10 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _BidirectionalIterator, class _OutputIterator>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _OutputIterator reverse_copy(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _OutputIterator reverse_copy(
     _BidirectionalIterator __first, _BidirectionalIterator __last, _OutputIterator __result)
 {
     for (; __first != __last; ++__result) {
@@ -41,6 +41,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _OutputIterator reverse_copy(
     return __result;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_reverse_copy_h

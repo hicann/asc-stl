@@ -48,13 +48,13 @@
 #include <asc/std/__variant/variant_access.h>
 #include <asc/std/__variant/variant_visit.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // A valueless variant terminates here before dispatch (this variant
 // implementation does not introduce bad_variant_access; a trap is the
 // fallback, mirroring the out-of-bounds handling in get.h).
 template <class... Variants>
-CANN_ASC_STL_API constexpr void __visit_check_valueless(const Variants&... variants)
+asc_stl_lib_api constexpr void __visit_check_valueless(const Variants&... variants)
 {
     ((variants.valueless_by_exception() ? __builtin_trap() : static_cast<void>(0)), ...);
 }
@@ -66,7 +66,7 @@ struct __visit_bound_visitor {
     Alternative&& alternative;
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr decltype(auto) operator()(Args&&... args) const
+    asc_stl_lib_api constexpr decltype(auto) operator()(Args&&... args) const
     {
         return ::asc::std::invoke(::asc::std::forward<Visitor>(visitor), ::asc::std::forward<Alternative>(alternative),
             ::asc::std::forward<Args>(args)...);
@@ -76,7 +76,7 @@ struct __visit_bound_visitor {
 // Unary case: the common type of invoking the visitor on every alternative
 // with the argument's value category.
 template <class Visitor, class Variant, size_t... Indices>
-CANN_ASC_STL_API auto __visit_common_last(__tuple_indices<Indices...>)
+asc_stl_lib_api auto __visit_common_last(__tuple_indices<Indices...>)
     -> common_type_t<
         __invoke_result_t<Visitor, decltype(__variant_get_alt<Indices>(::asc::std::declval<Variant>()))>...>;
 
@@ -86,7 +86,7 @@ template <class Visitor, class Variant, class... Rest>
 struct __visit_common;
 
 template <class Visitor, class Variant, class... Rest, size_t... Indices>
-CANN_ASC_STL_API auto __visit_common_step(__tuple_indices<Indices...>)
+asc_stl_lib_api auto __visit_common_step(__tuple_indices<Indices...>)
     -> common_type_t<typename __visit_common<
         __visit_bound_visitor<Visitor, decltype(__variant_get_alt<Indices>(::asc::std::declval<Variant>()))>,
         Rest...>::type...>;
@@ -106,7 +106,7 @@ struct __visit_common<Visitor, Variant> {
 // Dispatch directly to the requested result type so explicit reference
 // results never bind to an intermediate common-type value.
 template <class Result, __SIZE_TYPE__ Index, class Visitor, class Variant, class... Rest>
-CANN_ASC_STL_API constexpr Result __visit_n(Visitor&& visitor, Variant&& value, Rest&&... rest)
+asc_stl_lib_api constexpr Result __visit_n(Visitor&& visitor, Variant&& value, Rest&&... rest)
 {
     if (value.index() == Index) {
         if constexpr (sizeof...(Rest) == 0) {
@@ -136,19 +136,19 @@ CANN_ASC_STL_API constexpr Result __visit_n(Visitor&& visitor, Variant&& value, 
 
 // Reserve visit<R>(visitor) for the explicit-result overload even when R is the visitor type.
 template <class... Explicit, class Visitor, enable_if_t<sizeof...(Explicit) == 0, int> = 0>
-CANN_ASC_STL_API constexpr invoke_result_t<Visitor> visit(Visitor&& visitor)
+asc_stl_lib_api constexpr invoke_result_t<Visitor> visit(Visitor&& visitor)
 {
     return ::asc::std::invoke(::asc::std::forward<Visitor>(visitor));
 }
 template <class Visitor, class Variant>
-CANN_ASC_STL_API constexpr decltype(auto) visit(Visitor&& visitor, Variant&& value)
+asc_stl_lib_api constexpr decltype(auto) visit(Visitor&& visitor, Variant&& value)
 {
     ::asc::std::__visit_check_valueless(value);
     using Result = typename __visit_common<Visitor, Variant>::type;
     return ::asc::std::__visit_n<Result, 0>(::asc::std::forward<Visitor>(visitor), ::asc::std::forward<Variant>(value));
 }
 template <class Visitor, class Left, class Right>
-CANN_ASC_STL_API constexpr decltype(auto) visit(Visitor&& visitor, Left&& left, Right&& right)
+asc_stl_lib_api constexpr decltype(auto) visit(Visitor&& visitor, Left&& left, Right&& right)
 {
     ::asc::std::__visit_check_valueless(left, right);
     using Result = typename __visit_common<Visitor, Left, Right>::type;
@@ -156,7 +156,7 @@ CANN_ASC_STL_API constexpr decltype(auto) visit(Visitor&& visitor, Left&& left, 
         ::asc::std::forward<Visitor>(visitor), ::asc::std::forward<Left>(left), ::asc::std::forward<Right>(right));
 }
 template <class Visitor, class First, class Second, class... Rest, enable_if_t<sizeof...(Rest) >= 1, int> = 0>
-CANN_ASC_STL_API constexpr auto visit(Visitor&& visitor, First&& first, Second&& second, Rest&&... rest)
+asc_stl_lib_api constexpr auto visit(Visitor&& visitor, First&& first, Second&& second, Rest&&... rest)
 {
     ::asc::std::__visit_check_valueless(first, second, rest...);
     using Result = typename __visit_common<Visitor, First, Second, Rest...>::type;
@@ -164,7 +164,7 @@ CANN_ASC_STL_API constexpr auto visit(Visitor&& visitor, First&& first, Second&&
         ::asc::std::forward<Second>(second), ::asc::std::forward<Rest>(rest)...);
 }
 template <class Result, class Visitor, class... Variants>
-CANN_ASC_STL_API constexpr Result visit(Visitor&& visitor, Variants&&... variants)
+asc_stl_lib_api constexpr Result visit(Visitor&& visitor, Variants&&... variants)
 {
     if constexpr (sizeof...(Variants) == 0) {
         return ::asc::std::invoke_r<Result>(::asc::std::forward<Visitor>(visitor));
@@ -176,6 +176,6 @@ CANN_ASC_STL_API constexpr Result visit(Visitor&& visitor, Variants&&... variant
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_variant_visit_h

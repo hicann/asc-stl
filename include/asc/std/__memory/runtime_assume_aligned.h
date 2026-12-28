@@ -42,10 +42,10 @@
 #endif
 #endif  // asc_stl_lib_detail_assume
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <typename _Tp>
-[[nodiscard]] CANN_ASC_STL_API _Tp* __runtime_assume_aligned(_Tp* __ptr, ::asc::std::size_t __alignment) noexcept
+[[nodiscard]] asc_stl_lib_api _Tp* __runtime_assume_aligned(_Tp* __ptr, ::asc::std::size_t __alignment) noexcept
 {
 #if asc_stl_lib_detail_has_builtin(__builtin_assume_aligned) || asc_stl_lib_detail_compiler_gcc
     using _Up = remove_volatile_t<_Tp>;
@@ -71,6 +71,6 @@ template <typename _Tp>
 #endif  // asc_stl_lib_detail_has_builtin(__builtin_assume_aligned) || asc_stl_lib_detail_compiler_gcc
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_runtime_assume_aligned_h

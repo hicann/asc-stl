@@ -35,11 +35,11 @@
 #include <asc/std/__format/formatters/str.h>
 #include <asc/std/__format/output_buffer.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __format_detail {
 
-CANN_ASC_STL_API constexpr void render_tail(
+asc_stl_lib_api constexpr void render_tail(
     output_buffer& buffer, input_pointer format, __SIZE_TYPE__ size, __SIZE_TYPE__ position) noexcept
 {
     while (position < size) {
@@ -61,7 +61,7 @@ CANN_ASC_STL_API constexpr void render_tail(
 // sibling call, so the call depth stays constant regardless of the argument
 // count (AI Core device paths must not recurse).
 template <class Argument>
-CANN_ASC_STL_API constexpr void render_one(output_buffer& buffer, input_pointer format, __SIZE_TYPE__ size,
+asc_stl_lib_api constexpr void render_one(output_buffer& buffer, input_pointer format, __SIZE_TYPE__ size,
     __SIZE_TYPE__& position, Argument&& argument) noexcept
 {
     while (position < size) {
@@ -102,7 +102,7 @@ CANN_ASC_STL_API constexpr void render_one(output_buffer& buffer, input_pointer 
 }
 
 template <class... Args>
-CANN_ASC_STL_API constexpr output_buffer render_unchecked(
+asc_stl_lib_api constexpr output_buffer render_unchecked(
     char* output, __SIZE_TYPE__ capacity, input_pointer text, __SIZE_TYPE__ size, Args&&... args) noexcept
 {
     output_buffer buffer{output, capacity, 0};
@@ -114,7 +114,7 @@ CANN_ASC_STL_API constexpr output_buffer render_unchecked(
 
 #if asc_stl_lib_detail_has_consteval()
 template <class... Args>
-CANN_ASC_STL_API constexpr output_buffer render_all(
+asc_stl_lib_api constexpr output_buffer render_all(
     char* output, __SIZE_TYPE__ capacity, format_string<Args...> format, Args&&... args) noexcept
 {
     return render_unchecked(output, capacity, format.data(), format.size(), static_cast<Args&&>(args)...);
@@ -129,7 +129,7 @@ CANN_ASC_STL_API constexpr output_buffer render_all(
 // past the last written character; the buffer is not bounded, the caller
 // guarantees capacity.
 template <class... Args>
-CANN_ASC_STL_API constexpr char* format_to(char* output, format_string<Args...> format, Args&&... args) noexcept
+asc_stl_lib_api constexpr char* format_to(char* output, format_string<Args...> format, Args&&... args) noexcept
 {
     const auto result =
         __format_detail::render_all(output, static_cast<__SIZE_TYPE__>(-1), format, static_cast<Args&&>(args)...);
@@ -138,6 +138,6 @@ CANN_ASC_STL_API constexpr char* format_to(char* output, format_string<Args...> 
 
 #endif  // asc_stl_lib_detail_has_consteval()
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_format_format_to_h

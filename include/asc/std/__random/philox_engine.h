@@ -37,7 +37,7 @@
 #include <asc/std/cstdint>
 #include <asc/std/limits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class UIntType, size_t WordSize, size_t WordCount, size_t NumRounds, UIntType... Constants>
 class philox_engine {
@@ -49,7 +49,7 @@ class philox_engine {
     static_assert(sizeof...(Constants) == WordCount, "philox_engine requires one constant per word");
     static_assert(NumRounds > 0, "philox_engine requires at least one round");
 
-    CANN_ASC_STL_API static constexpr auto make_multipliers() noexcept
+    asc_stl_lib_api static constexpr auto make_multipliers() noexcept
     {
         constexpr UIntType constants[] = {Constants...};
         if constexpr (WordCount == 2) {
@@ -59,7 +59,7 @@ class philox_engine {
         }
     }
 
-    CANN_ASC_STL_API static constexpr auto make_round_consts() noexcept
+    asc_stl_lib_api static constexpr auto make_round_consts() noexcept
     {
         constexpr UIntType constants[] = {Constants...};
         if constexpr (WordCount == 2) {
@@ -78,27 +78,27 @@ public:
     static constexpr auto round_consts = make_round_consts();
     static constexpr result_type default_seed = 20111115u;
 
-    CANN_ASC_STL_API constexpr philox_engine() noexcept
+    asc_stl_lib_api constexpr philox_engine() noexcept
     {
         seed();
     }
 
-    CANN_ASC_STL_API constexpr explicit philox_engine(result_type value) noexcept
+    asc_stl_lib_api constexpr explicit philox_engine(result_type value) noexcept
     {
         seed(value);
     }
 
-    CANN_ASC_STL_API static constexpr result_type min() noexcept
+    asc_stl_lib_api static constexpr result_type min() noexcept
     {
         return 0;
     }
 
-    CANN_ASC_STL_API static constexpr result_type max() noexcept
+    asc_stl_lib_api static constexpr result_type max() noexcept
     {
         return (result_type{1} << (word_size - 1)) | ((result_type{1} << (word_size - 1)) - 1);
     }
 
-    CANN_ASC_STL_API constexpr void seed(result_type value = default_seed) noexcept
+    asc_stl_lib_api constexpr void seed(result_type value = default_seed) noexcept
     {
         counter_ = {};
         key_ = {};
@@ -107,7 +107,7 @@ public:
         position_ = word_count - 1;
     }
 
-    CANN_ASC_STL_API constexpr void set_counter(const array<result_type, word_count>& counter) noexcept
+    asc_stl_lib_api constexpr void set_counter(const array<result_type, word_count>& counter) noexcept
     {
         for (size_t index = 0; index < word_count; ++index) {
             counter_[index] = counter[word_count - 1 - index] & max();
@@ -115,7 +115,7 @@ public:
         position_ = word_count - 1;
     }
 
-    CANN_ASC_STL_API constexpr result_type operator()() noexcept
+    asc_stl_lib_api constexpr result_type operator()() noexcept
     {
         ++position_;
         if (position_ == word_count) {
@@ -126,7 +126,7 @@ public:
         return output_[position_];
     }
 
-    CANN_ASC_STL_API constexpr void discard(unsigned long long count) noexcept
+    asc_stl_lib_api constexpr void discard(unsigned long long count) noexcept
     {
         const unsigned long long advance =
             ::asc::std::min(count, static_cast<unsigned long long>(word_count - 1 - position_));  // NOLINT
@@ -155,7 +155,7 @@ public:
         }
     }
 
-    CANN_ASC_STL_API friend constexpr bool operator==(const philox_engine& left, const philox_engine& right) noexcept
+    asc_stl_lib_api friend constexpr bool operator==(const philox_engine& left, const philox_engine& right) noexcept
     {
         if (left.counter_ != right.counter_ || left.key_ != right.key_ || left.position_ != right.position_) {
             return false;
@@ -163,13 +163,13 @@ public:
         return left.position_ == word_count - 1 || left.output_ == right.output_;
     }
 
-    CANN_ASC_STL_API friend constexpr bool operator!=(const philox_engine& left, const philox_engine& right) noexcept
+    asc_stl_lib_api friend constexpr bool operator!=(const philox_engine& left, const philox_engine& right) noexcept
     {
         return !(left == right);
     }
 
 private:
-    CANN_ASC_STL_API static constexpr pair<result_type, result_type> multiply(  // NOLINT
+    asc_stl_lib_api static constexpr pair<result_type, result_type> multiply(  // NOLINT
         result_type left, result_type right) noexcept
     {
         if constexpr (word_size == 32) {
@@ -194,7 +194,7 @@ private:
         }
     }
 
-    CANN_ASC_STL_API constexpr void increment_counter() noexcept
+    asc_stl_lib_api constexpr void increment_counter() noexcept
     {
         for (size_t index = 0; index < word_count; ++index) {
             counter_[index] = static_cast<result_type>((counter_[index] + 1) & max());
@@ -204,7 +204,7 @@ private:
         }
     }
 
-    CANN_ASC_STL_API constexpr void generate() noexcept
+    asc_stl_lib_api constexpr void generate() noexcept
     {
         array<result_type, word_count> state = counter_;
         array<result_type, word_count / 2> key = key_;
@@ -239,6 +239,6 @@ using philox4x32 = philox_engine<uint_fast32_t, 32, 4, 10, 3449720151U, 26544357
 using philox4x64 = philox_engine<uint_fast64_t, 64, 4, 10, 14581110107779764567UL, 11400714819323198485UL,
     15197193596820024467UL, 13503953896175478587UL>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_random_philox_engine_h

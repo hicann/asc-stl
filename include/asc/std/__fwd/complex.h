@@ -50,7 +50,7 @@ class complex;
 
 // asc::std:: forward declarations
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 class complex;
@@ -83,6 +83,6 @@ inline constexpr bool __is_asc_std_complex_v<const volatile T> = __is_asc_std_co
 template <class T>
 inline constexpr bool __is_asc_std_complex_v<complex<T>> = true;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_complex_h

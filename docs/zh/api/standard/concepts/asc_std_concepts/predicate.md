@@ -69,11 +69,11 @@ Fn 是待检查的可调用对象类型，Args... 是传给它的参数类型。
 
 namespace concept_predicate {
 struct Positive {
-    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
+    asc_stl_lib_api bool operator()(int value) const noexcept { return value > 0; }
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::predicate<Positive, T>);
     return Positive{}(x) ? 1 : 0;
@@ -99,11 +99,11 @@ __global__ void apply_predicate(const int* left, const int* right,
 
 namespace concept_predicate {
 struct Positive {
-    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
+    asc_stl_lib_api bool operator()(int value) const noexcept { return value > 0; }
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::predicate<Positive, T>);
     return Positive{}(x) ? 1 : 0;

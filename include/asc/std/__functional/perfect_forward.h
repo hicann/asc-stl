@@ -39,7 +39,7 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/tuple>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // True when INVOKE(op, args...) is well-formed; inlined is_invocable_v equivalent.
 template <class Op, class Void, class... Args>
@@ -60,7 +60,7 @@ class __perfect_forward_impl<Op, index_sequence<Indices...>, BoundArgs...> {
 
 public:
     template <class... Args, enable_if_t<is_constructible_v<tuple<BoundArgs...>, Args&&...>, int> = 0>
-    CANN_ASC_STL_API explicit constexpr __perfect_forward_impl(Args&&... args) noexcept(
+    asc_stl_lib_api explicit constexpr __perfect_forward_impl(Args&&... args) noexcept(
         is_nothrow_constructible_v<tuple<BoundArgs...>, Args&&...>)  // NOLINT(build/include_what_you_use)
         : bound_(::asc::std::forward<Args>(args)...)
     {}
@@ -70,7 +70,7 @@ public:
     __perfect_forward_impl& operator=(__perfect_forward_impl&&) = default;
 
     template <class... Args, enable_if_t<__perfect_forward_invocable<Op, BoundArgs&..., Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Args&&... args) & noexcept(
+    asc_stl_lib_api constexpr auto operator()(Args&&... args) & noexcept(
         noexcept(Op{}(::asc::std::get<Indices>(bound_)..., ::asc::std::forward<Args>(args)...)))
         -> decltype(Op{}(::asc::std::get<Indices>(bound_)..., ::asc::std::forward<Args>(args)...))
     {
@@ -79,7 +79,7 @@ public:
     template <class... Args, enable_if_t<!__perfect_forward_invocable<Op, BoundArgs&..., Args...>, int> = 0>
     void operator()(Args&&...) & = delete;
     template <class... Args, enable_if_t<__perfect_forward_invocable<Op, const BoundArgs&..., Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Args&&... args) const& noexcept(
+    asc_stl_lib_api constexpr auto operator()(Args&&... args) const& noexcept(
         noexcept(Op{}(::asc::std::get<Indices>(bound_)..., ::asc::std::forward<Args>(args)...)))
         -> decltype(Op{}(::asc::std::get<Indices>(bound_)..., ::asc::std::forward<Args>(args)...))
     {
@@ -88,7 +88,7 @@ public:
     template <class... Args, enable_if_t<!__perfect_forward_invocable<Op, const BoundArgs&..., Args...>, int> = 0>
     void operator()(Args&&...) const& = delete;
     template <class... Args, enable_if_t<__perfect_forward_invocable<Op, BoundArgs..., Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Args&&... args) && noexcept(
+    asc_stl_lib_api constexpr auto operator()(Args&&... args) && noexcept(
         noexcept(Op{}(::asc::std::get<Indices>(::asc::std::move(bound_))..., ::asc::std::forward<Args>(args)...)))
         -> decltype(Op{}(::asc::std::get<Indices>(::asc::std::move(bound_))..., ::asc::std::forward<Args>(args)...))
     {
@@ -98,7 +98,7 @@ public:
     template <class... Args, enable_if_t<!__perfect_forward_invocable<Op, BoundArgs..., Args...>, int> = 0>
     void operator()(Args&&...) && = delete;
     template <class... Args, enable_if_t<__perfect_forward_invocable<Op, const BoundArgs..., Args...>, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(Args&&... args) const&& noexcept(
+    asc_stl_lib_api constexpr auto operator()(Args&&... args) const&& noexcept(
         noexcept(Op{}(::asc::std::get<Indices>(::asc::std::move(bound_))..., ::asc::std::forward<Args>(args)...)))
         -> decltype(Op{}(::asc::std::get<Indices>(::asc::std::move(bound_))..., ::asc::std::forward<Args>(args)...))
     {
@@ -111,6 +111,6 @@ public:
 template <class Op, class... Args>
 using __perfect_forward = __perfect_forward_impl<Op, index_sequence_for<Args...>, Args...>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_perfect_forward_h

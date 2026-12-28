@@ -28,7 +28,7 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 class optional;
@@ -38,6 +38,6 @@ inline constexpr bool __is_asc_std_optional_v = false;
 template <class T>
 inline constexpr bool __is_asc_std_optional_v<optional<T>> = true;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_fwd_optional_h

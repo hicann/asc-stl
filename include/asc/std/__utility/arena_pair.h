@@ -34,11 +34,11 @@ struct __arena_pair {
     First first;
     Second second;
 
-    CANN_ASC_STL_API __arena_pair() = default;
-    CANN_ASC_STL_API explicit __arena_pair(const First& key) : first(key), second()
+    asc_stl_lib_api __arena_pair() = default;
+    asc_stl_lib_api explicit __arena_pair(const First& key) : first(key), second()
     {}
     template <class Left, class Right>
-    CANN_ASC_STL_API __arena_pair(Left&& left, Right&& right)
+    asc_stl_lib_api __arena_pair(Left&& left, Right&& right)
         : first(static_cast<Left&&>(left)), second(static_cast<Right&&>(right))
     {}
 };
@@ -47,7 +47,7 @@ namespace __arena_associative_detail {
 
 template <class Key>
 struct identity_key {
-    CANN_ASC_STL_API const Key& operator()(const Key& value) const noexcept
+    asc_stl_lib_api const Key& operator()(const Key& value) const noexcept
     {
         return value;
     }
@@ -58,7 +58,7 @@ struct __arena_pair_key : identity_key<Key> {
     // operator[] passes only the key so the mapped value is constructed on a miss.
     using identity_key<Key>::operator();
 
-    CANN_ASC_STL_API const Key& operator()(const __arena_pair<const Key, Mapped>& value) const noexcept
+    asc_stl_lib_api const Key& operator()(const __arena_pair<const Key, Mapped>& value) const noexcept
     {
         return value.first;
     }

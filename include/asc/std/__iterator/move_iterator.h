@@ -57,7 +57,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __move_iterator_detail {
 
@@ -117,7 +117,7 @@ inline constexpr bool __has_member_iterator_concept<Iter, void_t<typename Iter::
 // iterator_category, mirroring the category-or-concept mapping of
 // iterator_traits.
 template <class Iter>
-CANN_ASC_STL_API constexpr auto __iterator_traits_category_or_concept() noexcept
+asc_stl_lib_api constexpr auto __iterator_traits_category_or_concept() noexcept
 {
     if constexpr (!__has_member_iterator_concept<Iter>) {
         return typename iterator_traits<Iter>::iterator_category{};
@@ -222,7 +222,7 @@ private:
 
     Iter current_;
 
-    CANN_ASC_STL_API static constexpr auto __mi_get_iter_concept()
+    asc_stl_lib_api static constexpr auto __mi_get_iter_concept()
     {
         if constexpr (random_access_iterator<Iter>) {
             return random_access_iterator_tag{};
@@ -246,26 +246,26 @@ public:
     using pointer = Iter;
     using reference = iter_rvalue_reference_t<Iter>;
 
-    CANN_ASC_STL_API constexpr explicit move_iterator(Iter iterator) noexcept(is_nothrow_move_constructible_v<Iter>)
+    asc_stl_lib_api constexpr explicit move_iterator(Iter iterator) noexcept(is_nothrow_move_constructible_v<Iter>)
         : current_(::asc::std::move(iterator))
     {}
 
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
     template <class It = Iter>
         requires is_default_constructible_v<It>
-    CANN_ASC_STL_API constexpr move_iterator() noexcept(is_nothrow_default_constructible_v<It>) : current_()
+    asc_stl_lib_api constexpr move_iterator() noexcept(is_nothrow_default_constructible_v<It>) : current_()
     {}
 
     template <class Other>
         requires(!is_same_v<Other, Iter> && convertible_to<const Other&, Iter>)
-    CANN_ASC_STL_API constexpr move_iterator(const move_iterator<Other>& other) noexcept(
+    asc_stl_lib_api constexpr move_iterator(const move_iterator<Other>& other) noexcept(
         is_nothrow_convertible_v<const Other&, Iter>)
         : current_(other.base())
     {}
 
     template <class Other>
         requires(!is_same_v<Other, Iter> && convertible_to<const Other&, Iter> && assignable_from<Iter&, const Other&>)
-    CANN_ASC_STL_API constexpr move_iterator& operator=(const move_iterator<Other>& other) noexcept(
+    asc_stl_lib_api constexpr move_iterator& operator=(const move_iterator<Other>& other) noexcept(
         is_nothrow_assignable_v<Iter&, const Other&>)
     {
         current_ = other.base();
@@ -273,10 +273,10 @@ public:
     }
 #else
     template <class It = Iter, enable_if_t<is_default_constructible_v<It>, int> = 0>
-    CANN_ASC_STL_API constexpr move_iterator() noexcept(is_nothrow_default_constructible_v<It>) : current_()
+    asc_stl_lib_api constexpr move_iterator() noexcept(is_nothrow_default_constructible_v<It>) : current_()
     {}
     template <class Other, enable_if_t<!is_same_v<Other, Iter> && convertible_to<const Other&, Iter>, int> = 0>
-    CANN_ASC_STL_API constexpr move_iterator(const move_iterator<Other>& other) noexcept(
+    asc_stl_lib_api constexpr move_iterator(const move_iterator<Other>& other) noexcept(
         is_nothrow_convertible_v<const Other&, Iter>)
         : current_(other.base())
     {}
@@ -284,7 +284,7 @@ public:
         enable_if_t<!is_same_v<Other, Iter> && convertible_to<const Other&, Iter> &&
                 assignable_from<Iter&, const Other&>,
             int> = 0>
-    CANN_ASC_STL_API constexpr move_iterator& operator=(const move_iterator<Other>& other) noexcept(
+    asc_stl_lib_api constexpr move_iterator& operator=(const move_iterator<Other>& other) noexcept(
         noexcept(current_ = other.base()))
     {
         current_ = other.base();
@@ -292,32 +292,32 @@ public:
     }
 #endif
 
-    CANN_ASC_STL_API constexpr const Iter& base() const& noexcept
+    asc_stl_lib_api constexpr const Iter& base() const& noexcept
     {
         return current_;
     }
-    CANN_ASC_STL_API constexpr Iter base() &&
+    asc_stl_lib_api constexpr Iter base() &&
     {
         return ::asc::std::move(current_);
     }
-    CANN_ASC_STL_API constexpr reference operator*() const
+    asc_stl_lib_api constexpr reference operator*() const
     {
         return ::asc::std::iter_move(current_);
     }
-    CANN_ASC_STL_API constexpr pointer operator->() const
+    asc_stl_lib_api constexpr pointer operator->() const
     {
         return current_;
     }
-    CANN_ASC_STL_API constexpr reference operator[](difference_type count) const
+    asc_stl_lib_api constexpr reference operator[](difference_type count) const
     {
         return ::asc::std::iter_move(current_ + count);
     }
-    CANN_ASC_STL_API constexpr move_iterator& operator++()
+    asc_stl_lib_api constexpr move_iterator& operator++()
     {
         ++current_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr auto operator++(int)
+    asc_stl_lib_api constexpr auto operator++(int)
     {
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
         if constexpr (forward_iterator<Iter>) {
@@ -331,32 +331,32 @@ public:
             ++current_;
         }
     }
-    CANN_ASC_STL_API constexpr move_iterator& operator--()
+    asc_stl_lib_api constexpr move_iterator& operator--()
     {
         --current_;
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr move_iterator operator--(int)
+    asc_stl_lib_api constexpr move_iterator operator--(int)
     {
         move_iterator tmp(*this);
         --current_;
         return tmp;
     }
-    CANN_ASC_STL_API constexpr move_iterator operator+(difference_type count) const
+    asc_stl_lib_api constexpr move_iterator operator+(difference_type count) const
     {
         return move_iterator(current_ + count);
     }
-    CANN_ASC_STL_API constexpr move_iterator operator-(difference_type count) const
+    asc_stl_lib_api constexpr move_iterator operator-(difference_type count) const
     {
         return move_iterator(current_ - count);
     }
-    CANN_ASC_STL_API constexpr move_iterator& operator+=(difference_type count)
+    asc_stl_lib_api constexpr move_iterator& operator+=(difference_type count)
     {
         current_ += count;
         return *this;
     }
-    CANN_ASC_STL_API constexpr move_iterator& operator-=(difference_type count)
+    asc_stl_lib_api constexpr move_iterator& operator-=(difference_type count)
     {
         current_ -= count;
         return *this;
@@ -364,25 +364,25 @@ public:
 };
 
 template <class Iter>
-CANN_ASC_STL_API constexpr move_iterator<Iter> operator+(
+asc_stl_lib_api constexpr move_iterator<Iter> operator+(
     typename move_iterator<Iter>::difference_type count, const move_iterator<Iter>& iterator)
 {
     return iterator + count;
 }
 
 template <class Left, class Right>
-CANN_ASC_STL_API constexpr auto operator-(
+asc_stl_lib_api constexpr auto operator-(
     const move_iterator<Left>& left, const move_iterator<Right>& right) -> decltype(left.base() - right.base())
 {
     return left.base() - right.base();
 }
 
-#define asc_stl_lib_detail_move_iterator_compare(op)                                                                \
-    template <class Left, class Right>                                                                              \
-    CANN_ASC_STL_API constexpr auto operator op(const move_iterator<Left>& left, const move_iterator<Right>& right) \
-        ->decltype(static_cast<bool>(left.base() op right.base()))                                                  \
-    {                                                                                                               \
-        return left.base() op right.base();                                                                         \
+#define asc_stl_lib_detail_move_iterator_compare(op)                                                               \
+    template <class Left, class Right>                                                                             \
+    asc_stl_lib_api constexpr auto operator op(const move_iterator<Left>& left, const move_iterator<Right>& right) \
+        ->decltype(static_cast<bool>(left.base() op right.base()))                                                 \
+    {                                                                                                              \
+        return left.base() op right.base();                                                                        \
     }
 
 asc_stl_lib_detail_move_iterator_compare(==)
@@ -395,12 +395,12 @@ asc_stl_lib_detail_move_iterator_compare(>=)
 #undef asc_stl_lib_detail_move_iterator_compare
 
 template <class Iter, class Sentinel>
-CANN_ASC_STL_API constexpr bool operator==(const move_iterator<Iter>& iterator, const move_sentinel<Sentinel>& sentinel)
+asc_stl_lib_api constexpr bool operator==(const move_iterator<Iter>& iterator, const move_sentinel<Sentinel>& sentinel)
 {
     return iterator.base() == sentinel.base();
 }
 template <class Iter, class Sentinel>
-CANN_ASC_STL_API constexpr bool operator!=(const move_iterator<Iter>& iterator, const move_sentinel<Sentinel>& sentinel)
+asc_stl_lib_api constexpr bool operator!=(const move_iterator<Iter>& iterator, const move_sentinel<Sentinel>& sentinel)
 {
     return !(iterator == sentinel);
 }
@@ -408,14 +408,14 @@ CANN_ASC_STL_API constexpr bool operator!=(const move_iterator<Iter>& iterator, 
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
 template <class Iter, class Sentinel>
     requires(sentinel_for<Sentinel, Iter> && __move_iter_comparable<Iter, Sentinel>)
-CANN_ASC_STL_API constexpr bool operator==(const move_sentinel<Sentinel>& sentinel, const move_iterator<Iter>& iterator)
+asc_stl_lib_api constexpr bool operator==(const move_sentinel<Sentinel>& sentinel, const move_iterator<Iter>& iterator)
 {
     return sentinel.base() == iterator.base();
 }
 
 template <class Iter, class Sentinel>
     requires(sized_sentinel_for<Sentinel, Iter>)
-CANN_ASC_STL_API constexpr iter_difference_t<Iter> operator-(
+asc_stl_lib_api constexpr iter_difference_t<Iter> operator-(
     const move_sentinel<Sentinel>& sentinel, const move_iterator<Iter>& iterator)
 {
     return sentinel.base() - iterator.base();
@@ -423,7 +423,7 @@ CANN_ASC_STL_API constexpr iter_difference_t<Iter> operator-(
 
 template <class Iter, class Sentinel>
     requires(sized_sentinel_for<Sentinel, Iter>)
-CANN_ASC_STL_API constexpr iter_difference_t<Iter> operator-(
+asc_stl_lib_api constexpr iter_difference_t<Iter> operator-(
     const move_iterator<Iter>& iterator, const move_sentinel<Sentinel>& sentinel)
 {
     return iterator.base() - sentinel.base();
@@ -431,27 +431,27 @@ CANN_ASC_STL_API constexpr iter_difference_t<Iter> operator-(
 #else
 template <class Iter, class Sentinel,
     enable_if_t<sentinel_for<Sentinel, Iter> && __move_iter_comparable<Iter, Sentinel>, int> = 0>
-CANN_ASC_STL_API constexpr bool operator==(const move_sentinel<Sentinel>& sentinel, const move_iterator<Iter>& iterator)
+asc_stl_lib_api constexpr bool operator==(const move_sentinel<Sentinel>& sentinel, const move_iterator<Iter>& iterator)
 {
     return sentinel.base() == iterator.base();
 }
 
 template <class Iter, class Sentinel,
     enable_if_t<sentinel_for<Sentinel, Iter> && __move_iter_comparable<Iter, Sentinel>, int> = 0>
-CANN_ASC_STL_API constexpr bool operator!=(const move_sentinel<Sentinel>& sentinel, const move_iterator<Iter>& iterator)
+asc_stl_lib_api constexpr bool operator!=(const move_sentinel<Sentinel>& sentinel, const move_iterator<Iter>& iterator)
 {
     return !(sentinel == iterator);
 }
 
 template <class Iter, class Sentinel, enable_if_t<sized_sentinel_for<Sentinel, Iter>, int> = 0>
-CANN_ASC_STL_API constexpr auto operator-(const move_sentinel<Sentinel>& sentinel,
+asc_stl_lib_api constexpr auto operator-(const move_sentinel<Sentinel>& sentinel,
     const move_iterator<Iter>& iterator) -> decltype(sentinel.base() - iterator.base())
 {
     return sentinel.base() - iterator.base();
 }
 
 template <class Iter, class Sentinel, enable_if_t<sized_sentinel_for<Sentinel, Iter>, int> = 0>
-CANN_ASC_STL_API constexpr auto operator-(const move_iterator<Iter>& iterator,
+asc_stl_lib_api constexpr auto operator-(const move_iterator<Iter>& iterator,
     const move_sentinel<Sentinel>& sentinel) -> decltype(iterator.base() - sentinel.base())
 {
     return iterator.base() - sentinel.base();
@@ -463,7 +463,7 @@ CANN_ASC_STL_API constexpr auto operator-(const move_iterator<Iter>& iterator,
 // is a function template here; this overload wins partial ordering for
 // move_iterator argument pairs and delegates to the base-level swap.
 template <class Iter, class Iter2>
-CANN_ASC_STL_API constexpr auto iter_swap(const move_iterator<Iter>& left, const move_iterator<Iter2>& right) noexcept(
+asc_stl_lib_api constexpr auto iter_swap(const move_iterator<Iter>& left, const move_iterator<Iter2>& right) noexcept(
     noexcept(::asc::std::ranges::__iter_swap::__iter_swap_fn{}(left.base(),
         right.base()))) -> decltype(::asc::std::ranges::__iter_swap::__iter_swap_fn{}(left.base(), right.base()))
 {
@@ -472,12 +472,12 @@ CANN_ASC_STL_API constexpr auto iter_swap(const move_iterator<Iter>& left, const
 }
 
 template <class Iter>
-CANN_ASC_STL_API constexpr move_iterator<Iter> make_move_iterator(Iter iterator) noexcept(
+asc_stl_lib_api constexpr move_iterator<Iter> make_move_iterator(Iter iterator) noexcept(
     is_nothrow_move_constructible_v<Iter>)
 {
     return move_iterator<Iter>(::asc::std::move(iterator));  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_move_iterator_h

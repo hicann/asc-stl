@@ -32,7 +32,7 @@
 #include <asc/std/__type_traits/common_type.h>
 #include <asc/std/ratio>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace chrono {
 template <class _Duration>
@@ -68,10 +68,10 @@ public:
         __width(__common_type::period::den) < 19 ? __width(__common_type::period::den) : 6u;
     using precision = duration<typename __common_type::rep, ratio<1, __pow10(fractional_width)>>;
 
-    CANN_ASC_STL_API constexpr hh_mm_ss() noexcept : hh_mm_ss{_Duration::zero()}
+    asc_stl_lib_api constexpr hh_mm_ss() noexcept : hh_mm_ss{_Duration::zero()}
     {}
 
-    CANN_ASC_STL_API constexpr explicit hh_mm_ss(_Duration __dur) noexcept
+    asc_stl_lib_api constexpr explicit hh_mm_ss(_Duration __dur) noexcept
         : __is_neg_(__dur < _Duration(0)),
           __hours_(asc::std::chrono::duration_cast<chrono::hours>(asc::std::chrono::abs(__dur))),
           __month_(asc::std::chrono::duration_cast<chrono::minutes>(asc::std::chrono::abs(__dur) - hours())),
@@ -81,38 +81,38 @@ public:
               asc::std::chrono::abs(__dur) - hours() - minutes() - seconds()))
     {}
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_negative() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool is_negative() const noexcept
     {
         return __is_neg_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::hours hours() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr chrono::hours hours() const noexcept
     {
         return __hours_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::minutes minutes() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr chrono::minutes minutes() const noexcept
     {
         return __month_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::seconds seconds() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr chrono::seconds seconds() const noexcept
     {
         return __seconds_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr precision subseconds() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr precision subseconds() const noexcept
     {
         return __fraction_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr precision to_duration() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr precision to_duration() const noexcept
     {
         const auto __dur = __hours_ + __month_ + __seconds_ + __fraction_;
         return __is_neg_ ? -__dur : __dur;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr explicit operator precision() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr explicit operator precision() const noexcept
     {
         return to_duration();
     }
@@ -125,17 +125,17 @@ private:
     precision __fraction_;
 };
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_am(const hours& __hours_) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool is_am(const hours& __hours_) noexcept
 {
     return __hours_ >= hours{0} && __hours_ < hours{12};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_pm(const hours& __hours_) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool is_pm(const hours& __hours_) noexcept
 {
     return __hours_ >= hours{12} && __hours_ < hours{24};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr hours make12(const hours& __hours_) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr hours make12(const hours& __hours_) noexcept
 {
     if (__hours_ == hours{0}) {
         return hours{12};
@@ -146,7 +146,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr hours make12(const hours& __hou
     }
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr hours make24(const hours& __hours_, bool __is_pm) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr hours make24(const hours& __hours_, bool __is_pm) noexcept
 {
     if (__is_pm) {
         return __hours_ == hours{12} ? __hours_ : __hours_ + hours{12};
@@ -156,6 +156,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr hours make24(const hours& __hou
 }
 }  // namespace chrono
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_chrono_hh_mm_ss_h

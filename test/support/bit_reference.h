@@ -29,7 +29,7 @@ template <class T>
 inline constexpr int digits = static_cast<int>(sizeof(T)) * CHAR_BIT;
 
 template <class T>
-CANN_ASC_STL_API constexpr bool reference_window(int start, int width)
+asc_stl_lib_api constexpr bool reference_window(int start, int width)
 {
     if (start < 0 || width < 0) {
         return false;
@@ -39,7 +39,7 @@ CANN_ASC_STL_API constexpr bool reference_window(int start, int width)
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr T reference_reverse(T value)
+asc_stl_lib_api constexpr T reference_reverse(T value)
 {
     unsigned long long result = 0;
     for (int bit = 0; bit < digits<T>; ++bit) {
@@ -51,7 +51,7 @@ CANN_ASC_STL_API constexpr T reference_reverse(T value)
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr T reference_extract(T value, int start, int width)
+asc_stl_lib_api constexpr T reference_extract(T value, int start, int width)
 {
     if (!reference_window<T>(start, width)) {
         return T{0};
@@ -66,7 +66,7 @@ CANN_ASC_STL_API constexpr T reference_extract(T value, int start, int width)
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr T reference_insert(T destination, T source, int start, int width)
+asc_stl_lib_api constexpr T reference_insert(T destination, T source, int start, int width)
 {
     if (!reference_window<T>(start, width)) {
         return destination;
@@ -84,7 +84,7 @@ CANN_ASC_STL_API constexpr T reference_insert(T destination, T source, int start
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr T reference_mask(int start, int width)
+asc_stl_lib_api constexpr T reference_mask(int start, int width)
 {
     if (!reference_window<T>(start, width)) {
         return T{0};

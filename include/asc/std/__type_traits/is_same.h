@@ -29,7 +29,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class, class>
 inline constexpr bool is_same_v = false;
@@ -42,6 +42,6 @@ using _IsSame = bool_constant<is_same_v<T, U>>;
 template <class T, class U>
 using _IsNotSame = bool_constant<!is_same_v<T, U>>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_same_h

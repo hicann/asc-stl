@@ -29,13 +29,13 @@
 
 #include <asc/__detail/attributes.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct unexpect_t {
     explicit constexpr unexpect_t() noexcept = default;
 };
 inline constexpr unexpect_t unexpect{};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_expected_unexpect_h

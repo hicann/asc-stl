@@ -42,12 +42,12 @@
 
 namespace asc_stl_b013_test {
 
-CANN_ASC_STL_API constexpr int add_one(int value) noexcept
+asc_stl_lib_api constexpr int add_one(int value) noexcept
 {
     return value + 1;
 }
 
-CANN_ASC_STL_API int evaluate_algorithms() noexcept
+asc_stl_lib_api int evaluate_algorithms() noexcept
 {
     int values[5] = {1, 2, 1, 2, 3};
     int pattern[2] = {1, 2};
@@ -65,7 +65,7 @@ CANN_ASC_STL_API int evaluate_algorithms() noexcept
     return failures;
 }
 
-CANN_ASC_STL_API int evaluate_cstdlib() noexcept
+asc_stl_lib_api int evaluate_cstdlib() noexcept
 {
     int failures = 0;
     failures += asc::std::abs(-7) != 7 || asc::std::labs(-9L) != 9L || asc::std::llabs(-11LL) != 11LL;
@@ -75,7 +75,7 @@ CANN_ASC_STL_API int evaluate_cstdlib() noexcept
     return failures;
 }
 
-CANN_ASC_STL_API int evaluate_functional() noexcept
+asc_stl_lib_api int evaluate_functional() noexcept
 {
     int failures = 0;
     int wrapped = 13;
@@ -87,7 +87,7 @@ CANN_ASC_STL_API int evaluate_functional() noexcept
     return failures;
 }
 
-CANN_ASC_STL_API int evaluate_cstring() noexcept
+asc_stl_lib_api int evaluate_cstring() noexcept
 {
     int failures = 0;
     char abc[4] = {'a', 'b', 'c', '\0'};
@@ -114,7 +114,7 @@ CANN_ASC_STL_API int evaluate_cstring() noexcept
     return failures;
 }
 
-CANN_ASC_STL_API int evaluate_tuple_variant() noexcept
+asc_stl_lib_api int evaluate_tuple_variant() noexcept
 {
     int failures = 0;
     asc::std::__tuple_leaf<0, int> left(5);
@@ -131,7 +131,7 @@ CANN_ASC_STL_API int evaluate_tuple_variant() noexcept
     return failures;
 }
 
-CANN_ASC_STL_API int evaluate_common() noexcept
+asc_stl_lib_api int evaluate_common() noexcept
 {
     return evaluate_algorithms() + evaluate_cstdlib() + evaluate_functional() + evaluate_cstring() +
         evaluate_tuple_variant();

@@ -35,7 +35,7 @@
 #include <asc/std/__floating_point/storage.h>
 #include <asc/std/__type_traits/always_false.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Overflow handling policies (pure compile time, identical on host and
 // device): __no_sat — Inf when the format has Inf, NaN when it has NaN, and
@@ -68,7 +68,7 @@ inline constexpr bool __fp_is_fp6_fp4_variant_v = (__fp_exp_nbits_v<Fmt> == 2 &&
 template <>
 struct __fp_overflow_handler<__fp_overflow_handler_kind::__no_sat> {
     template <class T>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr T __handle_overflow() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr T __handle_overflow() noexcept
     {
         constexpr auto fmt = __fp_format_of_v<T>;
 
@@ -86,7 +86,7 @@ struct __fp_overflow_handler<__fp_overflow_handler_kind::__no_sat> {
     }
 
     template <class T>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr T __handle_underflow() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr T __handle_underflow() noexcept
     {
         constexpr auto fmt = __fp_format_of_v<T>;
 
@@ -109,13 +109,13 @@ struct __fp_overflow_handler<__fp_overflow_handler_kind::__no_sat> {
 template <>
 struct __fp_overflow_handler<__fp_overflow_handler_kind::__sat_finite> {
     template <class T>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr T __handle_overflow() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr T __handle_overflow() noexcept
     {
         return __fp_max<T>();
     }
 
     template <class T>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr T __handle_underflow() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr T __handle_underflow() noexcept
     {
         return __fp_lowest<T>();
     }
@@ -138,6 +138,6 @@ inline constexpr bool __fp_is_overflow_handler_v<const volatile T> = __fp_is_ove
 template <__fp_overflow_handler_kind Kind>
 inline constexpr bool __fp_is_overflow_handler_v<__fp_overflow_handler<Kind>> = true;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_floating_point_overflow_handler_h

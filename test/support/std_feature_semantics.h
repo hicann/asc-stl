@@ -50,14 +50,14 @@ struct immovable {
     immovable& operator=(const immovable&) = delete;
 };
 struct function {
-    CANN_ASC_STL_API constexpr int operator()(int x) const noexcept
+    asc_stl_lib_api constexpr int operator()(int x) const noexcept
     {
         return x + 3;
     }
 };
 struct object {
     int value;
-    CANN_ASC_STL_API constexpr int add(int x) const noexcept
+    asc_stl_lib_api constexpr int add(int x) const noexcept
     {
         return value + x;
     }
@@ -65,14 +65,14 @@ struct object {
 struct pointer {
     using element_type = int;
     int* p;
-    CANN_ASC_STL_API constexpr int* operator->() const noexcept
+    asc_stl_lib_api constexpr int* operator->() const noexcept
     {
         return p;
     }
 };
 struct from_tuple {
     int value;
-    CANN_ASC_STL_API constexpr explicit from_tuple(int x, int y) : value(x + y)
+    asc_stl_lib_api constexpr explicit from_tuple(int x, int y) : value(x + y)
     {}
 };
 struct nondefault {
@@ -146,7 +146,7 @@ static_assert(asc::std::bit_cast<nondefault>(42).value == 42);
 #endif
 
 template <class T>
-CANN_ASC_STL_API constexpr bool bit_semantics()
+asc_stl_lib_api constexpr bool bit_semantics()
 {
     constexpr int digits = asc::std::numeric_limits<T>::digits;
     constexpr T ones = static_cast<T>(~T{0});
@@ -164,7 +164,7 @@ static_assert(bit_semantics<unsigned long long>());
 static_assert(bit_semantics<__uint128_t>());
 #endif
 
-CANN_ASC_STL_API constexpr bool utility_semantics()
+asc_stl_lib_api constexpr bool utility_semantics()
 {
     int value = 3;
     const int& cv = asc::std::as_const(value);
@@ -188,7 +188,7 @@ CANN_ASC_STL_API constexpr bool utility_semantics()
     return true;
 }
 
-CANN_ASC_STL_API constexpr bool callable_semantics()
+asc_stl_lib_api constexpr bool callable_semantics()
 {
     object o{7};
     if (asc::std::invoke(&object::value, o) != 7 || asc::std::invoke(&object::value, &o) != 7)
@@ -210,7 +210,7 @@ CANN_ASC_STL_API constexpr bool callable_semantics()
     return true;
 }
 
-CANN_ASC_STL_API constexpr bool tuple_semantics()
+asc_stl_lib_api constexpr bool tuple_semantics()
 {
     asc::std::tuple<int, long> tuple{2, 4};
     if (asc::std::get<long>(tuple) != 4 || asc::std::apply(function{}, asc::std::tuple<int>{2}) != 5)
@@ -223,12 +223,12 @@ CANN_ASC_STL_API constexpr bool tuple_semantics()
     return true;
 }
 
-CANN_ASC_STL_API constexpr bool semantics()
+asc_stl_lib_api constexpr bool semantics()
 {
     return utility_semantics() && callable_semantics() && tuple_semantics();
 }
 
-CANN_ASC_STL_API constexpr bool numeric_semantics()
+asc_stl_lib_api constexpr bool numeric_semantics()
 {
     int values[4] = {};
     int out[4] = {};
@@ -271,21 +271,21 @@ CANN_ASC_STL_API constexpr bool numeric_semantics()
 struct generator {
     using result_type = unsigned;
     unsigned state = 0;
-    CANN_ASC_STL_API static constexpr unsigned min()
+    asc_stl_lib_api static constexpr unsigned min()
     {
         return 0;
     }
-    CANN_ASC_STL_API static constexpr unsigned max()
+    asc_stl_lib_api static constexpr unsigned max()
     {
         return 255;
     }
-    CANN_ASC_STL_API unsigned operator()()
+    asc_stl_lib_api unsigned operator()()
     {
         return state = (state * 5 + 1) & 255;
     }
 };
 
-CANN_ASC_STL_API bool storage_semantics()
+asc_stl_lib_api bool storage_semantics()
 {
     int source[3] = {3, 4, 5};
     alignas(int) unsigned char storage[sizeof(source)];
@@ -312,7 +312,7 @@ CANN_ASC_STL_API bool storage_semantics()
 }
 
 #if defined(asc_stl_lib_source_location)
-CANN_ASC_STL_API constexpr bool source_location_semantics(
+asc_stl_lib_api constexpr bool source_location_semantics(
     asc::std::source_location where = asc::std::source_location::current())
 {
     return where.line() != 0 && where.file_name()[0] != '\0';

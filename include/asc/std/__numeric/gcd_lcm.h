@@ -38,10 +38,10 @@
 #include <asc/std/__type_traits/remove_cv.h>
 #include <asc/std/limits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-CANN_ASC_STL_API constexpr T __gcd_unsigned(T left, T right)
+asc_stl_lib_api constexpr T __gcd_unsigned(T left, T right)
 {
     // AI Core does not support recursive function calls. Euclid's iterative
     // form preserves the same result and is valid in constant evaluation.
@@ -54,7 +54,7 @@ CANN_ASC_STL_API constexpr T __gcd_unsigned(T left, T right)
 }
 
 template <class Result, class T>
-CANN_ASC_STL_API constexpr make_unsigned_t<Result> __gcd_magnitude(T value)
+asc_stl_lib_api constexpr make_unsigned_t<Result> __gcd_magnitude(T value)
 {
     using unsigned_type = make_unsigned_t<Result>;
     const auto magnitude = static_cast<unsigned_type>(::asc::std::__uabs(value));
@@ -64,7 +64,7 @@ CANN_ASC_STL_API constexpr make_unsigned_t<Result> __gcd_magnitude(T value)
 }
 
 template <class T, class U>
-CANN_ASC_STL_API constexpr common_type_t<T, U> gcd(T left, U right)
+asc_stl_lib_api constexpr common_type_t<T, U> gcd(T left, U right)
 {
     static_assert(is_integral_v<T> && is_integral_v<U>, "gcd arguments must be integral");
     static_assert(!is_same_v<remove_cv_t<T>, bool> && !is_same_v<remove_cv_t<U>, bool>, "gcd arguments cannot be bool");
@@ -74,7 +74,7 @@ CANN_ASC_STL_API constexpr common_type_t<T, U> gcd(T left, U right)
 }
 
 template <class T, class U>
-CANN_ASC_STL_API constexpr common_type_t<T, U> lcm(T left, U right)
+asc_stl_lib_api constexpr common_type_t<T, U> lcm(T left, U right)
 {
     static_assert(is_integral_v<T> && is_integral_v<U>, "lcm arguments must be integral");
     static_assert(!is_same_v<remove_cv_t<T>, bool> && !is_same_v<remove_cv_t<U>, bool>, "lcm arguments cannot be bool");
@@ -93,6 +93,6 @@ CANN_ASC_STL_API constexpr common_type_t<T, U> lcm(T left, U right)
     return static_cast<result_type>(left_magnitude * right_magnitude);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_gcd_lcm_h

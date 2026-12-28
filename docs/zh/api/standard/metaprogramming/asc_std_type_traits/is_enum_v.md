@@ -59,7 +59,7 @@ inline constexpr bool is_enum_v = is_enum<T>::value;
 namespace traits_is_enum_v {
 enum class Blend : unsigned { add, subtract };
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_enum_v<Blend>);
     const auto mode = x < 0 ? Blend::subtract : Blend::add;

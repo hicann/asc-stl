@@ -33,12 +33,12 @@ struct Allocator {
         using other = Allocator<U>;
     };
     Arena* state;
-    CANN_ASC_STL_HOST_SIMT_API explicit Allocator(Arena* a) : state(a)
+    asc_stl_lib_host_simt_api explicit Allocator(Arena* a) : state(a)
     {}
     template <class U>
-    CANN_ASC_STL_HOST_SIMT_API Allocator(const Allocator<U>& other) : state(other.state)
+    asc_stl_lib_host_simt_api Allocator(const Allocator<U>& other) : state(other.state)
     {}
-    CANN_ASC_STL_HOST_SIMT_API T* allocate(size_type n)
+    asc_stl_lib_host_simt_api T* allocate(size_type n)
     {
         unsigned start = (state->used + alignof(T) - 1) & ~unsigned(alignof(T) - 1);
         if (start > sizeof(state->pool) || n > (sizeof(state->pool) - start) / sizeof(T))
@@ -47,7 +47,7 @@ struct Allocator {
         ++state->allocations;
         return reinterpret_cast<T*>(state->pool + start);
     }
-    CANN_ASC_STL_HOST_SIMT_API void deallocate(T*, size_type) noexcept
+    asc_stl_lib_host_simt_api void deallocate(T*, size_type) noexcept
     {}
 };
 }  // namespace micro

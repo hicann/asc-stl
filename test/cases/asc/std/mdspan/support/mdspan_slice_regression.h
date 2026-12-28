@@ -22,7 +22,7 @@
 
 namespace asc_stl_mdspan_slice_test {
 
-CANN_ASC_STL_API bool evaluate()
+asc_stl_lib_api bool evaluate()
 {
     using extents_type = asc::std::extents<int, 2, 3>;
     int values[6] = {1, 2, 3, 4, 5, 6};

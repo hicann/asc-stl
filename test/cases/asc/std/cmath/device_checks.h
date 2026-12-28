@@ -39,17 +39,17 @@ struct extended_math_inputs {
     unsigned one_bits;
     unsigned two_bits;
 
-    CANN_ASC_STL_API static T from_bits(unsigned pattern)
+    asc_stl_lib_api static T from_bits(unsigned pattern)
     {
         using storage = ::asc::std::__fp_storage_of_t<T>;
         return ::asc::std::__fp_from_storage<T>(static_cast<storage>(pattern));
     }
-    CANN_ASC_STL_API static auto bits(T value)
+    asc_stl_lib_api static auto bits(T value)
     {
         return ::asc::std::__fp_get_storage(value);
     }
 
-    CANN_ASC_STL_API bool powers() const
+    asc_stl_lib_api bool powers() const
     {
         namespace s = ::asc::std;
         if (bits(s::sqrt(one)) != one_bits || bits(s::cbrt(one)) != one_bits || bits(s::fabs(one)) != one_bits ||
@@ -60,7 +60,7 @@ struct extended_math_inputs {
         return true;
     }
 
-    CANN_ASC_STL_API bool trigonometry() const
+    asc_stl_lib_api bool trigonometry() const
     {
         namespace s = ::asc::std;
         if (bits(s::sin(zero)) != 0 || bits(s::cos(zero)) != one_bits || bits(s::tan(zero)) != 0 ||
@@ -72,7 +72,7 @@ struct extended_math_inputs {
         return true;
     }
 
-    CANN_ASC_STL_API bool logs_and_rounding() const
+    asc_stl_lib_api bool logs_and_rounding() const
     {
         namespace s = ::asc::std;
         if (bits(s::log(one)) != 0 || bits(s::log10(one)) != 0 || bits(s::log2(two)) != one_bits ||
@@ -85,7 +85,7 @@ struct extended_math_inputs {
         return true;
     }
 
-    CANN_ASC_STL_API bool decomposition(math_outputs& results) const
+    asc_stl_lib_api bool decomposition(math_outputs& results) const
     {
         namespace s = ::asc::std;
         int& exponent = results.exponent;
@@ -106,7 +106,7 @@ struct extended_math_inputs {
 };
 
 template <class T>
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool extended_math(
+asc_stl_lib_api asc_stl_lib_detail_no_inline bool extended_math(
     unsigned one_bits, unsigned two_bits, unsigned seed, math_outputs& results)
 {
     using inputs = extended_math_inputs<T>;
@@ -116,7 +116,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool extended_math(
 }
 
 template <class T, unsigned ExponentBits, unsigned FractionBits>
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool fp8_classification(unsigned seed, unsigned first, unsigned stride)
+asc_stl_lib_api asc_stl_lib_detail_no_inline bool fp8_classification(unsigned seed, unsigned first, unsigned stride)
 {
     namespace s = ::asc::std;
     for (unsigned i = first; i < 256; i += stride) {
@@ -147,34 +147,23 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool fp8_classification(unsigned s
     return true;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool atan2_axis(float x, unsigned upper, unsigned lower)
+asc_stl_lib_api asc_stl_lib_detail_no_inline bool atan2_axis(float x, unsigned upper, unsigned lower)
 {
     namespace s = ::asc::std;
     return s::bit_cast<unsigned>(s::atan2(0.0F, x)) == upper && s::bit_cast<unsigned>(s::atan2(-0.0F, x)) == lower &&
         s::bit_cast<unsigned>(s::atan2f(0.0F, x)) == upper && s::bit_cast<unsigned>(s::atan2f(-0.0F, x)) == lower;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline bool atan2_vertical(float y, unsigned expected)
+asc_stl_lib_api asc_stl_lib_detail_no_inline bool atan2_vertical(float y, unsigned expected)
 {
     namespace s = ::asc::std;
     return s::bit_cast<unsigned>(s::atan2(y, 0.0F)) == expected &&
         s::bit_cast<unsigned>(s::atan2f(y, -0.0F)) == expected;
 }
 
-CANN_ASC_STL_API int check_atan2_axis(float one)
+asc_stl_lib_api int check_atan2_vertical(float one, float inf, float nan, unsigned minus_zero)
 {
     namespace s = ::asc::std;
-    // The sign of x selects zero or pi. The sign of y selects the side of the real axis.
-    constexpr unsigned minus_zero = 0x80000000U, pi = 0x40490fdbU, minus_pi = 0xc0490fdbU;
-    const float inf = s::bit_cast<float>(0x7f800000U), nan = s::bit_cast<float>(0x7fc01234U);
-    if (!atan2_axis(one, 0, minus_zero) || !atan2_axis(-one, pi, minus_pi) || !atan2_axis(0.0F, 0, minus_zero) ||
-        !atan2_axis(-0.0F, pi, minus_pi) || !atan2_axis(inf, 0, minus_zero) || !atan2_axis(-inf, pi, minus_pi) ||
-        !atan2_axis(s::bit_cast<float>(1U), 0, minus_zero) ||
-        !atan2_axis(s::bit_cast<float>(0x80000001U), pi, minus_pi))
-        return 25;
-    if (!s::isnan(s::atan2(0.0F, nan)) || !s::isnan(s::atan2(-0.0F, nan)) || !s::isnan(s::atan2f(0.0F, -nan)) ||
-        !s::isnan(s::atan2f(-0.0F, -nan)))
-        return 26;
     const unsigned magnitude = static_cast<unsigned>(one);
     constexpr unsigned half_pi = 0x3fc90fdbU, minus_half_pi = 0xbfc90fdbU;
     if (!atan2_vertical(s::bit_cast<float>(magnitude), half_pi) ||
@@ -188,7 +177,24 @@ CANN_ASC_STL_API int check_atan2_axis(float one)
     return 0;
 }
 
-CANN_ASC_STL_API int check_transcendentals(float one, float zero)
+asc_stl_lib_api int check_atan2_axis(float one)
+{
+    namespace s = ::asc::std;
+    // The sign of x selects zero or pi. The sign of y selects the side of the real axis.
+    constexpr unsigned minus_zero = 0x80000000U, pi = 0x40490fdbU, minus_pi = 0xc0490fdbU;
+    const float inf = s::bit_cast<float>(0x7f800000U), nan = s::bit_cast<float>(0x7fc01234U);
+    if (!atan2_axis(one, 0, minus_zero) || !atan2_axis(-one, pi, minus_pi) || !atan2_axis(0.0F, 0, minus_zero) ||
+        !atan2_axis(-0.0F, pi, minus_pi) || !atan2_axis(inf, 0, minus_zero) || !atan2_axis(-inf, pi, minus_pi) ||
+        !atan2_axis(s::bit_cast<float>(1U), 0, minus_zero) ||
+        !atan2_axis(s::bit_cast<float>(0x80000001U), pi, minus_pi))
+        return 25;
+    if (!s::isnan(s::atan2(0.0F, nan)) || !s::isnan(s::atan2(-0.0F, nan)) || !s::isnan(s::atan2f(0.0F, -nan)) ||
+        !s::isnan(s::atan2f(-0.0F, -nan)))
+        return 26;
+    return check_atan2_vertical(one, inf, nan, minus_zero);
+}
+
+asc_stl_lib_api int check_transcendentals(float one, float zero)
 {
     namespace s = ::asc::std;
     if (s::sin(zero) != 0 || s::cos(zero) != 1 || s::tan(zero) != 0 || s::atan(zero) != 0 || s::asin(zero) != 0 ||
@@ -201,7 +207,7 @@ CANN_ASC_STL_API int check_transcendentals(float one, float zero)
     return 0;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int elementary(float one)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int elementary(float one)
 {
     namespace s = ::asc::std;
     const float zero = one - 1;
@@ -217,7 +223,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int elementary(float one)
     return check_transcendentals(one, zero);
 }
 
-CANN_ASC_STL_API int check_rounding(float x)
+asc_stl_lib_api int check_rounding(float x)
 {
     namespace s = ::asc::std;
     if (s::round(x) != -2 || s::trunc(x) != -1 || s::floor(x) != -2 || s::ceil(x) != -1 || s::rint(x) != -2 ||
@@ -226,7 +232,7 @@ CANN_ASC_STL_API int check_rounding(float x)
     return 0;
 }
 
-CANN_ASC_STL_API int check_remainders(float one, int& quotient)
+asc_stl_lib_api int check_remainders(float one, int& quotient)
 {
     namespace s = ::asc::std;
     // Exact division, both directions of a tie, sign handling and subnormal remainders.
@@ -239,7 +245,7 @@ CANN_ASC_STL_API int check_remainders(float one, int& quotient)
     return 0;
 }
 
-CANN_ASC_STL_API int check_split_bits(float& integral)
+asc_stl_lib_api int check_split_bits(float& integral)
 {
     namespace s = ::asc::std;
     const auto split = [&](unsigned input, unsigned integer_bits, unsigned fraction_bits) {
@@ -254,7 +260,7 @@ CANN_ASC_STL_API int check_split_bits(float& integral)
     return 0;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int split_and_round(float one, math_outputs& results)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int split_and_round(float one, math_outputs& results)
 {
     namespace s = ::asc::std;
     const float x = -one - 0.5F;
@@ -276,7 +282,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int split_and_round(float one, mat
     return check_split_bits(integral);
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int classify_and_compare(float one)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int classify_and_compare(float one)
 {
     namespace s = ::asc::std;
     const float zero = one - 1;
@@ -294,7 +300,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int classify_and_compare(float one
     return 0;
 }
 
-CANN_ASC_STL_API int check_float_nan_and_sign(float one, float two)
+asc_stl_lib_api int check_float_nan_and_sign(float one, float two)
 {
     namespace s = ::asc::std;
     const float nan = s::nanf("");
@@ -314,7 +320,7 @@ CANN_ASC_STL_API int check_float_nan_and_sign(float one, float two)
     return 0;
 }
 
-CANN_ASC_STL_API int check_float_scaling(float one, float two)
+asc_stl_lib_api int check_float_scaling(float one, float two)
 {
     namespace s = ::asc::std;
     int exponent = 0;
@@ -325,7 +331,7 @@ CANN_ASC_STL_API int check_float_scaling(float one, float two)
     return 0;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int float_entry_points(float one, unsigned first)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int float_entry_points(float one, unsigned first)
 {
     namespace s = ::asc::std;
     const float two = one + one;
@@ -348,7 +354,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int float_entry_points(float one, 
     return 0;
 }
 
-CANN_ASC_STL_API int check_partition(int seed, void* workspace, unsigned first, [[maybe_unused]] unsigned stride)
+asc_stl_lib_api int check_partition(int seed, void* workspace, unsigned first, [[maybe_unused]] unsigned stride)
 {
     static_assert(asc::std::is_same_v<asc::std::double_t, double> && !asc::std::is_same_v<asc::std::double_t, float>);
     static_assert(asc::std::is_same_v<asc::std::float_t, float> && !asc::std::is_same_v<asc::std::float_t, double>);
@@ -397,7 +403,7 @@ CANN_ASC_STL_API int check_partition(int seed, void* workspace, unsigned first, 
         return 25;
     return check_binary64(seed) ? 0 : 24;
 }
-CANN_ASC_STL_API int check(int seed, void* workspace)
+asc_stl_lib_api int check(int seed, void* workspace)
 {
     const float one = static_cast<float>(seed) - 6.0F;
     for (unsigned i = 0; i < scalar_boundaries::case_count; ++i)

@@ -20,7 +20,7 @@
 #include "device_checks.h"
 
 namespace asc_stl_test_numeric {
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check(int seed)
 {
     // Six input slots, four scan inputs and five guarded output slots.
     int workspace[15];

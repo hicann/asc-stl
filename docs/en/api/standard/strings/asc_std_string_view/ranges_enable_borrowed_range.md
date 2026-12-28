@@ -59,7 +59,7 @@ The helper returns an iterator only for a registered borrowed range. Each thread
 #include <asc/std/string_view>
 
 template <class Range>
-CANN_ASC_STL_API auto delimiter(Range tag)
+asc_stl_lib_api auto delimiter(Range tag)
 {
     static_assert(asc::std::ranges::enable_borrowed_range<Range>);
     auto it = tag.begin();

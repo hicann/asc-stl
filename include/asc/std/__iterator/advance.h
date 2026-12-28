@@ -39,7 +39,7 @@
 #include <asc/std/__utility/convert_to_integral.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __advance_detail {
 
@@ -76,7 +76,7 @@ inline constexpr bool __has_random_access_traversal =
 }  // namespace __advance_detail
 
 template <class InputIter, class Distance>
-CANN_ASC_STL_API constexpr void advance(InputIter& __i, Distance __orig_n)
+asc_stl_lib_api constexpr void advance(InputIter& __i, Distance __orig_n)
 {
     using difference_type = typename iterator_traits<InputIter>::difference_type;
     difference_type __n = static_cast<difference_type>(::asc::std::__convert_to_integral(__orig_n));
@@ -102,11 +102,11 @@ CANN_ASC_STL_API constexpr void advance(InputIter& __i, Distance __orig_n)
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 // [range.iter.op.advance]
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -114,7 +114,7 @@ namespace __advance {
 struct __fn {
 private:
     template <class _IterDifference>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr auto __magnitude_geq(
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr auto __magnitude_geq(
         _IterDifference __a, _IterDifference __b) noexcept
     {
         return __a == 0 ? __b == 0 :  //
@@ -126,7 +126,7 @@ public:
     // Preconditions: If `I` does not model `bidirectional_iterator`, `n` is not negative.
 
     template <class _Ip, enable_if_t<input_or_output_iterator<_Ip>, int> = 0>
-    CANN_ASC_STL_API constexpr void operator()(_Ip& __i, iter_difference_t<_Ip> __n) const
+    asc_stl_lib_api constexpr void operator()(_Ip& __i, iter_difference_t<_Ip> __n) const
     {
         asc_stl_lib_detail_assert(
             __n >= 0 || bidirectional_iterator<_Ip>, "If `n < 0`, then `bidirectional_iterator<I>` must be true.");
@@ -158,7 +158,7 @@ public:
     }
 
     template <class _Ip, class _Sp, enable_if_t<input_or_output_iterator<_Ip> && sentinel_for<_Sp, _Ip>, int> = 0>
-    CANN_ASC_STL_API constexpr void operator()(_Ip& __i, _Sp __bound_sentinel) const
+    asc_stl_lib_api constexpr void operator()(_Ip& __i, _Sp __bound_sentinel) const
     {
         // If `I` and `S` model `assignable_from<I&, S>`, equivalent to `i = std::move(bound_sentinel)`.
         if constexpr (assignable_from<_Ip&, _Sp>) {
@@ -185,7 +185,7 @@ public:
     // Returns: `n - M`, where `M` is the difference between the ending and starting position.
 
     template <class _Ip, class _Sp, enable_if_t<input_or_output_iterator<_Ip> && sentinel_for<_Sp, _Ip>, int> = 0>
-    CANN_ASC_STL_API constexpr iter_difference_t<_Ip> operator()(
+    asc_stl_lib_api constexpr iter_difference_t<_Ip> operator()(
         _Ip& __i, iter_difference_t<_Ip> __n, _Sp __bound_sentinel) const
     {
         asc_stl_lib_detail_assert((__n >= 0) || (bidirectional_iterator<_Ip> && same_as<_Ip, _Sp>),
@@ -235,6 +235,6 @@ using __advance_cpo = __advance::__fn;
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_advance_h

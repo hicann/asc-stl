@@ -29,14 +29,14 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/underlying_type.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-[[nodiscard]] CANN_ASC_STL_API constexpr underlying_type_t<T> to_underlying(T value) noexcept
+[[nodiscard]] asc_stl_lib_api constexpr underlying_type_t<T> to_underlying(T value) noexcept
 {
     return static_cast<underlying_type_t<T>>(value);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_to_underlying_h

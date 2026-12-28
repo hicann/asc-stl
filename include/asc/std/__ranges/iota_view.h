@@ -79,46 +79,46 @@ public:
         using reference = Value;
         using pointer = void;
 
-        CANN_ASC_STL_API constexpr iterator() noexcept : value_{}
+        asc_stl_lib_api constexpr iterator() noexcept : value_{}
         {}
-        CANN_ASC_STL_API constexpr explicit iterator(Value value) noexcept : value_(value)
+        asc_stl_lib_api constexpr explicit iterator(Value value) noexcept : value_(value)
         {}
-        CANN_ASC_STL_API constexpr Value operator*() const noexcept
+        asc_stl_lib_api constexpr Value operator*() const noexcept
         {
             return value_;
         }
-        CANN_ASC_STL_API constexpr Value operator[](difference_type offset) const noexcept
+        asc_stl_lib_api constexpr Value operator[](difference_type offset) const noexcept
         {
             return static_cast<Value>(value_ + offset);
         }
-        CANN_ASC_STL_API constexpr iterator& operator++() noexcept
+        asc_stl_lib_api constexpr iterator& operator++() noexcept
         {
             ++value_;
             return *this;
         }
-        CANN_ASC_STL_API constexpr iterator operator++(int) noexcept
+        asc_stl_lib_api constexpr iterator operator++(int) noexcept
         {
             auto copy = *this;
             ++*this;
             return copy;
         }
-        CANN_ASC_STL_API constexpr iterator& operator--() noexcept
+        asc_stl_lib_api constexpr iterator& operator--() noexcept
         {
             --value_;
             return *this;
         }
-        CANN_ASC_STL_API constexpr iterator operator--(int) noexcept
+        asc_stl_lib_api constexpr iterator operator--(int) noexcept
         {
             auto copy = *this;
             --*this;
             return copy;
         }
-        CANN_ASC_STL_API constexpr iterator& operator+=(difference_type value) noexcept
+        asc_stl_lib_api constexpr iterator& operator+=(difference_type value) noexcept
         {
             value_ = static_cast<Value>(value_ + value);
             return *this;
         }
-        CANN_ASC_STL_API constexpr iterator& operator-=(difference_type value) noexcept
+        asc_stl_lib_api constexpr iterator& operator-=(difference_type value) noexcept
         {
             if constexpr (is_integral_v<Value>) {
                 value_ = static_cast<Value>(value_ - value);
@@ -127,22 +127,22 @@ public:
                 return *this += -value;
             }
         }
-        friend CANN_ASC_STL_API constexpr iterator operator+(iterator value, difference_type offset) noexcept
+        friend asc_stl_lib_api constexpr iterator operator+(iterator value, difference_type offset) noexcept
         {
             value += offset;
             return value;
         }
-        friend CANN_ASC_STL_API constexpr iterator operator+(difference_type offset, iterator value) noexcept
+        friend asc_stl_lib_api constexpr iterator operator+(difference_type offset, iterator value) noexcept
         {
             value += offset;
             return value;
         }
-        friend CANN_ASC_STL_API constexpr iterator operator-(iterator value, difference_type offset) noexcept
+        friend asc_stl_lib_api constexpr iterator operator-(iterator value, difference_type offset) noexcept
         {
             value -= offset;
             return value;
         }
-        friend CANN_ASC_STL_API constexpr difference_type operator-(iterator left, iterator right) noexcept
+        friend asc_stl_lib_api constexpr difference_type operator-(iterator left, iterator right) noexcept
         {
             if constexpr (is_integral_v<Value>) {
                 return ::asc::std::__counter_difference<difference_type>(left.value_, right.value_);
@@ -150,27 +150,27 @@ public:
                 return static_cast<difference_type>(left.value_ - right.value_);
             }
         }
-        friend CANN_ASC_STL_API constexpr bool operator==(iterator left, iterator right) noexcept
+        friend asc_stl_lib_api constexpr bool operator==(iterator left, iterator right) noexcept
         {
             return left.value_ == right.value_;
         }
-        friend CANN_ASC_STL_API constexpr bool operator!=(iterator left, iterator right) noexcept
+        friend asc_stl_lib_api constexpr bool operator!=(iterator left, iterator right) noexcept
         {
             return !(left == right);
         }
-        friend CANN_ASC_STL_API constexpr bool operator<(iterator left, iterator right) noexcept
+        friend asc_stl_lib_api constexpr bool operator<(iterator left, iterator right) noexcept
         {
             return left.value_ < right.value_;
         }
-        friend CANN_ASC_STL_API constexpr bool operator<=(iterator left, iterator right) noexcept
+        friend asc_stl_lib_api constexpr bool operator<=(iterator left, iterator right) noexcept
         {
             return !(right < left);
         }
-        friend CANN_ASC_STL_API constexpr bool operator>(iterator left, iterator right) noexcept
+        friend asc_stl_lib_api constexpr bool operator>(iterator left, iterator right) noexcept
         {
             return right < left;
         }
-        friend CANN_ASC_STL_API constexpr bool operator>=(iterator left, iterator right) noexcept
+        friend asc_stl_lib_api constexpr bool operator>=(iterator left, iterator right) noexcept
         {
             return !(left < right);
         }
@@ -190,27 +190,27 @@ public:
 
     public:
         __sentinel() = default;
-        CANN_ASC_STL_API constexpr explicit __sentinel(Bound bound_sentinel) noexcept(
+        asc_stl_lib_api constexpr explicit __sentinel(Bound bound_sentinel) noexcept(
             is_nothrow_move_constructible_v<Bound>)
             : bound_sentinel_(::asc::std::move(bound_sentinel))
         {}
 
-        [[nodiscard]] CANN_ASC_STL_API friend constexpr bool operator==(
+        [[nodiscard]] asc_stl_lib_api friend constexpr bool operator==(
             const __iterator& x, const __sentinel& y) noexcept
         {
             return *x == y.bound_sentinel_;
         }
 
 #if !asc_stl_lib_detail_has_cxx20()
-        CANN_ASC_STL_API friend constexpr bool operator==(const __sentinel& x, const __iterator& y) noexcept
+        asc_stl_lib_api friend constexpr bool operator==(const __sentinel& x, const __iterator& y) noexcept
         {
             return y == x;
         }
-        CANN_ASC_STL_API friend constexpr bool operator!=(const __iterator& x, const __sentinel& y) noexcept
+        asc_stl_lib_api friend constexpr bool operator!=(const __iterator& x, const __sentinel& y) noexcept
         {
             return !(x == y);
         }
-        CANN_ASC_STL_API friend constexpr bool operator!=(const __sentinel& x, const __iterator& y) noexcept
+        asc_stl_lib_api friend constexpr bool operator!=(const __sentinel& x, const __iterator& y) noexcept
         {
             return !(y == x);
         }
@@ -219,7 +219,7 @@ public:
         asc_stl_lib_detail_template(class Bound2 = Bound)
         asc_stl_lib_detail_requires(
             (is_integral_v<Value> && is_integral_v<Bound2>) || sized_sentinel_for<Bound2, Value>)
-        [[nodiscard]] CANN_ASC_STL_API friend constexpr typename __iterator::difference_type operator-(
+        [[nodiscard]] asc_stl_lib_api friend constexpr typename __iterator::difference_type operator-(
             const __iterator& x, const __sentinel& y) noexcept
         {
             if constexpr (is_integral_v<Value> && is_integral_v<Bound>) {
@@ -232,7 +232,7 @@ public:
         asc_stl_lib_detail_template(class Bound2 = Bound)
         asc_stl_lib_detail_requires(
             (is_integral_v<Value> && is_integral_v<Bound2>) || sized_sentinel_for<Bound2, Value>)
-        [[nodiscard]] CANN_ASC_STL_API friend constexpr typename __iterator::difference_type operator-(
+        [[nodiscard]] asc_stl_lib_api friend constexpr typename __iterator::difference_type operator-(
             const __sentinel& x, const __iterator& y) noexcept
         {
             if constexpr (is_integral_v<Value> && is_integral_v<Bound>) {
@@ -244,17 +244,17 @@ public:
     };
 
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
-    CANN_ASC_STL_API constexpr iota_view()
+    asc_stl_lib_api constexpr iota_view()
         requires default_initializable<Value>
     = default;
 #else
     template <bool __asc_enabled = true, enable_if_t<__asc_enabled && (default_initializable<Value>), int> = 0>
-    CANN_ASC_STL_API constexpr iota_view()
+    asc_stl_lib_api constexpr iota_view()
     {}
 #endif
-    CANN_ASC_STL_API constexpr explicit iota_view(Value value) noexcept : iota_view(::asc::std::move(value), Bound{})
+    asc_stl_lib_api constexpr explicit iota_view(Value value) noexcept : iota_view(::asc::std::move(value), Bound{})
     {}
-    CANN_ASC_STL_API constexpr iota_view(type_identity_t<Value> value, type_identity_t<Bound> bound_sentinel) noexcept
+    asc_stl_lib_api constexpr iota_view(type_identity_t<Value> value, type_identity_t<Bound> bound_sentinel) noexcept
         : value_(::asc::std::move(value)), bound_sentinel_(::asc::std::move(bound_sentinel))
     {
         if constexpr (is_integral_v<Value> && is_integral_v<Bound>) {
@@ -265,27 +265,27 @@ public:
 
     asc_stl_lib_detail_template(class Bound2 = Bound)
     asc_stl_lib_detail_requires((same_as<Value, Bound2>))
-    CANN_ASC_STL_API constexpr iota_view(__iterator first, __iterator last) noexcept : iota_view(*first, *last)
+    asc_stl_lib_api constexpr iota_view(__iterator first, __iterator last) noexcept : iota_view(*first, *last)
     {}
 
     asc_stl_lib_detail_template(class Bound2 = Bound)
     asc_stl_lib_detail_requires((same_as<Bound2, unreachable_sentinel_t>))
-    CANN_ASC_STL_API constexpr iota_view(__iterator first, Bound2 last) noexcept
+    asc_stl_lib_api constexpr iota_view(__iterator first, Bound2 last) noexcept
         : iota_view(*first, ::asc::std::move(last))
     {}
 
     asc_stl_lib_detail_template(class Bound2 = Bound)
     asc_stl_lib_detail_requires(((!same_as<Value, Bound2> && !same_as<Bound2, unreachable_sentinel_t>)))
-    CANN_ASC_STL_API constexpr iota_view(__iterator first, __sentinel last) noexcept
+    asc_stl_lib_api constexpr iota_view(__iterator first, __sentinel last) noexcept
         : iota_view(*first, ::asc::std::move(last.bound_sentinel_))
     {}
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr __iterator begin() const noexcept
+    [[nodiscard]] asc_stl_lib_api constexpr __iterator begin() const noexcept
     {
         return __iterator(value_);
     }
 
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto end() const noexcept
+    [[nodiscard]] asc_stl_lib_api constexpr auto end() const noexcept
     {
         if constexpr (is_same_v<Value, Bound>) {
             return __iterator(bound_sentinel_);
@@ -299,7 +299,7 @@ public:
     asc_stl_lib_detail_template(class Bound2 = Bound)
     asc_stl_lib_detail_requires(((same_as<Value, Bound2> || (is_integral_v<Value> && is_integral_v<Bound2>) ||
         sized_sentinel_for<Bound2, Value>)))
-    [[nodiscard]] CANN_ASC_STL_API constexpr auto size() const noexcept
+    [[nodiscard]] asc_stl_lib_api constexpr auto size() const noexcept
     {
         if constexpr (is_integral_v<Value> && is_integral_v<Bound>) {
             // Promote narrow integer endpoints once, then subtract in the
@@ -329,12 +329,12 @@ struct __iota_fn {
     // The single-argument form generates an unbounded counting range (the end
     // sentinel is unreachable).
     template <class Value>
-    CANN_ASC_STL_API constexpr iota_view<Value> operator()(Value value) const noexcept
+    asc_stl_lib_api constexpr iota_view<Value> operator()(Value value) const noexcept
     {
         return iota_view<Value>(::asc::std::move(value));
     }
     template <class Value, class Bound>
-    CANN_ASC_STL_API constexpr iota_view<Value, Bound> operator()(Value value, Bound bound) const noexcept
+    asc_stl_lib_api constexpr iota_view<Value, Bound> operator()(Value value, Bound bound) const noexcept
     {
         return {::asc::std::move(value), ::asc::std::move(bound)};  // NOLINT(build/include_what_you_use)
     }

@@ -80,7 +80,7 @@ barrier(const barrier&) = delete;
 struct AddBias {
     int* output;
 
-    CANN_ASC_STL_HOST_SIMT_API void operator()() noexcept
+    asc_stl_lib_host_simt_api void operator()() noexcept
     {
         output[0] += output[1];
     }

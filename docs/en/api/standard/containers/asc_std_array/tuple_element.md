@@ -178,7 +178,7 @@ Launch a one-dimensional grid with at least `count` threads and use separate inp
 #include <asc/std/array>
 
 template <class Window>
-CANN_ASC_STL_API asc::std::tuple_element_t<0, Window> amplitude(const Window& w)
+asc_stl_lib_api asc::std::tuple_element_t<0, Window> amplitude(const Window& w)
 {
     return w[0] < w[1] ? w[1] - w[0] : w[0] - w[1];
 }

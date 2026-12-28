@@ -38,7 +38,7 @@
 #include <asc/std/__type_traits/remove_extent.h>
 #include <asc/std/__type_traits/remove_reference.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Up, bool>
 struct __decay_impl {
@@ -63,6 +63,6 @@ public:
 template <class _Tp>
 using decay_t = typename decay<_Tp>::type;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_decay_h

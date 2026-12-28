@@ -37,7 +37,7 @@ struct execution_policy_state {
     unsigned int block_size = 0;
 };
 
-CANN_ASC_STL_API constexpr bool has_explicit_stream(const execution_policy_state& state) noexcept
+asc_stl_lib_api constexpr bool has_explicit_stream(const execution_policy_state& state) noexcept
 {
     return state.stream != nullptr;
 }

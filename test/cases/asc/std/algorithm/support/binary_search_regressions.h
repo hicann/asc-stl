@@ -22,20 +22,20 @@
 
 namespace asc_stl_binary_search_test {
 struct Less {
-    CANN_ASC_STL_API constexpr bool operator()(int lhs, int rhs) const
+    asc_stl_lib_api constexpr bool operator()(int lhs, int rhs) const
     {
         return lhs < rhs;
     }
 };
 struct Greater {
-    CANN_ASC_STL_API constexpr bool operator()(int lhs, int rhs) const
+    asc_stl_lib_api constexpr bool operator()(int lhs, int rhs) const
     {
         return lhs > rhs;
     }
 };
 
 template <class Pointer, class Compare>
-CANN_ASC_STL_API int check_range(Pointer first, int length, Compare comp)
+asc_stl_lib_api int check_range(Pointer first, int length, Compare comp)
 {
     for (int query = -22; query <= 102; ++query) {
         // A linear scan supplies an independent reference for both boundaries.

@@ -40,6 +40,16 @@ void submit(int* output, unsigned n, void* stream)
     update_kernel<Operation><<<blocks, threads, 0, stream>>>(output, n);
 }
 
-struct Square { CANN_ASC_STL_API void operator()(int& x) const { x = x * x; } };
-struct Generate42 { CANN_ASC_STL_API int operator()() const { return 42; } };
-}
+struct Square {
+    asc_stl_lib_api void operator()(int& x) const
+    {
+        x = x * x;
+    }
+};
+struct Generate42 {
+    asc_stl_lib_api int operator()() const
+    {
+        return 42;
+    }
+};
+}  // namespace bench_update

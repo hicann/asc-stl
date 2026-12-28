@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/is_trivially_copyable.h>
 #include <asc/std/__version/features.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <bool, class T = void>
 struct __bit_cast_enable_if {};
@@ -51,7 +51,7 @@ asc_stl_lib_detail_diagnostic_ignore("-Wclass-memaccess")
 #endif
 
 template <class To, class From>
-asc_stl_lib_nodiscard CANN_ASC_STL_API To __bit_cast_memcpy(const From& fx) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api To __bit_cast_memcpy(const From& fx) noexcept
 {
     static_assert(asc::std::is_default_constructible_v<To>,
         "bit_cast memcpy fallback requires the destination type to be default constructible");
@@ -65,7 +65,7 @@ asc_stl_lib_detail_diagnostic_pop()
 #endif
 
 template <class To, class From>
-asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast auto bit_cast(const From& fx) noexcept ->
+asc_stl_lib_nodiscard asc_stl_lib_api asc_stl_lib_detail_constexpr_bit_cast auto bit_cast(const From& fx) noexcept ->
     typename __bit_cast_enable_if<
         (sizeof(To) == sizeof(From)) && is_trivially_copyable_v<To> && is_trivially_copyable_v<From>, To>::type
 {
@@ -79,6 +79,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API asc_stl_lib_detail_constexpr_bit_cast aut
     }
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_bit_bit_cast_h

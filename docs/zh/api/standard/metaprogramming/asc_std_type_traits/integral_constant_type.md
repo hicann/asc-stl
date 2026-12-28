@@ -56,7 +56,7 @@ using type = integral_constant<T, V>;
 
 namespace traits_integral_constant_type {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     using Width = asc::std::integral_constant<unsigned, 4>;
     using Block = typename Width::type;

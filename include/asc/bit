@@ -44,25 +44,25 @@ using bit_result_t = std::enable_if_t<is_public_bit_type_v<T>, T>;
 }  // namespace detail
 
 template <class T>
-CANN_ASC_STL_API constexpr detail::bit_result_t<T> bit_reverse(T value) noexcept
+asc_stl_lib_api constexpr detail::bit_result_t<T> bit_reverse(T value) noexcept
 {
     return detail::bit_reverse_impl(value);
 }
 
 template <class T = std::uint32_t>
-CANN_ASC_STL_API constexpr detail::bit_result_t<T> bitmask(int start, int width) noexcept
+asc_stl_lib_api constexpr detail::bit_result_t<T> bitmask(int start, int width) noexcept
 {
     return detail::bitmask_impl<T>(start, width);
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr detail::bit_result_t<T> bitfield_extract(T value, int start, int width) noexcept
+asc_stl_lib_api constexpr detail::bit_result_t<T> bitfield_extract(T value, int start, int width) noexcept
 {
     return detail::bitfield_extract_impl(value, start, width);
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr detail::bit_result_t<T> bitfield_insert(
+asc_stl_lib_api constexpr detail::bit_result_t<T> bitfield_insert(
     T destination, T source, int start, int width) noexcept
 {
     return detail::bitfield_insert_impl(destination, source, start, width);

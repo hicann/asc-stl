@@ -36,7 +36,7 @@ namespace asc::detail {
 // A high-rank unsigned working type avoids signed integer promotion even for
 // the narrow types used by private helper tests.
 template <class T>
-CANN_ASC_STL_API constexpr T bit_reverse_impl(T value) noexcept
+asc_stl_lib_api constexpr T bit_reverse_impl(T value) noexcept
 {
     unsigned long long input = value;
     unsigned long long result = 0;
@@ -48,14 +48,14 @@ CANN_ASC_STL_API constexpr T bit_reverse_impl(T value) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr T bitmask_low_impl(int bits) noexcept
+asc_stl_lib_api constexpr T bitmask_low_impl(int bits) noexcept
 {
     const int digits = static_cast<int>(sizeof(T)) * CHAR_BIT;
     return bits <= 0 ? T{0} : bits >= digits ? static_cast<T>(~T{0}) : static_cast<T>((1ULL << bits) - 1ULL);
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool bit_window_is_valid(int start, int width) noexcept
+asc_stl_lib_api constexpr bool bit_window_is_valid(int start, int width) noexcept
 {
     const int digits = static_cast<int>(sizeof(T)) * CHAR_BIT;
     // Check the start before subtracting; start + width could overflow int.
@@ -63,7 +63,7 @@ CANN_ASC_STL_API constexpr bool bit_window_is_valid(int start, int width) noexce
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr T bitmask_impl(int start, int width) noexcept
+asc_stl_lib_api constexpr T bitmask_impl(int start, int width) noexcept
 {
     if (!bit_window_is_valid<T>(start, width) || width == 0) {
         return T{0};
@@ -73,7 +73,7 @@ CANN_ASC_STL_API constexpr T bitmask_impl(int start, int width) noexcept
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr T bitfield_extract_impl(T value, int start, int width) noexcept
+asc_stl_lib_api constexpr T bitfield_extract_impl(T value, int start, int width) noexcept
 {
     if (!bit_window_is_valid<T>(start, width) || width == 0) {
         return T{0};
@@ -83,7 +83,7 @@ CANN_ASC_STL_API constexpr T bitfield_extract_impl(T value, int start, int width
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr T bitfield_insert_impl(T destination, T source, int start, int width) noexcept
+asc_stl_lib_api constexpr T bitfield_insert_impl(T destination, T source, int start, int width) noexcept
 {
     if (!bit_window_is_valid<T>(start, width) || width == 0) {
         return destination;

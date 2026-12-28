@@ -28,7 +28,7 @@
 
 namespace asc_stl_b019_test {
 
-CANN_ASC_STL_API int evaluate_std() noexcept
+asc_stl_lib_api int evaluate_std() noexcept
 {
     static_assert(asc::std::is_execution_policy_v<asc::std::execution::sequenced_policy>);
     static_assert(asc::std::is_execution_policy_v<asc::std::execution::parallel_policy>);

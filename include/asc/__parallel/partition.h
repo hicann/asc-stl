@@ -41,7 +41,7 @@ struct partition_operation {
     Forward last;
     __SIZE_TYPE__* output;
     Predicate predicate;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         Forward left = first;
         Forward right = last;
@@ -71,7 +71,7 @@ struct partition_copy_operation {
     Output2 false_result;
     __SIZE_TYPE__* output;
     Predicate predicate;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         __SIZE_TYPE__ selected{};
         __SIZE_TYPE__ rejected{};
@@ -99,7 +99,7 @@ struct stable_partition_operation {
     __SIZE_TYPE__* output;
     Predicate predicate;
     element* buffer;
-    CANN_ASC_STL_DEVICE_API void operator()()
+    asc_stl_lib_device_api void operator()()
     {
         Random write = first;
         if (buffer != nullptr) {

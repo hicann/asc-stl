@@ -102,7 +102,7 @@ template<class T> [[nodiscard]] constexpr reference_wrapper<T> ref(reference_wra
 #include <asc/std/functional>
 
 namespace functional_ref {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     int value = x;
     auto state = asc::std::ref(value);
@@ -128,7 +128,7 @@ __global__ void apply_ref(const int* input, const int* parameter, int* output, u
 #include <asc/std/functional>
 
 namespace functional_ref {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     int value = x;
     auto state = asc::std::ref(value);

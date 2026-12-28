@@ -29,7 +29,7 @@
 
 #include <asc/std/__compare/ordering.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace detail {
 
@@ -80,7 +80,7 @@ struct fallback_is_same<T, T> : fallback_bool<true> {};
 // ASC vocabulary result is returned directly, every other category is
 // translated through the standard ordered-against-zero idiom.
 template <class Result>
-CANN_ASC_STL_API constexpr strong_ordering translate_strong(const Result& result)
+asc_stl_lib_api constexpr strong_ordering translate_strong(const Result& result)
 {
     if constexpr (fallback_is_same<Result, strong_ordering>::value) {
         return result;
@@ -96,7 +96,7 @@ CANN_ASC_STL_API constexpr strong_ordering translate_strong(const Result& result
 }
 
 template <class Result>
-CANN_ASC_STL_API constexpr weak_ordering translate_weak(const Result& result)
+asc_stl_lib_api constexpr weak_ordering translate_weak(const Result& result)
 {
     if constexpr (fallback_is_same<Result, weak_ordering>::value) {
         return result;
@@ -112,7 +112,7 @@ CANN_ASC_STL_API constexpr weak_ordering translate_weak(const Result& result)
 }
 
 template <class Result>
-CANN_ASC_STL_API constexpr partial_ordering translate_partial(const Result& result)
+asc_stl_lib_api constexpr partial_ordering translate_partial(const Result& result)
 {
     if constexpr (fallback_is_same<Result, partial_ordering>::value) {
         return result;
@@ -131,7 +131,7 @@ CANN_ASC_STL_API constexpr partial_ordering translate_partial(const Result& resu
 }
 
 template <class T, class U>
-CANN_ASC_STL_API constexpr strong_ordering strong_synthesize(T& left, U& right)
+asc_stl_lib_api constexpr strong_ordering strong_synthesize(T& left, U& right)
 {
     if (left == right) {
         return strong_ordering::equal;
@@ -143,7 +143,7 @@ CANN_ASC_STL_API constexpr strong_ordering strong_synthesize(T& left, U& right)
 }
 
 template <class T, class U>
-CANN_ASC_STL_API constexpr weak_ordering weak_synthesize(T& left, U& right)
+asc_stl_lib_api constexpr weak_ordering weak_synthesize(T& left, U& right)
 {
     if (left == right) {
         return weak_ordering::equivalent;
@@ -155,7 +155,7 @@ CANN_ASC_STL_API constexpr weak_ordering weak_synthesize(T& left, U& right)
 }
 
 template <class T, class U>
-CANN_ASC_STL_API constexpr partial_ordering partial_synthesize(T& left, U& right)
+asc_stl_lib_api constexpr partial_ordering partial_synthesize(T& left, U& right)
 {
     if (left < right) {
         return partial_ordering::less;
@@ -170,7 +170,7 @@ CANN_ASC_STL_API constexpr partial_ordering partial_synthesize(T& left, U& right
 }
 
 template <class T, class U>
-CANN_ASC_STL_API constexpr strong_ordering strong_fallback(T&& left, U&& right)
+asc_stl_lib_api constexpr strong_ordering strong_fallback(T&& left, U&& right)
 {
 #if asc_stl_lib_detail_has_three_way_comparison()
     if constexpr (has_three_way<T, U>::value) {
@@ -184,7 +184,7 @@ CANN_ASC_STL_API constexpr strong_ordering strong_fallback(T&& left, U&& right)
 }
 
 template <class T, class U>
-CANN_ASC_STL_API constexpr weak_ordering weak_fallback(T&& left, U&& right)
+asc_stl_lib_api constexpr weak_ordering weak_fallback(T&& left, U&& right)
 {
 #if asc_stl_lib_detail_has_three_way_comparison()
     if constexpr (has_three_way<T, U>::value) {
@@ -198,7 +198,7 @@ CANN_ASC_STL_API constexpr weak_ordering weak_fallback(T&& left, U&& right)
 }
 
 template <class T, class U>
-CANN_ASC_STL_API constexpr partial_ordering partial_fallback(T&& left, U&& right)
+asc_stl_lib_api constexpr partial_ordering partial_fallback(T&& left, U&& right)
 {
 #if asc_stl_lib_detail_has_three_way_comparison()
     if constexpr (has_three_way<T, U>::value) {
@@ -215,7 +215,7 @@ CANN_ASC_STL_API constexpr partial_ordering partial_fallback(T&& left, U&& right
 
 struct compare_strong_order_fallback {
     template <class T, class U>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr strong_ordering operator()(T&& left, U&& right) const
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr strong_ordering operator()(T&& left, U&& right) const
     {
         return ::asc::std::detail::strong_fallback(static_cast<T&&>(left), static_cast<U&&>(right));
     }
@@ -223,7 +223,7 @@ struct compare_strong_order_fallback {
 
 struct compare_weak_order_fallback {
     template <class T, class U>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr weak_ordering operator()(T&& left, U&& right) const
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr weak_ordering operator()(T&& left, U&& right) const
     {
         return ::asc::std::detail::weak_fallback(static_cast<T&&>(left), static_cast<U&&>(right));
     }
@@ -231,12 +231,12 @@ struct compare_weak_order_fallback {
 
 struct compare_partial_order_fallback {
     template <class T, class U>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr partial_ordering operator()(T&& left, U&& right) const
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr partial_ordering operator()(T&& left, U&& right) const
     {
         return ::asc::std::detail::partial_fallback(static_cast<T&&>(left), static_cast<U&&>(right));
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_compare_compare_fallback_h

@@ -62,7 +62,7 @@ struct runtime_bounds_state {
     T lower{};
     T upper{};
 
-    CANN_ASC_STL_API constexpr runtime_bounds_state(T low, T high) noexcept : lower(low), upper(high)
+    asc_stl_lib_api constexpr runtime_bounds_state(T low, T high) noexcept : lower(low), upper(high)
     {
         if constexpr (::asc::std::is_arithmetic_v<T>) {
             asc_stl_lib_detail_shared_precondition(lower <= upper, "lower bound exceeds upper bound");
@@ -83,9 +83,9 @@ struct immediate_argument {
     T value{};
     Bounds bounds{};
 
-    CANN_ASC_STL_API constexpr immediate_argument(T given) noexcept : value(given)
+    asc_stl_lib_api constexpr immediate_argument(T given) noexcept : value(given)
     {}
-    CANN_ASC_STL_API constexpr immediate_argument(T given, Bounds given_bounds) noexcept
+    asc_stl_lib_api constexpr immediate_argument(T given, Bounds given_bounds) noexcept
         : value(given), bounds(given_bounds)
     {}
 
@@ -99,9 +99,9 @@ struct deferred_argument {
     const T* location{};
     Bounds bounds{};
 
-    CANN_ASC_STL_API constexpr deferred_argument(const T* given) noexcept : location(given)
+    asc_stl_lib_api constexpr deferred_argument(const T* given) noexcept : location(given)
     {}
-    CANN_ASC_STL_API constexpr deferred_argument(const T* given, Bounds given_bounds) noexcept
+    asc_stl_lib_api constexpr deferred_argument(const T* given, Bounds given_bounds) noexcept
         : location(given), bounds(given_bounds)
     {}
 
@@ -116,10 +116,10 @@ struct deferred_sequence_argument {
     __SIZE_TYPE__ length{};
     Bounds bounds{};
 
-    CANN_ASC_STL_API constexpr deferred_sequence_argument(const T* given_first, __SIZE_TYPE__ given_length) noexcept
+    asc_stl_lib_api constexpr deferred_sequence_argument(const T* given_first, __SIZE_TYPE__ given_length) noexcept
         : first(given_first), length(given_length)
     {}
-    CANN_ASC_STL_API constexpr deferred_sequence_argument(
+    asc_stl_lib_api constexpr deferred_sequence_argument(
         const T* given_first, __SIZE_TYPE__ given_length, Bounds given_bounds) noexcept
         : first(given_first), length(given_length), bounds(given_bounds)
     {}

@@ -41,11 +41,11 @@
 #include <asc/std/__type_traits/is_copy_constructible.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Keep index arithmetic in 32 bits without backend-specific bit intrinsics.
 template <class _Iter, class _Type, class _Comp, class _Proj>
-CANN_ASC_STL_API constexpr _Iter __upper_bound_indexed(
+asc_stl_lib_api constexpr _Iter __upper_bound_indexed(
     _Iter __first, int32_t __length, const _Type& __value, _Comp& __comp, _Proj& __proj)
 {
     int32_t __left = 0;
@@ -60,7 +60,7 @@ CANN_ASC_STL_API constexpr _Iter __upper_bound_indexed(
 }
 
 template <class _AlgPolicy, class _Compare, class _Iter, class _Sent, class _Tp, class _Proj>
-CANN_ASC_STL_API constexpr _Iter __upper_bound(
+asc_stl_lib_api constexpr _Iter __upper_bound(
     _Iter __first, _Sent __last, const _Tp& __value, _Compare&& __comp, _Proj&& __proj)
 {
     auto __len = ::asc::std::distance(__first, __last);
@@ -89,7 +89,7 @@ CANN_ASC_STL_API constexpr _Iter __upper_bound(
 }
 
 template <class _ForwardIterator, class _Tp, class _Compare>
-[[nodiscard]] CANN_ASC_STL_API constexpr _ForwardIterator upper_bound(
+[[nodiscard]] asc_stl_lib_api constexpr _ForwardIterator upper_bound(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value, _Compare __comp)
 {
     static_assert(is_copy_constructible_v<_ForwardIterator>, "Iterator has to be copy constructible");
@@ -98,7 +98,7 @@ template <class _ForwardIterator, class _Tp, class _Compare>
 }
 
 template <class _ForwardIterator, class _Tp>
-[[nodiscard]] CANN_ASC_STL_API constexpr _ForwardIterator upper_bound(
+[[nodiscard]] asc_stl_lib_api constexpr _ForwardIterator upper_bound(
     _ForwardIterator __first, _ForwardIterator __last, const _Tp& __value)
 {
     return ::asc::std::upper_bound(  // NOLINT(build/include_what_you_use)
@@ -106,6 +106,6 @@ template <class _ForwardIterator, class _Tp>
         ::asc::std::move(__first), ::asc::std::move(__last), __value, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_upper_bound_h

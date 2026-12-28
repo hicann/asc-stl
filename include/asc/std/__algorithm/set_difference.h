@@ -35,14 +35,14 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // General internal implementation: sentinel/forwarding-reference parameters;
 // after the tail is copied as a whole, the two iterators' final values are
 // returned in a pair. No policy-taking __copy variant is available here, so the
 // tail is an equivalent inline loop that constructs the pair directly.
 template <class _AlgPolicy, class _Comp, class _InIter1, class _Sent1, class _InIter2, class _Sent2, class _OutIter>
-CANN_ASC_STL_API constexpr pair<remove_cvref_t<_InIter1>, remove_cvref_t<_OutIter>> __set_difference(
+asc_stl_lib_api constexpr pair<remove_cvref_t<_InIter1>, remove_cvref_t<_OutIter>> __set_difference(
     _InIter1&& __first1, _Sent1&& __last1, _InIter2&& __first2, _Sent2&& __last2, _OutIter&& __result, _Comp&& __comp)
 {
     while (__first1 != __last1 && __first2 != __last2) {
@@ -67,7 +67,7 @@ CANN_ASC_STL_API constexpr pair<remove_cvref_t<_InIter1>, remove_cvref_t<_OutIte
 }
 
 template <class InputIterator1, class InputIterator2, class OutputIterator, class Compare>
-CANN_ASC_STL_API constexpr OutputIterator set_difference(InputIterator1 first1, InputIterator1 last1,
+asc_stl_lib_api constexpr OutputIterator set_difference(InputIterator1 first1, InputIterator1 last1,
     InputIterator2 first2, InputIterator2 last2, OutputIterator result, Compare compare)
 {
 #if asc_stl_lib_detail_device_compilation()
@@ -97,12 +97,12 @@ CANN_ASC_STL_API constexpr OutputIterator set_difference(InputIterator1 first1, 
 }
 
 template <class InputIterator1, class InputIterator2, class OutputIterator>
-CANN_ASC_STL_API constexpr OutputIterator set_difference(
+asc_stl_lib_api constexpr OutputIterator set_difference(
     InputIterator1 first1, InputIterator1 last1, InputIterator2 first2, InputIterator2 last2, OutputIterator result)
 {
     return ::asc::std::set_difference(first1, last1, first2, last2, result, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_set_difference_h

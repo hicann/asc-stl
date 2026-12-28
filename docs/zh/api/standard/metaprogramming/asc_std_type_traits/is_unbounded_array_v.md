@@ -58,7 +58,7 @@ inline constexpr bool is_unbounded_array_v = is_unbounded_array<T>::value;
 
 namespace traits_is_unbounded_array_v {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_unbounded_array_v<T[]>);
     T available[] = {x, y};

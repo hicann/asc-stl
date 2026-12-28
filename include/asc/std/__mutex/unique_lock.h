@@ -31,34 +31,34 @@
 #include <asc/std/__memory/addressof.h>
 #include <asc/std/__mutex/lock_tags.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Mutex>
 class unique_lock {
 public:
     using mutex_type = Mutex;
 
-    CANN_ASC_STL_API unique_lock() noexcept = default;
-    CANN_ASC_STL_API explicit unique_lock(mutex_type& mutex) : mutex_(::asc::std::addressof(mutex)), owns_(true)
+    asc_stl_lib_api unique_lock() noexcept = default;
+    asc_stl_lib_api explicit unique_lock(mutex_type& mutex) : mutex_(::asc::std::addressof(mutex)), owns_(true)
     {
         mutex_->lock();
     }
-    CANN_ASC_STL_API unique_lock(mutex_type& mutex, defer_lock_t) noexcept : mutex_(::asc::std::addressof(mutex))
+    asc_stl_lib_api unique_lock(mutex_type& mutex, defer_lock_t) noexcept : mutex_(::asc::std::addressof(mutex))
     {}
-    CANN_ASC_STL_API unique_lock(mutex_type& mutex, try_to_lock_t)
+    asc_stl_lib_api unique_lock(mutex_type& mutex, try_to_lock_t)
         : mutex_(::asc::std::addressof(mutex)), owns_(mutex.try_lock())
     {}
-    CANN_ASC_STL_API unique_lock(mutex_type& mutex, adopt_lock_t) noexcept
+    asc_stl_lib_api unique_lock(mutex_type& mutex, adopt_lock_t) noexcept
         : mutex_(::asc::std::addressof(mutex)), owns_(true)
     {}
     unique_lock(const unique_lock&) = delete;
     unique_lock& operator=(const unique_lock&) = delete;
-    CANN_ASC_STL_API unique_lock(unique_lock&& other) noexcept : mutex_(other.mutex_), owns_(other.owns_)
+    asc_stl_lib_api unique_lock(unique_lock&& other) noexcept : mutex_(other.mutex_), owns_(other.owns_)
     {
         other.mutex_ = nullptr;
         other.owns_ = false;
     }
-    CANN_ASC_STL_API unique_lock& operator=(unique_lock&& other) noexcept
+    asc_stl_lib_api unique_lock& operator=(unique_lock&& other) noexcept
     {
         if (owns_)
             mutex_->unlock();
@@ -68,12 +68,12 @@ public:
         other.owns_ = false;
         return *this;
     }
-    CANN_ASC_STL_API ~unique_lock()
+    asc_stl_lib_api ~unique_lock()
     {
         if (owns_)
             mutex_->unlock();
     }
-    CANN_ASC_STL_API void lock()
+    asc_stl_lib_api void lock()
     {
         // Hosted precondition checks: the registered contract only defines
         // behavior on a valid (mutex-associated, correct ownership) state;
@@ -87,7 +87,7 @@ public:
         mutex_->lock();
         owns_ = true;
     }
-    CANN_ASC_STL_API bool try_lock()
+    asc_stl_lib_api bool try_lock()
     {
 #if !asc_stl_lib_detail_device_compilation()
         if (mutex_ == nullptr || owns_)
@@ -96,7 +96,7 @@ public:
         owns_ = mutex_->try_lock();
         return owns_;
     }
-    CANN_ASC_STL_API void unlock()
+    asc_stl_lib_api void unlock()
     {
 #if !asc_stl_lib_detail_device_compilation()
         if (mutex_ == nullptr || !owns_)
@@ -105,7 +105,7 @@ public:
         mutex_->unlock();
         owns_ = false;
     }
-    CANN_ASC_STL_API void swap(unique_lock& other) noexcept  // NOLINT(build/include_what_you_use)
+    asc_stl_lib_api void swap(unique_lock& other) noexcept  // NOLINT(build/include_what_you_use)
     {
         mutex_type* mutex = mutex_;
         const bool owns = owns_;
@@ -114,22 +114,22 @@ public:
         other.mutex_ = mutex;
         other.owns_ = owns;
     }
-    CANN_ASC_STL_API mutex_type* release() noexcept
+    asc_stl_lib_api mutex_type* release() noexcept
     {
         mutex_type* value = mutex_;
         mutex_ = nullptr;
         owns_ = false;
         return value;
     }
-    CANN_ASC_STL_API mutex_type* mutex() const noexcept
+    asc_stl_lib_api mutex_type* mutex() const noexcept
     {
         return mutex_;
     }
-    CANN_ASC_STL_API bool owns_lock() const noexcept
+    asc_stl_lib_api bool owns_lock() const noexcept
     {
         return owns_;
     }
-    CANN_ASC_STL_API explicit operator bool() const noexcept
+    asc_stl_lib_api explicit operator bool() const noexcept
     {
         return owns_;
     }
@@ -140,12 +140,12 @@ private:
 };
 
 template <class Mutex>
-CANN_ASC_STL_API void swap(
+asc_stl_lib_api void swap(
     unique_lock<Mutex>& left, unique_lock<Mutex>& right) noexcept  // NOLINT(build/include_what_you_use)
 {
     left.swap(right);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mutex_unique_lock_h

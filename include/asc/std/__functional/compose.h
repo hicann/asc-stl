@@ -34,11 +34,11 @@
 #include <asc/std/__utility/delegate_constructors.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct __compose_op {
     template <class _Fn1, class _Fn2, class... _Args>
-    CANN_ASC_STL_API constexpr auto operator()(_Fn1&& __f1, _Fn2&& __f2, _Args&&... __args) const
+    asc_stl_lib_api constexpr auto operator()(_Fn1&& __f1, _Fn2&& __f2, _Args&&... __args) const
         noexcept(noexcept(::asc::std::invoke(::asc::std::forward<_Fn1>(__f1),
             ::asc::std::invoke(::asc::std::forward<_Fn2>(__f2), ::asc::std::forward<_Args>(__args)...))))
             -> decltype(::asc::std::invoke(::asc::std::forward<_Fn1>(__f1),
@@ -55,7 +55,7 @@ struct __compose_t : __perfect_forward<__compose_op, _Fn1, _Fn2> {
 };
 
 template <class _Fn1, class _Fn2>
-CANN_ASC_STL_API constexpr auto __compose(_Fn1&& __f1, _Fn2&& __f2) noexcept(noexcept(
+asc_stl_lib_api constexpr auto __compose(_Fn1&& __f1, _Fn2&& __f2) noexcept(noexcept(
     __compose_t<decay_t<_Fn1>, decay_t<_Fn2>>(::asc::std::forward<_Fn1>(__f1), ::asc::std::forward<_Fn2>(__f2))))
     -> decltype(__compose_t<decay_t<_Fn1>, decay_t<_Fn2>>(
         ::asc::std::forward<_Fn1>(__f1), ::asc::std::forward<_Fn2>(__f2)))
@@ -65,6 +65,6 @@ CANN_ASC_STL_API constexpr auto __compose(_Fn1&& __f1, _Fn2&& __f2) noexcept(noe
         ::asc::std::forward<_Fn1>(__f1), ::asc::std::forward<_Fn2>(__f2));
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_compose_h

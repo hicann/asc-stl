@@ -38,14 +38,14 @@
 #include <asc/std/__ranges/dangling.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 struct __find_fn {
     asc_stl_lib_detail_template(class Iterator, class Sentinel, class T, class Projection = identity)
     asc_stl_lib_detail_requires(input_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&&
             indirect_binary_predicate<ranges::equal_to, projected<Iterator, Projection>, const T*>)
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr Iterator operator()(
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr Iterator operator()(
         Iterator first, Sentinel last, const T& value, Projection projection = {}) const
     {
         for (; first != last; ++first) {
@@ -59,7 +59,7 @@ struct __find_fn {
     asc_stl_lib_detail_template(class Range, class T, class Projection = identity)
     asc_stl_lib_detail_requires(input_range<Range>&&
             indirect_binary_predicate<ranges::equal_to, projected<iterator_t<Range>, Projection>, const T*>)
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr borrowed_iterator_t<Range> operator()(
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr borrowed_iterator_t<Range> operator()(
         Range&& range, const T& value, Projection projection = {}) const
     {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), value,
@@ -69,6 +69,6 @@ struct __find_fn {
 inline constexpr __find_fn find{};
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_find_h

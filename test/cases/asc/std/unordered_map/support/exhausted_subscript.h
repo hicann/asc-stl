@@ -22,7 +22,7 @@
 #include <asc/std/unordered_map>
 
 namespace asc_stl_test_unordered_map {
-CANN_ASC_STL_HOST_SIMT_API int subscript_without_storage()
+asc_stl_lib_host_simt_api int subscript_without_storage()
 {
     asc::monotonic_arena storage{};
     using allocator = asc::arena_allocator<asc::std::pair<const int, int>>;

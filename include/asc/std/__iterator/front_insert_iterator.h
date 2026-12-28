@@ -55,7 +55,7 @@
 #endif
 #endif  // asc_stl_lib_detail_std_ver
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Container>
 class front_insert_iterator {
@@ -74,33 +74,33 @@ public:
     using reference = void;
     using container_type = _Container;
 
-    CANN_ASC_STL_API constexpr explicit front_insert_iterator(_Container& __x) noexcept
+    asc_stl_lib_api constexpr explicit front_insert_iterator(_Container& __x) noexcept
         : container(::asc::std::addressof(__x))
     {}
 
-    CANN_ASC_STL_API constexpr front_insert_iterator& operator=(const typename _Container::value_type& __value)
+    asc_stl_lib_api constexpr front_insert_iterator& operator=(const typename _Container::value_type& __value)
     {
         container->push_front(__value);
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr front_insert_iterator& operator=(typename _Container::value_type&& __value)
+    asc_stl_lib_api constexpr front_insert_iterator& operator=(typename _Container::value_type&& __value)
     {
         container->push_front(::asc::std::move(__value));  // NOLINT(build/include_what_you_use)
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr front_insert_iterator& operator*() noexcept
+    asc_stl_lib_api constexpr front_insert_iterator& operator*() noexcept
     {
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr front_insert_iterator& operator++() noexcept
+    asc_stl_lib_api constexpr front_insert_iterator& operator++() noexcept
     {
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr front_insert_iterator operator++(int) noexcept
+    asc_stl_lib_api constexpr front_insert_iterator operator++(int) noexcept
     {
         return *this;
     }
@@ -108,11 +108,11 @@ public:
 asc_stl_lib_detail_ctad_supported_for_type(front_insert_iterator);
 
 template <class _Container>
-CANN_ASC_STL_API constexpr front_insert_iterator<_Container> front_inserter(_Container& __x) noexcept
+asc_stl_lib_api constexpr front_insert_iterator<_Container> front_inserter(_Container& __x) noexcept
 {
     return front_insert_iterator<_Container>(__x);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_front_insert_iterator_h

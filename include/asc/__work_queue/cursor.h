@@ -43,7 +43,7 @@ namespace asc::detail {
 // toolchain revisions the product was validated on (the signed-predicate
 // lowering).  When a newer toolchain is adopted, re-probe a plain `<` on
 // values straddling 2^63 before simplifying this back.
-CANN_ASC_STL_API constexpr bool work_uint64_less(__UINT64_TYPE__ lhs, __UINT64_TYPE__ rhs) noexcept
+asc_stl_lib_api constexpr bool work_uint64_less(__UINT64_TYPE__ lhs, __UINT64_TYPE__ rhs) noexcept
 {
     const __UINT32_TYPE__ lhs_high = static_cast<__UINT32_TYPE__>(lhs >> 32);
     const __UINT32_TYPE__ rhs_high = static_cast<__UINT32_TYPE__>(rhs >> 32);
@@ -58,14 +58,14 @@ CANN_ASC_STL_API constexpr bool work_uint64_less(__UINT64_TYPE__ lhs, __UINT64_T
 // represented saturates to the maximum instead, where the end bound wins the
 // clamp exactly as the unrepresentable true stop would - the final chunk
 // then still covers [current, end).
-CANN_ASC_STL_API constexpr __UINT64_TYPE__ work_saturating_stop(
+asc_stl_lib_api constexpr __UINT64_TYPE__ work_saturating_stop(
     __UINT64_TYPE__ current, __UINT64_TYPE__ grain_size) noexcept
 {
     constexpr __UINT64_TYPE__ maximum = ~static_cast<__UINT64_TYPE__>(0);
     return current > maximum - grain_size ? maximum : current + grain_size;
 }
 
-CANN_ASC_STL_API bool finish_work_claim(__UINT64_TYPE__ current, __UINT64_TYPE__ grain_size, __UINT64_TYPE__ end,
+asc_stl_lib_api bool finish_work_claim(__UINT64_TYPE__ current, __UINT64_TYPE__ grain_size, __UINT64_TYPE__ end,
     __UINT64_TYPE__& claimed_begin, __UINT64_TYPE__& claimed_end) noexcept
 {
     asc_stl_lib_detail_shared_precondition(
@@ -91,13 +91,13 @@ struct work_cursor {
     __UINT64_TYPE__ end;
     __UINT64_TYPE__ grain_size;
 
-    CANN_ASC_STL_API constexpr work_cursor() noexcept : next(0), end(0), grain_size(1)
+    asc_stl_lib_api constexpr work_cursor() noexcept : next(0), end(0), grain_size(1)
     {}
-    CANN_ASC_STL_API constexpr work_cursor(__UINT64_TYPE__ first, __UINT64_TYPE__ last, __UINT64_TYPE__ grain) noexcept
+    asc_stl_lib_api constexpr work_cursor(__UINT64_TYPE__ first, __UINT64_TYPE__ last, __UINT64_TYPE__ grain) noexcept
         : next(first), end(last), grain_size(grain > 0 ? grain : 1)
     {}
 
-    CANN_ASC_STL_HOST_SIMT_API bool try_claim(__UINT64_TYPE__& claimed_begin, __UINT64_TYPE__& claimed_end) noexcept
+    asc_stl_lib_host_simt_api bool try_claim(__UINT64_TYPE__& claimed_begin, __UINT64_TYPE__& claimed_end) noexcept
     {
 #if asc_stl_lib_detail_simt_compilation()
         const __UINT64_TYPE__ current = atomic_add(&next, grain_size);
@@ -115,7 +115,7 @@ struct work_cursor {
 // immutable fields sharing the cursor's cache line with the atomic cell -
 // only the cell itself is touched - and the clamping contract (including the
 // saturating stop above) matches the member claim exactly.
-CANN_ASC_STL_DEVICE_API bool work_cursor_try_claim(__gm__ work_cursor* cursor, __UINT64_TYPE__ grain_size,
+asc_stl_lib_device_api bool work_cursor_try_claim(__gm__ work_cursor* cursor, __UINT64_TYPE__ grain_size,
     __UINT64_TYPE__ end, __UINT64_TYPE__& claimed_begin, __UINT64_TYPE__& claimed_end) noexcept
 {
     const __UINT64_TYPE__ current = asc_atomic_add(&cursor->next, grain_size);

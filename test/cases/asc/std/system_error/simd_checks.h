@@ -20,7 +20,7 @@
 #include <asc/std/system_error>
 
 namespace asc_stl_test_system_error {
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check(int seed)
 {
     namespace s = asc::std;
     using code = s::errc;

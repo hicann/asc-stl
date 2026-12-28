@@ -54,7 +54,7 @@
 #include <asc/std/__utility/move.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 
@@ -73,12 +73,12 @@ class single_view : public view_interface<single_view<_Tp>> {
 
 public:
 #if asc_stl_lib_detail_has_concepts() && !asc_stl_lib_detail_device_compilation()
-    CANN_ASC_STL_API constexpr single_view()
+    asc_stl_lib_api constexpr single_view()
         requires default_initializable<_Tp>
     = default;
 #else
     template <bool __asc_enabled = true, enable_if_t<__asc_enabled && (default_initializable<_Tp>), int> = 0>
-    CANN_ASC_STL_API constexpr single_view()
+    asc_stl_lib_api constexpr single_view()
     {}
 #endif
 
@@ -86,52 +86,52 @@ public:
     // Testing that property for single_view itself would look at this constructor again.
     asc_stl_lib_detail_template(class _Tp2 = _Tp, enable_if_t<!is_same_v<remove_cvref_t<_Tp2>, single_view>, int> = 0)
     asc_stl_lib_detail_requires((copy_constructible<_Tp2>))
-    CANN_ASC_STL_API constexpr explicit single_view(const _Tp2& __t) noexcept(is_nothrow_copy_constructible_v<_Tp2>)
+    asc_stl_lib_api constexpr explicit single_view(const _Tp2& __t) noexcept(is_nothrow_copy_constructible_v<_Tp2>)
         : view_interface<single_view<_Tp>>(), __value_(in_place_t{}, __t)
     {}
 
-    CANN_ASC_STL_API constexpr explicit single_view(_Tp&& __t) noexcept(is_nothrow_move_constructible_v<_Tp>)
+    asc_stl_lib_api constexpr explicit single_view(_Tp&& __t) noexcept(is_nothrow_move_constructible_v<_Tp>)
         : view_interface<single_view<_Tp>>(), __value_(in_place_t{}, ::asc::std::move(__t))
     {}
 
     asc_stl_lib_detail_template(class... _Args)
     asc_stl_lib_detail_requires((constructible_from<_Tp, _Args...>))
-    CANN_ASC_STL_API constexpr explicit single_view(in_place_t, _Args&&... __args) noexcept(
+    asc_stl_lib_api constexpr explicit single_view(in_place_t, _Args&&... __args) noexcept(
         is_nothrow_constructible_v<_Tp, _Args...>)
         : view_interface<single_view<_Tp>>(), __value_{in_place_t{}, ::asc::std::forward<_Args>(__args)...}
     {}
 
-    CANN_ASC_STL_API constexpr _Tp* begin() noexcept
+    asc_stl_lib_api constexpr _Tp* begin() noexcept
     {
         return data();
     }
 
-    CANN_ASC_STL_API constexpr const _Tp* begin() const noexcept
+    asc_stl_lib_api constexpr const _Tp* begin() const noexcept
     {
         return data();
     }
 
-    CANN_ASC_STL_API constexpr _Tp* end() noexcept
+    asc_stl_lib_api constexpr _Tp* end() noexcept
     {
         return data() + 1;
     }
 
-    CANN_ASC_STL_API constexpr const _Tp* end() const noexcept
+    asc_stl_lib_api constexpr const _Tp* end() const noexcept
     {
         return data() + 1;
     }
 
-    CANN_ASC_STL_API static constexpr size_t size() noexcept
+    asc_stl_lib_api static constexpr size_t size() noexcept
     {
         return 1;
     }
 
-    CANN_ASC_STL_API constexpr _Tp* data() noexcept
+    asc_stl_lib_api constexpr _Tp* data() noexcept
     {
         return __value_.operator->();
     }
 
-    CANN_ASC_STL_API constexpr const _Tp* data() const noexcept
+    asc_stl_lib_api constexpr const _Tp* data() const noexcept
     {
         return __value_.operator->();
     }
@@ -151,7 +151,7 @@ struct __can_single_view<T, true> : is_constructible<single_view<decay_t<T>>, T>
 
 struct __fn : ::asc::std::ranges::__range_adaptor_closure<__fn> {
     template <class T, enable_if_t<__can_single_view<T>::value, int> = 0>
-    CANN_ASC_STL_API constexpr auto operator()(T&& value) const
+    asc_stl_lib_api constexpr auto operator()(T&& value) const
         noexcept(noexcept(single_view<decay_t<T>>(::asc::std::forward<T>(value)))) -> single_view<decay_t<T>>
     {
         return single_view<decay_t<T>>(::asc::std::forward<T>(value));  // NOLINT(build/include_what_you_use)
@@ -166,6 +166,6 @@ inline constexpr __single_view_detail::__fn single{};
 
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_ranges_single_view_h

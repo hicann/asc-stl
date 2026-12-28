@@ -59,7 +59,7 @@ A one-dimensional grid distributes paired inputs. One active thread reads both v
 
 namespace traits_has_unique_object_representations_v {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::has_unique_object_representations_v<T>);
     return asc::std::memcmp(&x, &y, sizeof(T)) == 0;

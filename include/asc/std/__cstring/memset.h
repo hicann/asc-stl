@@ -36,13 +36,13 @@
 #include <cstring>
 #endif  // asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation()
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __memset_detail {
 
 // Destination-range validity check (non-null, no address wraparound), used by
 // the assertion below.
-CANN_ASC_STL_API bool __is_valid_address_range(const void* pointer, size_t count) noexcept
+asc_stl_lib_api bool __is_valid_address_range(const void* pointer, size_t count) noexcept
 {
     const uintptr_t limit = (~uintptr_t{0}) - static_cast<uintptr_t>(count);
     const uintptr_t address = reinterpret_cast<uintptr_t>(pointer);
@@ -51,7 +51,7 @@ CANN_ASC_STL_API bool __is_valid_address_range(const void* pointer, size_t count
 
 }  // namespace __memset_detail
 
-CANN_ASC_STL_API void* memset(void* destination, int value, __SIZE_TYPE__ count) noexcept
+asc_stl_lib_api void* memset(void* destination, int value, __SIZE_TYPE__ count) noexcept
 {
     asc_stl_lib_detail_assert(
         __memset_detail::__is_valid_address_range(destination, count), "memset: destination range is invalid");
@@ -73,6 +73,6 @@ CANN_ASC_STL_API void* memset(void* destination, int value, __SIZE_TYPE__ count)
 #endif
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_cstring_memset_h

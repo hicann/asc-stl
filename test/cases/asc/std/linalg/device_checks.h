@@ -20,26 +20,28 @@
 #include <asc/std/linalg>
 
 namespace asc_stl_test_linalg {
-CANN_ASC_STL_API int check(int seed = 7)
+template <class CellsType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_conjugated_access(CellsType& cells, int seed)
 {
     namespace s = ::asc::std;
     namespace l = ::asc::std::linalg;
-    using shape = s::extents<int, 2, 3>;
-    using transposed_shape = s::extents<int, 3, 2>;
     using z = s::complex<float>;
-    z cells[6];
-    for (int i = 0; i < 6; ++i)
-        cells[i] = z(static_cast<float>(seed + i), static_cast<float>(i - 2));
-    s::mdspan<z, shape> matrix(cells, shape{});
-    const auto transposed = l::conjugate_transposed(matrix);
-    const auto restored = l::conjugate_transposed(transposed);
-    const auto scaled = l::scaled(-2.0F, transposed);
     const l::conjugated_accessor<s::default_accessor<z>> conjugate{};
     const l::conjugated_accessor<s::default_accessor<const z>> as_const(conjugate);
     const l::scaled_accessor<float, s::default_accessor<const z>> scale(-2.0F, as_const.nested_accessor());
     if (conjugate.access(cells, 1) != z(seed + 1, 1) || as_const.access(cells, 1) != z(seed + 1, 1) ||
         scale.access(cells, 1) != z(-2 * (seed + 1), 2))
         return 6;
+    return 0;
+}
+
+template <class CellsType, class TransposedType, class RestoredType, class ScaledType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_complex_matrix_values(
+    CellsType& cells, TransposedType& transposed, RestoredType& restored, ScaledType& scaled, int seed)
+{
+    namespace s = ::asc::std;
+    namespace l = ::asc::std::linalg;
+    using z = s::complex<float>;
     for (int i = 0; i < 2; ++i) {
         for (int j = 0; j < 3; ++j) {
             const int index = i * 3 + j;
@@ -57,36 +59,45 @@ CANN_ASC_STL_API int check(int seed = 7)
         transposed.accessor().nested_accessor().access(cells, 0) != z(7, -2) || l::conj_if_needed(17) != 17 ||
         l::conj_if_needed(z(5, 3)) != z(5, -3))
         return 2;
-    const s::layout_right::mapping<shape> original(shape{});
+    return 0;
+}
+
+template <class MappingType, class OriginalType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_transposed_layout(
+    MappingType& mapping, OriginalType& original)
+{
+    namespace s = ::asc::std;
+    namespace l = ::asc::std::linalg;
+    using transposed_shape = s::extents<int, 3, 2>;
     using mapped = l::layout_transpose<s::layout_right>::mapping<transposed_shape>;
-    const mapped mapping(original);
     if (mapping.extents().extent(0) != 3 || mapping.extents().extent(1) != 2 || mapping.stride(0) != 1 ||
         mapping.stride(1) != 3 || mapping.required_span_size() != 6 || mapping(2, 1) != 5 ||
         mapping.nested_mapping()(1, 2) != 5 || !mapping.is_unique() || !mapping.is_exhaustive() ||
         !mapping.is_strided() || !mapped::is_always_unique() || !mapped::is_always_exhaustive() ||
         !mapped::is_always_strided() || mapping != mapped(original))
         return 3;
-    using dynamic = s::dextents<int, 2>;
-    const dynamic empty(0, 3);
-    const s::mdspan<z, dynamic> no_rows(cells, empty);
-    const auto no_columns = l::transposed(no_rows);
-    if (no_columns.extent(0) != 3 || no_columns.extent(1) != 0 || no_columns.size() != 0)
-        return 4;
-    const s::layout_right::mapping<dynamic> runtime_original(dynamic(2, 3));
-    const l::layout_transpose<s::layout_right>::mapping<dynamic> runtime_mapping(runtime_original);
-    if (!(runtime_mapping == mapping) || mapping != runtime_mapping)
-        return 5;
-    int real[] = {seed};
-    s::mdspan<int, s::extents<int, 1, 1>> one(real, s::extents<int, 1, 1>{});
-    auto same_real = l::conjugated(one);
-    static_assert(s::is_same_v<decltype(same_real), decltype(one)>);
-    same_real.accessor().access(real, 0) = -seed;
-    if (one.accessor().access(real, 0) != -seed || l::conjugate_transposed(one).data_handle() != real)
-        return 7;
+    return 0;
+}
+
+template <class MatrixType, class CellsType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_double_conjugation(MatrixType& matrix, CellsType& cells)
+{
+    namespace s = ::asc::std;
+    namespace l = ::asc::std::linalg;
+    using z = s::complex<float>;
     const auto plain = l::conjugated(l::conjugated(matrix));
     static_assert(s::is_same_v<typename decltype(plain)::accessor_type, s::default_accessor<z>>);
     if (plain.data_handle() != cells || plain.accessor().access(cells, 5) != cells[5])
         return 8;
+    return 0;
+}
+
+template <class CellsType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_nested_accessors(CellsType& cells)
+{
+    namespace s = ::asc::std;
+    namespace l = ::asc::std::linalg;
+    using z = s::complex<float>;
     using mutable_conjugate = l::conjugated_accessor<s::default_accessor<z>>;
     using const_conjugate = l::conjugated_accessor<s::default_accessor<const z>>;
     static_assert(s::is_same_v<mutable_conjugate::data_handle_type, z*> &&
@@ -101,6 +112,15 @@ CANN_ASC_STL_API int check(int seed = 7)
     if (nested.offset(cells, 0) != cells || nested.offset(cells, 6) != cells + 6 ||
         &nested.nested_accessor().access(cells, 5) != cells + 5)
         return 9;
+    return 0;
+}
+
+template <class RealType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_scale_conversion(
+    asc::std::mdspan<int, asc::std::extents<int, 1, 1>>& one, RealType& real, int seed)
+{
+    namespace s = ::asc::std;
+    namespace l = ::asc::std::linalg;
     const auto zero = l::scaled(0, one);
     const auto one_again = l::scaled(1, one);
     if (zero.accessor().scaling_factor() != 0 || zero.accessor().access(real, 0) != 0 ||
@@ -120,11 +140,72 @@ CANN_ASC_STL_API int check(int seed = 7)
     const scale_const wide(neg);
     if (wide.scaling_factor() != -1L || wide.access(real, 0) != seed || &wide.nested_accessor().access(real, 0) != real)
         return 11;
+    return 0;
+}
+
+template <class EmptyType, class RuntimeMappingType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_empty_transpose(
+    EmptyType& empty, RuntimeMappingType& runtime_mapping)
+{
+    namespace s = ::asc::std;
+    namespace l = ::asc::std::linalg;
+    using dynamic = s::dextents<int, 2>;
     const s::layout_right::mapping<dynamic> empty_mapping(empty);
     const l::layout_transpose<s::layout_right>::mapping<dynamic> empty_t(empty_mapping);
     if (empty_t.required_span_size() != 0 || empty_t.extents().extent(1) != 0 ||
         empty_t.nested_mapping().extents().extent(0) != 0 || empty_t == runtime_mapping)
         return 12;
+    return 0;
+}
+
+asc_stl_lib_api int check(int seed = 7)
+{
+    namespace s = ::asc::std;
+    namespace l = ::asc::std::linalg;
+    using shape = s::extents<int, 2, 3>;
+    using transposed_shape = s::extents<int, 3, 2>;
+    using z = s::complex<float>;
+    z cells[6];
+    for (int i = 0; i < 6; ++i)
+        cells[i] = z(static_cast<float>(seed + i), static_cast<float>(i - 2));
+    s::mdspan<z, shape> matrix(cells, shape{});
+    const auto transposed = l::conjugate_transposed(matrix);
+    const auto restored = l::conjugate_transposed(transposed);
+    const auto scaled = l::scaled(-2.0F, transposed);
+    if (const int failure = check_conjugated_access(cells, seed))
+        return failure;
+    if (const int failure = check_complex_matrix_values(cells, transposed, restored, scaled, seed))
+        return failure;
+    const s::layout_right::mapping<shape> original(shape{});
+    using mapped = l::layout_transpose<s::layout_right>::mapping<transposed_shape>;
+    const mapped mapping(original);
+    if (const int failure = check_transposed_layout(mapping, original))
+        return failure;
+    using dynamic = s::dextents<int, 2>;
+    const dynamic empty(0, 3);
+    const s::mdspan<z, dynamic> no_rows(cells, empty);
+    const auto no_columns = l::transposed(no_rows);
+    if (no_columns.extent(0) != 3 || no_columns.extent(1) != 0 || no_columns.size() != 0)
+        return 4;
+    const s::layout_right::mapping<dynamic> runtime_original(dynamic(2, 3));
+    const l::layout_transpose<s::layout_right>::mapping<dynamic> runtime_mapping(runtime_original);
+    if (!(runtime_mapping == mapping) || mapping != runtime_mapping)
+        return 5;
+    int real[] = {seed};
+    s::mdspan<int, s::extents<int, 1, 1>> one(real, s::extents<int, 1, 1>{});
+    auto same_real = l::conjugated(one);
+    static_assert(s::is_same_v<decltype(same_real), decltype(one)>);
+    same_real.accessor().access(real, 0) = -seed;
+    if (one.accessor().access(real, 0) != -seed || l::conjugate_transposed(one).data_handle() != real)
+        return 7;
+    if (const int failure = check_double_conjugation(matrix, cells))
+        return failure;
+    if (const int failure = check_nested_accessors(cells))
+        return failure;
+    if (const int failure = check_scale_conversion(one, real, seed))
+        return failure;
+    if (const int failure = check_empty_transpose(empty, runtime_mapping))
+        return failure;
     return 0;
 }
 }  // namespace asc_stl_test_linalg

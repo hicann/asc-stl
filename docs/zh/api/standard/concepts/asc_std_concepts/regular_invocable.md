@@ -69,11 +69,11 @@ Fn 是可调用对象的类型。Args... 按调用顺序给出参数类型；调
 
 namespace concept_regular_invocable {
 struct Positive {
-    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
+    asc_stl_lib_api bool operator()(int value) const noexcept { return value > 0; }
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::regular_invocable<Positive, T>);
     return Positive{}(x) ? x : T(0);
@@ -99,11 +99,11 @@ __global__ void apply_regular_invocable(const int* left, const int* right,
 
 namespace concept_regular_invocable {
 struct Positive {
-    CANN_ASC_STL_API bool operator()(int value) const noexcept { return value > 0; }
+    asc_stl_lib_api bool operator()(int value) const noexcept { return value > 0; }
 };
 
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::regular_invocable<Positive, T>);
     return Positive{}(x) ? x : T(0);

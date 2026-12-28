@@ -59,7 +59,7 @@ inline constexpr bool enable_borrowed_range<asc::std::basic_string_view<CharT, T
 #include <asc/std/string_view>
 
 template <class Range>
-CANN_ASC_STL_API auto delimiter(Range tag)
+asc_stl_lib_api auto delimiter(Range tag)
 {
     static_assert(asc::std::ranges::enable_borrowed_range<Range>);
     auto it = tag.begin();

@@ -30,7 +30,7 @@
 #include <asc/std/__cstddef/types.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class>
 inline constexpr size_t rank_v = 0;
@@ -41,6 +41,6 @@ inline constexpr size_t rank_v<T[Size]> = rank_v<T> + 1;
 template <class T>
 struct rank : integral_constant<size_t, rank_v<T>> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_rank_h

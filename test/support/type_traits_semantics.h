@@ -51,13 +51,13 @@ struct nonempty {
 struct base {};
 struct derived : base {};
 struct abstract {
-    CANN_ASC_STL_API virtual void call() = 0;
+    asc_stl_lib_api virtual void call() = 0;
 };
 struct final_type final {};
 struct nontrivial {
-    CANN_ASC_STL_API nontrivial()
+    asc_stl_lib_api nontrivial()
     {}
-    CANN_ASC_STL_API nontrivial(const nontrivial& other) : value(other.value)
+    asc_stl_lib_api nontrivial(const nontrivial& other) : value(other.value)
     {}
     int value;
 };
@@ -132,7 +132,7 @@ static_assert(asc::std::rank_v<int[][2][3]> == 3);
 static_assert(asc::std::is_same_v<asc::std::remove_cv_t<const volatile int>, int>);
 static_assert(asc::std::is_same_v<asc::std::remove_cv_t<const int* volatile>, const int*>);
 
-CANN_ASC_STL_API constexpr int evaluate() noexcept
+asc_stl_lib_api constexpr int evaluate() noexcept
 {
     return asc::std::conjunction_v<asc::std::true_type> && asc::std::rank_v<int[2][3]> == 2 ? 0 : 1;
 }

@@ -31,7 +31,7 @@
 #include <asc/std/cstdint>
 #include <asc/std/version>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 class source_location {
 private:
@@ -40,13 +40,13 @@ private:
     uint_least32_t line_ = 0;
     uint_least32_t column_ = 0;
 
-    CANN_ASC_STL_API explicit constexpr source_location(
+    asc_stl_lib_api explicit constexpr source_location(
         const char* file_name, const char* function_name, uint_least32_t line, uint_least32_t column) noexcept
         : file_name_(file_name), function_name_(function_name), line_(line), column_(column)
     {}
 
 public:
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static asc_stl_lib_detail_source_location_current source_location current(
+    asc_stl_lib_nodiscard asc_stl_lib_api static asc_stl_lib_detail_source_location_current source_location current(
         const char* file_name = asc_stl_lib_detail_builtin_file(),
         const char* function_name = asc_stl_lib_detail_builtin_function(),
         uint_least32_t line = asc_stl_lib_detail_builtin_line(),
@@ -57,27 +57,27 @@ public:
 
     constexpr source_location() noexcept = default;
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr uint_least32_t line() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr uint_least32_t line() const noexcept
     {
         return line_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr uint_least32_t column() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr uint_least32_t column() const noexcept
     {
         return column_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const char* file_name() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr const char* file_name() const noexcept
     {
         return file_name_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const char* function_name() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr const char* function_name() const noexcept
     {
         return function_name_;
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_source_location

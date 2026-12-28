@@ -30,7 +30,7 @@
 #include <asc/std/__chrono/duration.h>
 #include <asc/std/__chrono/time_point.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace chrono {
 
@@ -50,6 +50,6 @@ using sys_days = sys_time<days>;
 
 }  // namespace chrono
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_chrono_system_clock_h

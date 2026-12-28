@@ -23,32 +23,32 @@
 
 namespace asc_stl_test_unordered_map {
 struct collide {
-    CANN_ASC_STL_HOST_SIMT_API unsigned operator()(int) const
+    asc_stl_lib_host_simt_api unsigned operator()(int) const
     {
         return 1;
     }
 };
 struct equal {
-    CANN_ASC_STL_HOST_SIMT_API bool operator()(int a, int b) const
+    asc_stl_lib_host_simt_api bool operator()(int a, int b) const
     {
         return a == b;
     }
 };
 
 // Compare device results after the container operation has finished.
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline bool equals_expected(int got, int expected)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_no_inline bool equals_expected(int got, int expected)
 {
     return got == expected;
 }
 
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_force_inline int check_arena_balance(
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_arena_balance(
     const asc_stl_test::inline_arena& state, int failure)
 {
     return state.allocations == state.deallocations ? 0 : failure;
 }
 
 template <class Table>
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_force_inline int check_collisions(Table& a, int seed)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_collisions(Table& a, int seed)
 {
     using value = typename Table::value_type;
     if (const int failure = asc_stl_test::check_empty_table(a))
@@ -72,7 +72,7 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_force_inline int check_collisions(
     return 0;
 }
 
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int check_values(int seed, void* workspace)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_no_inline int check_values(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<asc::std::__arena_pair<const int, int>>;
     using table = asc::std::unordered_map<int, int, collide, equal, allocator>;
@@ -114,7 +114,7 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int check_values(int see
     return check_arena_balance(state, 12);
 }
 
-CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int check_no_space(int seed, void* workspace)
+asc_stl_lib_host_simt_api asc_stl_lib_detail_no_inline int check_no_space(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<asc::std::__arena_pair<const int, int>>;
     using table = asc::std::unordered_map<int, int, collide, equal, allocator>;
@@ -134,13 +134,13 @@ CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_no_inline int check_no_space(int s
 
 struct immovable {
     int value;
-    CANN_ASC_STL_HOST_SIMT_API immovable() noexcept : value(11)
+    asc_stl_lib_host_simt_api immovable() noexcept : value(11)
     {}
     immovable(const immovable&) = delete;
     immovable(immovable&&) = delete;
 };
 
-CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+asc_stl_lib_host_simt_api int check(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<asc::std::__arena_pair<const int, immovable>>;
     using table = asc::std::unordered_map<int, immovable, collide, equal, allocator>;

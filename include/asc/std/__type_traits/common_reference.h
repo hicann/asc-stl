@@ -43,7 +43,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/declval.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // common_reference
 
@@ -227,6 +227,6 @@ struct __common_reference_multi<_Tp, _Up, _Vp, void_t<common_reference_t<_Tp, _U
 template <class _Tp, class _Up, class _Vp, class... _Rest>
 struct common_reference<_Tp, _Up, _Vp, _Rest...> : __common_reference_multi<_Tp, _Up, _Vp, void, _Rest...> {};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_common_reference_h

@@ -31,7 +31,7 @@
 #include <asc/std/__chrono/duration.h>
 #include <asc/std/limits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace chrono {
 class year {
@@ -39,114 +39,114 @@ private:
     short __year_;
 
 public:
-    CANN_ASC_STL_API year() = default;
-    CANN_ASC_STL_API explicit constexpr year(int __year) noexcept : __year_(static_cast<short>(__year))
+    asc_stl_lib_api year() = default;
+    asc_stl_lib_api explicit constexpr year(int __year) noexcept : __year_(static_cast<short>(__year))
     {}
 
-    CANN_ASC_STL_API constexpr year& operator++() noexcept
+    asc_stl_lib_api constexpr year& operator++() noexcept
     {
         ++__year_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr year operator++(int) noexcept
+    asc_stl_lib_api constexpr year operator++(int) noexcept
     {
         year __tmp = *this;
         ++__year_;
         return __tmp;
     }
-    CANN_ASC_STL_API constexpr year& operator--() noexcept
+    asc_stl_lib_api constexpr year& operator--() noexcept
     {
         --__year_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr year operator--(int) noexcept
+    asc_stl_lib_api constexpr year operator--(int) noexcept
     {
         year __tmp = *this;
         --__year_;
         return __tmp;
     }
 
-    CANN_ASC_STL_API constexpr year& operator+=(const years& __dy) noexcept
+    asc_stl_lib_api constexpr year& operator+=(const years& __dy) noexcept
     {
         __year_ = static_cast<short>(static_cast<long long>(__year_) + __dy.count());
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr year& operator-=(const years& __dy) noexcept
+    asc_stl_lib_api constexpr year& operator-=(const years& __dy) noexcept
     {
         __year_ = static_cast<short>(static_cast<long long>(__year_) - __dy.count());
         return *this;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year operator+() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr year operator+() const noexcept
     {
         return *this;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr year operator-() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr year operator-() const noexcept
     {
         return year{-__year_};
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool is_leap() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool is_leap() const noexcept
     {
         return __year_ % 4 == 0 && (__year_ % 100 != 0 || __year_ % 400 == 0);
     }
 
-    CANN_ASC_STL_API constexpr explicit operator int() const noexcept
+    asc_stl_lib_api constexpr explicit operator int() const noexcept
     {
         return __year_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool ok() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool ok() const noexcept
     {
         return static_cast<int>(min()) <= __year_ && __year_ <= static_cast<int>(max());
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr year min() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr year min() noexcept
     {
         return year{-32767};
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr year max() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr year max() noexcept
     {
         return year{32767};
     }
 
     // arithmetics
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr year operator+(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr year operator+(
         const year& __lhs, const years& __rhs) noexcept
     {
         return year{static_cast<int>(__lhs) + __rhs.count()};
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr year operator+(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr year operator+(
         const years& __lhs, const year& __rhs) noexcept
     {
         return year{static_cast<int>(__rhs) + __lhs.count()};
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr year operator-(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr year operator-(
         const year& __lhs, const years& __rhs) noexcept
     {
         return year{static_cast<int>(__lhs) - __rhs.count()};
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr years operator-(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr years operator-(
         const year& __lhs, const year& __rhs) noexcept
     {
         return years{static_cast<int>(__lhs) - static_cast<int>(__rhs)};
     }
 
     // comparisons
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator==(
         const year& __lhs, const year& __rhs) noexcept
     {
         return static_cast<int>(__lhs) == static_cast<int>(__rhs);
     }
 
 #if !asc_stl_lib_detail_has_cxx20()
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator!=(
         const year& __lhs, const year& __rhs) noexcept
     {
         return static_cast<int>(__lhs) != static_cast<int>(__rhs);
@@ -155,25 +155,23 @@ public:
 
     // Traditional relational operators (spaceship not supported)
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<(
-        const year& __lhs, const year& __rhs) noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator<(const year& __lhs, const year& __rhs) noexcept
     {
         return static_cast<int>(__lhs) < static_cast<int>(__rhs);
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>(
-        const year& __lhs, const year& __rhs) noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator>(const year& __lhs, const year& __rhs) noexcept
     {
         return static_cast<int>(__lhs) > static_cast<int>(__rhs);
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator<=(
         const year& __lhs, const year& __rhs) noexcept
     {
         return static_cast<int>(__lhs) <= static_cast<int>(__rhs);
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator>=(
         const year& __lhs, const year& __rhs) noexcept
     {
         return static_cast<int>(__lhs) >= static_cast<int>(__rhs);
@@ -181,6 +179,6 @@ public:
 };
 }  // namespace chrono
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_chrono_year_h

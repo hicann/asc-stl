@@ -50,13 +50,13 @@
 #include <asc/std/limits>
 #include <asc/std/numbers>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Specialization of 1/sqrt(x); the pure-SIMT math API exposes a native
 // reciprocal sqrt, other spaces and precisions keep the mathematically
 // equivalent division path.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T __internal_rsqrt_inverse_hyperbloic(T value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api T __internal_rsqrt_inverse_hyperbloic(T value) noexcept
 {
 #if asc_stl_lib_detail_simt_compilation()
     if constexpr (is_same_v<T, float>) {
@@ -76,7 +76,7 @@ struct alignas(2 * sizeof(T)) __asc_asinh_sqrt_return_hilo {
 // refinement of an rsqrt seed over the double-double input, keeping both the
 // high and the low result parts.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API __asc_asinh_sqrt_return_hilo<T> __internal_double_T_sqrt_unsafe(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api __asc_asinh_sqrt_return_hilo<T> __internal_double_T_sqrt_unsafe(
     T hi, T lo) noexcept
 {
     // rsqrt
@@ -134,7 +134,7 @@ namespace __inverse_hyperbolic_detail {
 // and angle. Keep NaNs without an infinite component on the usual path
 // except for the zero-component cases handled by the callers.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline complex<T>
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_inverse_hyperbolic_inline complex<T>
 __asinh_infinite(const complex<T>& value, T pi) noexcept
 {
     if (::asc::std::isnan(value.imag())) {
@@ -152,7 +152,7 @@ __asinh_infinite(const complex<T>& value, T pi) noexcept
 }
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline complex<T>
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_inverse_hyperbolic_inline complex<T>
 __acosh_infinite(const complex<T>& value, T pi) noexcept
 {
     const T inf = ::asc::std::numeric_limits<T>::infinity();
@@ -183,7 +183,7 @@ struct __scaled_input {
 };
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __scaled_input<T>
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_inverse_hyperbolic_inline __scaled_input<T>
 __scale_input(T realx, T imagx) noexcept
 {
     using uint_t = __fp_storage_of_t<T>;
@@ -215,7 +215,7 @@ using __hilo = __asc_asinh_sqrt_return_hilo<T>;
 // (|z|^2 + 1)^2 - 4 * axis^2. The high part of norm_sq is axis^2,
 // with the off-axis square accumulated entirely in the low part.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T> __radicand(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T> __radicand(
     __hilo<T> norm_sq, T axis_sq_lo) noexcept
 {
     const T plus_one_hi = norm_sq.hi + T(1);
@@ -233,7 +233,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hype
 // Near a branch point, factor the radicand to avoid cancellation.
 // Retain the off-axis square in the small factor.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T>
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T>
 __branch_radicand(T axis, T off_axis) noexcept
 {
     const T term1_hi = (T(1) - axis) * (T(1) - axis);
@@ -252,7 +252,7 @@ __branch_radicand(T axis, T off_axis) noexcept
 }
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T> __extended_sqrt(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_inverse_hyperbolic_inline __hilo<T> __extended_sqrt(
     __hilo<T> radicand, T off_axis) noexcept
 {
     const T hi = radicand.hi + radicand.lo;
@@ -277,7 +277,7 @@ struct __root_terms {
 // Compute the larger component of sqrt(z^2 +/- 1) directly. Recover the
 // other by division and save the linear approximation for tiny off_axis.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline __root_terms<T>
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_inverse_hyperbolic_inline __root_terms<T>
 __compute_root(T axis, T off_axis, T diff, bool near_branch) noexcept
 {
     const T axis_sq_hi = axis * axis;
@@ -303,7 +303,7 @@ __compute_root(T axis, T off_axis, T diff, bool near_branch) noexcept
 // Form |z + sqrt(z^2 +/- 1)|^2 - 1 with the compensation from both
 // squared magnitudes. Group the smaller terms before adding the high part.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_inline T __log_magnitude(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_inverse_hyperbolic_inline T __log_magnitude(
     const __root_terms<T>& root, T dot) noexcept
 {
     const T m1 = root.magnitude.hi - T(1);
@@ -317,7 +317,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hype
 }  // namespace __inverse_hyperbolic_detail
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_opt complex<T> asinh(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_inverse_hyperbolic_opt complex<T> asinh(
     const complex<T>& value) noexcept
 {
     namespace detail = __inverse_hyperbolic_detail;
@@ -352,7 +352,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hype
 }
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API asc_stl_lib_detail_inverse_hyperbolic_opt complex<T> acosh(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_inverse_hyperbolic_opt complex<T> acosh(
     const complex<T>& value) noexcept
 {
     namespace detail = __inverse_hyperbolic_detail;
@@ -398,7 +398,7 @@ namespace __inverse_hyperbolic_detail {
 // Scale the argument of log1p to avoid overflow for large values and
 // underflow in the denominator close to the poles.
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T __atanh_log_argument(
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api T __atanh_log_argument(
     T realx, T imagx, T small_bound, bool x_reduced_small) noexcept
 {
     constexpr int32_t mant_nbits = __fp_mant_nbits_v<__fp_format_of_v<T>>;
@@ -448,7 +448,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API T __atanh_log_argument(
 // atanh
 
 template <class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> atanh(const complex<T>& value) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api complex<T> atanh(const complex<T>& value) noexcept
 {
     constexpr int32_t mant_nbits = __fp_mant_nbits_v<__fp_format_of_v<T>>;
     constexpr int32_t exp_bias = __fp_exp_bias_v<__fp_format_of_v<T>>;
@@ -504,6 +504,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_HOST_SIMT_API complex<T> atanh(const complex<
     return complex<T>{::asc::std::copysign(ans_real, value.real()), ans_imag};
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_complex_inverse_hyperbolic_functions_h

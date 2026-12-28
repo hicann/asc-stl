@@ -68,7 +68,7 @@ enum class copy_direction : int {
     automatic = 4,
 };
 
-CANN_ASC_STL_HOST_API execution_status copy_bytes_runtime(stream_ref stream, void* destination, const void* source,
+asc_stl_lib_host_api execution_status copy_bytes_runtime(stream_ref stream, void* destination, const void* source,
     ::asc::std::size_t bytes, copy_direction direction) noexcept
 {
     if (!stream || (bytes != 0 && (destination == nullptr || source == nullptr))) {
@@ -93,13 +93,13 @@ CANN_ASC_STL_HOST_API execution_status copy_bytes_runtime(stream_ref stream, voi
 // the caller guarantees that the destination offers at least `bytes` of
 // writable storage.  A capacity-aware public overload is a registry decision
 // and must not change this signature.
-CANN_ASC_STL_HOST_API execution_status copy_bytes(
+asc_stl_lib_host_api execution_status copy_bytes(
     stream_ref stream, void* destination, const void* source, ::asc::std::size_t bytes) noexcept
 {
     return detail::copy_bytes_runtime(stream, destination, source, bytes, detail::copy_direction::automatic);
 }
 
-CANN_ASC_STL_HOST_API execution_status fill_bytes(
+asc_stl_lib_host_api execution_status fill_bytes(
     stream_ref stream, void* destination, unsigned char value, ::asc::std::size_t bytes) noexcept
 {
     if (!stream || (bytes != 0 && destination == nullptr)) {

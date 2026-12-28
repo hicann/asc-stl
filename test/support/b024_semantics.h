@@ -45,28 +45,28 @@
 
 namespace asc_stl_b024_test {
 
-CANN_ASC_STL_API int* values_data();
+asc_stl_lib_api int* values_data();
 
 // AICore rejects static data members inside device functions, so the live
 // count is caller-owned storage referenced by each instance.
 struct b024_counter {
     int value;
     int* alive;
-    CANN_ASC_STL_API b024_counter(int v, int* counter) : value(v), alive(counter)
+    asc_stl_lib_api b024_counter(int v, int* counter) : value(v), alive(counter)
     {
         ++*alive;
     }
-    CANN_ASC_STL_API b024_counter(const b024_counter& other) : value(other.value), alive(other.alive)
+    asc_stl_lib_api b024_counter(const b024_counter& other) : value(other.value), alive(other.alive)
     {
         ++*alive;
     }
-    CANN_ASC_STL_API b024_counter(b024_counter&& other) noexcept : value(other.value), alive(other.alive)
+    asc_stl_lib_api b024_counter(b024_counter&& other) noexcept : value(other.value), alive(other.alive)
     {
         ++*alive;
     }
-    CANN_ASC_STL_API b024_counter& operator=(const b024_counter&) = default;
-    CANN_ASC_STL_API b024_counter& operator=(b024_counter&&) = default;
-    CANN_ASC_STL_API ~b024_counter()
+    asc_stl_lib_api b024_counter& operator=(const b024_counter&) = default;
+    asc_stl_lib_api b024_counter& operator=(b024_counter&&) = default;
+    asc_stl_lib_api ~b024_counter()
     {
         --*alive;
     }
@@ -74,11 +74,11 @@ struct b024_counter {
 
 struct b024_lifetime_counter {
     int* destructions;
-    CANN_ASC_STL_API explicit b024_lifetime_counter(int* counter) : destructions(counter)
+    asc_stl_lib_api explicit b024_lifetime_counter(int* counter) : destructions(counter)
     {}
-    CANN_ASC_STL_API b024_lifetime_counter(const b024_lifetime_counter& other) : destructions(other.destructions)
+    asc_stl_lib_api b024_lifetime_counter(const b024_lifetime_counter& other) : destructions(other.destructions)
     {}
-    CANN_ASC_STL_API ~b024_lifetime_counter()
+    asc_stl_lib_api ~b024_lifetime_counter()
     {
         ++*destructions;
     }
@@ -87,11 +87,11 @@ struct b024_lifetime_counter {
 struct b024_self_move_counter {
     int value;
     int* self_moves;
-    CANN_ASC_STL_API b024_self_move_counter(int v, int* counter) : value(v), self_moves(counter)
+    asc_stl_lib_api b024_self_move_counter(int v, int* counter) : value(v), self_moves(counter)
     {}
-    CANN_ASC_STL_API b024_self_move_counter(const b024_self_move_counter&) = default;
-    CANN_ASC_STL_API b024_self_move_counter(b024_self_move_counter&&) = default;
-    CANN_ASC_STL_API b024_self_move_counter& operator=(b024_self_move_counter&& other) noexcept
+    asc_stl_lib_api b024_self_move_counter(const b024_self_move_counter&) = default;
+    asc_stl_lib_api b024_self_move_counter(b024_self_move_counter&&) = default;
+    asc_stl_lib_api b024_self_move_counter& operator=(b024_self_move_counter&& other) noexcept
     {
         if (this == &other) {
             ++*self_moves;
@@ -106,24 +106,14 @@ struct b024_self_move_counter {
 
 struct b024_seed_sequence {
     using result_type = unsigned int;
-    CANN_ASC_STL_API result_type operator()()
+    asc_stl_lib_api result_type operator()()
     {
         return 123456789u;
     }
 };
 
-CANN_ASC_STL_API int evaluate_algorithms()
+asc_stl_lib_api int check_generated_sequence()
 {
-    int values[8] = {0, 0, 0, 0, 0, 0, 0, 0};
-    int sum = 0;
-    auto consumer = [&sum](int value) { sum += value; };
-    const auto returned = asc::std::for_each_n(values, 4, consumer);
-    if (returned != values + 4) {
-        return 1;
-    }
-    if (sum != 0) {
-        return 2;
-    }
     int generated[5] = {0, 0, 0, 0, 0};
     int next = 1;
     const auto generator = [&next]() {
@@ -139,6 +129,11 @@ CANN_ASC_STL_API int evaluate_algorithms()
             return 4;
         }
     }
+    return 0;
+}
+
+asc_stl_lib_api int check_permutation_and_partition()
+{
     const int left[4] = {1, 2, 3, 4};
     const int right_a[4] = {4, 3, 2, 1};
     const int right_b[4] = {1, 2, 3, 5};
@@ -167,6 +162,11 @@ CANN_ASC_STL_API int evaluate_algorithms()
     if (empty_point != partitioned) {
         return 11;
     }
+    return 0;
+}
+
+asc_stl_lib_api int check_sorting_boundaries()
+{
     // ranges::iota_view: bounded form exposes values/size/random-access category;
     // the single-argument form defaults to an unbounded range.
     {
@@ -206,6 +206,27 @@ CANN_ASC_STL_API int evaluate_algorithms()
             return 15;
         }
     }
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_algorithms()
+{
+    int values[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+    int sum = 0;
+    auto consumer = [&sum](int value) { sum += value; };
+    const auto returned = asc::std::for_each_n(values, 4, consumer);
+    if (returned != values + 4) {
+        return 1;
+    }
+    if (sum != 0) {
+        return 2;
+    }
+    if (const int failure = check_generated_sequence())
+        return failure;
+    if (const int failure = check_permutation_and_partition())
+        return failure;
+    if (const int failure = check_sorting_boundaries())
+        return failure;
     asc::std::iota(values, values + 8, 3);
     for (int index = 0; index < 8; ++index) {
         if (values[index] != 3 + index) {
@@ -227,7 +248,7 @@ CANN_ASC_STL_API int evaluate_algorithms()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_ranges_for_each()
+asc_stl_lib_api int evaluate_ranges_for_each()
 {
     int values[5] = {1, 2, 3, 4, 5};
     int visits = 0;
@@ -251,7 +272,7 @@ CANN_ASC_STL_API int evaluate_ranges_for_each()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_chrono()
+asc_stl_lib_api int evaluate_chrono()
 {
     namespace chrono = asc::std::chrono;
     const chrono::sys_days first_monday_2026(chrono::year(2026) / chrono::January / chrono::day(5u));
@@ -301,22 +322,9 @@ CANN_ASC_STL_API int evaluate_chrono()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_expected()
+template <class OkType, class BadType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int evaluate_expected_transforms(OkType& ok, BadType& bad)
 {
-    const asc::std::expected<int, int> ok(42);
-    const asc::std::expected<int, int> bad(asc::std::unexpect, 7);
-    if (!static_cast<bool>(ok) || static_cast<bool>(bad) || !ok.has_value() || bad.has_value()) {
-        return 1;
-    }
-    if (*ok != 42 || ok.value_or(5) != 42 || bad.value_or(5) != 5) {
-        return 2;
-    }
-    if (bad.error() != 7 || ok.error_or(-1) != -1 || bad.error_or(-1) != 7) {
-        return 3;
-    }
-    if (ok.operator->() == nullptr || *ok.operator->() != 42) {
-        return 4;
-    }
     const auto doubled = ok.transform([](int v) { return v * 2; });
     if (!doubled.has_value() || *doubled != 84) {
         return 5;
@@ -337,23 +345,11 @@ CANN_ASC_STL_API int evaluate_expected()
     if (tagged.has_value() || tagged.error() != 70) {
         return 9;
     }
-    const asc::std::expected<int, int> copied(ok);
-    if (!copied.has_value() || *copied != 42) {
-        return 10;
-    }
-    const asc::std::expected<int, int> second_bad(asc::std::unexpect, 3);
-    if (second_bad.has_value() || second_bad.error() != 3) {
-        return 11;
-    }
-    const auto error_mapped = second_bad.transform([](int value) { return value + 1; });
-    if (error_mapped.has_value() || error_mapped.error() != 3) {
-        return 12;
-    }
-    const auto error_preserved =
-        second_bad.or_else([](int e) { return asc::std::expected<int, int>(asc::std::unexpect, e); });
-    if (error_preserved.has_value() || error_preserved.error() != 3) {
-        return 13;
-    }
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_expected_lifetime()
+{
     int value_destructions = 0;
     b024_lifetime_counter value_source(&value_destructions);
     {
@@ -391,36 +387,55 @@ CANN_ASC_STL_API int evaluate_expected()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_inplace_vector()
+template <class OkType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int evaluate_expected_copy(OkType& ok)
 {
-    asc::std::inplace_vector<int, 4> values;
-    if (!values.empty() || values.capacity() != 4u || values.max_size() != 4u || values.size() != 0u) {
+    const asc::std::expected<int, int> copied(ok);
+    if (!copied.has_value() || *copied != 42) {
+        return 10;
+    }
+    const asc::std::expected<int, int> second_bad(asc::std::unexpect, 3);
+    if (second_bad.has_value() || second_bad.error() != 3) {
+        return 11;
+    }
+    const auto error_mapped = second_bad.transform([](int value) { return value + 1; });
+    if (error_mapped.has_value() || error_mapped.error() != 3) {
+        return 12;
+    }
+    const auto error_preserved =
+        second_bad.or_else([](int e) { return asc::std::expected<int, int>(asc::std::unexpect, e); });
+    if (error_preserved.has_value() || error_preserved.error() != 3) {
+        return 13;
+    }
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_expected()
+{
+    const asc::std::expected<int, int> ok(42);
+    const asc::std::expected<int, int> bad(asc::std::unexpect, 7);
+    if (!static_cast<bool>(ok) || static_cast<bool>(bad) || !ok.has_value() || bad.has_value()) {
         return 1;
     }
-    const auto first = values.try_push_back(1);
-    if (!first.has_value() || *first != 1 || values.front() != 1 || values.back() != 1) {
+    if (*ok != 42 || ok.value_or(5) != 42 || bad.value_or(5) != 5) {
         return 2;
     }
-    values.unchecked_push_back(2);
-    const auto moved = values.try_push_back(3);
-    values.unchecked_emplace_back(4);
-    if (!moved.has_value() || values.size() != 4u || values.data()[3] != 4) {
+    if (bad.error() != 7 || ok.error_or(-1) != -1 || bad.error_or(-1) != 7) {
         return 3;
     }
-    if (values.try_push_back(5).has_value() || values.try_emplace_back(6).has_value()) {
+    if (ok.operator->() == nullptr || *ok.operator->() != 42) {
         return 4;
     }
-    if (values.cbegin() != values.data() || values.cend() != values.data() + 4) {
-        return 5;
-    }
-    values.erase(values.begin());
-    if (values.size() != 3u || values[0] != 2) {
-        return 6;
-    }
-    const auto removed = values.erase_if([](int v) { return v == 3; });
-    if (removed != 1u || values.size() != 2u) {
-        return 7;
-    }
+    if (const int failure = evaluate_expected_transforms(ok, bad))
+        return failure;
+    if (const int failure = evaluate_expected_copy(ok))
+        return failure;
+    return evaluate_expected_lifetime();
+}
+
+template <class ValuesType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int evaluate_vector_swap(ValuesType& values)
+{
     asc::std::inplace_vector<int, 4> copy(values);  // NOLINT(build/include_what_you_use)
     if (copy.size() != 2u || copy.front() != 2 || copy.back() != 4) {
         return 8;
@@ -438,6 +453,11 @@ CANN_ASC_STL_API int evaluate_inplace_vector()
     if (!copy.empty() || copy.size() != 0u) {
         return 10;
     }
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_vector_zero_capacity()
+{
     asc::std::inplace_vector<int, 0> zero;
     if (!zero.empty() || zero.try_push_back(1).has_value() || zero.data() != nullptr) {
         return 11;
@@ -460,6 +480,11 @@ CANN_ASC_STL_API int evaluate_inplace_vector()
     if (zero_removed != 0 || called) {
         return 18;
     }
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_vector_lifetime()
+{
     {
         int alive = 0;
         asc::std::inplace_vector<b024_counter, 2> objects;
@@ -497,7 +522,52 @@ CANN_ASC_STL_API int evaluate_inplace_vector()
     return 0;
 }
 
-CANN_ASC_STL_API constexpr int evaluate_lcg_recurrence()
+template <class ValuesType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int evaluate_vector_erase(ValuesType& values)
+{
+    if (values.cbegin() != values.data() || values.cend() != values.data() + 4) {
+        return 5;
+    }
+    values.erase(values.begin());
+    if (values.size() != 3u || values[0] != 2) {
+        return 6;
+    }
+    const auto removed = values.erase_if([](int v) { return v == 3; });
+    if (removed != 1u || values.size() != 2u) {
+        return 7;
+    }
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_inplace_vector()
+{
+    asc::std::inplace_vector<int, 4> values;
+    if (!values.empty() || values.capacity() != 4u || values.max_size() != 4u || values.size() != 0u) {
+        return 1;
+    }
+    const auto first = values.try_push_back(1);
+    if (!first.has_value() || *first != 1 || values.front() != 1 || values.back() != 1) {
+        return 2;
+    }
+    values.unchecked_push_back(2);
+    const auto moved = values.try_push_back(3);
+    values.unchecked_emplace_back(4);
+    if (!moved.has_value() || values.size() != 4u || values.data()[3] != 4) {
+        return 3;
+    }
+    if (values.try_push_back(5).has_value() || values.try_emplace_back(6).has_value()) {
+        return 4;
+    }
+    if (const int failure = evaluate_vector_erase(values))
+        return failure;
+    if (const int failure = evaluate_vector_swap(values))
+        return failure;
+    if (const int failure = evaluate_vector_zero_capacity())
+        return failure;
+    return evaluate_vector_lifetime();
+}
+
+asc_stl_lib_api constexpr int evaluate_lcg_recurrence()
 {
     using word = unsigned long long;
     asc::std::linear_congruential_engine<word, 3, 1, 10> exact(3);
@@ -531,7 +601,7 @@ CANN_ASC_STL_API constexpr int evaluate_lcg_recurrence()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_random_and_traits()
+asc_stl_lib_api int check_minstd_stream()
 {
     asc::std::minstd_rand0 engine;
     if (engine() != 16807u || engine() != 282475249u) {
@@ -553,6 +623,11 @@ CANN_ASC_STL_API int evaluate_random_and_traits()
         asc::std::minstd_rand0::modulus != 2147483647u || asc::std::minstd_rand0::default_seed != 1u) {
         return 5;
     }
+    return 0;
+}
+
+asc_stl_lib_api int check_seed_and_pcg()
+{
     b024_seed_sequence sequence;
     asc::std::linear_congruential_engine<unsigned, 48271u, 0u, 2147483647u> seeded(sequence);
     asc::std::linear_congruential_engine<unsigned char, 1, 0, 251> narrow_seed(sequence);
@@ -567,6 +642,11 @@ CANN_ASC_STL_API int evaluate_random_and_traits()
     if (pcg_second != pcg_b() || pcg_first == pcg_second || pcg_a != pcg_b) {
         return 7;
     }
+    return 0;
+}
+
+asc_stl_lib_api int check_narrowing_traits()
+{
     if (!asc::std::__asc_internal::__is_non_narrowing_convertible<long, int>::value) {
         return 8;
     }
@@ -585,13 +665,17 @@ CANN_ASC_STL_API int evaluate_random_and_traits()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_memory_and_support()
+asc_stl_lib_api int evaluate_random_and_traits()
 {
-    long storage[4] = {0, 0, 0, 0};
-    const asc::std::allocation_result<long*, asc::std::size_t> result{storage, 4u};
-    if (result.ptr != storage || result.count != 4u) {
-        return 1;
-    }
+    if (const int failure = check_minstd_stream())
+        return failure;
+    if (const int failure = check_seed_and_pcg())
+        return failure;
+    return check_narrowing_traits();
+}
+
+asc_stl_lib_api int evaluate_optional_borrow()
+{
     int value = 8;
     const asc::std::optional<int&> borrowed(value);
     const asc::std::optional<int&> empty_optional;
@@ -612,6 +696,12 @@ CANN_ASC_STL_API int evaluate_memory_and_support()
     if (assigned.has_value()) {
         return 5;
     }
+    return 0;
+}
+
+template <class StorageType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int evaluate_buffer_state(StorageType& storage)
+{
     if (!asc::detail::buffer_alignment_valid(32u) || asc::detail::buffer_alignment_valid(48u)) {
         return 6;
     }
@@ -632,6 +722,11 @@ CANN_ASC_STL_API int evaluate_memory_and_support()
     if (asc::std::detail::intmax_max() != __INT64_MAX__) {
         return 11;
     }
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_integer_support()
+{
     if (!asc::detail::math_is_nan(asc::detail::math_quiet_nan()) || asc::detail::math_is_nan(0.0f)) {
         return 12;
     }
@@ -655,6 +750,22 @@ CANN_ASC_STL_API int evaluate_memory_and_support()
     if (asc::detail::adaptor_remaining(2, 7) != 5 || asc::detail::adaptor_remaining(9, 7) != 0) {
         return 18;
     }
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_memory_and_support()
+{
+    long storage[4] = {0, 0, 0, 0};
+    const asc::std::allocation_result<long*, asc::std::size_t> result{storage, 4u};
+    if (result.ptr != storage || result.count != 4u) {
+        return 1;
+    }
+    if (const int failure = evaluate_optional_borrow())
+        return failure;
+    if (const int failure = evaluate_buffer_state(storage))
+        return failure;
+    if (const int failure = evaluate_integer_support())
+        return failure;
 #if !asc_stl_lib_detail_device_compilation()
     // Host: the serialized claim tiles the range exactly.  Device claim
     // coverage runs from the runtime payload with GM-backed cursor storage.
@@ -677,9 +788,8 @@ CANN_ASC_STL_API int evaluate_memory_and_support()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_iterator_facade()
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_range_iterators(int (&values)[4])
 {
-    int values[4] = {4, 1, 3, 2};
     if (asc::std::size(values) != 4u || asc::std::empty(values) || asc::std::data(values) != values) {
         return 1;
     }
@@ -703,6 +813,11 @@ CANN_ASC_STL_API int evaluate_iterator_facade()
         asc::std::crend(const_values) != asc::std::rend(const_values)) {
         return 6;
     }
+    return 0;
+}
+
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_moving_and_counted(int (&values)[4])
+{
     const asc::std::move_iterator<int*> moved(asc::std::begin(values));
     if (*moved != 4 || moved.base() != asc::std::begin(values)) {
         return 7;
@@ -719,6 +834,16 @@ CANN_ASC_STL_API int evaluate_iterator_facade()
     if (counted.count() != 3 || *counted != 1) {
         return 10;
     }
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_iterator_facade()
+{
+    int values[4] = {4, 1, 3, 2};
+    if (const int failure = check_range_iterators(values))
+        return failure;
+    if (const int failure = check_moving_and_counted(values))
+        return failure;
     if (asc::std::distance(asc::std::begin(values), asc::std::end(values)) != 4) {
         return 11;
     }
@@ -744,7 +869,7 @@ CANN_ASC_STL_API int evaluate_iterator_facade()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_variant_comparison()
+asc_stl_lib_api int evaluate_variant_comparison()
 {
     const asc::std::variant<int, long> left(7);
     const asc::std::variant<int, long> right(7);
@@ -761,7 +886,7 @@ CANN_ASC_STL_API int evaluate_variant_comparison()
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate()
+asc_stl_lib_api int evaluate()
 {
     const int results[] = {
         evaluate_algorithms(),
@@ -787,7 +912,7 @@ CANN_ASC_STL_API int evaluate()
 
 }  // namespace asc_stl_b024_test
 
-CANN_ASC_STL_API int* asc_stl_b024_test::values_data()
+asc_stl_lib_api int* asc_stl_b024_test::values_data()
 {
     static int shared_values[6] = {0, 1, 2, 3, 4, 5};
     return shared_values;

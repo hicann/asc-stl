@@ -56,7 +56,7 @@
 #endif
 #endif  // asc_stl_lib_detail_std_ver
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Container>
 class __back_insert_iterator {
@@ -71,42 +71,42 @@ public:
     using reference = void;
     using container_type = _Container;
 
-    CANN_ASC_STL_API constexpr explicit __back_insert_iterator(_Container& __x) : container(::asc::std::addressof(__x))
+    asc_stl_lib_api constexpr explicit __back_insert_iterator(_Container& __x) : container(::asc::std::addressof(__x))
     {}
 
-    CANN_ASC_STL_API constexpr __back_insert_iterator& operator=(const typename _Container::value_type& __value)
+    asc_stl_lib_api constexpr __back_insert_iterator& operator=(const typename _Container::value_type& __value)
     {
         container->push_back(__value);
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr __back_insert_iterator& operator=(typename _Container::value_type&& __value)
+    asc_stl_lib_api constexpr __back_insert_iterator& operator=(typename _Container::value_type&& __value)
     {
         container->push_back(::asc::std::move(__value));
         return *this;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr __back_insert_iterator& operator*() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr __back_insert_iterator& operator*() noexcept
     {
         return *this;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const __back_insert_iterator& operator*() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr const __back_insert_iterator& operator*() const noexcept
     {
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr __back_insert_iterator& operator++() noexcept
+    asc_stl_lib_api constexpr __back_insert_iterator& operator++() noexcept
     {
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr __back_insert_iterator operator++(int) noexcept
+    asc_stl_lib_api constexpr __back_insert_iterator operator++(int) noexcept
     {
         return *this;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Container* __get_container() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr _Container* __get_container() const noexcept
     {
         return container;
     }
@@ -129,42 +129,42 @@ public:
     using reference = void;
     using container_type = _Container;
 
-    CANN_ASC_STL_API constexpr explicit back_insert_iterator(_Container& __x) : container(::asc::std::addressof(__x))
+    asc_stl_lib_api constexpr explicit back_insert_iterator(_Container& __x) : container(::asc::std::addressof(__x))
     {}
 
-    CANN_ASC_STL_API constexpr back_insert_iterator& operator=(const typename _Container::value_type& __value)
+    asc_stl_lib_api constexpr back_insert_iterator& operator=(const typename _Container::value_type& __value)
     {
         container->push_back(__value);
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr back_insert_iterator& operator=(typename _Container::value_type&& __value)
+    asc_stl_lib_api constexpr back_insert_iterator& operator=(typename _Container::value_type&& __value)
     {
         container->push_back(::asc::std::move(__value));  // NOLINT(build/include_what_you_use)
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr back_insert_iterator& operator*() noexcept
+    asc_stl_lib_api constexpr back_insert_iterator& operator*() noexcept
     {
         return *this;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr const back_insert_iterator& operator*() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr const back_insert_iterator& operator*() const noexcept
     {
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr back_insert_iterator& operator++() noexcept
+    asc_stl_lib_api constexpr back_insert_iterator& operator++() noexcept
     {
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr back_insert_iterator operator++(int) noexcept
+    asc_stl_lib_api constexpr back_insert_iterator operator++(int) noexcept
     {
         return *this;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Container* __get_container() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr _Container* __get_container() const noexcept
     {
         return container;
     }
@@ -172,11 +172,11 @@ public:
 asc_stl_lib_detail_ctad_supported_for_type(back_insert_iterator);
 
 template <class _Container>
-CANN_ASC_STL_API constexpr back_insert_iterator<_Container> back_inserter(_Container& __x) noexcept
+asc_stl_lib_api constexpr back_insert_iterator<_Container> back_inserter(_Container& __x) noexcept
 {
     return back_insert_iterator<_Container>(__x);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_back_insert_iterator_h

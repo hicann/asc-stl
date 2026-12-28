@@ -32,10 +32,10 @@
 #include <asc/std/__iterator/iterator_traits.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _InputIterator1, class _InputIterator2, class _BinaryPredicate>
-[[nodiscard]] CANN_ASC_STL_API constexpr pair<_InputIterator1, _InputIterator2> mismatch(
+[[nodiscard]] asc_stl_lib_api constexpr pair<_InputIterator1, _InputIterator2> mismatch(
     _InputIterator1 __first1, _InputIterator1 __last1, _InputIterator2 __first2, _BinaryPredicate __pred)
 {
     for (; __first1 != __last1; ++__first1, (void)++__first2) {
@@ -48,14 +48,14 @@ template <class _InputIterator1, class _InputIterator2, class _BinaryPredicate>
 
 template <class _InputIterator1, class _InputIterator2>
 // NOLINTNEXTLINE(build/include_what_you_use)
-[[nodiscard]] CANN_ASC_STL_API constexpr pair<_InputIterator1, _InputIterator2> mismatch(
+[[nodiscard]] asc_stl_lib_api constexpr pair<_InputIterator1, _InputIterator2> mismatch(
     _InputIterator1 __first1, _InputIterator1 __last1, _InputIterator2 __first2)
 {
     return ::asc::std::mismatch(__first1, __last1, __first2, __equal_to{});
 }
 
 template <class _InputIterator1, class _InputIterator2, class _BinaryPredicate>
-[[nodiscard]] CANN_ASC_STL_API constexpr pair<_InputIterator1, _InputIterator2> mismatch(_InputIterator1 __first1,
+[[nodiscard]] asc_stl_lib_api constexpr pair<_InputIterator1, _InputIterator2> mismatch(_InputIterator1 __first1,
     _InputIterator1 __last1, _InputIterator2 __first2, _InputIterator2 __last2, _BinaryPredicate __pred)
 {
     for (; __first1 != __last1 && __first2 != __last2; ++__first1, (void)++__first2) {
@@ -68,13 +68,13 @@ template <class _InputIterator1, class _InputIterator2, class _BinaryPredicate>
 
 template <class _InputIterator1, class _InputIterator2>
 // NOLINTNEXTLINE(build/include_what_you_use)
-[[nodiscard]] CANN_ASC_STL_API constexpr pair<_InputIterator1, _InputIterator2> mismatch(
+[[nodiscard]] asc_stl_lib_api constexpr pair<_InputIterator1, _InputIterator2> mismatch(
     _InputIterator1 __first1, _InputIterator1 __last1, _InputIterator2 __first2, _InputIterator2 __last2)
 {
     return ::asc::std::mismatch(  // NOLINT(build/include_what_you_use)
         __first1, __last1, __first2, __last2, __equal_to{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_mismatch_h

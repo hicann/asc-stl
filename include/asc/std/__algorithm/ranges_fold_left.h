@@ -42,7 +42,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace ranges {
 template <class T, class Iterator, class Function>
@@ -66,7 +66,7 @@ struct __fold_left_fn {
     asc_stl_lib_detail_template(class Iterator, class Sentinel, class T, class Function)
     asc_stl_lib_detail_requires(
         input_iterator<Iterator>&& sentinel_for<Sentinel, Iterator>&& __left_foldable<T, Iterator, Function>)
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto operator()(
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr auto operator()(
         Iterator first, Sentinel last, T init, Function function) const
     {
         using Result = decay_t<invoke_result_t<Function&, T, iter_reference_t<Iterator>>>;
@@ -82,7 +82,7 @@ struct __fold_left_fn {
 
     asc_stl_lib_detail_template(class Range, class T, class Function)
     asc_stl_lib_detail_requires(input_range<Range>&& __left_foldable<T, iterator_t<Range>, Function>)
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto operator()(Range&& range, T init, Function function) const
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr auto operator()(Range&& range, T init, Function function) const
     {
         return (*this)(ranges::__begin_cpo{}(range), ranges::__end_cpo{}(range), ::asc::std::move(init),
             ::asc::std::move(function));  // NOLINT(build/include_what_you_use)
@@ -91,6 +91,6 @@ struct __fold_left_fn {
 inline constexpr __fold_left_fn fold_left{};
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_ranges_fold_left_h

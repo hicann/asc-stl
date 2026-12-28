@@ -24,14 +24,14 @@ namespace asc_stl_lock_test {
 
 template <class Counter>
 struct custom_address : Counter {
-    CANN_ASC_STL_API custom_address* operator&() noexcept  // NOLINT(runtime/operator)
+    asc_stl_lib_api custom_address* operator&() noexcept  // NOLINT(runtime/operator)
     {
         return nullptr;
     }
 };
 
 template <template <class> class Lock, class Counter>
-CANN_ASC_STL_API int check_address()
+asc_stl_lib_api int check_address()
 {
     custom_address<Counter> target;
     {
@@ -40,6 +40,30 @@ CANN_ASC_STL_API int check_address()
             return 91;
     }
     return target.held || target.releases != 1 ? 92 : 0;
+}
+
+template <class Lock, class Counter>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_transfer(Counter& a, Counter& b, Lock& empty, Lock& deferred)
+{
+    Lock attempted(a, asc::std::try_to_lock);
+    if (attempted || attempted.mutex() != &a || !attempted.try_lock())
+        return 2;
+    attempted.unlock();
+    if (attempted.owns_lock() || attempted.mutex() != &a || a.held || a.releases != 1)
+        return 8;
+    attempted.lock();
+    deferred.lock();
+    deferred = static_cast<Lock&&>(attempted);
+    if (b.held || b.releases != 1 || !a.held || !deferred || attempted.mutex() != nullptr)
+        return 3;
+    Lock moved(static_cast<Lock&&>(deferred));
+    asc::std::swap(empty, moved);  // NOLINT(build/include_what_you_use)
+    if (moved.owns_lock() || empty.release() != &a || !a.held || empty.mutex() != nullptr)
+        return 4;
+    Lock adopted(a, asc::std::adopt_lock);
+    Lock direct(b);
+    direct.swap(adopted);
+    return direct.mutex() == &a && adopted.mutex() == &b ? 0 : 5;
 }
 
 }  // namespace asc_stl_lock_test

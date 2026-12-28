@@ -37,7 +37,7 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __unwrap_iter_detail {
 
@@ -76,11 +76,11 @@ inline constexpr bool __has_contiguous_traversal<Tp*> = true;
 template <class Iterator, bool = __unwrap_iter_detail::__has_contiguous_traversal<Iterator>>
 struct __unwrap_iter_impl {
     // Non-contiguous iterators: returned unchanged.
-    static CANN_ASC_STL_API constexpr Iterator __rewrap(Iterator, Iterator __iter)
+    static asc_stl_lib_api constexpr Iterator __rewrap(Iterator, Iterator __iter)
     {
         return __iter;
     }
-    static CANN_ASC_STL_API constexpr Iterator __unwrap(Iterator __i) noexcept
+    static asc_stl_lib_api constexpr Iterator __unwrap(Iterator __i) noexcept
     {
         return __i;
     }
@@ -91,12 +91,12 @@ template <class Iterator>
 struct __unwrap_iter_impl<Iterator, true> {
     using __to_address_t = decltype(::asc::std::__to_address(::asc::std::declval<Iterator>()));
 
-    static CANN_ASC_STL_API constexpr Iterator __rewrap(Iterator __orig_iter, __to_address_t __unwrapped_iter)
+    static asc_stl_lib_api constexpr Iterator __rewrap(Iterator __orig_iter, __to_address_t __unwrapped_iter)
     {
         return __orig_iter + (__unwrapped_iter - ::asc::std::__to_address(__orig_iter));
     }
 
-    static CANN_ASC_STL_API constexpr __to_address_t __unwrap(Iterator __i) noexcept
+    static asc_stl_lib_api constexpr __to_address_t __unwrap(Iterator __i) noexcept
     {
         return ::asc::std::__to_address(__i);
     }
@@ -104,19 +104,18 @@ struct __unwrap_iter_impl<Iterator, true> {
 
 template <class Iterator, class Impl = __unwrap_iter_impl<Iterator>,
     enable_if_t<is_copy_constructible_v<Iterator>, int> = 0>
-CANN_ASC_STL_API constexpr decltype(Impl::__unwrap(::asc::std::declval<Iterator>())) __unwrap_iter(
-    Iterator __i) noexcept
+asc_stl_lib_api constexpr decltype(Impl::__unwrap(::asc::std::declval<Iterator>())) __unwrap_iter(Iterator __i) noexcept
 {
     return Impl::__unwrap(__i);
 }
 
 template <class OrigIterator, class Iterator, class Impl = __unwrap_iter_impl<OrigIterator>>
-CANN_ASC_STL_API constexpr OrigIterator __rewrap_iter(OrigIterator __orig_iter, Iterator __iter) noexcept
+asc_stl_lib_api constexpr OrigIterator __rewrap_iter(OrigIterator __orig_iter, Iterator __iter) noexcept
 {
     return Impl::__rewrap(
         ::asc::std::move(__orig_iter), ::asc::std::move(__iter));  // NOLINT(build/include_what_you_use)
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_unwrap_iter_h

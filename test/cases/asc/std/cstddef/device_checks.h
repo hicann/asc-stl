@@ -21,7 +21,7 @@
 
 namespace asc_stl_test_cstddef {
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     using asc::std::byte;
     using asc::std::to_integer;

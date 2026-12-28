@@ -1067,7 +1067,7 @@ __global__ __vector__ void transpose_tile_grid(__gm__ unsigned* input, __gm__ un
 #include <asc/std/utility>
 
 template <unsigned Index, class Bounds>
-CANN_ASC_STL_API unsigned endpoint(Bounds&& box)
+asc_stl_lib_api unsigned endpoint(Bounds&& box)
 {
     return asc::std::get<Index>(asc::std::forward<Bounds>(box));
 }

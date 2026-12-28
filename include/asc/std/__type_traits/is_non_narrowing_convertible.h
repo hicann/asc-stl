@@ -27,7 +27,7 @@
 #pragma system_header
 #endif
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Layering decision, recorded for maintainers: the non-narrowing probe lives
 // in asc::std::__asc_internal (reserved name, inside the library namespace).
@@ -88,6 +88,6 @@ struct __is_non_narrowing_convertible<To, From,
 
 }  // namespace __asc_internal
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_non_narrowing_convertible_h

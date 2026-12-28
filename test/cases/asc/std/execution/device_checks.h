@@ -23,15 +23,15 @@
 namespace asc_stl_test_execution {
 namespace ex = asc::std::execution;
 
-CANN_ASC_STL_API int selected(ex::parallel_policy, int value)
+asc_stl_lib_api int selected(ex::parallel_policy, int value)
 {
     return value;
 }
-CANN_ASC_STL_API int selected(ex::sequenced_policy, int value)
+asc_stl_lib_api int selected(ex::sequenced_policy, int value)
 {
     return -value;
 }
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check(int seed = 7)
 {
     namespace s = asc::std;
     static_assert(s::is_same_v<decltype(ex::par), const ex::parallel_policy>);

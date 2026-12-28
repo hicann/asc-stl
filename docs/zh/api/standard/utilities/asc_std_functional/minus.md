@@ -54,7 +54,7 @@ template<class T = void> struct minus;
 #include <asc/std/functional>
 
 namespace functional_minus {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::minus<int> operation{};
     return operation(x, y);
@@ -78,7 +78,7 @@ __global__ void apply_minus(const int* input, const int* parameter, int* output,
 #include <asc/std/functional>
 
 namespace functional_minus {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     const asc::std::minus<int> operation{};
     return operation(x, y);

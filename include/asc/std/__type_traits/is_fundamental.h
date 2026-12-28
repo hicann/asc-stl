@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/is_null_pointer.h>
 #include <asc/std/__type_traits/is_void.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_builtin(__is_fundamental)
 
@@ -53,6 +53,6 @@ struct is_fundamental : bool_constant<is_fundamental_v<_Tp> > {};
 
 #endif  // asc_stl_lib_detail_has_builtin(__is_fundamental)
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_fundamental_h

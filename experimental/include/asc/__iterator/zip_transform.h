@@ -39,8 +39,7 @@ template <class F, class... I,
     ::asc::std::enable_if_t<(detail::iterator_detail::readable<I>::value && ...) &&
             detail::iterator_detail::valid_read<zip_function<::asc::std::decay_t<F>>, zip_iterator<I...>>::value,
         int> = 0>
-CANN_ASC_STL_API constexpr zip_transform_iterator<::asc::std::decay_t<F>, I...> make_zip_transform_iterator(
-    F&& function,
+asc_stl_lib_api constexpr zip_transform_iterator<::asc::std::decay_t<F>, I...> make_zip_transform_iterator(F&& function,
     I... current) noexcept(noexcept(make_transform_iterator(make_zip_iterator(::asc::std::move(current)...),
     make_zip_function(::asc::std::forward<F>(function)))))
 {

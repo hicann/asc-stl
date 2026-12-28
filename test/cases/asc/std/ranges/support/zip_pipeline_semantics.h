@@ -25,20 +25,20 @@
 
 namespace asc_stl_zip_pipeline_test {
 struct scale_score {
-    CANN_ASC_STL_API constexpr int operator()(int score) const
+    asc_stl_lib_api constexpr int operator()(int score) const
     {
         return score * 2;
     }
 };
 struct add_correction {
     template <class Pair>
-    CANN_ASC_STL_API constexpr int operator()(Pair values) const
+    asc_stl_lib_api constexpr int operator()(Pair values) const
     {
         return asc::std::get<0>(values) + asc::std::get<1>(values);
     }
 };
 
-CANN_ASC_STL_API constexpr int evaluate()
+asc_stl_lib_api constexpr int evaluate()
 {
     using ReferenceTuple = asc::std::tuple<int, int&>;
     using ValueTuple = asc::std::tuple<int, int>;

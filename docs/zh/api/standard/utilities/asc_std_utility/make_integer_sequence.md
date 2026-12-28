@@ -56,7 +56,7 @@ using Equivalent = asc::std::integer_sequence<int, 0, 1, 2>;
 #include <asc/std/cstddef>
 
 template<int... J>
-CANN_ASC_STL_API int sum_make_integer_sequence(const int* row, asc::std::integer_sequence<int, J...>)
+asc_stl_lib_api int sum_make_integer_sequence(const int* row, asc::std::integer_sequence<int, J...>)
 {
     return (0 + ... + row[J]);
 }

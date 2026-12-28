@@ -22,7 +22,7 @@
 #include <asc/memory>
 
 namespace asc_stl_test_string {
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api int check(int seed)
 {
     namespace s = asc::std;
     using traits = s::arena_char_traits<char>;

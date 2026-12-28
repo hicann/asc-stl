@@ -34,7 +34,7 @@
 #include <asc/std/__type_traits/is_callable.h>
 #include <asc/std/__type_traits/void_t.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_concepts()
 template <class Fn, class... Args>
@@ -51,6 +51,6 @@ template <class Fn, class... Args>
 inline constexpr bool predicate = __predicate_impl<Fn, void, Args...>;
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_concepts_predicate_h

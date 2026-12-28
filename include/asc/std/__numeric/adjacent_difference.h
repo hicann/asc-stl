@@ -31,10 +31,10 @@
 #include <asc/std/__iterator/iterator_traits.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class InputIterator, class OutputIterator>
-CANN_ASC_STL_API constexpr OutputIterator adjacent_difference(
+asc_stl_lib_api constexpr OutputIterator adjacent_difference(
     InputIterator first, InputIterator last, OutputIterator result)
 {
     if (first == last) {
@@ -51,7 +51,7 @@ CANN_ASC_STL_API constexpr OutputIterator adjacent_difference(
 }
 
 template <class InputIterator, class OutputIterator, class BinaryOperation>
-CANN_ASC_STL_API constexpr OutputIterator adjacent_difference(
+asc_stl_lib_api constexpr OutputIterator adjacent_difference(
     InputIterator first, InputIterator last, OutputIterator result, BinaryOperation binary_op)
 {
     if (first == last) {
@@ -67,6 +67,6 @@ CANN_ASC_STL_API constexpr OutputIterator adjacent_difference(
     return result;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_numeric_adjacent_difference_h

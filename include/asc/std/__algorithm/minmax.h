@@ -34,10 +34,10 @@
 #include <asc/std/__type_traits/is_callable.h>
 #include <asc/std/__utility/pair.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Tp, class _Compare>
-[[nodiscard]] CANN_ASC_STL_API constexpr pair<const _Tp&, const _Tp&> minmax(
+[[nodiscard]] asc_stl_lib_api constexpr pair<const _Tp&, const _Tp&> minmax(
     const _Tp& __a, const _Tp& __b, _Compare __comp)
 {
     return __comp(__b, __a) ? pair<const _Tp&, const _Tp&>(__b, __a) : pair<const _Tp&, const _Tp&>(__a, __b);
@@ -45,11 +45,11 @@ template <class _Tp, class _Compare>
 
 template <class _Tp>
 // NOLINTNEXTLINE(build/include_what_you_use)
-[[nodiscard]] CANN_ASC_STL_API constexpr pair<const _Tp&, const _Tp&> minmax(const _Tp& __a, const _Tp& __b)
+[[nodiscard]] asc_stl_lib_api constexpr pair<const _Tp&, const _Tp&> minmax(const _Tp& __a, const _Tp& __b)
 {
     return ::asc::std::minmax(__a, __b, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_minmax_h

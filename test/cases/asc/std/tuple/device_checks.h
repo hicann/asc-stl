@@ -26,7 +26,7 @@ struct item {
     int* swaps;
 };
 
-CANN_ASC_STL_API void swap(item& a, item& b) noexcept
+asc_stl_lib_api void swap(item& a, item& b) noexcept
 {
     ++*a.swaps;
     asc::std::swap(a.value, b.value);
@@ -34,11 +34,11 @@ CANN_ASC_STL_API void swap(item& a, item& b) noexcept
 
 struct digits {
     int value;
-    CANN_ASC_STL_API digits(int x, int y) : value(10 * x + y)
+    asc_stl_lib_api digits(int x, int y) : value(10 * x + y)
     {}
 };
 
-CANN_ASC_STL_API int check(int seed = 7)
+asc_stl_lib_api int check_tuple_swap(int seed)
 {
     using asc::std::swap;
     namespace s = asc::std;
@@ -54,10 +54,16 @@ CANN_ASC_STL_API int check(int seed = 7)
         s::make_from_tuple<int>(empty) != 0)
         return 7;
     empty.swap(other_empty);
+    return 0;
+}
+
+asc_stl_lib_api int check_tuple_order_and_references(int seed)
+{
+    namespace s = asc::std;
     using pair = s::tuple<int, short>;
     static_assert(s::is_same_v<typename s::tuple_element<0, const pair>::type, const int> &&
         s::is_same_v<s::tuple_element_t<1, const pair>, const short>);
-    static_assert(s::tuple_size_v<const pair> == 2 && s::tuple_size_v<decltype(empty)> == 0);
+    static_assert(s::tuple_size_v<const pair> == 2 && s::tuple_size_v<decltype(s::tuple_cat())> == 0);
     int referent = seed;
     const auto captured = s::make_tuple(referent);
     auto forwarded = s::forward_as_tuple(referent, s::move(referent));
@@ -71,6 +77,12 @@ CANN_ASC_STL_API int check(int seed = 7)
     low.swap(high);
     if (s::get<0>(low) != 1 || s::get<1>(low) != -9 || s::get<0>(high) != 0 || s::get<1>(high) != 9)
         return 10;
+    return 0;
+}
+
+asc_stl_lib_api int check_tuple_construction(int seed)
+{
+    using asc::std::swap;
     static_assert(asc::std::tuple_size_v<decltype(asc::std::tuple_cat())> == 0);
     asc::std::tuple<const int, short, int*> defaults;
     if (asc::std::get<0>(defaults) != 0 || asc::std::get<1>(defaults) != 0 || asc::std::get<2>(defaults) != nullptr)
@@ -101,6 +113,15 @@ CANN_ASC_STL_API int check(int seed = 7)
         asc::std::get<short>(asc::std::move(end)) != 7)  // NOLINT(build/include_what_you_use)
         return 5;
     return 0;
+}
+
+asc_stl_lib_api int check(int seed = 7)
+{
+    if (const int failure = check_tuple_swap(seed))
+        return failure;
+    if (const int failure = check_tuple_order_and_references(seed))
+        return failure;
+    return check_tuple_construction(seed);
 }
 
 }  // namespace asc_stl_test_tuple

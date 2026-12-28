@@ -40,7 +40,7 @@
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 #if asc_stl_lib_detail_has_concepts()
 template <class I1, class I2 = I1>
@@ -70,6 +70,6 @@ inline constexpr bool indirectly_swappable = __indirectly_swappable_impl<I1, I2>
 
 #endif
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_iter_swap_h

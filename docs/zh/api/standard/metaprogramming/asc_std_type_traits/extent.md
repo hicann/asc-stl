@@ -56,7 +56,7 @@ struct extent;
 
 namespace traits_extent {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     constexpr auto width = asc::std::extent<T[2][3], 1>::value;
     return x * static_cast<T>(width) + y;

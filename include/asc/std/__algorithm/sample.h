@@ -40,7 +40,7 @@
 #include <asc/std/__type_traits/void_t.h>
 #include <asc/std/__utility/move.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __sample_detail {
 
@@ -81,7 +81,7 @@ inline constexpr bool __has_member_iterator_concept<Iter, void_t<typename Iter::
 // iterator_concept than in iterator_category; deduce the effective dispatch
 // tag from the stronger of the two.
 template <class Iter>
-CANN_ASC_STL_API constexpr auto __iterator_traits_category_or_concept() noexcept
+asc_stl_lib_api constexpr auto __iterator_traits_category_or_concept() noexcept
 {
     if constexpr (!__has_member_iterator_concept<Iter>) {
         return typename iterator_traits<Iter>::iterator_category{};
@@ -100,7 +100,7 @@ using __iterator_traits_category_or_concept_t = decltype(__iterator_traits_categ
 }  // namespace __sample_detail
 
 template <class _PopulationIterator, class _SampleIterator, class _Distance, class _UniformRandomNumberGenerator>
-CANN_ASC_STL_API _SampleIterator __sample(_PopulationIterator __first, _PopulationIterator __last,
+asc_stl_lib_api _SampleIterator __sample(_PopulationIterator __first, _PopulationIterator __last,
     _SampleIterator __output_iter, _Distance __n, _UniformRandomNumberGenerator& __g, input_iterator_tag)
 {
     _Distance __k = 0;
@@ -118,7 +118,7 @@ CANN_ASC_STL_API _SampleIterator __sample(_PopulationIterator __first, _Populati
 }
 
 template <class _PopulationIterator, class _SampleIterator, class _Distance, class _UniformRandomNumberGenerator>
-CANN_ASC_STL_API _SampleIterator __sample(_PopulationIterator __first, _PopulationIterator __last,
+asc_stl_lib_api _SampleIterator __sample(_PopulationIterator __first, _PopulationIterator __last,
     _SampleIterator __output_iter, _Distance __n, _UniformRandomNumberGenerator& __g, forward_iterator_tag)
 {
     _Distance __unsampled_sz = ::asc::std::distance(__first, __last);
@@ -134,7 +134,7 @@ CANN_ASC_STL_API _SampleIterator __sample(_PopulationIterator __first, _Populati
 }
 
 template <class _PopulationIterator, class _SampleIterator, class _Distance, class _UniformRandomNumberGenerator>
-CANN_ASC_STL_API _SampleIterator __sample(_PopulationIterator __first, _PopulationIterator __last,
+asc_stl_lib_api _SampleIterator __sample(_PopulationIterator __first, _PopulationIterator __last,
     _SampleIterator __output_iter, _Distance __n, _UniformRandomNumberGenerator& __g)
 {
     using _PopCategory = __sample_detail::__iterator_traits_category_or_concept_t<_PopulationIterator>;
@@ -148,12 +148,12 @@ CANN_ASC_STL_API _SampleIterator __sample(_PopulationIterator __first, _Populati
 }
 
 template <class _PopulationIterator, class _SampleIterator, class _Distance, class _UniformRandomNumberGenerator>
-CANN_ASC_STL_API _SampleIterator sample(_PopulationIterator __first, _PopulationIterator __last,
+asc_stl_lib_api _SampleIterator sample(_PopulationIterator __first, _PopulationIterator __last,
     _SampleIterator __output_iter, _Distance __n, _UniformRandomNumberGenerator&& __g)
 {
     return ::asc::std::__sample(__first, __last, __output_iter, __n, __g);
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_sample_h

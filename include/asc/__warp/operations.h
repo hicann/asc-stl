@@ -35,12 +35,12 @@ namespace asc::detail {
 
 using warp_mask = unsigned int;
 
-CANN_ASC_STL_API constexpr bool warp_lane_is_active(warp_mask mask, unsigned int lane) noexcept
+asc_stl_lib_api constexpr bool warp_lane_is_active(warp_mask mask, unsigned int lane) noexcept
 {
     return lane < 32U && (mask & (warp_mask{1} << lane)) != 0;
 }
 
-CANN_ASC_STL_API constexpr warp_mask warp_lower_lanes(unsigned int lane) noexcept
+asc_stl_lib_api constexpr warp_mask warp_lower_lanes(unsigned int lane) noexcept
 {
     return lane == 0 ? 0 : (lane >= 32U ? ~warp_mask{0} : (warp_mask{1} << lane) - 1U);
 }

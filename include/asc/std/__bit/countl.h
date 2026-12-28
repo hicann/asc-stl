@@ -36,10 +36,10 @@
 #include <asc/std/cstdint>
 #include <asc/std/limits>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
-CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, int> countl_zero(T value) noexcept
+asc_stl_lib_api constexpr __unsigned_integer_result_t<T, int> countl_zero(T value) noexcept
 {
 #if !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_builtin(__builtin_clz) && \
     asc_stl_lib_detail_has_builtin(__builtin_clzll)
@@ -66,11 +66,11 @@ CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, int> countl_zero(T val
     return result;
 }
 template <class T>
-CANN_ASC_STL_API constexpr __unsigned_integer_result_t<T, int> countl_one(T value) noexcept
+asc_stl_lib_api constexpr __unsigned_integer_result_t<T, int> countl_one(T value) noexcept
 {
     return countl_zero(static_cast<T>(~value));
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_bit_countl_h

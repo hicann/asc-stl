@@ -29,13 +29,13 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T, class Argument>
 struct is_trivially_assignable : bool_constant<__is_trivially_assignable(T, Argument)> {};
 template <class T, class Argument>
 inline constexpr bool is_trivially_assignable_v = __is_trivially_assignable(T, Argument);
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_trivially_assignable_h

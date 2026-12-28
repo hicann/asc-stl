@@ -19,7 +19,7 @@
 #include "chain_case.hpp"
 #include <asc/std/bit>
 #include <asc/std/cmath>
-#define asc_stl_lib_bench_chain_device CANN_ASC_STL_API
+#define asc_stl_lib_bench_chain_device asc_stl_lib_api
 
 namespace chain_bench {
 template <Op op>

@@ -37,7 +37,7 @@
 #include <asc/std/limits>
 #include <asc/std/ratio>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace chrono {
 template <class _Rep, class _Period = ratio<1>>
@@ -69,7 +69,7 @@ inline constexpr bool __is_asc_std_ratio_v<ratio<_Num, _Den>> = true;
 // Keep the existing device guard for integral counts in unchecked builds.
 // Floating-point and user-defined representations retain their own operators.
 template <class _Rep>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _Rep __safe_divisor(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _Rep __safe_divisor(
     [[maybe_unused]] const _Rep& __lhs, const _Rep& __rhs)
 {
     if constexpr (is_integral_v<_Rep>) {
@@ -102,7 +102,7 @@ namespace chrono {
 // duration_cast
 
 template <class _ToDuration, class _Rep, class _Period, enable_if_t<__is_asc_std_duration_v<_ToDuration>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ToDuration duration_cast(const duration<_Rep, _Period>& __fd)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _ToDuration duration_cast(const duration<_Rep, _Period>& __fd)
 {
     using _FromDuration = duration<_Rep, _Period>;
     using _CPeriod = typename ratio_divide<_Period, typename _ToDuration::period>::type;
@@ -131,22 +131,22 @@ inline constexpr bool treat_as_floating_point_v = treat_as_floating_point<_Rep>:
 
 template <class _Rep>
 struct duration_values {
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr _Rep zero() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr _Rep zero() noexcept
     {
         return _Rep{0};
     }
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr _Rep max() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr _Rep max() noexcept
     {
         return numeric_limits<_Rep>::max();
     }
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr _Rep min() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr _Rep min() noexcept
     {
         return numeric_limits<_Rep>::lowest();
     }
 };
 
 template <class _ToDuration, class _Rep, class _Period, enable_if_t<__is_asc_std_duration_v<_ToDuration>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ToDuration floor(const duration<_Rep, _Period>& __d)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _ToDuration floor(const duration<_Rep, _Period>& __d)
 {
     _ToDuration __t = asc::std::chrono::duration_cast<_ToDuration>(__d);
     if (__t > __d) {
@@ -156,7 +156,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ToDuration floor(const duratio
 }
 
 template <class _ToDuration, class _Rep, class _Period, enable_if_t<__is_asc_std_duration_v<_ToDuration>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ToDuration ceil(const duration<_Rep, _Period>& __d)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _ToDuration ceil(const duration<_Rep, _Period>& __d)
 {
     _ToDuration __t = asc::std::chrono::duration_cast<_ToDuration>(__d);
     if (__t < __d) {
@@ -166,7 +166,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ToDuration ceil(const duration
 }
 
 template <class _ToDuration, class _Rep, class _Period, enable_if_t<__is_asc_std_duration_v<_ToDuration>, int> = 0>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ToDuration round(const duration<_Rep, _Period>& __d)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _ToDuration round(const duration<_Rep, _Period>& __d)
 {
     _ToDuration __lower = asc::std::chrono::floor<_ToDuration>(__d);
     _ToDuration __upper = __lower + _ToDuration{1};
@@ -183,7 +183,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ToDuration round(const duratio
 
 template <class _Rep, class _Period,
     enable_if_t<numeric_limits<_Rep>::is_signed, int> = 0>  // NOLINT(build/include_what_you_use)
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr duration<_Rep, _Period> abs(duration<_Rep, _Period> __d)
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr duration<_Rep, _Period> abs(duration<_Rep, _Period> __d)
 {
     return __d >= __d.zero() ? +__d : -__d;
 }
@@ -231,13 +231,13 @@ private:
     rep __rep_;
 
 public:
-    CANN_ASC_STL_API constexpr duration() = default;
+    asc_stl_lib_api constexpr duration() = default;
 
     template <class _Rep2,
         enable_if_t<is_convertible_v<const _Rep2&, rep> &&
                 (treat_as_floating_point_v<rep> || !treat_as_floating_point_v<_Rep2>),
             int> = 0>
-    CANN_ASC_STL_API constexpr explicit duration(const _Rep2& __r) : __rep_(static_cast<rep>(__r))
+    asc_stl_lib_api constexpr explicit duration(const _Rep2& __r) : __rep_(static_cast<rep>(__r))
     {}
 
     // conversions
@@ -246,24 +246,24 @@ public:
                 (treat_as_floating_point_v<rep> ||
                     (__no_overflow<_Period2, period>::type::den == 1 && !treat_as_floating_point_v<_Rep2>)),
             int> = 0>
-    CANN_ASC_STL_API constexpr duration(const duration<_Rep2, _Period2>& __d)
+    asc_stl_lib_api constexpr duration(const duration<_Rep2, _Period2>& __d)
         : __rep_(asc::std::chrono::duration_cast<duration>(__d).count())
     {}
 
     // observer
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr rep count() const
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr rep count() const
     {
         return __rep_;
     }
 
     // arithmetic
 
-    CANN_ASC_STL_API constexpr common_type_t<duration> operator+() const
+    asc_stl_lib_api constexpr common_type_t<duration> operator+() const
     {
         return common_type_t<duration>(*this);
     }
-    CANN_ASC_STL_API constexpr common_type_t<duration> operator-() const
+    asc_stl_lib_api constexpr common_type_t<duration> operator-() const
     {
         if constexpr (is_integral_v<rep> && ::asc::std::numeric_limits<rep>::is_signed) {
             asc_stl_lib_detail_assert(
@@ -271,52 +271,52 @@ public:
         }
         return common_type_t<duration>(-__rep_);
     }
-    CANN_ASC_STL_API constexpr duration& operator++()
+    asc_stl_lib_api constexpr duration& operator++()
     {
         ++__rep_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr duration operator++(int)
+    asc_stl_lib_api constexpr duration operator++(int)
     {
         return duration{__rep_++};
     }
-    CANN_ASC_STL_API constexpr duration& operator--()
+    asc_stl_lib_api constexpr duration& operator--()
     {
         --__rep_;
         return *this;
     }
-    CANN_ASC_STL_API constexpr duration operator--(int)
+    asc_stl_lib_api constexpr duration operator--(int)
     {
         return duration{__rep_--};
     }
 
-    CANN_ASC_STL_API constexpr duration& operator+=(const duration& __d)
+    asc_stl_lib_api constexpr duration& operator+=(const duration& __d)
     {
         __rep_ += __d.count();
         return *this;
     }
-    CANN_ASC_STL_API constexpr duration& operator-=(const duration& __d)
+    asc_stl_lib_api constexpr duration& operator-=(const duration& __d)
     {
         __rep_ -= __d.count();
         return *this;
     }
 
-    CANN_ASC_STL_API constexpr duration& operator*=(const rep& rhs)
+    asc_stl_lib_api constexpr duration& operator*=(const rep& rhs)
     {
         __rep_ *= rhs;
         return *this;
     }
-    CANN_ASC_STL_API constexpr duration& operator/=(const rep& rhs)
+    asc_stl_lib_api constexpr duration& operator/=(const rep& rhs)
     {
         __rep_ /= __safe_divisor(__rep_, rhs);
         return *this;
     }
-    CANN_ASC_STL_API constexpr duration& operator%=(const rep& rhs)
+    asc_stl_lib_api constexpr duration& operator%=(const rep& rhs)
     {
         __rep_ %= __safe_divisor(__rep_, rhs);
         return *this;
     }
-    CANN_ASC_STL_API constexpr duration& operator%=(const duration& rhs)
+    asc_stl_lib_api constexpr duration& operator%=(const duration& rhs)
     {
         __rep_ %= __safe_divisor(__rep_, rhs.count());
         return *this;
@@ -324,15 +324,15 @@ public:
 
     // special values
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr duration zero() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr duration zero() noexcept
     {
         return duration{duration_values<rep>::zero()};
     }
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr duration min() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr duration min() noexcept
     {
         return duration{duration_values<rep>::min()};
     }
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr duration max() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr duration max() noexcept
     {
         return duration{duration_values<rep>::max()};
     }
@@ -340,7 +340,7 @@ public:
     // Comparisons
 
     template <class _Rep2, class _Period2>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator==(
         const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
     {
         if constexpr (is_same_v<duration, duration<_Rep2, _Period2>>) {
@@ -353,7 +353,7 @@ public:
 
 #if !asc_stl_lib_detail_has_cxx20()
     template <class _Rep2, class _Period2>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator!=(
         const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
     {
         if constexpr (is_same_v<duration, duration<_Rep2, _Period2>>) {
@@ -368,7 +368,7 @@ public:
     // Traditional relational operators (spaceship not supported)
 
     template <class _Rep2, class _Period2>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator<(
         const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
     {
         if constexpr (is_same_v<duration, duration<_Rep2, _Period2>>) {
@@ -380,21 +380,21 @@ public:
     }
 
     template <class _Rep2, class _Period2>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator>(
         const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
     {
         return __rhs < __lhs;
     }
 
     template <class _Rep2, class _Period2>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator<=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator<=(
         const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
     {
         return !(__rhs < __lhs);
     }
 
     template <class _Rep2, class _Period2>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator>=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator>=(
         const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
     {
         return !(__lhs < __rhs);
@@ -403,23 +403,23 @@ public:
     // Arithmetic
 
     template <class _Rep2, class _Period2>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr common_type_t<duration, duration<_Rep2, _Period2>>
-    operator+(const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr common_type_t<duration, duration<_Rep2, _Period2>> operator+(
+        const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
     {
         using _Cd = common_type_t<duration, duration<_Rep2, _Period2>>;
         return _Cd(_Cd(__lhs).count() + _Cd(__rhs).count());
     }
 
     template <class _Rep2, class _Period2>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr common_type_t<duration, duration<_Rep2, _Period2>>
-    operator-(const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr common_type_t<duration, duration<_Rep2, _Period2>> operator-(
+        const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
     {
         using _Cd = common_type_t<duration, duration<_Rep2, _Period2>>;
         return _Cd(_Cd(__lhs).count() - _Cd(__rhs).count());
     }
 
     template <class _Rep2, enable_if_t<is_convertible_v<const _Rep2, common_type_t<_Rep, _Rep2>>, int> = 0>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr duration<common_type_t<_Rep, _Rep2>, _Period> operator*(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr duration<common_type_t<_Rep, _Rep2>, _Period> operator*(
         const duration& __d, const _Rep2& __s)
     {
         using _Cr = common_type_t<_Rep, _Rep2>;
@@ -428,7 +428,7 @@ public:
     }
 
     template <class _Rep2, enable_if_t<is_convertible_v<const _Rep2&, common_type_t<_Rep, _Rep2>>, int> = 0>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr duration<common_type_t<_Rep, _Rep2>, _Period> operator*(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr duration<common_type_t<_Rep, _Rep2>, _Period> operator*(
         const _Rep2& __s, const duration& __d)
     {
         using _Cr = common_type_t<_Rep, _Rep2>;
@@ -439,7 +439,7 @@ public:
     template <class _Rep2,
         enable_if_t<!__is_asc_std_duration_v<_Rep2> && is_convertible_v<const _Rep2&, common_type_t<_Rep, _Rep2>>,
             int> = 0>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr duration<common_type_t<_Rep, _Rep2>, _Period> operator/(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr duration<common_type_t<_Rep, _Rep2>, _Period> operator/(
         const duration& __d, const _Rep2& __s)
     {
         using _Cr = common_type_t<_Rep, _Rep2>;
@@ -449,7 +449,7 @@ public:
     }
 
     template <class _Rep2, class _Period2>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr common_type_t<_Rep, _Rep2> operator/(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr common_type_t<_Rep, _Rep2> operator/(
         const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
     {
         using _Ct = common_type_t<duration, duration<_Rep2, _Period2>>;
@@ -460,7 +460,7 @@ public:
     template <class _Rep2,
         enable_if_t<!__is_asc_std_duration_v<_Rep2> && is_convertible_v<const _Rep2&, common_type_t<_Rep, _Rep2>>,
             int> = 0>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr duration<common_type_t<_Rep, _Rep2>, _Period> operator%(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr duration<common_type_t<_Rep, _Rep2>, _Period> operator%(
         const duration& __d, const _Rep2& __s)
     {
         using _Cr = common_type_t<_Rep, _Rep2>;
@@ -470,8 +470,8 @@ public:
     }
 
     template <class _Rep2, class _Period2>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr common_type_t<duration, duration<_Rep2, _Period2>>
-    operator%(const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr common_type_t<duration, duration<_Rep2, _Period2>> operator%(
+        const duration& __lhs, const duration<_Rep2, _Period2>& __rhs)
     {
         using _Cr = common_type_t<_Rep, _Rep2>;
         using _Cd = common_type_t<duration, duration<_Rep2, _Period2>>;
@@ -493,6 +493,6 @@ using years = duration<int, ratio_multiply<ratio<146097, 400>, days::period>>;
 using months = duration<int, ratio_divide<years::period, ratio<12>>>;
 }  // namespace chrono
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_chrono_duration_h

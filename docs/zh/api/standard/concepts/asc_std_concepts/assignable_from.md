@@ -72,7 +72,7 @@ Lhs 给出赋值目标的引用类型，Rhs 是右侧表达式的类型。
 
 namespace concept_assignable_from {
 template<class T>
-CANN_ASC_STL_API T select(T x, T y)
+asc_stl_lib_api T select(T x, T y)
 {
     static_assert(asc::std::assignable_from<T&, short>);
     T value{};

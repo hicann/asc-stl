@@ -34,7 +34,7 @@
 #include <asc/std/__type_traits/is_convertible.h>
 #include <asc/std/__type_traits/void_t.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __find_end_detail {
 
@@ -89,7 +89,7 @@ inline constexpr bool __has_member_iterator_concept<Iter, void_t<typename Iter::
 // deduce the effective category from the maximum of iterator_concept and
 // iterator_category, mirroring __iterator_traits_category_or_concept.
 template <class Iter>
-CANN_ASC_STL_API constexpr auto __iterator_traits_category_or_concept() noexcept
+asc_stl_lib_api constexpr auto __iterator_traits_category_or_concept() noexcept
 {
     if constexpr (!__has_member_iterator_concept<Iter>) {
         return typename iterator_traits<Iter>::iterator_category{};
@@ -117,7 +117,7 @@ using __iter_diff_t = typename iterator_traits<Iter>::difference_type;
 }  // namespace __find_end_detail
 
 template <class _BinaryPredicate, class _ForwardIterator1, class _ForwardIterator2>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator1 __find_end(_ForwardIterator1 __first1,
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _ForwardIterator1 __find_end(_ForwardIterator1 __first1,
     _ForwardIterator1 __last1, _ForwardIterator2 __first2, _ForwardIterator2 __last2, _BinaryPredicate __pred,
     forward_iterator_tag, forward_iterator_tag)
 {
@@ -166,7 +166,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator1 __find_end(_F
 }
 
 template <class _BinaryPredicate, class _BidirectionalIterator1, class _BidirectionalIterator2>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _BidirectionalIterator1 __find_end(_BidirectionalIterator1 __first1,
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _BidirectionalIterator1 __find_end(_BidirectionalIterator1 __first1,
     _BidirectionalIterator1 __last1, _BidirectionalIterator2 __first2, _BidirectionalIterator2 __last2,
     _BinaryPredicate __pred, bidirectional_iterator_tag, bidirectional_iterator_tag)
 {
@@ -209,7 +209,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _BidirectionalIterator1 __find_
 }
 
 template <class _BinaryPredicate, class _RandomAccessIterator1, class _RandomAccessIterator2>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _RandomAccessIterator1 __find_end(_RandomAccessIterator1 __first1,
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _RandomAccessIterator1 __find_end(_RandomAccessIterator1 __first1,
     _RandomAccessIterator1 __last1, _RandomAccessIterator2 __first2, _RandomAccessIterator2 __last2,
     _BinaryPredicate __pred, random_access_iterator_tag, random_access_iterator_tag)
 {
@@ -250,7 +250,7 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _RandomAccessIterator1 __find_e
 }
 
 template <class _ForwardIterator1, class _ForwardIterator2, class _BinaryPredicate>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator1 find_end(_ForwardIterator1 __first1,
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _ForwardIterator1 find_end(_ForwardIterator1 __first1,
     _ForwardIterator1 __last1, _ForwardIterator2 __first2, _ForwardIterator2 __last2, _BinaryPredicate __pred)
 {
     return ::asc::std::__find_end<add_lvalue_reference_t<_BinaryPredicate>>(__first1, __last1, __first2, __last2,
@@ -259,12 +259,12 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator1 find_end(_For
 }
 
 template <class _ForwardIterator1, class _ForwardIterator2>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr _ForwardIterator1 find_end(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr _ForwardIterator1 find_end(
     _ForwardIterator1 __first1, _ForwardIterator1 __last1, _ForwardIterator2 __first2, _ForwardIterator2 __last2)
 {
     return ::asc::std::find_end(__first1, __last1, __first2, __last2, __equal_to{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_find_end_h

@@ -31,7 +31,7 @@
 #include <asc/std/__execution/type_traits.h>
 #include <asc/std/__type_traits/is_same.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __execution_detail {
 // Reads the kind each policy type carries on itself (see execution_policy.h):
@@ -46,7 +46,7 @@ template <class Policy>
 inline constexpr bool __uses_parallel_backend_v = __uses_parallel_backend<Policy>::value;
 
 template <class Policy, class SequentialFunction>
-CANN_ASC_STL_HOST_API constexpr auto __policy_dispatch(Policy, SequentialFunction&& sequential) noexcept(noexcept(
+asc_stl_lib_host_api constexpr auto __policy_dispatch(Policy, SequentialFunction&& sequential) noexcept(noexcept(
     static_cast<SequentialFunction&&>(sequential)())) -> decltype(static_cast<SequentialFunction&&>(sequential)())
 {
     static_assert(is_execution_policy_v<Policy>, "policy dispatch requires an execution policy");
@@ -64,7 +64,7 @@ CANN_ASC_STL_HOST_API constexpr auto __policy_dispatch(Policy, SequentialFunctio
 // grow into per-(algorithm, backend) dispatch entries with the same rule: a
 // missing backend must fail at compile time, never silently fall through.
 template <class Policy, class SequentialFunction, class ParallelFunction>
-CANN_ASC_STL_HOST_API constexpr auto __policy_dispatch([[maybe_unused]] Policy policy, SequentialFunction&& sequential,
+asc_stl_lib_host_api constexpr auto __policy_dispatch([[maybe_unused]] Policy policy, SequentialFunction&& sequential,
     ParallelFunction&& parallel) noexcept(noexcept(static_cast<SequentialFunction&&>(sequential)()))
     -> decltype(static_cast<SequentialFunction&&>(sequential)())
 {
@@ -80,6 +80,6 @@ CANN_ASC_STL_HOST_API constexpr auto __policy_dispatch([[maybe_unused]] Policy p
 }
 }  // namespace __execution_detail
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_execution_policy_dispatch_h

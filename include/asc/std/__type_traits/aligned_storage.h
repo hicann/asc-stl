@@ -34,7 +34,7 @@
 #include <asc/std/__type_traits/type_list.h>
 #include <asc/std/cstddef>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Tp>
 struct __align_type {
@@ -70,12 +70,12 @@ struct __find_pod
     : public __type_front<__type_find_if<__type_push_back<_TL, __fallback_overaligned<_Align>>, __has_align<_Align>>> {
 };
 
-CANN_ASC_STL_API constexpr size_t __select_align_fn_2_(size_t __len, size_t __min, size_t __max)
+asc_stl_lib_api constexpr size_t __select_align_fn_2_(size_t __len, size_t __min, size_t __max)
 {
     return __len < __max ? __min : __max;
 }
 
-CANN_ASC_STL_API constexpr size_t __select_align_fn_(size_t __len, size_t __a1, size_t __a2)
+asc_stl_lib_api constexpr size_t __select_align_fn_(size_t __len, size_t __a1, size_t __a2)
 {
     return __select_align_fn_2_(__len, __a2 < __a1 ? __a2 : __a1, __a1 < __a2 ? __a2 : __a1);
 }
@@ -130,6 +130,6 @@ asc_stl_lib_detail_create_aligned_storage_specialization(0x4000);
 
 #undef asc_stl_lib_detail_create_aligned_storage_specialization
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_aligned_storage_h

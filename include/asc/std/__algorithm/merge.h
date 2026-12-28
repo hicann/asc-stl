@@ -32,14 +32,14 @@
 #include <asc/std/__algorithm/comp_ref_type.h>
 #include <asc/std/__algorithm/copy.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Internal merge: the comparator is passed by reference via __comp_ref_type
 // (a strict-weak-ordering assertion wrapper in debug mode); once one side is
 // exhausted, the tail is finished via ::asc::std::copy, inheriting copy's fast
 // paths.
 template <class _Compare, class _InputIterator1, class _InputIterator2, class _OutputIterator>
-CANN_ASC_STL_API constexpr _OutputIterator __merge(_InputIterator1 __first1, _InputIterator1 __last1,
+asc_stl_lib_api constexpr _OutputIterator __merge(_InputIterator1 __first1, _InputIterator1 __last1,
     _InputIterator2 __first2, _InputIterator2 __last2, _OutputIterator __result, _Compare __comp)
 {
     bool __second_remains = true;
@@ -63,19 +63,19 @@ CANN_ASC_STL_API constexpr _OutputIterator __merge(_InputIterator1 __first1, _In
 }
 
 template <class InputIterator1, class InputIterator2, class OutputIterator, class Compare>
-CANN_ASC_STL_API constexpr OutputIterator merge(InputIterator1 first1, InputIterator1 last1, InputIterator2 first2,
+asc_stl_lib_api constexpr OutputIterator merge(InputIterator1 first1, InputIterator1 last1, InputIterator2 first2,
     InputIterator2 last2, OutputIterator result, Compare compare)
 {
     return ::asc::std::__merge<__comp_ref_type<Compare>>(first1, last1, first2, last2, result, compare);
 }
 
 template <class InputIterator1, class InputIterator2, class OutputIterator>
-CANN_ASC_STL_API constexpr OutputIterator merge(
+asc_stl_lib_api constexpr OutputIterator merge(
     InputIterator1 first1, InputIterator1 last1, InputIterator2 first2, InputIterator2 last2, OutputIterator result)
 {
     return ::asc::std::merge(first1, last1, first2, last2, result, __less{});
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_algorithm_merge_h

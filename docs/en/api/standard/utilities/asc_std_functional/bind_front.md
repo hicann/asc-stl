@@ -77,7 +77,7 @@ Bind the channel bias to an addition and supply the sample at invocation time.
 #include <asc/std/functional>
 
 namespace functional_bind_front {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto add_bias = asc::std::bind_front(asc::std::plus<int>{}, y);
     return add_bias(x);
@@ -101,7 +101,7 @@ Control code applies the function object or adapter to two integer parameters pe
 #include <asc/std/functional>
 
 namespace functional_bind_front {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto add_bias = asc::std::bind_front(asc::std::plus<int>{}, y);
     return add_bias(x);

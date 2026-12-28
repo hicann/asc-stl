@@ -26,11 +26,11 @@ namespace asc_stl_expected_monad_test {
 
 struct value_probe {
     int value;
-    CANN_ASC_STL_API explicit value_probe(int input) noexcept : value(input)
+    asc_stl_lib_api explicit value_probe(int input) noexcept : value(input)
     {}
-    CANN_ASC_STL_API value_probe(const value_probe& other) noexcept : value(other.value)
+    asc_stl_lib_api value_probe(const value_probe& other) noexcept : value(other.value)
     {}
-    CANN_ASC_STL_API value_probe(value_probe&& other) noexcept : value(other.value)
+    asc_stl_lib_api value_probe(value_probe&& other) noexcept : value(other.value)
     {
         other.value = -1;
     }
@@ -38,7 +38,7 @@ struct value_probe {
 
 struct recover_error {
     int* calls;
-    CANN_ASC_STL_API asc::std::expected<value_probe, long> operator()(int& error) const noexcept
+    asc_stl_lib_api asc::std::expected<value_probe, long> operator()(int& error) const noexcept
     {
         ++*calls;
         return asc::std::unexpected<long>(error + 1);
@@ -47,7 +47,7 @@ struct recover_error {
 
 struct convert_error {
     int* calls;
-    CANN_ASC_STL_API long operator()(int& error) const noexcept
+    asc_stl_lib_api long operator()(int& error) const noexcept
     {
         ++*calls;
         return error + 2;
@@ -61,7 +61,7 @@ using error_wrapper = asc::std::expected<int, E>;
 static_assert(asc_stl_copy_test::check_traits<value_wrapper>());
 static_assert(asc_stl_copy_test::check_traits<error_wrapper>());
 
-CANN_ASC_STL_API int evaluate_expected_copy(int input)
+asc_stl_lib_api int evaluate_expected_copy(int input)
 {
     using asc_stl_copy_test::payload;
     using expected = asc::std::expected<payload, payload>;
@@ -90,7 +90,7 @@ CANN_ASC_STL_API int evaluate_expected_copy(int input)
     return failures + (calls.live != 0 || calls.copies != 4 || calls.assignments != 2);
 }
 
-CANN_ASC_STL_API unsigned int evaluate()
+asc_stl_lib_api unsigned int evaluate()
 {
     int calls = 0;
     asc::std::expected<value_probe, int> source(asc::std::in_place, 7);

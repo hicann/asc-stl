@@ -30,26 +30,26 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__iterator/concepts.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 struct unreachable_sentinel_t {
     template <class Iter>
-    friend CANN_ASC_STL_API constexpr bool operator==(const Iter&, unreachable_sentinel_t) noexcept
+    friend asc_stl_lib_api constexpr bool operator==(const Iter&, unreachable_sentinel_t) noexcept
     {
         return false;
     }
     template <class Iter>
-    friend CANN_ASC_STL_API constexpr bool operator==(unreachable_sentinel_t, const Iter&) noexcept
+    friend asc_stl_lib_api constexpr bool operator==(unreachable_sentinel_t, const Iter&) noexcept
     {
         return false;
     }
     template <class Iter>
-    friend CANN_ASC_STL_API constexpr bool operator!=(const Iter&, unreachable_sentinel_t) noexcept
+    friend asc_stl_lib_api constexpr bool operator!=(const Iter&, unreachable_sentinel_t) noexcept
     {
         return true;
     }
     template <class Iter>
-    friend CANN_ASC_STL_API constexpr bool operator!=(unreachable_sentinel_t, const Iter&) noexcept
+    friend asc_stl_lib_api constexpr bool operator!=(unreachable_sentinel_t, const Iter&) noexcept
     {
         return true;
     }
@@ -57,6 +57,6 @@ struct unreachable_sentinel_t {
 
 inline constexpr unreachable_sentinel_t unreachable_sentinel{};
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_iterator_unreachable_sentinel_h

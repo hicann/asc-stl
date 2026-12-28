@@ -21,13 +21,13 @@
 
 namespace asc_stl_b028_runtime {
 template <class ResultPointer>
-CANN_ASC_STL_API void evaluate_foundation(ResultPointer result)
+asc_stl_lib_api void evaluate_foundation(ResultPointer result)
 {
     result[0] = static_cast<unsigned int>(asc_stl_b028_test::evaluate_foundation());
 }
 
 template <class ResultPointer, class StoragePointer>
-CANN_ASC_STL_HOST_SIMT_API void evaluate(ResultPointer result, StoragePointer storage)
+asc_stl_lib_host_simt_api void evaluate(ResultPointer result, StoragePointer storage)
 {
     result[0] = static_cast<unsigned int>(asc_stl_b028_test::evaluate_device(storage, 8192));
 }

@@ -39,7 +39,7 @@
 #include <asc/std/__type_traits/is_convertible.h>
 #include <asc/std/__type_traits/is_object.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Element, size_t ByteAlignment>
 class aligned_accessor {
@@ -54,7 +54,7 @@ public:
     using reference = Element&;
     using data_handle_type = Element*;
 
-    CANN_ASC_STL_API constexpr aligned_accessor() noexcept = default;
+    asc_stl_lib_api constexpr aligned_accessor() noexcept = default;
 
     // Array-pointer convertibility check; centralizes the (*)[] spelling so constraints stay readable.
     template <class From, class To>
@@ -65,27 +65,27 @@ public:
     template <class OtherElement, size_t OtherByteAlignment,
         enable_if_t<__pointer_arrays_convertible_v<OtherElement, Element> && (OtherByteAlignment >= byte_alignment),
             int> = 0>
-    CANN_ASC_STL_API constexpr aligned_accessor(aligned_accessor<OtherElement, OtherByteAlignment>) noexcept
+    asc_stl_lib_api constexpr aligned_accessor(aligned_accessor<OtherElement, OtherByteAlignment>) noexcept
     {}
 
     template <class OtherElement, enable_if_t<__pointer_arrays_convertible_v<OtherElement, Element>, int> = 0>
-    CANN_ASC_STL_API constexpr explicit aligned_accessor(default_accessor<OtherElement>) noexcept
+    asc_stl_lib_api constexpr explicit aligned_accessor(default_accessor<OtherElement>) noexcept
     {}
 
     template <class OtherElement, enable_if_t<__pointer_arrays_convertible_v<Element, OtherElement>, int> = 0>
-    CANN_ASC_STL_API constexpr operator default_accessor<OtherElement>() const noexcept
+    asc_stl_lib_api constexpr operator default_accessor<OtherElement>() const noexcept
     {
         return {};
     }
 
 #if !asc_stl_lib_detail_device_compilation()
-    CANN_ASC_STL_API static constexpr bool __detectably_invalid(data_handle_type pointer, size_t count) noexcept
+    asc_stl_lib_api static constexpr bool __detectably_invalid(data_handle_type pointer, size_t count) noexcept
     {
         return count != 0 && pointer == nullptr;
     }
 #endif
 
-    CANN_ASC_STL_API constexpr reference access(data_handle_type pointer, size_t index) const noexcept
+    asc_stl_lib_api constexpr reference access(data_handle_type pointer, size_t index) const noexcept
     {
 #if !asc_stl_lib_detail_device_compilation()
         asc_stl_lib_detail_assert(pointer != nullptr, "aligned_accessor::access: invalid data handle");
@@ -93,7 +93,7 @@ public:
         return ::asc::std::assume_aligned<byte_alignment>(pointer)[index];
     }
 
-    CANN_ASC_STL_API constexpr typename offset_policy::data_handle_type offset(
+    asc_stl_lib_api constexpr typename offset_policy::data_handle_type offset(
         data_handle_type pointer, size_t index) const noexcept
     {
 #if !asc_stl_lib_detail_device_compilation()
@@ -103,6 +103,6 @@ public:
     }
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mdspan_aligned_accessor_h

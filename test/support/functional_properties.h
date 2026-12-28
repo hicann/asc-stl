@@ -36,7 +36,7 @@ struct can_get_absorbing<Operator, T, asc::std::void_t<decltype(asc::absorbing_e
     : asc::std::true_type {};
 
 template <class T, template <class> class Operator>
-CANN_ASC_STL_API constexpr bool same_forms()
+asc_stl_lib_api constexpr bool same_forms()
 {
     using Typed = Operator<T>;
     using Transparent = Operator<void>;
@@ -47,7 +47,7 @@ CANN_ASC_STL_API constexpr bool same_forms()
 }
 
 template <class T, bool Additive, bool Multiplicative>
-CANN_ASC_STL_API constexpr bool unsigned_registration()
+asc_stl_lib_api constexpr bool unsigned_registration()
 {
     using Add = asc::std::plus<T>;
     using Multiply = asc::std::multiplies<T>;
@@ -65,7 +65,7 @@ CANN_ASC_STL_API constexpr bool unsigned_registration()
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool signed_registration()
+asc_stl_lib_api constexpr bool signed_registration()
 {
     using Add = asc::std::plus<T>;
     using Multiply = asc::std::multiplies<T>;
@@ -83,7 +83,7 @@ CANN_ASC_STL_API constexpr bool signed_registration()
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool bitwise_registration()
+asc_stl_lib_api constexpr bool bitwise_registration()
 {
     using And = asc::std::bit_and<T>;
     using Or = asc::std::bit_or<T>;
@@ -102,7 +102,7 @@ CANN_ASC_STL_API constexpr bool bitwise_registration()
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr bool extreme_registration()
+asc_stl_lib_api constexpr bool extreme_registration()
 {
     using Max = asc::maximum<T>;
     using Min = asc::minimum<T>;
@@ -119,7 +119,7 @@ CANN_ASC_STL_API constexpr bool extreme_registration()
 }
 
 template <class Operator, class T>
-CANN_ASC_STL_API constexpr bool unregistered()
+asc_stl_lib_api constexpr bool unregistered()
 {
     static_assert(!asc::is_associative_v<Operator, T> && !asc::is_commutative_v<Operator, T>);
     static_assert(!asc::has_identity_element_v<Operator, T> && !asc::has_absorbing_element_v<Operator, T>);
@@ -129,19 +129,19 @@ CANN_ASC_STL_API constexpr bool unregistered()
 
 struct incomplete;
 struct left_projection {
-    CANN_ASC_STL_API constexpr int operator()(int left, int) const noexcept
+    asc_stl_lib_api constexpr int operator()(int left, int) const noexcept
     {
         return left;
     }
 };
 struct average {
-    CANN_ASC_STL_API constexpr int operator()(int left, int right) const noexcept
+    asc_stl_lib_api constexpr int operator()(int left, int right) const noexcept
     {
         return (left + right) / 2;
     }
 };
 
-CANN_ASC_STL_API constexpr bool exclusions()
+asc_stl_lib_api constexpr bool exclusions()
 {
     static_assert(unregistered<asc::std::plus<int>, unsigned>());
     static_assert(unregistered<const asc::std::plus<int>, int>());
@@ -163,7 +163,7 @@ CANN_ASC_STL_API constexpr bool exclusions()
     return true;
 }
 
-CANN_ASC_STL_API constexpr bool registrations()
+asc_stl_lib_api constexpr bool registrations()
 {
     // These independent expected values describe the supported GNU/CCE integer ABI.
     static_assert(asc::std::numeric_limits<unsigned char>::digits == 8);
@@ -178,7 +178,7 @@ CANN_ASC_STL_API constexpr bool registrations()
         bitwise_registration<unsigned long>() && bitwise_registration<unsigned long long>();
 }
 
-CANN_ASC_STL_API constexpr bool extreme_registrations()
+asc_stl_lib_api constexpr bool extreme_registrations()
 {
 #if asc_stl_lib_detail_has_cxx20()
     if (!extreme_registration<char8_t>())
@@ -192,7 +192,7 @@ CANN_ASC_STL_API constexpr bool extreme_registrations()
         extreme_registration<char16_t>() && extreme_registration<char32_t>();
 }
 
-CANN_ASC_STL_API constexpr bool logical_registrations()
+asc_stl_lib_api constexpr bool logical_registrations()
 {
     using And = asc::std::logical_and<bool>;
     using Or = asc::std::logical_or<void>;
@@ -212,7 +212,7 @@ CANN_ASC_STL_API constexpr bool logical_registrations()
     return true;
 }
 
-CANN_ASC_STL_API constexpr bool independent_laws()
+asc_stl_lib_api constexpr bool independent_laws()
 {
     const left_projection left{};
     const average mean{};
@@ -236,7 +236,7 @@ CANN_ASC_STL_API constexpr bool independent_laws()
         left(4, 0) != 0;
 }
 
-CANN_ASC_STL_API constexpr bool evaluate(unsigned value)
+asc_stl_lib_api constexpr bool evaluate(unsigned value)
 {
     const auto zero = asc::identity_element<asc::std::plus<void>, unsigned>();
     const auto one = asc::identity_element<asc::std::multiplies<void>, unsigned>();

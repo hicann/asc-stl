@@ -36,10 +36,10 @@
 #include <asc/std/cstddef>
 #include <asc/std/cstdint>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <size_t Alignment, class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T* assume_aligned(T* pointer) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr T* assume_aligned(T* pointer) noexcept
 {
     static_assert(__is_valid_alignment<T>(Alignment), "invalid alignment for T");
     // Make no runtime alignment assumption during constant evaluation: return
@@ -59,12 +59,12 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T* assume_aligned(T* pointer) n
 }
 
 template <size_t Alignment, class T>
-asc_stl_lib_nodiscard CANN_ASC_STL_API bool is_sufficiently_aligned(T* pointer) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api bool is_sufficiently_aligned(T* pointer) noexcept
 {
     static_assert(__is_valid_alignment<T>(Alignment), "invalid alignment for T");
     return (reinterpret_cast<uintptr_t>(pointer) & static_cast<uintptr_t>(Alignment - 1)) == 0;
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_memory_assume_aligned_h

@@ -56,7 +56,7 @@ inline constexpr __ph<8> _8{};
 #include <asc/std/functional>
 
 namespace functional_placeholders_8 {
-CANN_ASC_STL_API int apply(const int* fields)
+asc_stl_lib_api int apply(const int* fields)
 {
     auto select = asc::std::bind(asc::std::identity{}, asc::std::placeholders::_8);
     return select(fields[0], fields[1], fields[2], fields[3], fields[4], fields[5], fields[6], fields[7], fields[8], fields[9]);

@@ -69,7 +69,7 @@
 #include <asc/std/cstddef>
 #include <asc/std/version>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace __span_detail {
 // <asc/memory> specializes this for the supported device tensor types.
@@ -139,10 +139,10 @@ public:
     using reverse_iterator = ::asc::std::reverse_iterator<iterator>;
     static constexpr size_type extent = Extent;
     template <size_t Value = Extent, class = decltype(sizeof(char[Value == 0 ? 1 : -1]))>
-    CANN_ASC_STL_API constexpr span() noexcept
+    asc_stl_lib_api constexpr span() noexcept
     {}
     template <class It, enable_if_t<__span_detail::compatible_iterator<It, element_type>::value, int> = 0>
-    CANN_ASC_STL_API constexpr span(It first, [[maybe_unused]] size_type count) noexcept : data_(to_address(first))
+    asc_stl_lib_api constexpr span(It first, [[maybe_unused]] size_type count) noexcept : data_(to_address(first))
     {
         asc_stl_lib_detail_assert(count == Extent, "size mismatch in span's constructor (iterator, count)");
 #if !asc_stl_lib_detail_device_compilation()
@@ -150,28 +150,28 @@ public:
 #endif
     }
     template <class U, class V, enable_if_t<__span_detail::compatible_sentinel<U*, V*, element_type>::value, int> = 0>
-    CANN_ASC_STL_API constexpr span(U* first, [[maybe_unused]] V* last) noexcept : data_(first)
+    asc_stl_lib_api constexpr span(U* first, [[maybe_unused]] V* last) noexcept : data_(first)
     {
         asc_stl_lib_detail_assert(last - first >= 0 && static_cast<size_type>(last - first) == Extent,
             "size mismatch in span's constructor (pointer, pointer)");
     }
     template <class U, size_t Size,
         enable_if_t<Size == Extent && is_convertible_v<U (*)[], element_type (*)[]>, int> = 0>
-    CANN_ASC_STL_API constexpr span(U (&array_value)[Size]) noexcept : data_(array_value)
+    asc_stl_lib_api constexpr span(U (&array_value)[Size]) noexcept : data_(array_value)
     {}
     template <class U, size_t Size,
         enable_if_t<Size == Extent && is_convertible_v<U (*)[], element_type (*)[]>, int> = 0>
-    CANN_ASC_STL_API constexpr span(array<U, Size>& value) noexcept : data_(value.data())
+    asc_stl_lib_api constexpr span(array<U, Size>& value) noexcept : data_(value.data())
     {}
     template <class U, size_t Size,
         enable_if_t<Size == Extent && is_convertible_v<const U (*)[], element_type (*)[]>, int> = 0>
-    CANN_ASC_STL_API constexpr span(const array<U, Size>& value) noexcept : data_(value.data())
+    asc_stl_lib_api constexpr span(const array<U, Size>& value) noexcept : data_(value.data())
     {}
     template <class U, enable_if_t<is_convertible_v<U (*)[], element_type (*)[]>, int> = 0>
-    CANN_ASC_STL_API constexpr span(const span<U, Extent>& other) noexcept : data_(other.data())
+    asc_stl_lib_api constexpr span(const span<U, Extent>& other) noexcept : data_(other.data())
     {}
     template <class U, enable_if_t<is_convertible_v<U (*)[], element_type (*)[]>, int> = 0>
-    CANN_ASC_STL_API constexpr explicit span(const span<U, dynamic_extent>& other) noexcept : data_(other.data())
+    asc_stl_lib_api constexpr explicit span(const span<U, dynamic_extent>& other) noexcept : data_(other.data())
     {
         asc_stl_lib_detail_assert(other.size() == Extent, "size mismatch in span's constructor (other span)");
     }
@@ -179,14 +179,14 @@ public:
         enable_if_t<__span_detail::compatible_sentinel<It, End, element_type>::value &&
                 !(is_pointer_v<It> && is_pointer_v<End>),
             int> = 0>
-    CANN_ASC_STL_API constexpr explicit span(It first, [[maybe_unused]] End last) noexcept(noexcept(last - first))
+    asc_stl_lib_api constexpr explicit span(It first, [[maybe_unused]] End last) noexcept(noexcept(last - first))
         : data_(to_address(first))
     {
         asc_stl_lib_detail_assert(last - first >= 0 && static_cast<size_type>(last - first) == Extent,
             "size mismatch in span's constructor (iterator, sentinel)");
     }
     template <class Range, enable_if_t<__span_detail::compatible_range<Range, element_type>::value, int> = 0>
-    CANN_ASC_STL_API constexpr explicit span(Range&& range) noexcept(
+    asc_stl_lib_api constexpr explicit span(Range&& range) noexcept(
         noexcept(ranges::data(range)) && noexcept(ranges::size(range)))
         : data_(ranges::data(range))
     {
@@ -195,79 +195,79 @@ public:
         asc_stl_lib_detail_assert(empty() || data_ != nullptr, "span: nonempty view requires storage");
 #endif
     }
-    CANN_ASC_STL_API constexpr iterator begin() const noexcept
+    asc_stl_lib_api constexpr iterator begin() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API constexpr iterator end() const noexcept
+    asc_stl_lib_api constexpr iterator end() const noexcept
     {
         return data_ + Extent;
     }
-    CANN_ASC_STL_API constexpr reverse_iterator rbegin() const noexcept
+    asc_stl_lib_api constexpr reverse_iterator rbegin() const noexcept
     {
         return reverse_iterator(end());
     }
-    CANN_ASC_STL_API constexpr reverse_iterator rend() const noexcept
+    asc_stl_lib_api constexpr reverse_iterator rend() const noexcept
     {
         return reverse_iterator(begin());
     }
-    CANN_ASC_STL_API constexpr reference front() const noexcept
+    asc_stl_lib_api constexpr reference front() const noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "span<T, N>::front() on empty span");
         return data_[0];
     }
-    CANN_ASC_STL_API constexpr reference back() const noexcept
+    asc_stl_lib_api constexpr reference back() const noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "span<T, N>::back() on empty span");
         return data_[Extent - 1];
     }
-    CANN_ASC_STL_API constexpr reference operator[](size_type index) const noexcept
+    asc_stl_lib_api constexpr reference operator[](size_type index) const noexcept
     {
         asc_stl_lib_detail_assert(index < size(), "span<T, N>::operator[](index): index out of range");
         return data_[index];
     }
-    CANN_ASC_STL_API constexpr pointer data() const noexcept
+    asc_stl_lib_api constexpr pointer data() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API constexpr size_type size() const noexcept
+    asc_stl_lib_api constexpr size_type size() const noexcept
     {
         return Extent;
     }
-    CANN_ASC_STL_API constexpr size_type size_bytes() const noexcept
+    asc_stl_lib_api constexpr size_type size_bytes() const noexcept
     {
         return Extent * sizeof(T);
     }
-    CANN_ASC_STL_API constexpr bool empty() const noexcept
+    asc_stl_lib_api constexpr bool empty() const noexcept
     {
         return Extent == 0;
     }
     template <size_t Count>
-    CANN_ASC_STL_API constexpr span<T, Count> first() const noexcept
+    asc_stl_lib_api constexpr span<T, Count> first() const noexcept
     {
         // 三目式避免无符号数与零的无意义比较告警。
         static_assert(Count == 0 ? true : Count <= Extent, "span<T, N>::first<Count>(): Count out of range");
         return {data_, Count};
     }
-    CANN_ASC_STL_API constexpr span<T, dynamic_extent> first(size_type count) const noexcept
+    asc_stl_lib_api constexpr span<T, dynamic_extent> first(size_type count) const noexcept
     {
         asc_stl_lib_detail_assert(count <= size(), "span<T, N>::first(count): count out of range");
         return {data_, count};
     }
     template <size_t Count>
-    CANN_ASC_STL_API constexpr span<T, Count> last() const noexcept
+    asc_stl_lib_api constexpr span<T, Count> last() const noexcept
     {
         // 三目式避免无符号数与零的无意义比较告警。
         static_assert(Count == 0 ? true : Count <= Extent, "span<T, N>::last<Count>(): Count out of range");
         return {data_ + Extent - Count, Count};
     }
-    CANN_ASC_STL_API constexpr span<T, dynamic_extent> last(size_type count) const noexcept
+    asc_stl_lib_api constexpr span<T, dynamic_extent> last(size_type count) const noexcept
     {
         asc_stl_lib_detail_assert(count <= size(), "span<T, N>::last(count): count out of range");
         return {data_ + Extent - count, count};
     }
     template <size_t Offset, size_t Count = dynamic_extent>
-    CANN_ASC_STL_API constexpr auto subspan() const noexcept
+    asc_stl_lib_api constexpr auto subspan() const noexcept
         -> span<T, Count == dynamic_extent ? Extent - Offset : Count>
     {
         // 三目式避免无符号数与零的无意义比较告警。
@@ -277,7 +277,7 @@ public:
             "span<T, N>::subspan<Offset, Count>(): Offset + Count out of range");
         return {data_ + Offset, Count == dynamic_extent ? Extent - Offset : Count};
     }
-    CANN_ASC_STL_API constexpr span<T, dynamic_extent> subspan(
+    asc_stl_lib_api constexpr span<T, dynamic_extent> subspan(
         size_type offset, size_type count = dynamic_extent) const noexcept
     {
         asc_stl_lib_detail_assert(offset <= size(), "span<T, N>::subspan(offset, count): offset out of range");
@@ -303,41 +303,41 @@ public:
     using iterator = pointer;
     using reverse_iterator = ::asc::std::reverse_iterator<iterator>;
     static constexpr size_type extent = dynamic_extent;
-    CANN_ASC_STL_API constexpr span() noexcept = default;
+    asc_stl_lib_api constexpr span() noexcept = default;
     template <class Tensor, class Access = __span_detail::tensor_access<Tensor>,
         enable_if_t<is_convertible_v<typename Access::element_type (*)[], element_type (*)[]>, int> = 0>
-    CANN_ASC_STL_API constexpr span(const Tensor& tensor) noexcept : span(Access::view(tensor))
+    asc_stl_lib_api constexpr span(const Tensor& tensor) noexcept : span(Access::view(tensor))
     {}
 
     template <class It, enable_if_t<__span_detail::compatible_iterator<It, element_type>::value, int> = 0>
-    CANN_ASC_STL_API constexpr span(It first, size_type count) noexcept : data_(to_address(first)), size_(count)
+    asc_stl_lib_api constexpr span(It first, size_type count) noexcept : data_(to_address(first)), size_(count)
     {
 #if !asc_stl_lib_detail_device_compilation()
         asc_stl_lib_detail_assert(empty() || data_ != nullptr, "span: nonempty view requires storage");
 #endif
     }
     template <class U, size_t Size, enable_if_t<is_convertible_v<U (*)[], element_type (*)[]>, int> = 0>
-    CANN_ASC_STL_API constexpr span(U (&array_value)[Size]) noexcept : data_(array_value), size_(Size)
+    asc_stl_lib_api constexpr span(U (&array_value)[Size]) noexcept : data_(array_value), size_(Size)
     {}
     template <class U, size_t Size, enable_if_t<is_convertible_v<U (*)[], element_type (*)[]>, int> = 0>
-    CANN_ASC_STL_API constexpr span(array<U, Size>& value) noexcept : data_(value.data()), size_(Size)
+    asc_stl_lib_api constexpr span(array<U, Size>& value) noexcept : data_(value.data()), size_(Size)
     {}
     template <class U, size_t Size, enable_if_t<is_convertible_v<const U (*)[], element_type (*)[]>, int> = 0>
-    CANN_ASC_STL_API constexpr span(const array<U, Size>& value) noexcept : data_(value.data()), size_(Size)
+    asc_stl_lib_api constexpr span(const array<U, Size>& value) noexcept : data_(value.data()), size_(Size)
     {}
     template <class U, size_t OtherExtent, enable_if_t<is_convertible_v<U (*)[], element_type (*)[]>, int> = 0>
-    CANN_ASC_STL_API constexpr span(const span<U, OtherExtent>& other) noexcept
+    asc_stl_lib_api constexpr span(const span<U, OtherExtent>& other) noexcept
         : data_(other.data()), size_(other.size())
     {}
     template <class It, class End,
         enable_if_t<__span_detail::compatible_sentinel<It, End, element_type>::value, int> = 0>
-    CANN_ASC_STL_API constexpr span(It first, End last) noexcept(noexcept(last - first))
+    asc_stl_lib_api constexpr span(It first, End last) noexcept(noexcept(last - first))
         : data_(to_address(first)), size_(static_cast<size_type>(last - first))
     {
         asc_stl_lib_detail_assert(last - first >= 0, "invalid range in span's constructor (iterator, sentinel)");
     }
     template <class Range, enable_if_t<__span_detail::compatible_range<Range, element_type>::value, int> = 0>
-    CANN_ASC_STL_API constexpr span(Range&& range) noexcept(
+    asc_stl_lib_api constexpr span(Range&& range) noexcept(
         noexcept(ranges::data(range)) && noexcept(ranges::size(range)))
         : data_(ranges::data(range)), size_(static_cast<size_type>(ranges::size(range)))
     {
@@ -345,85 +345,84 @@ public:
         asc_stl_lib_detail_assert(empty() || data_ != nullptr, "span: nonempty view requires storage");
 #endif
     }
-    CANN_ASC_STL_API constexpr iterator begin() const noexcept
+    asc_stl_lib_api constexpr iterator begin() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API constexpr iterator end() const noexcept
+    asc_stl_lib_api constexpr iterator end() const noexcept
     {
         return data_ + size_;
     }
-    CANN_ASC_STL_API constexpr reverse_iterator rbegin() const noexcept
+    asc_stl_lib_api constexpr reverse_iterator rbegin() const noexcept
     {
         return reverse_iterator(end());
     }
-    CANN_ASC_STL_API constexpr reverse_iterator rend() const noexcept
+    asc_stl_lib_api constexpr reverse_iterator rend() const noexcept
     {
         return reverse_iterator(begin());
     }
-    CANN_ASC_STL_API constexpr reference front() const noexcept
+    asc_stl_lib_api constexpr reference front() const noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "span<T>::front() on empty span");
         return data_[0];
     }
-    CANN_ASC_STL_API constexpr reference back() const noexcept
+    asc_stl_lib_api constexpr reference back() const noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "span<T>::back() on empty span");
         return data_[size_ - 1];
     }
-    CANN_ASC_STL_API constexpr reference operator[](size_type index) const noexcept
+    asc_stl_lib_api constexpr reference operator[](size_type index) const noexcept
     {
         asc_stl_lib_detail_assert(index < size(), "span<T>::operator[](index): index out of range");
         return data_[index];
     }
-    CANN_ASC_STL_API constexpr pointer data() const noexcept
+    asc_stl_lib_api constexpr pointer data() const noexcept
     {
         return data_;
     }
-    CANN_ASC_STL_API constexpr size_type size() const noexcept
+    asc_stl_lib_api constexpr size_type size() const noexcept
     {
         return size_;
     }
-    CANN_ASC_STL_API constexpr size_type size_bytes() const noexcept
+    asc_stl_lib_api constexpr size_type size_bytes() const noexcept
     {
         return size_ * sizeof(T);
     }
-    CANN_ASC_STL_API constexpr bool empty() const noexcept
+    asc_stl_lib_api constexpr bool empty() const noexcept
     {
         return size_ == 0;
     }
     template <size_t Count>
-    CANN_ASC_STL_API constexpr span<T, Count> first() const noexcept
+    asc_stl_lib_api constexpr span<T, Count> first() const noexcept
     {
         asc_stl_lib_detail_assert(Count <= size(), "span<T>::first<Count>(): Count out of range");
         return {data_, Count};
     }
-    CANN_ASC_STL_API constexpr span first(size_type count) const noexcept
+    asc_stl_lib_api constexpr span first(size_type count) const noexcept
     {
         asc_stl_lib_detail_assert(count <= size(), "span<T>::first(count): count out of range");
         return {data_, count};
     }
     template <size_t Count>
-    CANN_ASC_STL_API constexpr span<T, Count> last() const noexcept
+    asc_stl_lib_api constexpr span<T, Count> last() const noexcept
     {
         asc_stl_lib_detail_assert(Count <= size(), "span<T>::last<Count>(): Count out of range");
         return {data_ + size_ - Count, Count};
     }
-    CANN_ASC_STL_API constexpr span last(size_type count) const noexcept
+    asc_stl_lib_api constexpr span last(size_type count) const noexcept
     {
         asc_stl_lib_detail_assert(count <= size(), "span<T>::last(count): count out of range");
         return {data_ + size_ - count, count};
     }
     template <size_t Offset, size_t Count = dynamic_extent>
-    CANN_ASC_STL_API constexpr auto subspan() const noexcept
-        -> span<T, Count == dynamic_extent ? dynamic_extent : Count>
+    asc_stl_lib_api constexpr auto subspan() const noexcept -> span<T, Count == dynamic_extent ? dynamic_extent : Count>
     {
         asc_stl_lib_detail_assert(Offset <= size(), "span<T>::subspan<Offset, Count>(): Offset out of range");
         asc_stl_lib_detail_assert(Count == dynamic_extent || Count <= size() - Offset,
             "span<T>::subspan<Offset, Count>(): Offset + Count out of range");
         return {data_ + Offset, Count == dynamic_extent ? size_ - Offset : Count};
     }
-    CANN_ASC_STL_API constexpr span subspan(size_type offset, size_type count = dynamic_extent) const noexcept
+    asc_stl_lib_api constexpr span subspan(size_type offset, size_type count = dynamic_extent) const noexcept
     {
         asc_stl_lib_detail_assert(offset <= size(), "span<T>::subspan(offset, count): offset out of range");
         asc_stl_lib_detail_assert(
@@ -438,20 +437,20 @@ private:
     size_type size_{};
 };
 template <class T, size_t Extent>
-CANN_ASC_STL_API constexpr auto as_bytes(
+asc_stl_lib_api constexpr auto as_bytes(
     span<T, Extent> value) noexcept -> span<const byte, Extent == dynamic_extent ? dynamic_extent : Extent * sizeof(T)>
 {
     return {reinterpret_cast<const byte*>(value.data()), value.size_bytes()};
 }
 template <class T, size_t Extent, enable_if_t<is_same_v<T, remove_cv_t<T>>, int> = 0>
-CANN_ASC_STL_API constexpr auto as_writable_bytes(
+asc_stl_lib_api constexpr auto as_writable_bytes(
     span<T, Extent> value) noexcept -> span<byte, Extent == dynamic_extent ? dynamic_extent : Extent * sizeof(T)>
 {
     return {reinterpret_cast<byte*>(value.data()), value.size_bytes()};
 }
 
 // CTAD guides are declarations with the same execution-space contract as
-// their constructors. Do not add the inline portion of CANN_ASC_STL_API here.
+// their constructors. Do not add the inline portion of asc_stl_lib_api here.
 template <class T, size_t Size>
 asc_stl_lib_host_device span(T (&)[Size]) -> span<T, Size>;
 
@@ -484,6 +483,6 @@ template <class T, size_t Extent>
 inline constexpr bool enable_view<span<T, Extent>> = true;
 }  // namespace ranges
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_span

@@ -21,7 +21,7 @@
 
 namespace asc_stl_tensor_descriptor_test {
 
-CANN_ASC_STL_API constexpr asc::tensor_copy_descriptor<2> make_pair_descriptor(
+asc_stl_lib_api constexpr asc::tensor_copy_descriptor<2> make_pair_descriptor(
     unsigned int first, unsigned int first_pad, unsigned int second, unsigned int second_pad) noexcept
 {
     const unsigned int extents[2] = {first, second};
@@ -31,7 +31,7 @@ CANN_ASC_STL_API constexpr asc::tensor_copy_descriptor<2> make_pair_descriptor(
     return asc::make_tensor_copy_descriptor(extents, strides, strides, pads, zeros);
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline unsigned int evaluate(unsigned int maximum)
+asc_stl_lib_api asc_stl_lib_detail_no_inline unsigned int evaluate(unsigned int maximum)
 {
     unsigned int failures = 0;
     const auto low_product = make_pair_descriptor(maximum, 0, maximum, 0);

@@ -96,7 +96,7 @@ Apply the function object independently to each sample. Inputs and parameters ha
 #include <asc/std/functional>
 
 namespace functional_bit_not_operator_call {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     return asc::std::bit_not<int>{}(x);
 }

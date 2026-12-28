@@ -31,7 +31,7 @@
 #include <asc/std/__cstddef/types.h>
 #include <asc/std/__type_traits/integral_constant.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 struct is_bounded_array : false_type {};
@@ -40,6 +40,6 @@ struct is_bounded_array<T[Size]> : true_type {};
 template <class T>
 inline constexpr bool is_bounded_array_v = is_bounded_array<T>::value;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_is_bounded_array_h

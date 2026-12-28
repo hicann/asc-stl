@@ -57,7 +57,7 @@ Each input tag occupies six chars. The helper accepts a registered view by value
 #include <asc/std/string_view>
 
 template <class View>
-CANN_ASC_STL_API View after_colon(View tag)
+asc_stl_lib_api View after_colon(View tag)
 {
     static_assert(asc::std::ranges::enable_view<View>);
     const auto pos = tag.find(':');

@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/remove_cv.h>
 #include <asc/std/__type_traits/remove_reference.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class _Tp>
 using remove_cvref_t = remove_cv_t<remove_reference_t<_Tp>>;
@@ -46,6 +46,6 @@ struct remove_cvref {
     using type = remove_cvref_t<_Tp>;
 };
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_type_traits_remove_cvref_h

@@ -33,7 +33,7 @@
 #include <asc/std/__type_traits/integral_constant.h>
 #include <asc/std/__type_traits/is_integral.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <size_t...>
 struct __tuple_indices {};
@@ -183,7 +183,7 @@ template <class T, T... Ip>
 struct integer_sequence {
     using value_type = T;
     static_assert(is_integral_v<T>, "std::integer_sequence can only be instantiated with an integral type");
-    static CANN_ASC_STL_API constexpr size_t size() noexcept
+    static asc_stl_lib_api constexpr size_t size() noexcept
     {
         return sizeof...(Ip);
     }
@@ -251,13 +251,13 @@ struct tuple_element<Ip, const integer_sequence<T, Indices...>> {
 };
 
 template <size_t Ip, class T, T... Indices>
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr T get(integer_sequence<T, Indices...>) noexcept
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr T get(integer_sequence<T, Indices...>) noexcept
 {
     static_assert(Ip < sizeof...(Indices), "Index out of bounds in asc::std::get<> (asc::std::integer_sequence)");
     constexpr T indices[]{Indices...};
     return indices[Ip];
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_utility_integer_sequence_h

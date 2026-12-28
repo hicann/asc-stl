@@ -57,7 +57,7 @@ template<class T> struct is_floating_point;
 
 namespace traits_is_floating_point {
 template<class T>
-CANN_ASC_STL_API T evaluate(T x, T y)
+asc_stl_lib_api T evaluate(T x, T y)
 {
     static_assert(asc::std::is_floating_point<T>::value);
     return (x + y) * T(0.5);

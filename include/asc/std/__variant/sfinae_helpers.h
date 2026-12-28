@@ -30,11 +30,11 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__tuple/sfinae_helpers.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class Implementation, bool Copy, bool Move>
 using __variant_sfinae_helper = __tuple_impl_sfinae_helper<Implementation, Copy, Move>;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_variant_sfinae_helpers_h

@@ -59,7 +59,7 @@
 #define asc_stl_lib_detail_has_fp4_e2m1() 0
 #endif  // asc_stl_lib_detail_has_fp4_e2m1
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 enum class __fp_format {
     __binary16,   // IEEE 754 binary16
@@ -80,7 +80,7 @@ enum class __fp_format {
 
 // CCE pure SIMT rejects references to __device__ functions in global
 // initializers, so the probing helpers below are plain constexpr (no
-// CANN_ASC_STL_API): the __fp_format_of_v variable templates call them from
+// asc_stl_lib_api): the __fp_format_of_v variable templates call them from
 // their initializers.
 
 // Probing for float / double / long double formats.
@@ -215,6 +215,6 @@ inline constexpr __fp_format __fp_format_of_v<const volatile T> = __fp_format_of
 template <__fp_format Fmt>
 inline constexpr __fp_format __fp_format_of_v<__asc_fp<Fmt>> = Fmt;
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_floating_point_format_h

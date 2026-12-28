@@ -46,26 +46,26 @@
 namespace asc_stl_b023_test {
 
 struct greater_than_two {
-    CANN_ASC_STL_API constexpr bool operator()(int value) const noexcept
+    asc_stl_lib_api constexpr bool operator()(int value) const noexcept
     {
         return value > 2;
     }
 };
 struct projected_less {
-    CANN_ASC_STL_API constexpr bool operator()(int left, int right) const noexcept
+    asc_stl_lib_api constexpr bool operator()(int left, int right) const noexcept
     {
         return left < right;
     }
 };
 struct negate_projection {
-    CANN_ASC_STL_API constexpr int operator()(int value) const noexcept
+    asc_stl_lib_api constexpr int operator()(int value) const noexcept
     {
         return -value;
     }
 };
 struct counter {
     int calls{};
-    CANN_ASC_STL_API constexpr void operator()([[maybe_unused]] int value) noexcept
+    asc_stl_lib_api constexpr void operator()([[maybe_unused]] int value) noexcept
     {
         ++calls;
     }
@@ -74,16 +74,16 @@ struct counter {
 struct bare_iterator {
     int* pointer;
 
-    CANN_ASC_STL_API constexpr int& operator*() const noexcept
+    asc_stl_lib_api constexpr int& operator*() const noexcept
     {
         return *pointer;
     }
-    CANN_ASC_STL_API constexpr bare_iterator& operator++() noexcept
+    asc_stl_lib_api constexpr bare_iterator& operator++() noexcept
     {
         ++pointer;
         return *this;
     }
-    CANN_ASC_STL_API constexpr long operator-(const bare_iterator& other) const noexcept
+    asc_stl_lib_api constexpr long operator-(const bare_iterator& other) const noexcept
     {
         return pointer - other.pointer;
     }
@@ -99,38 +99,16 @@ struct legacy_forward_traits {
 static_assert(
     asc::std::is_same_v<asc::std::ranges::__iterator_concept<legacy_forward_traits>, asc::std::forward_iterator_tag>);
 
-CANN_ASC_STL_API constexpr bool check_for_each_n()
+asc_stl_lib_api constexpr bool check_for_each_n()
 {
     int values[] = {1, 2, 3};
     auto result = asc::std::ranges::for_each_n(bare_iterator{values}, 3, counter{});
     return result.in.pointer == values + 3 && result.fun.calls == 3;
 }
 
-CANN_ASC_STL_API constexpr int evaluate_core()
+asc_stl_lib_api constexpr int check_text_operations()
 {
     int failures = 0;
-    failures += !check_for_each_n();
-    int values[] = {1, 2, 3, 2, 4};
-    int* end = asc::std::remove(values, values + 5, 2);
-    failures += end != values + 3 || values[0] != 1 || values[1] != 3 || values[2] != 4;
-    int filtered[] = {1, 2, 3, 4};
-    end = asc::std::remove_if(filtered, filtered + 4, greater_than_two{});
-    failures += end != filtered + 2 || filtered[0] != 1 || filtered[1] != 2;
-    const auto pair = asc::std::minmax(values[0], values[2]);
-    failures += pair.first != 1 || pair.second != 4;
-    const int heap[] = {9, 5, 8, 1, 2};
-    failures += !asc::std::is_heap(heap, heap + 5);
-    failures += asc::std::is_sorted(heap, heap + 5);
-    const int sorted[] = {1, 2, 2, 4};
-    failures += !asc::std::is_sorted(sorted, sorted + 4);
-
-    failures += asc::std::saturating_cast<signed char>(300) != 127;
-    failures += asc::std::saturating_cast<unsigned char>(-3) != 0;
-    failures += asc::std::saturating_mul<int>(100000, 100000) != 2147483647;
-    failures += asc::std::saturating_mul<int>(-100000, 100000) != (-2147483647 - 1);
-    failures += asc::std::saturating_mul<unsigned>(4000000000U, 2U) != 0xffffffffU;
-    failures += asc::std::saturating_div<int>((-2147483647 - 1), -1) != 2147483647;
-
     const char text_data[] = {'a', 's', 'c', '-', 's', 't', 'l', '-', 'd', 'e', 'v', 'i', 'c', 'e'};
     const char prefix[] = {'a', 's', 'c'};
     const char suffix[] = {'d', 'e', 'v', 'i', 'c', 'e'};
@@ -166,7 +144,35 @@ CANN_ASC_STL_API constexpr int evaluate_core()
     failures += !(text > lesser_text) || !(greater_text > text);
     failures += !(text <= equal_text) || !(equal_text <= text);
     failures += !(text >= equal_text) || !(equal_text >= text);
+    return failures;
+}
 
+asc_stl_lib_api constexpr int evaluate_core()
+{
+    int failures = 0;
+    failures += !check_for_each_n();
+    int values[] = {1, 2, 3, 2, 4};
+    int* end = asc::std::remove(values, values + 5, 2);
+    failures += end != values + 3 || values[0] != 1 || values[1] != 3 || values[2] != 4;
+    int filtered[] = {1, 2, 3, 4};
+    end = asc::std::remove_if(filtered, filtered + 4, greater_than_two{});
+    failures += end != filtered + 2 || filtered[0] != 1 || filtered[1] != 2;
+    const auto pair = asc::std::minmax(values[0], values[2]);
+    failures += pair.first != 1 || pair.second != 4;
+    const int heap[] = {9, 5, 8, 1, 2};
+    failures += !asc::std::is_heap(heap, heap + 5);
+    failures += asc::std::is_sorted(heap, heap + 5);
+    const int sorted[] = {1, 2, 2, 4};
+    failures += !asc::std::is_sorted(sorted, sorted + 4);
+
+    failures += asc::std::saturating_cast<signed char>(300) != 127;
+    failures += asc::std::saturating_cast<unsigned char>(-3) != 0;
+    failures += asc::std::saturating_mul<int>(100000, 100000) != 2147483647;
+    failures += asc::std::saturating_mul<int>(-100000, 100000) != (-2147483647 - 1);
+    failures += asc::std::saturating_mul<unsigned>(4000000000U, 2U) != 0xffffffffU;
+    failures += asc::std::saturating_div<int>((-2147483647 - 1), -1) != 2147483647;
+
+    failures += check_text_operations();
     projected_less predicate{};
     negate_projection projection{};
     auto projected = asc::std::__make_projected(predicate, projection);
@@ -179,7 +185,7 @@ CANN_ASC_STL_API constexpr int evaluate_core()
 }
 
 #if !asc_stl_lib_detail_device_compilation()
-CANN_ASC_STL_HOST_API int evaluate_host_only()
+asc_stl_lib_host_api int evaluate_host_only()
 {
     int failures = 0;
     const asc::std::string_view text("stl");

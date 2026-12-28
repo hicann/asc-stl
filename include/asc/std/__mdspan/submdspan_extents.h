@@ -50,19 +50,19 @@
 #include <asc/std/array>
 #include <asc/std/tuple>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 // Filter the positions of slices not convertible to index_type (i.e. the ones that
 // contribute a resulting extent).
 template <class IndexType, class... Slices, size_t... FilteredIndices>
-CANN_ASC_STL_API constexpr auto __filter_slices_convertible_to_index(
+asc_stl_lib_api constexpr auto __filter_slices_convertible_to_index(
     index_sequence<FilteredIndices...>, index_sequence<>) noexcept
 {
     return index_sequence<FilteredIndices...>{};
 }
 
 template <class IndexType, class... Slices, size_t... SliceIndices, size_t CurrentIndex, size_t... Remaining>
-CANN_ASC_STL_API constexpr auto __filter_slices_convertible_to_index(
+asc_stl_lib_api constexpr auto __filter_slices_convertible_to_index(
     index_sequence<SliceIndices...>, index_sequence<CurrentIndex, Remaining...>) noexcept
 {
     using slice_type = __get_slice_type<CurrentIndex, Slices...>;
@@ -123,7 +123,7 @@ inline constexpr bool __subextents_is_strided_slice = __subextents_is_strided_sl
 struct __get_subextent {
     // [mdspan.sub.extents-4.2.1]-[mdspan.sub.extents-4.2.5]
     template <class Extents, size_t SliceIndex, class SliceType>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr size_t __get_static_subextents() noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr size_t __get_static_subextents() noexcept
     {
         // [mdspan.sub.extents-4.2.1]-[mdspan.sub.extents-4.2.5]
         if constexpr (is_convertible_v<SliceType, full_extent_t>) {
@@ -144,7 +144,7 @@ struct __get_subextent {
 
     // [mdspan.sub.extents-5.1]-[mdspan.sub.extents-5.2]
     template <size_t SliceIndex, class Extents, class... Slices>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr typename Extents::index_type __get_dynamic_subextents(
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr typename Extents::index_type __get_dynamic_subextents(
         const Extents& source, Slices... slices) noexcept
     {
         using slice_type = __get_slice_type<SliceIndex, Slices...>;
@@ -161,7 +161,7 @@ struct __get_subextent {
     }
 
     template <class Extents, class... Slices, size_t... SliceIndices>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API static constexpr auto __impl(
+    asc_stl_lib_nodiscard asc_stl_lib_api static constexpr auto __impl(
         index_sequence<SliceIndices...>, const Extents& source, Slices... slices) noexcept
     {
         using index_type = typename Extents::index_type;
@@ -171,7 +171,7 @@ struct __get_subextent {
     }
 
     template <class Extents, class... Slices>
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr auto operator()(const Extents& source, Slices... slices) noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr auto operator()(const Extents& source, Slices... slices) noexcept
     {
         asc_stl_lib_detail_assert(
             ::asc::std::__valid_submdspan_slices(::asc::std::index_sequence_for<Slices...>{}, source, slices...),
@@ -190,7 +190,7 @@ inline constexpr bool __is_valid_subextents =
 
 // [mdspan.sub.extents]
 template <class Extents, class... Slices, enable_if_t<(Extents::rank() == sizeof...(Slices)), int> = 0>
-CANN_ASC_STL_API constexpr auto submdspan_extents(const Extents& source, Slices... slices)
+asc_stl_lib_api constexpr auto submdspan_extents(const Extents& source, Slices... slices)
 {
     static_assert(((__is_valid_subextents<typename Extents::index_type, Slices>) && ... && true),
         "[mdspan.sub.extents] For each rank index k of src.extents(), exactly one of the following is true:");
@@ -201,6 +201,6 @@ template <class Extents, class... Slices>
 using __get_subextents_t =
     decltype(::asc::std::submdspan_extents(::asc::std::declval<Extents>(), ::asc::std::declval<Slices>()...));
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_mdspan_submdspan_extents_h

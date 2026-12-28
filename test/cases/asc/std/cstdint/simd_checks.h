@@ -22,7 +22,7 @@
 #include <asc/std/limits>
 
 namespace asc_stl_test_cstdint {
-CANN_ASC_STL_API int check(int seed)
+asc_stl_lib_api void check_integer_limits()
 {
     namespace s = asc::std;
     static_assert(INT8_MIN == s::numeric_limits<s::int8_t>::lowest() &&
@@ -57,6 +57,11 @@ CANN_ASC_STL_API int check(int seed)
     static_assert(INT_LEAST64_MIN == s::numeric_limits<s::int_least64_t>::lowest() &&
         INT_LEAST64_MAX == s::numeric_limits<s::int_least64_t>::max() &&
         UINT_LEAST64_MAX == s::numeric_limits<s::uint_least64_t>::max());
+}
+
+asc_stl_lib_api void check_integer_widths()
+{
+    namespace s = asc::std;
     static_assert(s::numeric_limits<s::int_fast8_t>::is_signed && !s::numeric_limits<s::uint_fast8_t>::is_signed &&
         s::numeric_limits<s::int_fast8_t>::digits >= 7 && s::numeric_limits<s::uint_fast8_t>::digits >= 8);
     static_assert(s::numeric_limits<s::int_fast16_t>::is_signed && !s::numeric_limits<s::uint_fast16_t>::is_signed &&
@@ -73,6 +78,13 @@ CANN_ASC_STL_API int check(int seed)
         s::numeric_limits<s::int_least32_t>::digits >= 31 && s::numeric_limits<s::uint_least32_t>::digits >= 32);
     static_assert(s::numeric_limits<s::int_least64_t>::is_signed && !s::numeric_limits<s::uint_least64_t>::is_signed &&
         s::numeric_limits<s::int_least64_t>::digits >= 63 && s::numeric_limits<s::uint_least64_t>::digits >= 64);
+}
+
+asc_stl_lib_api int check(int seed)
+{
+    namespace s = asc::std;
+    check_integer_limits();
+    check_integer_widths();
     static_assert(INT8_C(0) == 0 && INT8_C(1) == 1 && UINT8_C(0) == 0 && UINT8_C(1) == 1);
     static_assert(INT16_C(0) == 0 && INT16_C(1) == 1 && UINT16_C(0) == 0 && UINT16_C(1) == 1);
     static_assert(INT32_C(0) == 0 && INT32_C(1) == 1 && UINT32_C(0) == 0 && UINT32_C(1) == 1);

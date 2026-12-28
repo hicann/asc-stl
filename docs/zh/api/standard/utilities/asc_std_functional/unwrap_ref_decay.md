@@ -54,7 +54,7 @@ template<class T> struct unwrap_ref_decay;
 #include <asc/std/functional>
 
 namespace functional_unwrap_ref_decay {
-CANN_ASC_STL_API int apply(int x, int y)
+asc_stl_lib_api int apply(int x, int y)
 {
     auto state = asc::std::ref(x);
     using Access = typename asc::std::unwrap_ref_decay<const asc::std::reference_wrapper<int>&>::type;

@@ -38,38 +38,38 @@
 #include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/forward.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 template <class T>
 class reference_wrapper : public __weak_result_type<T> {
-    static CANN_ASC_STL_API constexpr T& __accept(T& value) noexcept
+    static asc_stl_lib_api constexpr T& __accept(T& value) noexcept
     {
         return value;
     }
-    static CANN_ASC_STL_API void __accept(T&&) = delete;
+    static asc_stl_lib_api void __accept(T&&) = delete;
 
 public:
     using type = T;
 
     template <class U, class = enable_if_t<!is_same_v<remove_cvref_t<U>, reference_wrapper>>,
         class = decltype(__accept(::asc::std::declval<U>()))>
-    CANN_ASC_STL_API constexpr reference_wrapper(U&& value) noexcept(
+    asc_stl_lib_api constexpr reference_wrapper(U&& value) noexcept(
         noexcept(reference_wrapper::__accept(::asc::std::forward<U>(value))))
         : pointer_(::asc::std::addressof(__accept(::asc::std::forward<U>(value))))
     {}
 
-    CANN_ASC_STL_API constexpr operator T&() const noexcept
+    asc_stl_lib_api constexpr operator T&() const noexcept
     {
         return *pointer_;
     }
 
-    CANN_ASC_STL_API constexpr T& get() const noexcept
+    asc_stl_lib_api constexpr T& get() const noexcept
     {
         return *pointer_;
     }
 
     template <class... Args>
-    CANN_ASC_STL_API constexpr invoke_result_t<T&, Args...> operator()(Args&&... args) const
+    asc_stl_lib_api constexpr invoke_result_t<T&, Args...> operator()(Args&&... args) const
         noexcept(is_nothrow_invocable_v<T&, Args...>)
     {
         return ::asc::std::invoke(get(),          // NOLINT(build/include_what_you_use)
@@ -84,31 +84,31 @@ template <class T>
 reference_wrapper(T&) -> reference_wrapper<T>;
 
 template <class T>
-CANN_ASC_STL_API constexpr reference_wrapper<T> ref(T& value) noexcept
+asc_stl_lib_api constexpr reference_wrapper<T> ref(T& value) noexcept
 {
     return reference_wrapper<T>(value);
 }
 template <class T>
 void ref(const T&&) = delete;
 template <class T>
-CANN_ASC_STL_API constexpr reference_wrapper<T> ref(reference_wrapper<T> value) noexcept
+asc_stl_lib_api constexpr reference_wrapper<T> ref(reference_wrapper<T> value) noexcept
 {
     return value;
 }
 
 template <class T>
-CANN_ASC_STL_API constexpr reference_wrapper<const T> cref(const T& value) noexcept
+asc_stl_lib_api constexpr reference_wrapper<const T> cref(const T& value) noexcept
 {
     return reference_wrapper<const T>(value);
 }
 template <class T>
 void cref(const T&&) = delete;
 template <class T>
-CANN_ASC_STL_API constexpr reference_wrapper<const T> cref(reference_wrapper<T> value) noexcept
+asc_stl_lib_api constexpr reference_wrapper<const T> cref(reference_wrapper<T> value) noexcept
 {
     return reference_wrapper<const T>(value.get());
 }
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_functional_reference_wrapper_h

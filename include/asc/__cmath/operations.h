@@ -39,42 +39,42 @@ namespace asc::detail {
 // so Host, D-SIMD and D-SIMT share one spelling.  The delivered float math
 // itself is owned by the standard __cmath backend.
 #if !asc_stl_lib_detail_device_compilation()
-CANN_ASC_STL_API constexpr bool math_is_nan(float value) noexcept
+asc_stl_lib_api constexpr bool math_is_nan(float value) noexcept
 #else
-CANN_ASC_STL_API bool math_is_nan(float value) noexcept
+asc_stl_lib_api bool math_is_nan(float value) noexcept
 #endif
 {
     return __builtin_isnan(value);
 }
 
 #if !asc_stl_lib_detail_device_compilation()
-CANN_ASC_STL_API constexpr bool math_is_inf(float value) noexcept
+asc_stl_lib_api constexpr bool math_is_inf(float value) noexcept
 #else
-CANN_ASC_STL_API bool math_is_inf(float value) noexcept
+asc_stl_lib_api bool math_is_inf(float value) noexcept
 #endif
 {
     return __builtin_isinf(value);
 }
 
 #if !asc_stl_lib_detail_device_compilation()
-CANN_ASC_STL_API constexpr bool math_sign_bit(float value) noexcept
+asc_stl_lib_api constexpr bool math_sign_bit(float value) noexcept
 #else
-CANN_ASC_STL_API bool math_sign_bit(float value) noexcept
+asc_stl_lib_api bool math_sign_bit(float value) noexcept
 #endif
 {
     return __builtin_signbit(value);
 }
 
 #if !asc_stl_lib_detail_device_compilation()
-CANN_ASC_STL_API constexpr float math_quiet_nan() noexcept
+asc_stl_lib_api constexpr float math_quiet_nan() noexcept
 #else
-CANN_ASC_STL_API float math_quiet_nan() noexcept
+asc_stl_lib_api float math_quiet_nan() noexcept
 #endif
 {
     return __builtin_nanf("");
 }
 
-CANN_ASC_STL_API constexpr float math_infinity() noexcept
+asc_stl_lib_api constexpr float math_infinity() noexcept
 {
     return __builtin_huge_valf();
 }
@@ -83,7 +83,7 @@ CANN_ASC_STL_API constexpr float math_infinity() noexcept
 // not 3) that preserves the sign of a zero input, so the standard signed-zero
 // contract survives backend dispatch.  Callers wanting std::round semantics
 // must not route through this primitive.
-CANN_ASC_STL_API constexpr float math_round_preserve_zero(float value) noexcept
+asc_stl_lib_api constexpr float math_round_preserve_zero(float value) noexcept
 {
     if (value == 0.0f || math_is_nan(value) || math_is_inf(value)) {
         return value;

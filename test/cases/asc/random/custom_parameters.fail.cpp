@@ -15,7 +15,7 @@
  */
 
 #include <asc/random>
-CANN_ASC_STL_API void rejected_random_interface()
+asc_stl_lib_api void rejected_random_interface()
 {
     asc::pcg64_engine<0, 1, 0, 1> removed;
 }

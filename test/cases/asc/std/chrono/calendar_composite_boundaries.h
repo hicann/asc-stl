@@ -23,7 +23,7 @@
 namespace asc_stl_test_chrono::composite_boundaries {
 namespace c = ::asc::std::chrono;
 
-CANN_ASC_STL_API int year_and_month(int d)
+asc_stl_lib_api int year_and_month(int d)
 {
     const c::year_month invalid{c::year{2000 + d}, c::month{0}};
     if (invalid.month() != c::month{0} || invalid.year() != c::year{2000} || invalid.ok())
@@ -39,7 +39,16 @@ CANN_ASC_STL_API int year_and_month(int d)
     return member_boundaries::destroy_calendar(ym, true) && member_boundaries::destroy_calendar(invalid, false) ? 0 : 5;
 }
 
-CANN_ASC_STL_API int dates(int d)
+template <class DateType, class LeapType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_date_assignment(DateType& date, LeapType& leap)
+{
+    if (&(date = leap) != &date || date != leap || &(date += c::years{1}) != &date || date.ok() ||
+        date.day() != c::day{29} || &(date -= c::years{1}) != &date || date != leap)
+        return 3;
+    return 0;
+}
+
+asc_stl_lib_api int dates(int d)
 {
     const c::year_month_day leap{c::year{2000 + d}, c::February, c::day{29}};
     const c::year_month_day century{c::year{1900 + d}, c::February, c::day{29}};
@@ -50,9 +59,8 @@ CANN_ASC_STL_API int dates(int d)
     const c::year_month_day local{c::local_days{c::days{-1 + d}}};
     if (date != c::year{1969} / c::December / 31 || date != local)
         return 2;
-    if (&(date = leap) != &date || date != leap || &(date += c::years{1}) != &date || date.ok() ||
-        date.day() != c::day{29} || &(date -= c::years{1}) != &date || date != leap)
-        return 3;
+    if (const int failure = check_date_assignment(date, leap))
+        return failure;
     date = c::year{2024 + d} / c::January / 31;
     if (&(date += c::months{1}) != &date || date.ok() || date.month() != c::February || date.day() != c::day{31})
         return 4;
@@ -62,7 +70,19 @@ CANN_ASC_STL_API int dates(int d)
                                                                                                                     6;
 }
 
-CANN_ASC_STL_API int last_day(int d)
+template <class DateType, class LeapType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_last_day_arithmetic(DateType& date, LeapType& leap)
+{
+    if (&(date -= c::years{100}) != &date || date.day() != c::day{28} || &(date += c::years{100}) != &date ||
+        date.day() != c::day{29})
+        return 3;
+    if (&(date -= c::months{2}) != &date || date.year() != c::year{1999} || date.month() != c::December ||
+        date.day() != c::day{31} || &(date += c::months{2}) != &date || date != leap)
+        return 4;
+    return 0;
+}
+
+asc_stl_lib_api int last_day(int d)
 {
     using date_type = c::year_month_day_last;
     const date_type leap{c::year{2000 + d}, c::February / c::last};
@@ -74,19 +94,27 @@ CANN_ASC_STL_API int last_day(int d)
     if (date.day() != c::day{28} || &(date = leap) != &date || date.year() != c::year{2000} ||
         date.month_day_last() != c::February / c::last)
         return 2;
-    if (&(date -= c::years{100}) != &date || date.day() != c::day{28} || &(date += c::years{100}) != &date ||
-        date.day() != c::day{29})
-        return 3;
-    if (&(date -= c::months{2}) != &date || date.year() != c::year{1999} || date.month() != c::December ||
-        date.day() != c::day{31} || &(date += c::months{2}) != &date || date != leap)
-        return 4;
+    if (const int failure = check_last_day_arithmetic(date, leap))
+        return failure;
     if (&(date = date_type{invalid}) != &date || date.ok() || date.month() != c::month{13})
         return 5;
     return member_boundaries::destroy_calendar(leap, true) && member_boundaries::destroy_calendar(invalid, false) ? 0 :
                                                                                                                     6;
 }
 
-CANN_ASC_STL_API int indexed_weekday(int d)
+template <class DateType, class FifthType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_indexed_weekday_arithmetic(DateType& date, FifthType& fifth)
+{
+    if (&(date = fifth) != &date || date != fifth || &(date += c::years{1}) != &date || date.ok() ||
+        date.weekday_indexed() != c::Thursday[5] || &(date -= c::years{1}) != &date || date != fifth)
+        return 3;
+    if (&(date -= c::months{2}) != &date || date.year() != c::year{2023} || date.month() != c::December || date.ok() ||
+        &(date += c::months{2}) != &date || date != fifth)
+        return 4;
+    return 0;
+}
+
+asc_stl_lib_api int indexed_weekday(int d)
 {
     using date_type = c::year_month_weekday;
     const date_type fifth{c::year{2024 + d}, c::February, c::Thursday[5]};
@@ -100,27 +128,17 @@ CANN_ASC_STL_API int indexed_weekday(int d)
     if (date != local || date.year() != c::year{1969} || date.month() != c::December ||
         date.weekday() != c::Wednesday || date.index() != 5)
         return 2;
-    if (&(date = fifth) != &date || date != fifth || &(date += c::years{1}) != &date || date.ok() ||
-        date.weekday_indexed() != c::Thursday[5] || &(date -= c::years{1}) != &date || date != fifth)
-        return 3;
-    if (&(date -= c::months{2}) != &date || date.year() != c::year{2023} || date.month() != c::December || date.ok() ||
-        &(date += c::months{2}) != &date || date != fifth)
-        return 4;
+    if (const int failure = check_indexed_weekday_arithmetic(date, fifth))
+        return failure;
     if (&(date = date_type{missing}) != &date || date.ok() || date.index() != 5)
         return 5;
     return member_boundaries::destroy_calendar(fifth, true) && member_boundaries::destroy_calendar(missing, false) ? 0 :
                                                                                                                      6;
 }
 
-CANN_ASC_STL_API int last_weekday(int d)
+template <class DateType, class LeapType>
+asc_stl_lib_api asc_stl_lib_detail_force_inline int check_last_weekday_arithmetic(DateType& date, LeapType& leap)
 {
-    using date_type = c::year_month_weekday_last;
-    const date_type leap{c::year{2024 + d}, c::February, c::Thursday[c::last]};
-    const date_type invalid{c::year{2024 + d}, c::February, c::weekday{8}[c::last]};
-    if (!leap.ok() || invalid.ok() || invalid.weekday() != c::weekday{8} ||
-        invalid.weekday_last().weekday() != c::weekday{8})
-        return 1;
-    date_type date{invalid};
     if (&(date = leap) != &date || date.weekday() != c::Thursday || date.weekday_last() != c::Thursday[c::last] ||
         c::year_month_day{c::sys_days{date}}.day() != c::day{29})
         return 2;
@@ -130,13 +148,27 @@ CANN_ASC_STL_API int last_weekday(int d)
     if (&(date -= c::months{2}) != &date || date.year() != c::year{2023} || date.month() != c::December ||
         c::year_month_day{c::sys_days{date}}.day() != c::day{28} || &(date += c::months{2}) != &date || date != leap)
         return 4;
+    return 0;
+}
+
+asc_stl_lib_api int last_weekday(int d)
+{
+    using date_type = c::year_month_weekday_last;
+    const date_type leap{c::year{2024 + d}, c::February, c::Thursday[c::last]};
+    const date_type invalid{c::year{2024 + d}, c::February, c::weekday{8}[c::last]};
+    if (!leap.ok() || invalid.ok() || invalid.weekday() != c::weekday{8} ||
+        invalid.weekday_last().weekday() != c::weekday{8})
+        return 1;
+    date_type date{invalid};
+    if (const int failure = check_last_weekday_arithmetic(date, leap))
+        return failure;
     if (&(date = date_type{invalid}) != &date || date.ok())
         return 5;
     return member_boundaries::destroy_calendar(leap, true) && member_boundaries::destroy_calendar(invalid, false) ? 0 :
                                                                                                                     6;
 }
 
-CANN_ASC_STL_API int intervals_and_literals(int d)
+asc_stl_lib_api int intervals_and_literals(int d)
 {
     using ::asc::std::chrono::operator"" d;
     using ::asc::std::chrono::operator"" y;
@@ -154,7 +186,7 @@ CANN_ASC_STL_API int intervals_and_literals(int d)
     return 0;
 }
 
-CANN_ASC_STL_API int check(int delta)
+asc_stl_lib_api int check(int delta)
 {
     const int results[] = {year_and_month(delta), dates(delta), last_day(delta), indexed_weekday(delta),
         last_weekday(delta), intervals_and_literals(delta)};

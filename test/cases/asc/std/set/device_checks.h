@@ -23,13 +23,49 @@
 
 namespace asc_stl_test_set {
 struct ascending {
-    CANN_ASC_STL_HOST_SIMT_API bool operator()(int a, int b) const
+    asc_stl_lib_host_simt_api bool operator()(int a, int b) const
     {
         return a < b;
     }
 };
 
-CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
+template <class AType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_set_insertion(AType& a, int seed)
+{
+    using value = typename AType::value_type;
+    if (!a.empty() || a.begin() != a.end() || a.count(9) || a.find(9) != a.end())
+        return 1;
+    for (int n = 0; n < 19; ++n) {
+        const int k = (seed * n) % 19;
+        const value input = k;
+        auto inserted = a.insert(input);
+        auto duplicate = a.insert(static_cast<int>(k));
+        if (!inserted.second || duplicate.second || inserted.first != duplicate.first || a.count(k) != 1)
+            return 2;
+        if (*inserted.first != k || *duplicate.first != k || a.find(k) != inserted.first)
+            return 3;
+    }
+    return 0;
+}
+
+template <class AType>
+asc_stl_lib_host_simt_api asc_stl_lib_detail_force_inline int check_ordered_values(AType& a)
+{
+    unsigned visited = 0;
+    unsigned members = 0;
+    for (auto it = a.begin(); it != a.end(); ++it) {
+        const int key = *it;
+        if (key != static_cast<int>(visited))
+            return 5;
+        if (key < 0 || key >= 19 || (members & (1u << key)))
+            return 6;
+        members |= 1u << key;
+        ++visited;
+    }
+    return visited == a.size() && members == (1u << 19) - 1 && a.find(23) == a.end() ? 0 : 7;
+}
+
+asc_stl_lib_host_simt_api int check(int seed, void* workspace)
 {
     using allocator = asc_stl_test::inline_arena_allocator<int>;
     using table = asc::std::set<int, ascending, allocator>;
@@ -41,31 +77,10 @@ CANN_ASC_STL_HOST_SIMT_API int check(int seed, void* workspace)
     auto& state = asc_stl_test::start_inline_arena(workspace);
     {
         table a{ascending{}, allocator(&state)};
-        if (!a.empty() || a.begin() != a.end() || a.count(9) || a.find(9) != a.end())
-            return 1;
-        for (int n = 0; n < 19; ++n) {
-            const int k = (seed * n) % 19;
-            const value input = k;
-            auto inserted = a.insert(input);
-            auto duplicate = a.insert(static_cast<int>(k));
-            if (!inserted.second || duplicate.second || inserted.first != duplicate.first || a.count(k) != 1)
-                return 2;
-            if (*inserted.first != k || *duplicate.first != k || a.find(k) != inserted.first)
-                return 3;
-        }
-        unsigned visited = 0;
-        unsigned members = 0;
-        for (auto it = a.begin(); it != a.end(); ++it) {
-            const int key = *it;
-            if (key != static_cast<int>(visited))
-                return 5;
-            if (key < 0 || key >= 19 || (members & (1u << key)))
-                return 6;
-            members |= 1u << key;
-            ++visited;
-        }
-        if (visited != a.size() || members != (1u << 19) - 1 || a.find(23) != a.end())
-            return 7;
+        if (const int failure = check_set_insertion(a, seed))
+            return failure;
+        if (const int failure = check_ordered_values(a))
+            return failure;
         table moved(static_cast<table&&>(a));
         table target{allocator(&state)};
         target.insert(-1);

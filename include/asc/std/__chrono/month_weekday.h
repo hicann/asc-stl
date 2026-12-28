@@ -31,7 +31,7 @@
 #include <asc/std/__chrono/month.h>
 #include <asc/std/__chrono/weekday.h>
 
-CANN_ASC_STL_BEGIN_NAMESPACE
+asc_stl_lib_begin_namespace
 
 namespace chrono {
 
@@ -41,36 +41,36 @@ private:
     chrono::weekday_indexed __weekday_indexed_;
 
 public:
-    CANN_ASC_STL_API month_weekday() = default;
-    CANN_ASC_STL_API constexpr month_weekday(
+    asc_stl_lib_api month_weekday() = default;
+    asc_stl_lib_api constexpr month_weekday(
         const chrono::month& __month, const chrono::weekday_indexed& __weekday_indexed) noexcept
         : __month_{__month}, __weekday_indexed_{__weekday_indexed}
     {}
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::month month() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr chrono::month month() const noexcept
     {
         return __month_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::weekday_indexed weekday_indexed() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr chrono::weekday_indexed weekday_indexed() const noexcept
     {
         return __weekday_indexed_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool ok() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool ok() const noexcept
     {
         return __month_.ok() && __weekday_indexed_.ok();
     }
 
     // comparisons
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator==(
         const month_weekday& __lhs, const month_weekday& __rhs) noexcept
     {
         return __lhs.month() == __rhs.month() && __lhs.weekday_indexed() == __rhs.weekday_indexed();
     }
 
 #if !asc_stl_lib_detail_has_cxx20()
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator!=(
         const month_weekday& __lhs, const month_weekday& __rhs) noexcept
     {
         return __lhs.month() != __rhs.month() || __lhs.weekday_indexed() != __rhs.weekday_indexed();
@@ -79,25 +79,25 @@ public:
 };
 
 // arithmetics
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_weekday operator/(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_weekday operator/(
     const chrono::month& __lhs, const chrono::weekday_indexed& __rhs) noexcept
 {
     return month_weekday{__lhs, __rhs};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_weekday operator/(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_weekday operator/(
     int __lhs, const chrono::weekday_indexed& __rhs) noexcept
 {
     return month_weekday{chrono::month(__lhs), __rhs};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_weekday operator/(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_weekday operator/(
     const chrono::weekday_indexed& __lhs, const chrono::month& __rhs) noexcept
 {
     return month_weekday{__rhs, __lhs};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_weekday operator/(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_weekday operator/(
     const chrono::weekday_indexed& __lhs, int __rhs) noexcept
 {
     return month_weekday{chrono::month(__rhs), __lhs};
@@ -109,35 +109,35 @@ private:
     chrono::weekday_last __weekday_last_;
 
 public:
-    CANN_ASC_STL_API constexpr month_weekday_last(
+    asc_stl_lib_api constexpr month_weekday_last(
         const chrono::month& __month, const chrono::weekday_last& __weekday_last) noexcept
         : __month_{__month}, __weekday_last_{__weekday_last}
     {}
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::month month() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr chrono::month month() const noexcept
     {
         return __month_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr chrono::weekday_last weekday_last() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr chrono::weekday_last weekday_last() const noexcept
     {
         return __weekday_last_;
     }
 
-    asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr bool ok() const noexcept
+    asc_stl_lib_nodiscard asc_stl_lib_api constexpr bool ok() const noexcept
     {
         return __month_.ok() && __weekday_last_.ok();
     }
 
     // comparisons
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator==(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator==(
         const month_weekday_last& __lhs, const month_weekday_last& __rhs) noexcept
     {
         return __lhs.month() == __rhs.month() && __lhs.weekday_last() == __rhs.weekday_last();
     }
 
 #if !asc_stl_lib_detail_has_cxx20()
-    asc_stl_lib_nodiscard CANN_ASC_STL_API friend constexpr bool operator!=(
+    asc_stl_lib_nodiscard asc_stl_lib_api friend constexpr bool operator!=(
         const month_weekday_last& __lhs, const month_weekday_last& __rhs) noexcept
     {
         return __lhs.month() != __rhs.month() || __lhs.weekday_last() != __rhs.weekday_last();
@@ -146,25 +146,25 @@ public:
 };
 
 // arithmetics
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_weekday_last operator/(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_weekday_last operator/(
     const chrono::month& __lhs, const chrono::weekday_last& __rhs) noexcept
 {
     return month_weekday_last{__lhs, __rhs};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_weekday_last operator/(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_weekday_last operator/(
     int __lhs, const chrono::weekday_last& __rhs) noexcept
 {
     return month_weekday_last{chrono::month(__lhs), __rhs};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_weekday_last operator/(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_weekday_last operator/(
     const chrono::weekday_last& __lhs, const chrono::month& __rhs) noexcept
 {
     return month_weekday_last{__rhs, __lhs};
 }
 
-asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_weekday_last operator/(
+asc_stl_lib_nodiscard asc_stl_lib_api constexpr month_weekday_last operator/(
     const chrono::weekday_last& __lhs, int __rhs) noexcept
 {
     return month_weekday_last{chrono::month(__rhs), __lhs};
@@ -172,6 +172,6 @@ asc_stl_lib_nodiscard CANN_ASC_STL_API constexpr month_weekday_last operator/(
 
 }  // namespace chrono
 
-CANN_ASC_STL_END_NAMESPACE
+asc_stl_lib_end_namespace
 
 #endif  // asc_stl_lib_guard_std_detail_chrono_month_weekday_h

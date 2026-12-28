@@ -59,7 +59,7 @@ inline constexpr bool satisfies_random_access_range = asc::std::ranges::random_a
 #include <asc/std/ranges>
 
 namespace row_random_access_range {
-CANN_ASC_STL_API int reduce(int (&data)[4], unsigned length)
+asc_stl_lib_api int reduce(int (&data)[4], unsigned length)
 {
     using Row = asc::std::ranges::subrange<int*>;
     Row view(data, data + length);

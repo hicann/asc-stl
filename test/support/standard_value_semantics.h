@@ -38,36 +38,66 @@ struct offsets {
     int first;
     int second;
 
-    CANN_ASC_STL_API constexpr offsets(int left, int right) : first(left), second(right)
+    asc_stl_lib_api constexpr offsets(int left, int right) : first(left), second(right)
     {}
 
-    CANN_ASC_STL_API int operator()(int delta) const
+    asc_stl_lib_api int operator()(int delta) const
     {
         return first + second + delta;
     }
 };
 
-CANN_ASC_STL_API int evaluate_function_objects(int seed)
+asc_stl_lib_api int check_arithmetic_functors(int left, int right)
+{
+    if (right == 0)
+        return 1;
+    if (ast::plus<int>{}(left, right) != left + right ||
+        ast::minus<>{}(left, static_cast<long>(right)) != left - right ||
+        ast::multiplies<int>{}(left, right) != left * right || ast::divides<int>{}(left, right) != left / right ||
+        ast::modulus<int>{}(left, right) != left % right || ast::negate<int>{}(left) != -left)
+        return 1;
+    if (ast::bit_and<int>{}(left, right) != (left & right) || ast::bit_or<int>{}(left, right) != (left | right) ||
+        ast::bit_xor<int>{}(left, right) != (left ^ right) || ast::bit_not<int>{}(left) != ~left)
+        return 2;
+    return 0;
+}
+
+asc_stl_lib_api int check_comparison_functors(int left, int right, bool less, bool equal)
+{
+    if (ast::equal_to<>{}(left, right) != equal || ast::not_equal_to<int>{}(left, right) == equal ||
+        ast::less<int>{}(left, right) != less || ast::less_equal<int>{}(left, right) != (less || equal) ||
+        ast::greater<int>{}(left, right) != !(less || equal) || ast::greater_equal<int>{}(left, right) == less ||
+        ast::logical_and<>{}(less, equal) || ast::logical_or<>{}(less, equal) != (less || equal) ||
+        ast::logical_not<>{}(less) == less)
+        return 3;
+    return 0;
+}
+
+asc_stl_lib_api int check_search_results(int seed)
+{
+    const int haystack[] = {seed, seed + 1, seed, seed + 2};
+    const int needle[] = {seed, seed + 2};
+    const int missing[] = {seed + 2, seed + 1};
+    const auto found = ast::default_searcher(needle, needle + 2)(haystack, haystack + 4);
+    const auto absent = ast::default_searcher(missing, missing + 2)(haystack, haystack + 4);
+    const auto empty = ast::default_searcher(needle, needle)(haystack, haystack + 4);
+    if (found.first != haystack + 2 || found.second != haystack + 4 || absent.first != haystack + 4 ||
+        absent.second != haystack + 4 || empty.first != haystack || empty.second != haystack)
+        return 6;
+    return 0;
+}
+
+asc_stl_lib_api int evaluate_function_objects(int seed)
 {
     for (int offset = 0; offset < 8; ++offset) {
         const int left = seed + offset;
         const int right = offset + 1;
-        if (ast::plus<int>{}(left, right) != left + right ||
-            ast::minus<>{}(left, static_cast<long>(right)) != left - right ||
-            ast::multiplies<int>{}(left, right) != left * right || ast::divides<int>{}(left, right) != left / right ||
-            ast::modulus<int>{}(left, right) != left % right || ast::negate<int>{}(left) != -left)
-            return 1;
-        if (ast::bit_and<int>{}(left, right) != (left & right) || ast::bit_or<int>{}(left, right) != (left | right) ||
-            ast::bit_xor<int>{}(left, right) != (left ^ right) || ast::bit_not<int>{}(left) != ~left)
-            return 2;
+        if (const int failure = check_arithmetic_functors(left, right))
+            return failure;
         const bool less = left < right;
         const bool equal = left == right;
-        if (ast::equal_to<>{}(left, right) != equal || ast::not_equal_to<int>{}(left, right) == equal ||
-            ast::less<int>{}(left, right) != less || ast::less_equal<int>{}(left, right) != (less || equal) ||
-            ast::greater<int>{}(left, right) != !(less || equal) || ast::greater_equal<int>{}(left, right) == less ||
-            ast::logical_and<>{}(less, equal) || ast::logical_or<>{}(less, equal) != (less || equal) ||
-            ast::logical_not<>{}(less) == less)
-            return 3;
+        if (const int failure = check_comparison_functors(left, right, less, equal))
+            return failure;
         if (ast::ranges::equal_to{}(left, right) != equal || ast::ranges::not_equal_to{}(left, right) == equal ||
             ast::ranges::less{}(left, right) != less || ast::ranges::less_equal{}(left, right) != (less || equal) ||
             ast::ranges::greater{}(left, right) != !(less || equal) ||
@@ -81,19 +111,10 @@ CANN_ASC_STL_API int evaluate_function_objects(int seed)
         &ast::identity{}(callable) != &callable || ast::invoke(reference, 5) != seed + 9)
         return 5;
 
-    const int haystack[] = {seed, seed + 1, seed, seed + 2};
-    const int needle[] = {seed, seed + 2};
-    const int missing[] = {seed + 2, seed + 1};
-    const auto found = ast::default_searcher(needle, needle + 2)(haystack, haystack + 4);
-    const auto absent = ast::default_searcher(missing, missing + 2)(haystack, haystack + 4);
-    const auto empty = ast::default_searcher(needle, needle)(haystack, haystack + 4);
-    if (found.first != haystack + 2 || found.second != haystack + 4 || absent.first != haystack + 4 ||
-        absent.second != haystack + 4 || empty.first != haystack || empty.second != haystack)
-        return 6;
-    return 0;
+    return check_search_results(seed);
 }
 
-CANN_ASC_STL_API int evaluate_value_types(int seed)
+asc_stl_lib_api int check_arrays_and_pairs(int seed)
 {
     const ast::array<int, 2> low{seed, 1};
     const ast::array<int, 2> high{seed, 2};
@@ -112,7 +133,11 @@ CANN_ASC_STL_API int evaluate_value_types(int seed)
     left_pair = another;
     if (!(left_pair == another) || left_pair.second != 4L)
         return 3;
+    return 0;
+}
 
+asc_stl_lib_api int check_tuples(int seed)
+{
     using tuple_type = ast::tuple<int, long>;  // NOLINT(build/include_what_you_use)
     tuple_type left_tuple{seed, 3L};
     tuple_type other{seed, 5L};
@@ -129,13 +154,22 @@ CANN_ASC_STL_API int evaluate_value_types(int seed)
     const auto constructed = ast::make_from_tuple<offsets>(offset_tuple{seed, 2});
     if (ast::get<2>(flat) != seed + 1 || constructed.first != seed || constructed.second != 2)
         return 13;
+    return 0;
+}
+
+asc_stl_lib_api int check_exchange_and_compare(int seed)
+{
     int count = seed;
     if (ast::exchange(count, seed + 1) != seed || count != seed + 1 || ast::make_pair(seed, 5L).second != 5L ||
         ast::cmp_equal(-1, static_cast<unsigned>(seed)) || !ast::cmp_not_equal(-1, static_cast<unsigned>(seed)) ||
         ast::cmp_greater(seed, 1u) != (seed > 1) || !ast::cmp_greater_equal(seed, static_cast<unsigned>(seed)) ||
         !ast::cmp_less_equal(-1, 0u))
         return 14;
+    return 0;
+}
 
+asc_stl_lib_api int check_optional_values(int seed)
+{
     ast::optional<int> optional;
     if (optional || optional.value_or(seed) != seed)
         return 6;
@@ -154,7 +188,11 @@ CANN_ASC_STL_API int evaluate_value_types(int seed)
         !(copy > ast::nullopt) || !(copy >= copy) || !(copy == copy) || !(copy != optional) ||
         copy.operator->() == nullptr)
         return 8;
+    return 0;
+}
 
+asc_stl_lib_api int check_expected_values(int seed)
+{
     const ast::unexpected<int> error(seed + 4);
     const ast::unexpect_t unexpect{};
     ast::expected<int, int> result(unexpect, error.error());
@@ -163,7 +201,11 @@ CANN_ASC_STL_API int evaluate_value_types(int seed)
     result = seed;
     if (!result || *result != seed)
         return 10;
+    return 0;
+}
 
+asc_stl_lib_api int check_variant_values(int seed)
+{
     ast::variant<int, long> variant(seed);
     ast::variant<int, long> larger(ast::in_place_index<1>, static_cast<long>(seed + 1));
     if (!ast::holds_alternative<int>(variant) || !(variant < larger) || !(variant <= larger) || !(larger > variant) ||
@@ -176,7 +218,22 @@ CANN_ASC_STL_API int evaluate_value_types(int seed)
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_bytes_and_complex(int seed)
+asc_stl_lib_api int evaluate_value_types(int seed)
+{
+    if (const int failure = check_arrays_and_pairs(seed))
+        return failure;
+    if (const int failure = check_tuples(seed))
+        return failure;
+    if (const int failure = check_exchange_and_compare(seed))
+        return failure;
+    if (const int failure = check_optional_values(seed))
+        return failure;
+    if (const int failure = check_expected_values(seed))
+        return failure;
+    return check_variant_values(seed);
+}
+
+asc_stl_lib_api int evaluate_bytes_and_complex(int seed)
 {
     for (unsigned index = 0; index != 16; ++index) {
         const unsigned value = (static_cast<unsigned>(seed) + index * 17) & 255u;
@@ -219,7 +276,7 @@ CANN_ASC_STL_API int evaluate_bytes_and_complex(int seed)
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_integer_text(int seed)
+asc_stl_lib_api int evaluate_integer_text(int seed)
 {
     const char overflow[] = {'1', '2', '8', 'x'};
     signed char decoded = static_cast<signed char>(seed % 16);
@@ -240,7 +297,7 @@ CANN_ASC_STL_API int evaluate_integer_text(int seed)
     return 0;
 }
 
-CANN_ASC_STL_API asc_stl_lib_detail_no_inline int evaluate_text_boundaries(int seed)
+asc_stl_lib_api asc_stl_lib_detail_no_inline int evaluate_text_boundaries(int seed)
 {
     if (const int failure = evaluate_integer_text(seed))
         return failure;
@@ -255,7 +312,7 @@ CANN_ASC_STL_API asc_stl_lib_detail_no_inline int evaluate_text_boundaries(int s
     return 0;
 }
 
-CANN_ASC_STL_API int evaluate_text(int seed)
+asc_stl_lib_api int check_string_views(int seed)
 {
     char text[] = {'a', 'b', static_cast<char>('c' + seed % 4), 'a', '\0'};
     ast::string_view view(text, 4);
@@ -270,7 +327,11 @@ CANN_ASC_STL_API int evaluate_text(int seed)
     if (view.size() != 2 || central != view || view[1] != text[2] || !(prefix < central) || !(central <= view) ||
         !(central >= view) || !(central > prefix))
         return 2;
+    return 0;
+}
 
+asc_stl_lib_api int check_narrow_conversion()
+{
     char digit_chars[] = {'4', '2', 'x', '\0'};
     char narrow = 0;
     const auto narrow_parse = ast::from_chars(digit_chars, digit_chars + 3, narrow);
@@ -280,7 +341,11 @@ CANN_ASC_STL_API int evaluate_text(int seed)
     if (narrow_write.ptr != digit_chars + 2 || narrow_write.ec != ast::errc{} || digit_chars[0] != '4' ||
         digit_chars[1] != '2' || digit_chars[2] != 'x')
         return 6;
+    return 0;
+}
 
+asc_stl_lib_api int check_radices(int seed)
+{
     for (int radix = 2; radix <= 36; radix += 17) {
         const int input = -seed * 9;
         char encoded[24] = {};
@@ -298,6 +363,15 @@ CANN_ASC_STL_API int evaluate_text(int seed)
             return 4;
     }
     return evaluate_text_boundaries(seed);
+}
+
+asc_stl_lib_api int evaluate_text(int seed)
+{
+    if (const int failure = check_string_views(seed))
+        return failure;
+    if (const int failure = check_narrow_conversion())
+        return failure;
+    return check_radices(seed);
 }
 
 }  // namespace asc_stl_standard_value_test
