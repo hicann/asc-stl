@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cmath>`。
 
-`asc::std::lerp`计算两个值之间的线性插值；Device侧适用范围以本页float与执行位置约束为准。
+`asc::std::lerp` 按权重在两个端点之间进行线性插值，也可用于外推。
 
 该接口的可用位置为Host、AI Core SIMT编程。
 
@@ -36,19 +36,61 @@
 
 ## 函数原型
 
-各重载自C++17起提供。执行位置限定按下列原型分别说明；执行位置宏已省略。
+`lerp` 从 C++20 起属于标准库。ASC-STL 在 C++17 中也提供相同的常量求值接口。原型省略执行位置宏。
 
 ### 原型1
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] float lerp(float a, float b, float t) noexcept;
+[[nodiscard]] constexpr float lerp(float a, float b, float t) noexcept;
 }
 ```
 
 可用位置：Host、AI Core SIMT编程。
 
+### 原型2
+
+```cpp
+namespace asc::std {
+[[nodiscard]] constexpr double lerp(double a, double b, double t) noexcept;
+}
+```
+
+可用位置：Host。
+
+### 原型3
+
+```cpp
+namespace asc::std {
+[[nodiscard]] constexpr long double lerp(long double a, long double b, long double t) noexcept;
+}
+```
+
+可用位置：Host，需启用 `long double` 支持。
+
+### 原型4
+
+```cpp
+namespace asc::std {
+template <class X, class Y, class T,
+    enable_if_t<is_arithmetic_v<X> && is_arithmetic_v<Y> && is_arithmetic_v<T>, int> = 0>
+[[nodiscard]] constexpr auto lerp(X a, Y b, T t) noexcept;
+}
+```
+
+可用位置：Host。
+
 ## 参数说明
+
+**模板参数**
+
+| 参数名 | 描述 |
+| --- | --- |
+| `X` | `a` 的算术类型。 |
+| `Y` | `b` 的算术类型。 |
+| `T` | `t` 的算术类型。 |
+
+未命名的默认模板参数用于重载选择，调用方无需提供。
 
 **函数参数**
 
@@ -60,11 +102,14 @@ namespace asc::std {
 
 ## 返回值说明
 
-返回类型按各原型确定（`float`）。返回线性插值；有限端点及[0, 1]权重产生有限结果，并保持端点与单调性。
+返回插值结果。非模板重载返回与端点相同的类型。
+
+Host 算术模板将整数视为 `double`。按共同精度计算并返回，任一参数为 `long double` 时返回 `long double`，否则有整数或 `double` 时返回 `double`，其余返回 `float`。
 
 ## 约束说明
 
-- a、b有限且t在[0, 1]内时返回有限结果，并保持端点与单调性；外推结果仍可能溢出。
+- 两端点有限且权重在 [0, 1] 内时，结果有限并保持端点与单调性。外推可能溢出。
+- 宽精度重载仅适用于纯 Host 编译。设备编译时，需要提升至 `double` 或 `long double` 的算术调用会被拒绝。若确认只需单精度，在纯 SIMT 中请显式将数值实参转换为 `float`。
 
 ## 调用示例
 

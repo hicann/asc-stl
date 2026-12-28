@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cmath>`.
 
-`asc::std::lerp` computes the linear interpolation between two values; the applicable device-side scope is governed by the float and execution-location constraints on this page.
+`asc::std::lerp` computes a linear interpolation or extrapolation between two endpoints.
 
 The available locations for this interface are Host and AI Core SIMT programming.
 
@@ -36,19 +36,61 @@ Standard semantics reference: [cppreference `cmath`](https://en.cppreference.com
 
 ## Function Prototype
 
-Each overload is available starting from C++17. Execution-location restrictions are described per prototype below; execution-location macros are omitted.
+The standard library introduced `lerp` in C++20. ASC-STL also provides these constexpr overloads in C++17. Execution-location macros are omitted.
 
 ### Prototype 1
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] float lerp(float a, float b, float t) noexcept;
+[[nodiscard]] constexpr float lerp(float a, float b, float t) noexcept;
 }
 ```
 
 Available locations: Host, AI Core SIMT programming.
 
+### Prototype 2
+
+```cpp
+namespace asc::std {
+[[nodiscard]] constexpr double lerp(double a, double b, double t) noexcept;
+}
+```
+
+Available locations: Host.
+
+### Prototype 3
+
+```cpp
+namespace asc::std {
+[[nodiscard]] constexpr long double lerp(long double a, long double b, long double t) noexcept;
+}
+```
+
+Available locations: Host with `long double` support enabled.
+
+### Prototype 4
+
+```cpp
+namespace asc::std {
+template <class X, class Y, class T,
+    enable_if_t<is_arithmetic_v<X> && is_arithmetic_v<Y> && is_arithmetic_v<T>, int> = 0>
+[[nodiscard]] constexpr auto lerp(X a, Y b, T t) noexcept;
+}
+```
+
+Available locations: Host.
+
 ## Parameters
+
+**Template Parameters**
+
+| Parameter | Description |
+| --- | --- |
+| `X` | Arithmetic type of `a`. |
+| `Y` | Arithmetic type of `b`. |
+| `T` | Arithmetic type of `t`. |
+
+The unnamed default template parameter selects an overload. Callers can omit it.
 
 **Function Parameters**
 
@@ -60,11 +102,14 @@ Available locations: Host, AI Core SIMT programming.
 
 ## Return Value
 
-The return type is determined per prototype (`float`). Returns the linear interpolation; finite endpoints with a [0, 1] weight produce a finite result and preserve the endpoints and monotonicity.
+Returns the interpolated value. Non-template overloads return the endpoint type.
+
+The Host arithmetic template treats integers as `double`. It computes and returns the result in `long double` if any operand has that type, in `double` for other calls containing an integer or `double`, and in `float` otherwise.
 
 ## Constraints
 
-- When a and b are finite and t is within [0, 1], returns a finite result that preserves the endpoints and monotonicity; extrapolated results may still overflow.
+- Finite endpoints and a weight in [0, 1] produce a finite result that preserves endpoints and monotonicity. Extrapolation may overflow.
+- Wide overloads require pure Host compilation. Device compilation rejects arithmetic calls that require `double` or `long double`. If single precision is sufficient in pure SIMT, explicitly cast the numeric operands to `float`.
 
 ## Example
 

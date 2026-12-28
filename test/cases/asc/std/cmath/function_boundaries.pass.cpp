@@ -60,6 +60,43 @@ static_assert(noexcept(ast::isgreaterequal(1, 1.0)));
 static_assert(std::is_same_v<decltype(static_cast<bool (*)(float, float) noexcept>(ast::isgreater)),
     bool (*)(float, float) noexcept>);
 
+static_assert(std::is_same_v<decltype(ast::lerp(1.0F, 2.0F, 0.5F)), float>);
+static_assert(std::is_same_v<decltype(ast::lerp(1.0, 2.0, 0.5)), double>);
+static_assert(std::is_same_v<decltype(ast::lerp(1, 2.0F, 0.5F)), double>);
+static_assert(std::is_same_v<decltype(ast::remquo(1, 2.0F, nullptr)), double>);
+static_assert(std::is_same_v<decltype(ast::remquo(1.0, 2.0, nullptr)), double>);
+static_assert(noexcept(ast::lerp(1.0, 2, 0.5F)) && noexcept(ast::remquo(1.0F, 2, nullptr)));
+static_assert(ast::lerp(1.0F, 3.0F, 0.5F) == 2.0F);
+static_assert(ast::lerp(1, 1.0 + 0x1p-37, 0.5F) == 1.0 + 0x1p-38);
+static_assert(ast::lerp(16777217, 16777219, 0.5F) == 16777218.0);
+static_assert(ast::lerp(0.0, 3.0, 2.0) == 6.0);
+#if asc_stl_lib_detail_has_long_double()
+static_assert(std::is_same_v<decltype(ast::lerp(1, 2.0F, 0.5L)), long double>);
+static_assert(std::is_same_v<decltype(ast::remquo(1.0L, 2, nullptr)), long double>);
+static_assert(ast::lerp(1.0L, 1.0L + 0x1p-60L, 1.0L) == 1.0L + 0x1p-60L);
+#endif
+
+template <class T>
+bool check_wide_math()
+{
+    const T max = std::numeric_limits<T>::max();
+    if (ast::lerp(-max, max, T{0.5}) != 0 || ast::lerp(max, T{1}, T{0}) != max || ast::lerp(max, T{1}, T{1}) != 1 ||
+        !std::signbit(ast::lerp(-T{0}, -T{0}, T{0.5})))
+        return false;
+
+    int q = 0;
+    // Check just the signed low three bits since the backend can write more.
+    if (ast::remquo(T{-7}, T{2}, &q) != 1 || q >= 0 || ((-q) & 7) != 4 || ast::remquo(T{5}, T{-2}, &q) != 1 || q >= 0 ||
+        ((-q) & 7) != 2)
+        return false;
+    const T zero = ast::remquo(T{-4}, T{2}, &q);
+    if (zero != 0 || !std::signbit(zero) || !std::isnan(ast::remquo(T{1}, T{0}, &q)))
+        return false;
+
+    const T delta = std::numeric_limits<T>::epsilon();
+    return ast::remquo(T{1} + delta, T{1}, &q) == delta && q == 1 && ast::remquo(16777217, 2.0F, &q) == 1;
+}
+
 bool check_classification()
 {
     const auto next = std::nextafter(1.0L, 2.0L);
@@ -188,5 +225,11 @@ int main()
     if (!check_transcendentals()) {
         return 3;
     }
-    return check_binary_functions() ? 0 : 4;
+    if (!check_binary_functions())
+        return 4;
+#if asc_stl_lib_detail_has_long_double()
+    if (!check_wide_math<long double>())
+        return 5;
+#endif
+    return check_wide_math<double>() ? 0 : 6;
 }

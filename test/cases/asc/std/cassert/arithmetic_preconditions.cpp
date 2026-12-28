@@ -85,6 +85,8 @@ int invalid_math(const char* operation_name)
     asc_stl_lib_test_check_invalid(s::modff(1.0F, nullptr));
     asc_stl_lib_test_check_invalid(s::remquo(3.0F, 2.0F, nullptr));
     asc_stl_lib_test_check_invalid(s::remquof(3.0F, 2.0F, nullptr));
+    asc_stl_lib_test_check_invalid(s::remquo(3.0, 2.0, nullptr));
+    asc_stl_lib_test_check_invalid(s::remquo(3, 2.0F, nullptr));
     asc_stl_lib_test_check_invalid(s::timespec_get(missing_time, TIME_UTC));
     return 0;
 }

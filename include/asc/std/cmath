@@ -56,6 +56,7 @@
 #include <asc/std/__floating_point/cast.h>
 #include <asc/std/__type_traits/conditional.h>
 #include <asc/std/__type_traits/enable_if.h>
+#include <asc/std/__type_traits/is_arithmetic.h>
 #include <asc/std/__type_traits/is_extended_arithmetic.h>
 #include <asc/std/__type_traits/is_integral.h>
 #include <asc/std/__type_traits/is_same.h>
@@ -100,16 +101,55 @@ asc_stl_lib_nodiscard asc_stl_lib_host_simt_api float nanf(const char* tag) noex
     return __builtin_nanf(tag);
 #endif
 }
-asc_stl_lib_nodiscard asc_stl_lib_host_simt_api float lerp(float a, float b, float t) noexcept
+
+namespace __cmath_backend {
+template <class T>
+asc_stl_lib_host_simt_api constexpr T __lerp(T a, T b, T t) noexcept
 {
-    if ((a <= 0.0F && b >= 0.0F) || (a >= 0.0F && b <= 0.0F))
-        return t * b + (1.0F - t) * a;
-    if (t == 1.0F)
+    // Avoid overflow in b - a when the endpoints have opposite signs.
+    if ((a <= T{0} && b >= T{0}) || (a >= T{0} && b <= T{0}))
+        return t * b + (T{1} - t) * a;
+    if (t == T{1})
         return b;
-    const float result = a + t * (b - a);
+    const T result = a + t * (b - a);
     // Preserve monotonicity when extrapolation or rounding passes b.
-    return (t > 1.0F) == (b > a) ? (b < result ? result : b) : (result < b ? result : b);
+    return (t > T{1}) == (b > a) ? (b < result ? result : b) : (result < b ? result : b);
 }
+}  // namespace __cmath_backend
+
+asc_stl_lib_nodiscard asc_stl_lib_host_simt_api constexpr float lerp(float a, float b, float t) noexcept
+{
+    return __cmath_backend::__lerp(a, b, t);
+}
+
+#if !asc_stl_lib_detail_device_compilation()
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr double lerp(double a, double b, double t) noexcept
+{
+    return __cmath_backend::__lerp(a, b, t);
+}
+
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr long double lerp(
+    long double a, long double b, long double t) noexcept
+{
+    return __cmath_backend::__lerp(a, b, t);
+}
+#endif
+
+template <class X, class Y, class T,
+    enable_if_t<is_arithmetic_v<X> && is_arithmetic_v<Y> && is_arithmetic_v<T>, int> = 0>
+asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr auto lerp(X a, Y b, T t) noexcept
+{
+    using common = __promote_t<conditional_t<is_integral_v<X>, double, X>, conditional_t<is_integral_v<Y>, double, Y>,
+        conditional_t<is_integral_v<T>, double, T> >;
+    static_assert(asc_stl_lib_detail_has_long_double() || !is_same_v<common, long double>, "long double is disabled");
+    return __cmath_backend::__lerp(static_cast<common>(a), static_cast<common>(b), static_cast<common>(t));
+}
+#else
+template <class X, class Y, class T, enable_if_t<__cmath_backend::__needs_wide_math_v<X, Y, T>, int> = 0>
+asc_stl_lib_host_simt_api void lerp(X, Y, T) = delete;
+#endif
+
 asc_stl_lib_nodiscard asc_stl_lib_host_simt_api bool isgreater(float x, float y) noexcept
 {
     return __builtin_isgreater(x, y);

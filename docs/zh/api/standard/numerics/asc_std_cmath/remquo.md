@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/cmath>`。
 
-`asc::std::remquo`同时计算浮点余数及商的低位信息；Device侧适用范围以本页float与执行位置约束为准。
+`asc::std::remquo` 计算 IEEE 余数，并将商的带符号低位写入调用方提供的存储。
 
 该接口的可用位置为Host、AI Core SIMT编程。
 
@@ -36,30 +36,59 @@
 
 ## 函数原型
 
-各重载自C++17起提供。执行位置限定按下列原型分别说明；执行位置宏已省略。
+各重载自 C++17 起提供。下列 `constexpr` 仅适用于 Host 声明，能否常量求值取决于编译器。原型省略执行位置宏。
 
 ### 原型1
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] constexpr float remquo(
-    float x, float y, int* quotient) noexcept;
+[[nodiscard]] constexpr float remquo(float x, float y, int* quotient) noexcept;
 }
 ```
 
-可用位置：Host、AI Core SIMT编程。以下constexpr适用于Host；Device声明不带constexpr，调用在运行期执行。
+可用位置：Host、AI Core SIMT编程。
 
 ### 原型2
 
 ```cpp
 namespace asc::std {
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-[[nodiscard]] constexpr Tp remquo(
-    Tp x, Tp y, int* quotient) noexcept;
+[[nodiscard]] constexpr Tp remquo(Tp x, Tp y, int* quotient) noexcept;
 }
 ```
 
-可用位置：Host、AI Core SIMT编程。以下constexpr适用于Host；Device声明不带constexpr，调用在运行期执行。扩展浮点模板仅在对应类型可用时参与；half、bfloat16及所支持FP8的数值调用用于AI Core SIMT编程。
+可用位置：Host、AI Core SIMT编程。
+
+### 原型3
+
+```cpp
+namespace asc::std {
+[[nodiscard]] double remquo(double x, double y, int* quotient) noexcept;
+}
+```
+
+可用位置：Host。
+
+### 原型4
+
+```cpp
+namespace asc::std {
+[[nodiscard]] long double remquo(long double x, long double y, int* quotient) noexcept;
+}
+```
+
+可用位置：Host，需启用 `long double` 支持。
+
+### 原型5
+
+```cpp
+namespace asc::std {
+template <class X, class Y, enable_if_t<is_arithmetic_v<X> && is_arithmetic_v<Y>, int> = 0>
+[[nodiscard]] auto remquo(X x, Y y, int* quotient) noexcept;
+}
+```
+
+可用位置：Host。
 
 ## 参数说明
 
@@ -67,9 +96,11 @@ template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, 
 
 | 参数名 | 描述 |
 | --- | --- |
-| `Tp` | 数值类型；须满足对应原型中的整数、浮点或混合算术选择条件。 |
+| `Tp` | 两项输入共用的扩展浮点类型。 |
+| `X` | `x` 的算术类型。 |
+| `Y` | `y` 的算术类型。 |
 
-未命名的默认int模板形参用于重载选择，调用方无需提供。
+未命名的默认模板参数用于重载选择，调用方无需提供。
 
 **函数参数**
 
@@ -81,14 +112,15 @@ template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, 
 
 ## 返回值说明
 
-返回类型按各原型确定（`float`、`Tp`）。返回IEEE余数，并通过quotient写入商的符号及至少3个低位。
+返回 `x − n × y`，其中 `n` 是最接近 `x / y` 的整数，正好居中时选偶数。余数为零时保留 `x` 的符号。同型浮点重载返回输入类型。
+
+Host 算术模板将整数视为 `double`。按共同精度计算并返回，任一参数为 `long double` 时返回 `long double`，否则有整数或 `double` 时返回 `double`，其余返回 `float`。
 
 ## 约束说明
 
-- 输出指针须指向可写存储。开启 Host 断言时检查空指针。
-- 调用方仅依赖商的符号及至少3个低位，不应假设返回的商信息恰好只有3位。quotient须指向有效且可写的int对象。
-
-- 扩展类型是否可实例化取决于目标类型支持；普通超越函数以float计算再转换回原格式，整数舍入和相邻数的规则见本页专门说明。
+- `quotient` 须指向可写的 `int`。正常结果写出商的符号和至少三个低位。开启 Host 断言时检查空指针。
+- 扩展浮点重载仅在对应类型可用时参与。SIMT 的同型低精度重载以 `float` 计算并转回输入类型。
+- 宽精度重载仅适用于纯 Host 编译。设备编译时，需要提升至 `double` 或 `long double` 的算术调用会被拒绝。若确认只需单精度，在纯 SIMT 中请显式将数值实参转换为 `float`。
 
 ## 调用示例
 

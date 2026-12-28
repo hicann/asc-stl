@@ -28,7 +28,7 @@
 
 Header: `<asc/std/cmath>`.
 
-`asc::std::remquo` computes both the floating-point remainder and the low-order bits of the quotient; the applicable device-side scope is governed by the float and execution-location constraints on this page.
+`asc::std::remquo` computes the IEEE remainder and writes the signed low bits of the quotient to caller-provided storage.
 
 The available locations for this interface are Host and AI Core SIMT programming.
 
@@ -36,30 +36,59 @@ Standard semantics reference: [cppreference `cmath`](https://en.cppreference.com
 
 ## Function Prototype
 
-Each overload is available starting from C++17. Execution-location restrictions are described per prototype below; execution-location macros are omitted.
+These overloads are available in C++17 and later. The `constexpr` specifier applies only to Host declarations. Constant evaluation depends on compiler support. Execution-location macros are omitted.
 
 ### Prototype 1
 
 ```cpp
 namespace asc::std {
-[[nodiscard]] constexpr float remquo(
-    float x, float y, int* quotient) noexcept;
+[[nodiscard]] constexpr float remquo(float x, float y, int* quotient) noexcept;
 }
 ```
 
-Available locations: Host, AI Core SIMT programming. The following constexpr applies to Host; the Device declaration is not constexpr and the call is executed at run time.
+Available locations: Host, AI Core SIMT programming.
 
 ### Prototype 2
 
 ```cpp
 namespace asc::std {
 template <class Tp, ::asc::std::enable_if_t<__is_extended_floating_point_v<Tp>, int> = 0>
-[[nodiscard]] constexpr Tp remquo(
-    Tp x, Tp y, int* quotient) noexcept;
+[[nodiscard]] constexpr Tp remquo(Tp x, Tp y, int* quotient) noexcept;
 }
 ```
 
-Available locations: Host, AI Core SIMT programming. The following constexpr applies to Host; the Device declaration is not constexpr and the call is executed at run time. Extended floating-point templates participate only when the corresponding type is available; numeric calls with half, bfloat16, and the supported FP8 types are for AI Core SIMT programming.
+Available locations: Host, AI Core SIMT programming.
+
+### Prototype 3
+
+```cpp
+namespace asc::std {
+[[nodiscard]] double remquo(double x, double y, int* quotient) noexcept;
+}
+```
+
+Available locations: Host.
+
+### Prototype 4
+
+```cpp
+namespace asc::std {
+[[nodiscard]] long double remquo(long double x, long double y, int* quotient) noexcept;
+}
+```
+
+Available locations: Host with `long double` support enabled.
+
+### Prototype 5
+
+```cpp
+namespace asc::std {
+template <class X, class Y, enable_if_t<is_arithmetic_v<X> && is_arithmetic_v<Y>, int> = 0>
+[[nodiscard]] auto remquo(X x, Y y, int* quotient) noexcept;
+}
+```
+
+Available locations: Host.
 
 ## Parameters
 
@@ -67,9 +96,11 @@ Available locations: Host, AI Core SIMT programming. The following constexpr app
 
 | Parameter | Description |
 | --- | --- |
-| `Tp` | Numeric type; must satisfy the integer, floating-point, or mixed arithmetic selection conditions in the corresponding prototype. |
+| `Tp` | Extended floating-point type of both inputs. |
+| `X` | Arithmetic type of `x`. |
+| `Y` | Arithmetic type of `y`. |
 
-The unnamed default int template parameter is used for overload selection; the caller does not need to provide it.
+The unnamed default template parameter selects an overload. Callers can omit it.
 
 **Function Parameters**
 
@@ -81,14 +112,15 @@ The unnamed default int template parameter is used for overload selection; the c
 
 ## Return Value
 
-The return type is determined per prototype (`float`, `Tp`). Returns the IEEE remainder and writes the sign of the quotient and at least 3 low-order bits through quotient.
+Returns `x − n × y`, where `n` is the nearest integer to `x / y`, with ties rounded to even. A zero remainder retains the sign of `x`. Matching floating-point operands yield the input type.
+
+The Host arithmetic template treats integers as `double`. It computes and returns the result in `long double` if any operand has that type, in `double` for other calls containing an integer or `double`, and in `float` otherwise.
 
 ## Constraints
 
-- The output pointer must refer to writable storage. Host assertions diagnose null output pointers.
-- The caller relies only on the sign of the quotient and at least 3 low-order bits, and must not assume the returned quotient information has exactly 3 bits. quotient must point to a valid and writable int object.
-
-- Whether an extended type can be instantiated depends on target type support; ordinary transcendental functions are computed in float and converted back to the original format, and the rules for integer rounding and adjacent values are given in the dedicated notes on this page.
+- `quotient` must point to a writable `int`. For valid results it receives the sign and at least three low bits of the quotient. Host assertions check for null pointers.
+- Extended overloads participate only when the type is available. Matching low-precision inputs on SIMT use `float` arithmetic and convert the result back to the input type.
+- Wide overloads require pure Host compilation. Device compilation rejects arithmetic calls that require `double` or `long double`. If single precision is sufficient in pure SIMT, explicitly cast the numeric operands to `float`.
 
 ## Example
 

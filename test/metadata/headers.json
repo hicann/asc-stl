@@ -4968,7 +4968,9 @@
         "asc/std/__type_traits/conditional.h",
         "asc/std/__type_traits/enable_if.h",
         "asc/std/__type_traits/is_arithmetic.h",
+        "asc/std/__type_traits/is_extended_arithmetic.h",
         "asc/std/__type_traits/is_extended_floating_point.h",
+        "asc/std/__type_traits/is_integral.h",
         "asc/std/__type_traits/is_same.h",
         "asc/std/__type_traits/promote.h"
       ],
@@ -13584,6 +13586,10 @@
         "simd_contracts.pass.cpp",
         "function_boundaries.pass.cpp"
       ],
+      "negative_cases": [
+        "lerp_wide.fail.asc",
+        "remquo_wide.fail.asc"
+      ],
       "dependencies": [
         "asc/__config",
         "asc/std/__bit/bit_cast.h",
@@ -13615,6 +13621,7 @@
         "asc/std/__floating_point/cast.h",
         "asc/std/__type_traits/conditional.h",
         "asc/std/__type_traits/enable_if.h",
+        "asc/std/__type_traits/is_arithmetic.h",
         "asc/std/__type_traits/is_extended_arithmetic.h",
         "asc/std/__type_traits/is_integral.h",
         "asc/std/__type_traits/is_same.h",

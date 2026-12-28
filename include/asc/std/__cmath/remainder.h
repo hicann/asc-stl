@@ -36,7 +36,9 @@
 #include <asc/std/__type_traits/conditional.h>
 #include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__type_traits/is_arithmetic.h>
+#include <asc/std/__type_traits/is_extended_arithmetic.h>
 #include <asc/std/__type_traits/is_extended_floating_point.h>
+#include <asc/std/__type_traits/is_integral.h>
 #include <asc/std/__type_traits/is_same.h>
 #include <asc/std/__type_traits/promote.h>
 
@@ -61,11 +63,7 @@ asc_stl_lib_begin_namespace
 // vector cores, long double on device); extended floating point
 // (half/bfloat16/fp8 family) transits through float precision and
 // round-trips in its original format, except nextafter, which steps in the
-// original encoding. The whole remquo family stays
-// float-precision only: the pinned contract asserts
-// decltype(remquo(1.0L, 2.0L, int*)) == float — adding double/long double
-// overloads would make that call ambiguous (two floating-point conversions
-// of the same rank). The nextafter family has a single definition point
+// original encoding. The nextafter family has a single definition point
 // across the whole tree, here rather than on the rounding side, and the
 // full family is defined in place.
 
@@ -193,6 +191,41 @@ asc_stl_lib_nodiscard asc_stl_lib_host_simt_api asc_stl_lib_detail_cmath_runtime
     return ::asc::std::__fp_cast<Tp>(
         ::asc::std::remquo(::asc::std::__fp_cast<float>(x), ::asc::std::__fp_cast<float>(y), quotient));
 }
+
+#if !asc_stl_lib_detail_device_compilation()
+asc_stl_lib_nodiscard asc_stl_lib_host_api double remquo(double x, double y, int* quotient) noexcept
+{
+    asc_stl_lib_detail_assert(quotient != nullptr, "math function needs writable output storage");
+    return __builtin_remquo(x, y, quotient);
+}
+
+#if asc_stl_lib_detail_has_long_double()
+asc_stl_lib_nodiscard asc_stl_lib_host_api long double remquo(long double x, long double y, int* quotient) noexcept
+{
+    asc_stl_lib_detail_assert(quotient != nullptr, "math function needs writable output storage");
+    return __builtin_remquol(x, y, quotient);
+}
+#endif
+
+template <class X, class Y, enable_if_t<is_arithmetic_v<X> && is_arithmetic_v<Y>, int> = 0>
+asc_stl_lib_nodiscard asc_stl_lib_host_api auto remquo(X x, Y y, int* quotient) noexcept
+{
+    using common = __promote_t<conditional_t<is_integral_v<X>, double, X>, conditional_t<is_integral_v<Y>, double, Y>>;
+    static_assert(asc_stl_lib_detail_has_long_double() || !is_same_v<common, long double>, "long double is disabled");
+    return ::asc::std::remquo(static_cast<common>(x), static_cast<common>(y), quotient);
+}
+#else
+namespace __cmath_backend {
+// lerp and remquo use binary32 on SIMT, including when a low-precision
+// operand can be converted to float. Reject a wider partner before narrowing.
+template <class... Args>
+inline constexpr bool __needs_wide_math_v =
+    (__is_extended_arithmetic_v<Args> && ...) && ((is_arithmetic_v<Args> && !is_same_v<Args, float>) || ...);
+}  // namespace __cmath_backend
+
+template <class X, class Y, enable_if_t<__cmath_backend::__needs_wide_math_v<X, Y>, int> = 0>
+asc_stl_lib_host_simt_api void remquo(X, Y, int*) = delete;
+#endif
 
 //! @brief Next representable value in the direction of @p y (returns x when
 //! x == y; equal signed zero returns y).

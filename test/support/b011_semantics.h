@@ -101,7 +101,10 @@ static_assert(asc::std::is_same_v<decltype(asc::std::sin(1)), double>);  // Host
 #endif
 static_assert(asc::std::is_same_v<decltype(asc::std::fma(1, 2.0F, 3.0F)), float>);
 static_assert(asc::std::is_same_v<decltype(asc::std::atan2(1.0F, 2.0F)), float>);
-static_assert(asc::std::is_same_v<decltype(asc::std::remquo(1.0L, 2.0L, static_cast<int*>(nullptr))), float>);
+static_assert(asc::std::is_same_v<decltype(asc::std::remquo(1.0F, 2.0F, static_cast<int*>(nullptr))), float>);
+#if asc_stl_lib_detail_has_long_double()
+static_assert(asc::std::is_same_v<decltype(asc::std::remquo(1.0L, 2.0L, static_cast<int*>(nullptr))), long double>);
+#endif
 static_assert(asc::std::is_same_v<decltype(asc::std::lrint(1.0F)), long>);
 static_assert(asc::std::is_same_v<decltype(asc::std::llround(1.0)), long long>);
 static_assert(asc::std::__fp_max<float>() > 3.0e38F);
