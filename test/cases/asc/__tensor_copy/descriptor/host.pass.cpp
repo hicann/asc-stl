@@ -48,6 +48,17 @@ int main()
     assert(descriptor2.required_elements() == 3 * (5 + 1 + 2));
     assert(descriptor2.required_alignment() == 5 + 1 + 2);
 
+    // Padded innermost row lengths beyond UINT32_MAX report 0 rather than wrapping.
+    const std::uint32_t overflow_extents[1] = {0xFFFFFFF0u};
+    const std::uint32_t overflow_left_pad[1] = {32};
+    const std::uint32_t overflow_right_pad[1] = {0};
+    const std::uint32_t unit_strides_overflow[1] = {1};
+    const auto overflow_desc = asc::make_tensor_copy_descriptor<1>(
+        overflow_extents, unit_strides_overflow, unit_strides_overflow, overflow_left_pad, overflow_right_pad);
+    assert(overflow_desc.validate() == asc::tensor_copy_status::success);
+    assert(overflow_desc.required_alignment() == 0);
+    assert(asc::tensor_copy_required_alignment<float>(overflow_desc) == 0);
+
     // Out-of-range queries stay at zero instead of reading invalid storage.
     assert(descriptor2.extent(2) == 0);
     assert(descriptor2.source_stride(2) == 0);

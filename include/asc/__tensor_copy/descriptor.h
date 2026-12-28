@@ -210,8 +210,12 @@ public:
     CANN_ASC_STL_API constexpr size_type required_alignment() const noexcept
     {
         // The padded innermost row length decides the destination alignment the
-        // caller must provide for the UB stage.
-        return extents_[Rank - 1] + left_padding_[Rank - 1] + right_padding_[Rank - 1];
+        // caller must provide for the UB stage. Overflow reports as zero,
+        // matching required_elements() and tensor_copy_required_alignment().
+        const unsigned long long left_pad = left_padding_[Rank - 1];
+        const unsigned long long right_pad = right_padding_[Rank - 1];
+        const unsigned long long padded = extents_[Rank - 1] + left_pad + right_pad;
+        return padded > ~0u ? size_type(0) : static_cast<size_type>(padded);
     }
 
     // Unchecked builds retain the defensive no-op on a bad dimension.
