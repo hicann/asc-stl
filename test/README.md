@@ -83,14 +83,14 @@ expected diagnostic in `test/scripts/validate_negative_boundaries.py` so the
 `boundary.host` gate can verify the reason for rejection.
 
 From the checkout root, these commands run the standard-header Host cases,
-select just the `optional` cases, and execute that header's C++20 API examples.
+select just the `variant` cases, and execute that header's C++20 Host API examples.
 
 ```bash
 cmake -S . -B build/std-host -DCMAKE_CXX_COMPILER=g++-13 -DCMAKE_BUILD_TYPE=Release
 cmake --build build/std-host --parallel
 ctest --test-dir build/std-host -L '^std-api$' --output-on-failure
-ctest --test-dir build/std-host -L '^std-header-optional$' --output-on-failure
-python3 scripts/check_api_docs.py --examples --std-header optional --standard 20 --compiler g++-13 --require-all
+ctest --test-dir build/std-host -L '^std-header-variant$' --output-on-failure
+python3 scripts/check_api_docs.py --examples --std-header variant --standard 20 --compiler g++-13 --require-all
 ```
 
 The `std-api` label also runs the existing standard-library implementation
@@ -98,8 +98,8 @@ tests. Use `std-header-local` for just the public header folders. A
 `std-header-<name>` label runs that header's own tests and the tests in
 its matching implementation family (for example, `__algorithm`).
 
-Use `--std-only` in place of `--std-header optional` for the complete
-standard-side example registry. Set `--standard 17` to check the baseline.
+Use `--std-only` in place of `--std-header variant` for all standard-side
+examples in the selected execution mode (Host by default). Set `--standard 17` to check the baseline.
 The JSON report's `stage` field distinguishes executed examples, static
 assertions, expected termination and lower-language header parsing.
 
