@@ -66,6 +66,7 @@ template<class InputIterator, class Size, class ForwardIterator> ForwardIterator
 
 ## 约束说明
 
+- 支持在混合 SIMT 的向量函数（VF）中直接调用。迭代器操作和元素的构造、销毁也须可在 VF 中执行。
 - 存储由调用方提供并满足对齐要求。
 - 在启用异常的 Host 上，若对象构造或输入迭代器递增抛出异常，函数销毁已构造的目标对象并传播异常。Device 上的相关操作须不抛出异常。
 

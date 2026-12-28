@@ -65,6 +65,7 @@ template<class InputIterator, class ForwardIterator> ForwardIterator uninitializ
 
 ## Constraints
 
+- This function can be called directly from a vector function (VF) in mixed SIMT code. Iterator operations, construction and destruction must also be valid in the VF.
 - The storage is provided by the caller and satisfies the alignment requirements.
 - On Host with exceptions enabled, if construction or input iterator increment throws, the function destroys all destination objects it constructed and propagates the exception. The operations must not throw on Device.
 

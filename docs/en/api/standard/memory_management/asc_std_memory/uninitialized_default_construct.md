@@ -61,6 +61,7 @@ No return value.
 
 ## Constraints
 
+- This function can be called directly from a vector function (VF) in mixed SIMT code. Iterator operations, construction and destruction must also be valid in the VF.
 - The storage is provided by the caller and satisfies the alignment requirements.
 - When a rollback would throw, the related operations on the device side must not throw.
 

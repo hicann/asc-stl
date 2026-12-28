@@ -83,8 +83,17 @@ template <class Iterator>
 using value_type = typename iterator_traits<Iterator>::value_type;
 }  // namespace __uninitialized_detail
 
+// In a mixed translation unit BiSheng permits a VF to call constexpr host/device
+// functions. A SIMT-only qualifier would remove the Host and SIMD entry points.
+// Construction still runs at runtime. Keep the Host and pure SIMT declarations unchanged.
+#if asc_stl_lib_detail_simd_compilation()
+#define asc_stl_lib_detail_uninitialized_api asc_stl_lib_api constexpr
+#else
+#define asc_stl_lib_detail_uninitialized_api asc_stl_lib_api
+#endif
+
 template <class Input, class Forward>
-asc_stl_lib_api Forward uninitialized_copy(Input first, Input last, Forward output)
+asc_stl_lib_detail_uninitialized_api Forward uninitialized_copy(Input first, Input last, Forward output)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(output);
     for (; first != last; ++guard.current(), ++first)
@@ -94,7 +103,7 @@ asc_stl_lib_api Forward uninitialized_copy(Input first, Input last, Forward outp
     return result;
 }
 template <class Input, class Size, class Forward>
-asc_stl_lib_api Forward uninitialized_copy_n(Input first, Size count, Forward output)
+asc_stl_lib_detail_uninitialized_api Forward uninitialized_copy_n(Input first, Size count, Forward output)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(output);
     for (; count > 0; --count, ++guard.current(), ++first)
@@ -104,7 +113,7 @@ asc_stl_lib_api Forward uninitialized_copy_n(Input first, Size count, Forward ou
     return result;
 }
 template <class Forward, class T>
-asc_stl_lib_api void uninitialized_fill(Forward first, Forward last, const T& value)
+asc_stl_lib_detail_uninitialized_api void uninitialized_fill(Forward first, Forward last, const T& value)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(first);
     for (; guard.current() != last; ++guard.current())
@@ -112,7 +121,7 @@ asc_stl_lib_api void uninitialized_fill(Forward first, Forward last, const T& va
     guard.release();
 }
 template <class Forward, class Size, class T>
-asc_stl_lib_api Forward uninitialized_fill_n(Forward first, Size count, const T& value)
+asc_stl_lib_detail_uninitialized_api Forward uninitialized_fill_n(Forward first, Size count, const T& value)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(first);
     for (; count > 0; --count, ++guard.current())
@@ -122,7 +131,7 @@ asc_stl_lib_api Forward uninitialized_fill_n(Forward first, Size count, const T&
     return result;
 }
 template <class Forward>
-asc_stl_lib_api void uninitialized_default_construct(Forward first, Forward last)
+asc_stl_lib_detail_uninitialized_api void uninitialized_default_construct(Forward first, Forward last)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(first);
     for (; guard.current() != last; ++guard.current())
@@ -130,7 +139,7 @@ asc_stl_lib_api void uninitialized_default_construct(Forward first, Forward last
     guard.release();
 }
 template <class Forward, class Size>
-asc_stl_lib_api Forward uninitialized_default_construct_n(Forward first, Size count)
+asc_stl_lib_detail_uninitialized_api Forward uninitialized_default_construct_n(Forward first, Size count)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(first);
     for (; count > 0; --count, ++guard.current())
@@ -140,7 +149,7 @@ asc_stl_lib_api Forward uninitialized_default_construct_n(Forward first, Size co
     return result;
 }
 template <class Forward>
-asc_stl_lib_api void uninitialized_value_construct(Forward first, Forward last)
+asc_stl_lib_detail_uninitialized_api void uninitialized_value_construct(Forward first, Forward last)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(first);
     for (; guard.current() != last; ++guard.current())
@@ -148,7 +157,7 @@ asc_stl_lib_api void uninitialized_value_construct(Forward first, Forward last)
     guard.release();
 }
 template <class Forward, class Size>
-asc_stl_lib_api Forward uninitialized_value_construct_n(Forward first, Size count)
+asc_stl_lib_detail_uninitialized_api Forward uninitialized_value_construct_n(Forward first, Size count)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(first);
     for (; count > 0; --count, ++guard.current())
@@ -158,7 +167,7 @@ asc_stl_lib_api Forward uninitialized_value_construct_n(Forward first, Size coun
     return result;
 }
 template <class Input, class Forward>
-asc_stl_lib_api Forward uninitialized_move(Input first, Input last, Forward output)
+asc_stl_lib_detail_uninitialized_api Forward uninitialized_move(Input first, Input last, Forward output)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(output);
     for (; first != last; ++guard.current(), ++first)
@@ -168,7 +177,7 @@ asc_stl_lib_api Forward uninitialized_move(Input first, Input last, Forward outp
     return result;
 }
 template <class Input, class Size, class Forward>
-asc_stl_lib_api pair<Input, Forward> uninitialized_move_n(Input first, Size count, Forward output)
+asc_stl_lib_detail_uninitialized_api pair<Input, Forward> uninitialized_move_n(Input first, Size count, Forward output)
 {
     __uninitialized_detail::rollback_guard<Forward> guard(output);
     for (; count > 0; --count, ++guard.current(), ++first)
@@ -188,6 +197,8 @@ asc_stl_lib_api pair<Input, Forward> uninitialized_move_n(Input first, Size coun
     return {first, result};
 #endif
 }
+
+#undef asc_stl_lib_detail_uninitialized_api
 
 asc_stl_lib_end_namespace
 
