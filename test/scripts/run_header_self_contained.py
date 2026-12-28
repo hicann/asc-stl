@@ -128,6 +128,8 @@ def main() -> int:
     if args.jobs < 1:
         parser.error("--jobs must be positive")
     headers = json.loads(args.metadata.read_text(encoding="utf-8"))["headers"]
+    if not isinstance(headers, list) or not headers:
+        parser.error("metadata.headers must be a non-empty list")
     compiler = HostCompiler(args.compiler, args.include)
 
     with tempfile.TemporaryDirectory(prefix="asc_stl_self_contained_") as value:
