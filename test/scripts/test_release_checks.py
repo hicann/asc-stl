@@ -43,6 +43,12 @@ class SupplementalReleaseChecks(unittest.TestCase):
         blocked = self.runner.execute_stage(self.args, "missing-sdk", command)
         self.assertEqual((blocked["status"], blocked["returncode"]), ("BLOCKED_ENVIRONMENT", 2))
 
+    def test_non_utf8_log_preserves_stage_result(self):
+        body = "import sys; sys.stdout.buffer.write(bytes([255])); sys.exit(1)"
+        row = self.runner.execute_stage(self.args, "non-utf8", [sys.executable, "-c", body])
+        self.assertEqual((row["status"], row["returncode"]), ("FAIL", 1))
+        self.assertEqual(Path(row["log"]).read_bytes(), bytes([255]))
+
     def test_failed_stage_prevents_later_execution(self):
         commands = [(name, [sys.executable, "-c", "raise SystemExit(1)"]) for name in ("first", "second")]
         identity = {"commit": "selected", "tree": "tree", "git_status": ""}

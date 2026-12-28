@@ -86,7 +86,7 @@ def execute_stage(args: argparse.Namespace, label: str, command: list[str]) -> d
         result = subprocess.run(command, cwd=args.root, stdout=stream, stderr=subprocess.STDOUT,
                                 env=environment, check=False)
     status = "PASS" if result.returncode == 0 else "FAIL"
-    output = log.read_text(encoding="utf-8")
+    output = log.read_text(encoding="utf-8", errors="replace")
     if result.returncode == 77:
         status = "NOT_APPLICABLE"
     elif result.returncode and "BLOCKED_ENVIRONMENT:" in output:
