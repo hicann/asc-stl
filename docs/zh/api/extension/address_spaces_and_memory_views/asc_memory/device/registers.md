@@ -55,6 +55,8 @@ __simd_callee__ void vector_memory_barrier(Dependency kind) noexcept;
 
 使用 CMake 目标 `asc_stl_experimental` 时，配置阶段用 ASC 编译器包含官方聚合头 `<tensor_api/experimental/vector_ops.h>`，并编译一次同时调用 `load_gather` 和 `store_scatter` 的设备代码。这样可以适配不同版本中这两个函数所在头文件的变化。更换 SDK 或额外的头文件目录后，重新运行 CMake 配置即可。单独使用头文件时默认走 C API，使用其他构建系统的工程可在同样的[编译探测](../../../../../../../experimental/cmake/probe_te_indexed_access.asc)通过后为设备编译定义 `asc_stl_lib_experimental_has_te_indexed_access=1`。
 
+使用当前实验版头文件并启用 Tensor API 时，请先包含 `<asc/numeric>`，再包含 `<asc/memory>`，使编译器在解析索引读写模板时能看到 `asc::as_tensor` 的声明。
+
 探测通过后，`gather` 和 `scatter` 对 32 字节对齐的 UB 起点以及官方支持的元素类型使用 `asc::te::experimental::load_gather`（元素索引模式）和 `store_scatter`。支持的元素类型为 8/16/32 位有符号或无符号整数、`half`、`bfloat16_t` 和 `float`。写回时，`active` 成为源 `reg_tensor` 的写掩码。有效的写入下标须互不重复。
 
 子视图起点未达到该对齐要求、类型由原接口单独支持，或编译探测未通过时，沿用 `asc_gather`、`asc_scatter`。`offset` 和 `stride` 按元素计。固定步长接口用 `asc_arange`、`asc_mul_scalar`、`asc_add_scalar` 生成索引寄存器，再执行对应的读写。
@@ -66,6 +68,7 @@ __simd_callee__ void vector_memory_barrier(Dependency kind) noexcept;
 下面的 VF 从 UB 中交错存放的两个 32 位通道取出第一个通道。调用方先将输入搬入 UB，每次传入至多一个寄存器的输出元素数。对最后一个不完整的数据块，掩码只选择实际的像素。
 
 ```cpp
+#include <asc/numeric>
 #include <asc/memory>
 #include <c_api/asc_simd.h>
 
@@ -88,6 +91,7 @@ __simd_vf__ inline void extract_first_channel(__ubuf__ const float* input, __ubu
 AIV 每块处理最多 128 个像素。rg_tile 以 (count, 2) 描述交错的 R、G 分量，r_tile 是长度为 count 的独立输出。两者在控制段隐式转换为标准 span，地址仍在 UB。GM 输入占 2 × pixels 个 float，输出占 pixels 个，两个缓冲区分开。非空输入启动 ceil(pixels / 128) 个块。搬入后通过 MTE2 到 V 的事件交接，在向量写完成后再交给 MTE3。对 67 个像素，VF 分别启用 64 和 3 个位置。
 
 ```cpp
+#include <asc/numeric>
 #include <asc/memory>
 #include <c_api/asc_simd.h>
 #include <tensor_api/tensor.h>

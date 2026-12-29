@@ -22,6 +22,12 @@ The library diagnoses retired configuration flags when it reads the relevant hea
 | `CANN_ASC_STL_HAS_TYPE_IDENTITY` | `asc_stl_lib_has_type_identity` |
 | `CANN_ASC_STL_ATOMIC_FLAG_INIT` | `asc_stl_lib_atomic_flag_init` |
 | `CANN_ASC_STL_API` | `asc_stl_lib_api` |
+| `CANN_ASC_STL_HOST_API` | `asc_stl_lib_host_api` |
+| `CANN_ASC_STL_DEVICE_API` | `asc_stl_lib_device_api` |
+| `CANN_ASC_STL_SIMT_API` | `asc_stl_lib_simt_api` |
+| `CANN_ASC_STL_HOST_SIMT_API` | `asc_stl_lib_host_simt_api` |
+| `CANN_ASC_STL_BEGIN_NAMESPACE` | `asc_stl_lib_begin_namespace` |
+| `CANN_ASC_STL_END_NAMESPACE` | `asc_stl_lib_end_namespace` |
 | `CANN_ASC_STL_HOST_DEVICE` | `asc_stl_lib_host_device` |
 | `ASC_SIMT_UBUF` | `asc_stl_lib_simt_ubuf` |
 | `-DASC_ENABLE_ASSERTIONS` | `-Dasc_stl_lib_enable_assertions` |
@@ -32,7 +38,7 @@ The library diagnoses retired configuration flags when it reads the relevant hea
 
 For standard revisions, replace `CANN_ASC_STL_LIB_` with `asc_stl_lib_` and keep the
 [feature suffix](std_feature_test.md). A revision such as `201806L` differs from a subset flag
-such as `1`. For example, `asc_stl_lib_has_unique_object_representations` is a revision.
+such as `1`.
 Host `__cpp_lib_*` macros, SDK identifiers, CMake cache variables and environment variables
 keep their names. For the clock setting, pass the same verified frequency in Hz to every
 translation unit. Only the compiler definition changes.
@@ -85,9 +91,16 @@ revision.
 
 ## Query ASC-STL capabilities
 
-After including `<asc/std/version>`, query the `asc_stl_lib_has_*` macros. Every
-query is defined as 0 or 1. A value of 1 still requires each API's overload, type
-and execution constraints. These macros describe ASC-STL, not Host `std`.
+After including `<asc/std/version>`, use the 18 macros in the table below to check
+which interface subsets ASC-STL provides. Each macro is defined as `0` or `1`.
+When a flag is `1`, check the API documentation for supported overloads, types
+and execution modes. These flags describe only the listed ASC-STL subsets.
+They do not indicate full ISO conformance or support in the host `std` library.
+
+Consult the [feature inventory](std_feature_test.md) to distinguish subset flags
+from revision macros. Some revision names also begin with `asc_stl_lib_has_`.
+For example, `asc_stl_lib_has_unique_object_representations` is defined as
+`201606L` when supported and is otherwise undefined.
 
 | Macro suffix after `asc_stl_lib_has_` | Capability |
 | --- | --- |

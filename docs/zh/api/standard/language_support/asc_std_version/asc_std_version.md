@@ -1,6 +1,8 @@
 # 头文件asc/std/version
 
-用 `asc_stl_lib_has_*` 判断功能是否可用（0 或 1），用 `asc_stl_lib_*` 查询已支持的标准修订年月。详见[标准库特性修订检测](../../../../guide/std_feature_test.md)。产品发布日期由 `<asc/version>` 中的 `asc_stl_lib_version` 提供。
+下表中的 18 个能力开关用 `0` 或 `1` 表示接口子集是否可用。标准特性修订宏使用年月值，不能只凭 `asc_stl_lib_has_` 前缀判断宏的含义。例如，`asc_stl_lib_has_unique_object_representations` 在支持该特性时定义为 `201606L`，否则未定义。
+
+各项修订值和定义条件见[标准库特性修订检测](../../../../guide/std_feature_test.md)。产品发布日期由 `<asc/version>` 中的 `asc_stl_lib_version` 提供。
 
 ## 使用方式
 

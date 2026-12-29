@@ -1,6 +1,13 @@
 # Header asc/std/version
 
-Use `asc_stl_lib_has_*` to check feature availability (0 or 1) and `asc_stl_lib_*` to check the supported revision date. See [feature-test macros](../../../../guide/std_feature_test.md). `asc_stl_lib_version` in `<asc/version>` gives the product release date.
+The 18 subset flags in the API list are defined as `0` or `1`. Standard feature
+revision macros use year and month values. The `asc_stl_lib_has_` prefix alone
+does not distinguish the two. For example, `asc_stl_lib_has_unique_object_representations`
+is defined as `201606L` when supported and is otherwise undefined.
+
+See the [feature inventory](../../../../guide/std_feature_test.md) for revision
+values and conditions. The `asc_stl_lib_version` macro in `<asc/version>` gives
+the product release date.
 
 ## Usage
 

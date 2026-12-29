@@ -35,13 +35,39 @@ __simd_callee__ void vector_memory_barrier(Dependency kind) noexcept;
 
 ## Constraints
 
-Selected indices must be in range. Use the native index width and unique destination indices for scatter. For a supported type and a 32-byte-aligned UB address, a successful SDK compile probe enables Tensor API load_gather and store_scatter. Other supported configurations use asc_gather and asc_scatter. Strides and offsets count elements. Negative strides traverse the view in reverse. The register helpers require the asc/simd_types extension.
+Selected indices must be in range. Use the native index width and unique destination
+indices for scatter. The register helpers require the `<asc/simd_types>` extension.
+Strides and offsets count elements. Negative strides traverse the view in reverse.
+
+### Tensor API selection
+
+When you use the `asc_stl_experimental` CMake target, CMake runs a
+[compile probe](../../../../../../../experimental/cmake/probe_te_indexed_access.asc)
+with the ASC compiler. It includes `<tensor_api/experimental/vector_ops.h>` and
+checks both `load_gather` and `store_scatter`. If the probe succeeds, the target
+defines `asc_stl_lib_experimental_has_te_indexed_access=1` for ASC compilation.
+Rerun CMake after changing the SDK or the extra include directories.
+
+The headers default to the C API. If you use another build system, set this
+macro to `1` for device compilation only after the same probe succeeds.
+
+When using the current experimental headers with the Tensor API enabled,
+include `<asc/numeric>` before `<asc/memory>` so the compiler can see the
+declaration of `asc::as_tensor` when it parses the indexed access templates.
+
+With the Tensor API enabled, `gather` and `scatter` use
+`asc::te::experimental::load_gather` and `asc::te::experimental::store_scatter`
+when the view starts at a 32-byte-aligned UB address and the element type is
+a signed or unsigned 8-, 16- or 32-bit integer, `half`, `bfloat16_t` or `float`.
+For other supported configurations, including a failed probe or an unaligned
+subview, the functions use `asc_gather` and `asc_scatter`.
 
 ## Example
 
 After the caller loads two interleaved float channels into UB, this VF selects the first channel. Each invocation processes up to one register of output pixels.
 
 ```cpp
+#include <asc/numeric>
 #include <asc/memory>
 #include <c_api/asc_simd.h>
 
@@ -64,6 +90,7 @@ For input [R0,G0,R1,G1,R2,G2] and pixels equal to 3, the output is [R0,R1,R2].
 Each AIV block handles up to 128 pixels. rg_tile describes the interleaved R and G components as (count, 2). r_tile is an independent one-dimensional output. Implicitly converting both tensors to span in control code preserves their UB addresses. Allocate separate GM buffers for 2 × pixels input floats and pixels output floats. Launch ceil(pixels / 128) blocks for nonempty input. MTE2 signals the vector pipe after loading and the vector pipe signals MTE3 before writeback. A tile of 67 pixels uses 64 lanes then 3 lanes.
 
 ```cpp
+#include <asc/numeric>
 #include <asc/memory>
 #include <c_api/asc_simd.h>
 #include <tensor_api/tensor.h>

@@ -16,6 +16,12 @@ ASC-STL最低使用C++17，并维护C++17和C++20两种语言模式。接口纳�
 | `CANN_ASC_STL_HAS_TYPE_IDENTITY` | `asc_stl_lib_has_type_identity` |
 | `CANN_ASC_STL_ATOMIC_FLAG_INIT` | `asc_stl_lib_atomic_flag_init` |
 | `CANN_ASC_STL_API` | `asc_stl_lib_api` |
+| `CANN_ASC_STL_HOST_API` | `asc_stl_lib_host_api` |
+| `CANN_ASC_STL_DEVICE_API` | `asc_stl_lib_device_api` |
+| `CANN_ASC_STL_SIMT_API` | `asc_stl_lib_simt_api` |
+| `CANN_ASC_STL_HOST_SIMT_API` | `asc_stl_lib_host_simt_api` |
+| `CANN_ASC_STL_BEGIN_NAMESPACE` | `asc_stl_lib_begin_namespace` |
+| `CANN_ASC_STL_END_NAMESPACE` | `asc_stl_lib_end_namespace` |
 | `CANN_ASC_STL_HOST_DEVICE` | `asc_stl_lib_host_device` |
 | `ASC_SIMT_UBUF` | `asc_stl_lib_simt_ubuf` |
 | `-DASC_ENABLE_ASSERTIONS` | `-Dasc_stl_lib_enable_assertions` |
@@ -26,7 +32,6 @@ ASC-STL最低使用C++17，并维护C++17和C++20两种语言模式。接口纳�
 
 标准特性修订宏将 `CANN_ASC_STL_LIB_` 换成 `asc_stl_lib_`，保留[标准特性后缀](std_feature_test.md)。
 修订值（如 `201806L`）和接口子集标识（如 `1`）含义不同。
-例如 `asc_stl_lib_has_unique_object_representations` 表示修订值。
 宿主 `__cpp_lib_*`、SDK 标识符、CMake 缓存变量及环境变量保持原名。
 时钟配置中的 `N` 为已核实的计数频率（Hz），各翻译单元应保持一致，仅更改编译宏名称。
 
@@ -54,7 +59,9 @@ C++17与C++20还可能保留不同年代的类型规则，例如`common_type`的
 
 ## 查询ASC-STL能力
 
-包含`<asc/std/version>`后，使用`asc_stl_lib_has_*`对象式宏查询本库能力。所有查询宏均有定义，其值为0或1；值为1仍须遵守具体API的重载、类型和执行位置约束。这些宏描述ASC-STL的已选接口子集，不表示整个ISO标准版本已完整实现，也不表示Host的`std`提供同名设施。
+包含 `<asc/std/version>` 后，可用下表中的 18 个宏查询 ASC-STL 支持的接口子集。每个宏都已定义，取值为 `0` 或 `1`。值为 `1` 时，仍须遵守具体 API 的重载、类型和执行位置约束。这些宏只描述 ASC-STL 的接口子集，不能据此判断完整的 ISO 标准支持情况或宿主 `std` 的能力。
+
+查询其他宏时，请按[标准特性清单](std_feature_test.md)区分能力开关和修订值。即使名称以 `asc_stl_lib_has_` 开头，也可能是修订宏。例如，`asc_stl_lib_has_unique_object_representations` 在支持该特性时定义为 `201606L`，否则未定义。
 
 | 宏 | 查询内容 |
 | --- | --- |
