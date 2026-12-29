@@ -26,31 +26,39 @@
 
 ## Description
 
-Header: `<asc/std/inplace_vector>`.
+Include `<asc/std/inplace_vector>`.
 
-`asc::std::erase_if` currently has no free function overload accepting inplace_vector. This page keeps the original entry for compatibility notes; the member [`erase_if`](inplace_vector_erase_if.md) can be used to remove elements by condition.
+Removes each element for which `pred(element)` is true, preserving the order of the remaining elements.
 
 ## Function Prototype
 
-This free function overload is not provided. The replacement interface is the container's member erase_if; its prototype and conditions are described on the [member page](inplace_vector_erase_if.md).
+Simplified declaration in `asc::std`, omitting conditional exception specifications.
+
+```cpp
+template<class T, size_t Capacity, class Predicate>
+constexpr size_t erase_if(inplace_vector<T, Capacity>& values, Predicate pred);
+```
 
 ## Parameters
 
-This page declares no free function parameters. The example calls the member erase_if on an existing container.
+- `values` is the fixed-capacity container to modify in place.
+- `pred` is passed by value. It tests one element and must not modify that element through its argument.
 
 ## Return Value
 
-This page declares no free function return value; the replacement member erase_if returns the number of removed elements.
+Returns the number of elements removed, or 0 if none matched. The capacity stays unchanged.
 
 ## Constraints
 
-- The replacement member `erase_if` is provided from C++17 onward; both Host and device-side use must satisfy that member's non-throwing operation conditions.
-
-- Use the linked member's predicate, element-operation, and lifetime conditions; do not call a free function that does not exist.
+- Available from C++17. Moving retained elements requires move assignment.
+- Erasure invalidates the destroyed tail elements and the former end position. Retained slots can hold different values.
+- All operations must be non-throwing on Device. On Host with exceptions enabled, exceptions from comparison, predicate invocation, conversion to bool or move assignment propagate to the caller. Completed moves are not rolled back.
 
 ## Example
 
-Each thread handles four routing scores in one row. Negative scores are invalid. Use member erase_if to prune scores below five and report the retained count. Rows [8,-1,5,7], [-1,-1,-1,-1], [4,0,1,-1] produce [3, 0, 0].
+### SIMT
+
+Each thread processes four routing scores in one row and skips negative scores. Remove scores below 5 and report the number removed. Rows `[8,-1,5,7]`, `[-1,-1,-1,-1]` and `[4,0,1,-1]` produce 0, 0 and 3.
 
 ```cpp
 #include <asc/std/inplace_vector>
@@ -70,11 +78,12 @@ __global__ void route_free_erase_if(const int* input, int* output, unsigned coun
             scores.unchecked_push_back(score);
         }
     }
-    scores.erase_if([](int s) { return s < 5; });
-    output[row] = static_cast<int>(scores.size());
+    output[row] = static_cast<int>(asc::std::erase_if(scores, [](int score) { return score < 5; }));
 }
 ```
 
 ## Related APIs
 
+- [`erase_if`](inplace_vector_erase_if.md)
+- [`asc::std::inplace_vector`](inplace_vector.md)
 - [API list for this header](asc_std_inplace_vector.md)

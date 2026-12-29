@@ -32,6 +32,19 @@ constexpr bool aliases()
     static_assert(std::is_same_v<typename A::const_pointer, const int*>);
     static_assert(std::is_same_v<typename A::iterator, int*>);
     static_assert(std::is_same_v<typename A::const_iterator, const int*>);
+    static_assert(std::is_same_v<typename A::reverse_iterator, s::reverse_iterator<int*>>);
+    static_assert(std::is_same_v<typename A::const_reverse_iterator, s::reverse_iterator<const int*>>);
+    using mutable_ref = A&;
+    using read_ref = const A&;
+    static_assert(std::is_same_v<decltype(s::declval<mutable_ref>().rbegin()), typename A::reverse_iterator>);
+    static_assert(std::is_same_v<decltype(s::declval<mutable_ref>().rend()), typename A::reverse_iterator>);
+    static_assert(std::is_same_v<decltype(s::declval<read_ref>().rbegin()), typename A::const_reverse_iterator>);
+    static_assert(std::is_same_v<decltype(s::declval<read_ref>().rend()), typename A::const_reverse_iterator>);
+    static_assert(std::is_same_v<decltype(s::declval<mutable_ref>().crbegin()), typename A::const_reverse_iterator>);
+    static_assert(std::is_same_v<decltype(s::declval<mutable_ref>().crend()), typename A::const_reverse_iterator>);
+    static_assert(noexcept(s::declval<mutable_ref>().rbegin()) && noexcept(s::declval<mutable_ref>().rend()));
+    static_assert(noexcept(s::declval<read_ref>().rbegin()) && noexcept(s::declval<read_ref>().rend()));
+    static_assert(noexcept(s::declval<read_ref>().crbegin()) && noexcept(s::declval<read_ref>().crend()));
     return true;
 }
 static_assert(aliases<s::inplace_vector<int, 0>>());

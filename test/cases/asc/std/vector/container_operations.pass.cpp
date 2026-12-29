@@ -105,23 +105,14 @@ static_assert(std::is_same_v<ast::bitset<4>::const_reference, bool>);
 static_assert(std::is_base_of_v<ast::bitset<0>::base, ast::bitset<0>>);
 static_assert(std::is_base_of_v<ast::bitset<65>::base, ast::bitset<65>>);
 
-struct absent {};
-[[maybe_unused]] absent erase(...)
-{
-    return {};
-}
-[[maybe_unused]] absent erase_if(...)
-{
-    return {};
-}
 struct always_true {
     bool operator()(int value) const
     {
         return value != 0;
     }
 };
-static_assert(std::is_same_v<decltype(erase(std::declval<inplace&>(), 1)), absent>);
-static_assert(std::is_same_v<decltype(erase_if(std::declval<inplace&>(), always_true{})), absent>);
+static_assert(std::is_same_v<decltype(erase(std::declval<inplace&>(), 1)), inplace::size_type>);
+static_assert(std::is_same_v<decltype(erase_if(std::declval<inplace&>(), always_true{})), inplace::size_type>);
 
 bool check_forward_list()
 {

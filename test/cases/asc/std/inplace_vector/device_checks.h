@@ -170,6 +170,42 @@ asc_stl_lib_api asc_stl_lib_detail_force_inline int check_sequence_access(AType&
     return 0;
 }
 
+asc_stl_lib_api int check_erase(asc::std::inplace_vector<int, 4>& values, int seed)
+{
+    namespace s = asc::std;
+    *values.rbegin() = 1;
+    if (s::erase(values, 1) != 2 || values.size() != 2 || values.front() != seed || values.back() != 2)
+        return 4;
+    if (s::erase_if(values, odd{}) != 1 || values.size() != 1 || *values.crbegin() != 2)
+        return 5;
+    if (s::erase(values, short{2}) != 1 || values.rbegin() != values.rend())
+        return 6;
+    return 0;
+}
+
+asc_stl_lib_api int reverse_and_erase(int seed)
+{
+    namespace s = asc::std;
+    s::inplace_vector<int, 0> zero;
+    if (zero.rbegin() != zero.rend() || zero.crbegin() != zero.crend() || s::erase(zero, seed) != 0 ||
+        s::erase_if(zero, odd{}) != 0)
+        return 1;
+
+    s::inplace_vector<int, 4> values;
+    const auto& read = values;
+    if (read.rbegin() != read.rend() || s::erase(values, seed) != 0)
+        return 2;
+    values.unchecked_push_back(1);
+    values.unchecked_push_back(seed);
+    values.unchecked_push_back(2);
+    values.unchecked_push_back(4);
+    if (values.rbegin().base() != values.end() || read.rend().base() != read.begin() ||
+        read.crend().base() != read.cbegin() || *read.crbegin() != 4 || *(values.rend() - 1) != 1)
+        return 3;
+
+    return check_erase(values, seed);
+}
+
 asc_stl_lib_api int check(int seed = 7)
 {
     namespace s = asc::std;
@@ -191,6 +227,8 @@ asc_stl_lib_api int check(int seed = 7)
     static_assert(
         s::is_same_v<empty_vector::size_type, __SIZE_TYPE__> && s::is_same_v<one_vector::size_type, __SIZE_TYPE__>);
     static_assert(s::is_same_v<empty_vector::value_type, int> && s::is_same_v<one_vector::value_type, int>);
+    if (const int failure = reverse_and_erase(seed))
+        return 30 + failure;
     if (const int failure = lifetime_edges())
         return 10 + failure;
     if (const int failure = single_slot(seed))

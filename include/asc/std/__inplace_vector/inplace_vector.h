@@ -29,9 +29,13 @@
 
 #include <asc/__detail/assert.h>
 #include <asc/std/__fwd/inplace_vector.h>
+#include <asc/std/__iterator/reverse_iterator.h>
 #include <asc/std/__memory/construct_at.h>
 #include <asc/std/__optional/optional.h>
+#include <asc/std/__type_traits/is_nothrow_destructible.h>
+#include <asc/std/__type_traits/is_nothrow_move_assignable.h>
 #include <asc/std/__type_traits/is_trivially_destructible.h>
+#include <asc/std/__utility/declval.h>
 #include <asc/std/__utility/swap.h>
 
 #if !asc_stl_lib_detail_device_compilation()
@@ -86,6 +90,40 @@ union inplace_vector_storage<T, 0, true> {
     char empty;
 };
 
+// Keep the comparison argument by reference, including when it aliases a slot.
+template <class U>
+struct inplace_vector_matches {
+    const U& value;
+
+    template <class T>
+    asc_stl_lib_api constexpr bool operator()(T& element) const noexcept(noexcept(static_cast<bool>(element == value)))
+    {
+        return static_cast<bool>(element == value);
+    }
+};
+
+template <class Predicate>
+struct inplace_vector_test {
+    Predicate& predicate;
+
+    template <class T>
+    asc_stl_lib_api constexpr bool operator()(T& element) const
+    {
+        return static_cast<bool>(predicate(element));
+    }
+};
+
+template <class T, size_t Capacity, class Predicate>
+asc_stl_lib_api constexpr bool inplace_vector_erase_nothrow() noexcept
+{
+    if constexpr (Capacity == 0) {
+        return true;
+    } else {
+        return is_nothrow_move_assignable_v<T> && is_nothrow_destructible_v<T> &&
+            noexcept(static_cast<bool>(::asc::std::declval<Predicate&>()(::asc::std::declval<T&>())));
+    }
+}
+
 }  // namespace detail
 
 // Final-C++26 fixed-capacity vector.  Host delivers the full nonthrowing
@@ -105,6 +143,8 @@ public:
     using difference_type = ptrdiff_t;
     using iterator = T*;
     using const_iterator = const T*;
+    using reverse_iterator = ::asc::std::reverse_iterator<iterator>;
+    using const_reverse_iterator = ::asc::std::reverse_iterator<const_iterator>;
 
     asc_stl_lib_api constexpr inplace_vector() noexcept : size_(0)
     {}
@@ -231,6 +271,31 @@ public:
     asc_stl_lib_api constexpr const_iterator cend() const noexcept
     {
         return data() + size_;
+    }
+
+    asc_stl_lib_api constexpr reverse_iterator rbegin() noexcept
+    {
+        return reverse_iterator(end());
+    }
+    asc_stl_lib_api constexpr const_reverse_iterator rbegin() const noexcept
+    {
+        return const_reverse_iterator(end());
+    }
+    asc_stl_lib_api constexpr reverse_iterator rend() noexcept
+    {
+        return reverse_iterator(begin());
+    }
+    asc_stl_lib_api constexpr const_reverse_iterator rend() const noexcept
+    {
+        return const_reverse_iterator(begin());
+    }
+    asc_stl_lib_api constexpr const_reverse_iterator crbegin() const noexcept
+    {
+        return const_reverse_iterator(end());
+    }
+    asc_stl_lib_api constexpr const_reverse_iterator crend() const noexcept
+    {
+        return const_reverse_iterator(begin());
     }
 
     asc_stl_lib_api constexpr reference front() noexcept
@@ -412,6 +477,20 @@ private:
     detail::inplace_vector_storage<T, Capacity> storage_;
     size_type size_;
 };
+
+template <class T, size_t Capacity, class U = T>
+asc_stl_lib_api constexpr size_t erase(inplace_vector<T, Capacity>& values, const U& value) noexcept(
+    detail::inplace_vector_erase_nothrow<T, Capacity, detail::inplace_vector_matches<U>>())
+{
+    return values.erase_if(detail::inplace_vector_matches<U>{value});
+}
+
+template <class T, size_t Capacity, class Predicate>
+asc_stl_lib_api constexpr size_t erase_if(inplace_vector<T, Capacity>& values, Predicate predicate) noexcept(
+    is_nothrow_destructible_v<Predicate> && detail::inplace_vector_erase_nothrow<T, Capacity, Predicate>())
+{
+    return values.erase_if(detail::inplace_vector_test<Predicate>{predicate});
+}
 
 asc_stl_lib_end_namespace
 

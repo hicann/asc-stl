@@ -12,8 +12,8 @@
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |
 | --- | --- | --- | --- | --- |
-| [asc::std::erase](erase.md) | 兼容性说明 | — | 未提供inplace_vector自由重载 | — |
-| [asc::std::erase_if](erase_if.md) | 兼容性说明 | — | 未提供inplace_vector自由重载 | — |
+| [asc::std::erase](erase.md) | 函数模板 | C++17+ | Host、Device（设备端操作不得抛出） | Ascend 950 |
+| [asc::std::erase_if](erase_if.md) | 函数模板 | C++17+ | Host、Device（设备端操作不得抛出） | Ascend 950 |
 | [asc::std::inplace_vector](inplace_vector.md) | 类模板 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::back](inplace_vector_back.md) | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::begin](inplace_vector_begin.md) | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
@@ -24,6 +24,9 @@
 | [asc::std::inplace_vector::const_iterator](inplace_vector_const_iterator.md) | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::const_pointer](inplace_vector_const_pointer.md) | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::const_reference](inplace_vector_const_reference.md) | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
+| [asc::std::inplace_vector::const_reverse_iterator](inplace_vector_const_reverse_iterator.md) | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
+| [asc::std::inplace_vector::crbegin](inplace_vector_crbegin.md) | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
+| [asc::std::inplace_vector::crend](inplace_vector_crend.md) | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::data](inplace_vector_data.md) | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::difference_type](inplace_vector_difference_type.md) | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::empty](inplace_vector_empty.md) | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
@@ -39,6 +42,9 @@
 | [asc::std::inplace_vector::pointer](inplace_vector_pointer.md) | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::pop_back](inplace_vector_pop_back.md) | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::reference](inplace_vector_reference.md) | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
+| [asc::std::inplace_vector::rbegin](inplace_vector_rbegin.md) | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
+| [asc::std::inplace_vector::rend](inplace_vector_rend.md) | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
+| [asc::std::inplace_vector::reverse_iterator](inplace_vector_reverse_iterator.md) | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::size](inplace_vector_size.md) | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::size_type](inplace_vector_size_type.md) | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::swap](inplace_vector_swap.md) | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |

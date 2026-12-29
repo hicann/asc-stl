@@ -11,6 +11,7 @@
 - 混合 SIMT 向量函数现在可以直接调用 `<asc/std/memory>` 的十个未初始化区间算法。Host 端的异常回滚规则保持不变。
 - `asc::std::unordered_map` 和 `asc::std::unordered_set` 使用位掩码定位桶。插入触发扩桶时，复用待插入键的哈希值。
 - `asc::std::deque` 一端弹出元素后，另一端的插入可以复用腾出的槽位，仍受容器容量与分配器可用空间限制。
+- `asc::std::inplace_vector` 支持反向迭代。自由函数 `asc::std::erase` 和 `asc::std::erase_if` 返回移除的元素数量。
 - `asc::std::map` 和 `asc::std::set` 的迭代器支持后置 `it++`，返回推进前的位置。`asc::std::ranges::find` 可直接查找 set 的键，查找 map 的键时可传入键投影。
 - GCC 9.5 在 Host C++17 模式下可以包含 `<asc/std/algorithm>` 并解析其依赖的作用域原子类型声明。
 - `stable_sort` 在迭代器差值类型很窄时也能正确推进合并区间。日期在整数极值处的运算、实数共轭的虚部符号和复数原地乘法的别名处理已修正。
@@ -39,6 +40,7 @@
 - The ten uninitialized range algorithms in `<asc/std/memory>` can now be called directly in a mixed SIMT vector function. Host exception rollback is unchanged.
 - `asc::std::unordered_map` and `asc::std::unordered_set` use a bit mask to select a bucket. An insertion that triggers a rehash reuses the new key’s hash value.
 - After a pop at one end of `asc::std::deque`, an insertion at the other end can reuse the vacated slot, subject to container capacity and available allocator storage.
+- `asc::std::inplace_vector` now provides reverse iterators and the free functions `asc::std::erase` and `asc::std::erase_if`. Both functions return the number of elements removed.
 - Iterators of `asc::std::map` and `asc::std::set` support postfix `it++`, which returns the previous position. `asc::std::ranges::find` can search set keys directly or search map keys with a key projection.
 - GCC 9.5 in Host C++17 mode can include `<asc/std/algorithm>` and parse the scoped atomic type declarations it depends on.
 - `stable_sort` advances through merge ranges even with narrow iterator difference types. Fixes date arithmetic at integer limits, the sign of the imaginary part of a real conjugate, and aliased scalar multiplication of complex numbers.

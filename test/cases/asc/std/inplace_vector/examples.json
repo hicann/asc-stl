@@ -85,6 +85,27 @@
       ],
       "mode": "simt"
     },
+    "inplace_vector_const_reverse_iterator.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simt"
+    },
+    "inplace_vector_crbegin.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simt"
+    },
+    "inplace_vector_crend.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simt"
+    },
     "inplace_vector_data.md": {
       "standards": [
         17,
@@ -190,7 +211,28 @@
       ],
       "mode": "simt"
     },
+    "inplace_vector_rbegin.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simt"
+    },
     "inplace_vector_reference.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simt"
+    },
+    "inplace_vector_rend.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "simt"
+    },
+    "inplace_vector_reverse_iterator.md": {
       "standards": [
         17,
         20

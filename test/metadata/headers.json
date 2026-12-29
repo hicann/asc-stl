@@ -7527,9 +7527,13 @@
         "asc/__config",
         "asc/__detail/assert.h",
         "asc/std/__fwd/inplace_vector.h",
+        "asc/std/__iterator/reverse_iterator.h",
         "asc/std/__memory/construct_at.h",
         "asc/std/__optional/optional.h",
+        "asc/std/__type_traits/is_nothrow_destructible.h",
+        "asc/std/__type_traits/is_nothrow_move_assignable.h",
         "asc/std/__type_traits/is_trivially_destructible.h",
+        "asc/std/__utility/declval.h",
         "asc/std/__utility/swap.h"
       ],
       "applicability": {
@@ -14461,6 +14465,7 @@
       "additional_cases": [
         "self_contained.pass.cpp",
         "contracts.pass.cpp",
+        "free_erase.pass.cpp",
         "types.pass.cpp"
       ],
       "applicability": {
