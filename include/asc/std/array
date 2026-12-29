@@ -34,6 +34,7 @@
 #include <asc/std/__algorithm/lexicographical_compare.h>
 #include <asc/std/__algorithm/swap_ranges.h>
 #include <asc/std/__concepts/concept_macros.h>
+#include <asc/std/__exception/out_of_range.h>
 #include <asc/std/__fwd/array.h>
 #include <asc/std/__iterator/access.h>
 #include <asc/std/__iterator/data.h>
@@ -83,6 +84,20 @@ struct array {
     using const_reverse_iterator = ::asc::std::reverse_iterator<const_iterator>;
 
     T elements[Size];
+#if asc_stl_lib_detail_has_host_out_of_range()
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr reference at(size_type index)
+    {
+        if (index >= Size)
+            ::asc::std::__throw_out_of_range("asc::std::array::at");
+        return elements[index];
+    }
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr const_reference at(size_type index) const
+    {
+        if (index >= Size)
+            ::asc::std::__throw_out_of_range("asc::std::array::at");
+        return elements[index];
+    }
+#endif
     asc_stl_lib_api constexpr reference operator[](size_type index) noexcept
     {
         asc_stl_lib_detail_assert(index < Size, "out-of-bounds access in std::array<T, N>");
@@ -200,6 +215,16 @@ struct array<T, 0> {
     using const_iterator = const_pointer;
     using reverse_iterator = ::asc::std::reverse_iterator<iterator>;
     using const_reverse_iterator = ::asc::std::reverse_iterator<const_iterator>;
+#if asc_stl_lib_detail_has_host_out_of_range()
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr reference at(size_type)
+    {
+        ::asc::std::__throw_out_of_range("asc::std::array::at");
+    }
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr const_reference at(size_type) const
+    {
+        ::asc::std::__throw_out_of_range("asc::std::array::at");
+    }
+#endif
     asc_stl_lib_api constexpr reference operator[](size_type) noexcept
     {
         asc_stl_lib_detail_assert(false, "cannot call array<T, 0>::operator[] on a zero-sized array");

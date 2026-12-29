@@ -47,7 +47,7 @@ constexpr const_pointer data() const noexcept;
 
 ## 约束说明
 
-使用下标前需保证 index < Size，读取首尾前需保证数组非空。两个特化均未提供 at()。元素自身带有 volatile 时，访问结果保留 volatile；上述成员函数仅可通过非 volatile 的数组对象调用。
+使用下标前需保证 index < Size，读取首尾前需保证数组非空。在开启异常的纯 Host 编译单元中，可使用 [`at`](array_at.md) 检查下标。元素自身带有 volatile 时，访问结果保留 volatile；上述成员函数仅可通过非 volatile 的数组对象调用。
 
 ## 调用示例
 

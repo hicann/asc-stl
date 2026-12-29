@@ -82,7 +82,7 @@ Documented subsets remain usable under their API contracts. This table does not 
 
 | Standard macro suffix | Standard revisions | Gap / reason for withholding |
 | --- | --- | --- |
-| `span` | 202002; 202311 | Static-extent iterator/count and dynamic-to-static span conversions lack required explicitness; newer at is absent |
+| `span` | 202002; 202311 | Checked access through `span::at` requires a host-only translation unit with exceptions enabled. Availability as an extension in C++17 and C++20 does not establish the full revision. |
 | `mdspan, submdspan` | 202207/202406; 202306/202411 | C++17/20 use operator(); standard multidimensional operator[] requires native language support, and slicing/layouts remain subsets |
 | `expected` | 202202; 202211 | bad_expected_access exception interface is absent; monadic methods do not imply full support |
 | `optional` | 201606; 202106; 202110; 202506 | Checked access through `value()` and the `bad_optional_access` exception are absent |
@@ -96,7 +96,7 @@ Documented subsets remain usable under their API contracts. This table does not 
 | `concepts` | 202002; 202207 | C++17 uses Boolean predicates; C++20 same_as lacks standard symmetric subsumption |
 | `forward_like` | 202207 | Currently copies volatile from T; the standard merges const and reference category |
 | `byteswap` | 202110 | Explicitly excludes bool, differing from the standard integral participation set |
-| `array_constexpr` | 201603; 201811 | array lacks members such as at; constexpr traversal alone does not establish the revision |
+| `array_constexpr` | 201603; 201811 | Only host-only translation units with exceptions enabled provide `array::at`. Other configurations lack the full constexpr interface. |
 | `nonmember_container_access` | 201411 | empty/data lack initializer_list overloads |
 | `transformation_trait_aliases, type_trait_variable_templates` | 201304; 201510 | C++17 lacks family members including result_of_t and is_literal_type_v |
 | `destroying_delete` | 201806 | Library tag alone does not enable the language mechanism for std::destroying_delete_t |

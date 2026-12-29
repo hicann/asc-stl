@@ -19,6 +19,7 @@
 - `visit` 保留访问器的值类别。`invoke_r` 和显式结果类型的 `visit` 要求引用结果可直接绑定。需要用户自定义转换的代理应显式返回目标引用。
 - `optional` 和 `expected` 转换为布尔值类型时会区分空或错误状态与成功值零。未初始化的复制和移动在输入迭代器抛出异常时会回滚已完成的构造。
 - 动态长度的 `span` 转换为固定长度需要显式构造。使用自定义字符特征的 `basic_string_view` 作键时，请提供与判等一致的哈希函数。容器适配器要求元素类型与底层容器一致。
+- 开启异常的纯 Host 编译单元可使用 `array::at`、`span::at`，以及 `basic_string_view` 的 `at`、`copy`、`substr` 和四个带位置的 `compare` 重载。位置越界时抛出 `std::out_of_range`。
 - `atomic<bool>` 扩展的加减操作按布尔值写回。`byteswap` 对布尔和非整数类型不参与重载决议。锁和链表在类型自定义取址运算符时仍使用真实地址。
 - 纯 SIMT 下，`asc::std::tanh(float)` 和 `asc::std::tanhf` 现在保留负零和次正规数，并改善小幅值输入的精度。
 - `asc::std::lerp` 和 `asc::std::remquo` 在 Host 上按共同精度处理双精度、长双精度和混合算术实参。`lerp` 支持常量求值。原先会在设备端隐式窄化的宽算术调用改为编译期拒绝。纯 SIMT 只需单精度时，请显式转换为 `float`。
@@ -46,6 +47,7 @@
 - `visit` preserves the visitor’s value category. Reference results of `invoke_r` and explicit-result `visit` require direct binding. For proxies that need a user-defined conversion, return the target reference explicitly.
 - Converting `optional` and `expected` to wrappers of bool distinguishes empty or error states from a successful zero value. Uninitialized copy and move roll back constructed objects when input iterators throw.
 - Converting a dynamic `span` to a fixed extent requires explicit construction. Supply a matching hash for `basic_string_view` keys with custom character traits. Container adaptors require matching element types.
+- Host-only translation units with exceptions enabled now provide `array::at`, `span::at` and the `at`, `copy`, `substr` and four positional `compare` overloads of `basic_string_view`. An out-of-range position throws `std::out_of_range`.
 - The arithmetic extensions of `atomic<bool>` store normalized boolean values. `byteswap` excludes boolean and non-integral types from overload resolution. Locks and lists use actual addresses even for types that overload the address-of operator.
 - In pure SIMT, `asc::std::tanh(float)` and `asc::std::tanhf` now preserve negative zero and subnormal values and improve accuracy near zero.
 - On Host, `asc::std::lerp` and `asc::std::remquo` use the common precision for double, long double and mixed arithmetic inputs. `lerp` supports constant evaluation. Device compilation rejects wide arithmetic calls that previously narrowed implicitly. Cast operands to `float` when single precision is sufficient in pure SIMT.

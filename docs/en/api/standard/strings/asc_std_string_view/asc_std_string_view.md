@@ -13,6 +13,10 @@ Provides non-owning read-only views of existing character sequences
 | API | Kind | C++ Mode | Availability | Product Support |
 | --- | --- | --- | --- | --- |
 | [asc::std::basic_string_view](basic_string_view.md) | Class template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc::std::basic_string_view::at](basic_string_view_at.md) | Member function | C++17+ | Host (exceptions enabled) | Ascend 950 |
+| [asc::std::basic_string_view::copy](basic_string_view_copy.md) | Member function | C++17+ | Host (exceptions enabled) | Ascend 950 |
+| [asc::std::basic_string_view::substr](basic_string_view_substr.md) | Member function | C++17+ | Host (exceptions enabled) | Ascend 950 |
+| [asc::std::basic_string_view::compare](basic_string_view_compare.md) | Member function | C++17+ | Host (exceptions required for positional overloads), AI Core SIMD and SIMT (entire views only) | Ascend 950 |
 | [asc::std::char_traits](char_traits.md) | Class template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::literals::string_view_literals](literals_string_view_literals.md) | Namespace | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::ranges::enable_borrowed_range](ranges_enable_borrowed_range.md) | Variable template specialization | `C++17+` | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |

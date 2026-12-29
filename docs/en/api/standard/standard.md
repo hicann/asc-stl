@@ -2166,6 +2166,7 @@
 | [asc::std::span::front](containers/asc_std_span/span_access.md) | asc/std/span | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::span::back](containers/asc_std_span/span_access.md) | asc/std/span | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::span::operator\[\]](containers/asc_std_span/span_access.md) | asc/std/span | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc::std::span::at](containers/asc_std_span/span_at.md) | asc/std/span | Member function | C++17+ | Host (exceptions enabled) | Ascend 950 |
 | [asc::std::span::size](containers/asc_std_span/span_access.md) | asc/std/span | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::span::size_bytes](containers/asc_std_span/span_access.md) | asc/std/span | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::span::empty](containers/asc_std_span/span_access.md) | asc/std/span | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
@@ -2222,6 +2223,10 @@
 | [asc::std::basic_string::traits_type](strings/asc_std_string/basic_string_traits_type.md) | asc/std/string | Type alias | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::basic_string::value_type](strings/asc_std_string/basic_string_value_type.md) | asc/std/string | Type alias | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::basic_string_view](strings/asc_std_string_view/basic_string_view.md) | asc/std/string_view | Class template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc::std::basic_string_view::at](strings/asc_std_string_view/basic_string_view_at.md) | asc/std/string_view | Member function | C++17+ | Host (exceptions enabled) | Ascend 950 |
+| [asc::std::basic_string_view::copy](strings/asc_std_string_view/basic_string_view_copy.md) | asc/std/string_view | Member function | C++17+ | Host (exceptions enabled) | Ascend 950 |
+| [asc::std::basic_string_view::substr](strings/asc_std_string_view/basic_string_view_substr.md) | asc/std/string_view | Member function | C++17+ | Host (exceptions enabled) | Ascend 950 |
+| [asc::std::basic_string_view::compare](strings/asc_std_string_view/basic_string_view_compare.md) | asc/std/string_view | Member function | C++17+ | Host (exceptions required for positional overloads), AI Core SIMD and SIMT (entire views only) | Ascend 950 |
 | [asc::std::char_traits](strings/asc_std_string_view/char_traits.md) | asc/std/string_view | Class template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::literals::string_view_literals](strings/asc_std_string_view/literals_string_view_literals.md) | asc/std/string_view | Namespace | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`asc::std::operator<` (string_view overload) (Function template)](strings/asc_std_string_view/operator_less.md) | asc/std/string_view | Function template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
@@ -2649,6 +2654,7 @@
 | [`array::reverse_iterator`](containers/asc_std_array/array_member_types.md) | asc/std/array | Member type | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`array::const_reverse_iterator`](containers/asc_std_array/array_member_types.md) | asc/std/array | Member type | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`array::operator[]`](containers/asc_std_array/array_element_access.md) | asc/std/array | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc::std::array::at](containers/asc_std_array/array_at.md) | asc/std/array | Member function | C++17+ | Host (exceptions enabled) | Ascend 950 |
 | [`array::front`](containers/asc_std_array/array_element_access.md) | asc/std/array | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`array::back`](containers/asc_std_array/array_element_access.md) | asc/std/array | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`array::data`](containers/asc_std_array/array_element_access.md) | asc/std/array | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |

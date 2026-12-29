@@ -72,6 +72,13 @@
       ],
       "mode": "simd",
       "sdk": "asc"
+    },
+    "span_at.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "host"
     }
   }
 }

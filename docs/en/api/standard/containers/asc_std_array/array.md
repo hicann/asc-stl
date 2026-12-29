@@ -53,6 +53,7 @@ array(T, Args...) -> array<T, 1 + sizeof...(Args)>;
 
 ## Constraints
 
+- [`array::at`](array_at.md) requires a hosted, host-only translation unit with exceptions enabled and system `<stdexcept>` available. It throws `std::out_of_range` on an invalid index.
 - In host-only builds with a standard library, ASC-STL supports structured bindings. Provide one name per element. Reference bindings refer to the original elements and preserve their constness.
 - Specify the type and length on the device, for example `asc::std::array<unsigned, 3> color{{10, 20, 30}};`. The deduction guide in this version is host-only and requires initializers of the same type.
 

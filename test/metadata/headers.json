@@ -6275,6 +6275,24 @@
       }
     },
     {
+      "target": "asc/std/__exception/out_of_range.h",
+      "visibility": "private",
+      "dependencies": [
+        "asc/__config",
+        "asc/__detail/attributes.h",
+        "asc/std/__utility/exception_guard.h"
+      ],
+      "semantic_case": "asc/std/array",
+      "applicability": {
+        "host_header": true,
+        "device_header": true,
+        "host_semantic": true,
+        "device_compile": true,
+        "cannsim_runtime": false,
+        "hardware_runtime": false
+      }
+    },
+    {
       "target": "asc/std/__exception/terminate.h",
       "visibility": "private",
       "dependencies": [
@@ -13397,6 +13415,7 @@
         "asc/std/__algorithm/lexicographical_compare.h",
         "asc/std/__algorithm/swap_ranges.h",
         "asc/std/__concepts/concept_macros.h",
+        "asc/std/__exception/out_of_range.h",
         "asc/std/__fwd/array.h",
         "asc/std/__iterator/access.h",
         "asc/std/__iterator/data.h",
@@ -13427,13 +13446,13 @@
       "semantic_case": "asc/std/array",
       "additional_cases": [
         "get_out_of_bounds.fail.cpp",
-        "at_excluded.fail.cpp",
         "contracts.pass.cpp",
         "types.pass.cpp",
         "deduction_guides.pass.cpp",
         "comparisons.pass.cpp",
         "structured_binding_arity.fail.cpp",
-        "structured_bindings.pass.cpp"
+        "structured_bindings.pass.cpp",
+        "checked_access.pass.cpp"
       ],
       "applicability": {
         "host_header": true,
@@ -13446,7 +13465,8 @@
       "negative_cases": [
         "get_past_end.fail.asc",
         "nested_to_array.fail.asc",
-        "tuple_element_past_end.fail.asc"
+        "tuple_element_past_end.fail.asc",
+        "at_excluded.fail.cpp"
       ]
     },
     {
@@ -14152,6 +14172,7 @@
         "asc/std/__concepts/concept_macros.h",
         "asc/std/__concepts/convertible_to.h",
         "asc/std/__concepts/equality_comparable.h",
+        "asc/std/__exception/out_of_range.h",
         "asc/std/__fwd/array.h",
         "asc/std/__fwd/span.h",
         "asc/std/__iterator/access.h",
@@ -14193,12 +14214,12 @@
       "additional_cases": [
         "writable_const_span.fail.cpp",
         "fixed_extent_mismatch.fail.cpp",
-        "at_excluded.fail.cpp",
         "fixed_default.fail.cpp",
         "cxx17_backports.pass.cpp",
         "contracts.pass.cpp",
         "types.pass.cpp",
-        "deduction_guides.pass.cpp"
+        "deduction_guides.pass.cpp",
+        "checked_access.pass.cpp"
       ],
       "applicability": {
         "host_header": true,
@@ -14212,7 +14233,10 @@
         "device.compile.asc",
         "cxx17_backports.compile.asc"
       ],
-      "runtime_case": "asc/std/array"
+      "runtime_case": "asc/std/array",
+      "negative_cases": [
+        "at_excluded.fail.cpp"
+      ]
     },
     {
       "target": "asc/std/string_view",
@@ -14223,6 +14247,7 @@
         "asc/__detail/attributes.h",
         "asc/std/__algorithm/min.h",
         "asc/std/__cstddef/types.h",
+        "asc/std/__exception/out_of_range.h",
         "asc/std/__functional/hash.h",
         "asc/std/__fwd/char_traits.h",
         "asc/std/__fwd/string_view.h",
@@ -14267,12 +14292,17 @@
       },
       "runtime_case": "asc/algorithm",
       "additional_cases": [
-        "string_view_at.fail.cpp",
-        "string_view_substr.fail.cpp",
         "contracts.pass.cpp",
         "differential_search.pass.cpp",
         "empty_regions.pass.cpp",
-        "types.pass.cpp"
+        "types.pass.cpp",
+        "checked_access.pass.cpp"
+      ],
+      "negative_cases": [
+        "string_view_at.fail.cpp",
+        "string_view_substr.fail.cpp",
+        "string_view_copy.fail.cpp",
+        "string_view_compare.fail.cpp"
       ]
     },
     {

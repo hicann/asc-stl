@@ -31,6 +31,7 @@
 #include <asc/__detail/attributes.h>
 #include <asc/std/__algorithm/min.h>
 #include <asc/std/__cstddef/types.h>
+#include <asc/std/__exception/out_of_range.h>
 #include <asc/std/__functional/hash.h>
 #include <asc/std/__fwd/char_traits.h>
 #include <asc/std/__fwd/string_view.h>
@@ -146,6 +147,14 @@ public:
         asc_stl_lib_detail_assert(position < size_, "string_view index out of bounds");
         return data_[position];
     }
+#if asc_stl_lib_detail_has_host_out_of_range()
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr const_reference at(size_type position) const
+    {
+        if (position >= size_)
+            ::asc::std::__throw_out_of_range("asc::std::basic_string_view::at");
+        return data_[position];
+    }
+#endif
     asc_stl_lib_api constexpr const_reference front() const noexcept
     {
         asc_stl_lib_detail_assert(!empty(), "string_view is empty");
@@ -182,6 +191,23 @@ public:
         other.size_ = size_value;
     }
 
+#if asc_stl_lib_detail_has_host_out_of_range()
+    asc_stl_lib_host_api constexpr size_type copy(Character* destination, size_type count, size_type position = 0) const
+    {
+        if (position > size_)
+            ::asc::std::__throw_out_of_range("asc::std::basic_string_view::copy");
+        const size_type length = ::asc::std::min(count, size_ - position);
+        Traits::copy(destination, position == 0 ? data_ : data_ + position, length);
+        return length;
+    }
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr basic_string_view substr(
+        size_type position = 0, size_type count = npos) const
+    {
+        if (position > size_)
+            ::asc::std::__throw_out_of_range("asc::std::basic_string_view::substr");
+        return basic_string_view(position == 0 ? data_ : data_ + position, ::asc::std::min(count, size_ - position));
+    }
+#endif
     asc_stl_lib_api constexpr int compare(basic_string_view other) const noexcept
     {
         const size_type count = size_ < other.size_ ? size_ : other.size_;
@@ -189,6 +215,28 @@ public:
         return result != 0 ? result : (size_ < other.size_ ? -1 : (size_ > other.size_ ? 1 : 0));
     }
 
+#if asc_stl_lib_detail_has_host_out_of_range()
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr int compare(
+        size_type position, size_type count, basic_string_view other) const
+    {
+        return substr(position, count).compare(other);
+    }
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr int compare(size_type position, size_type count,
+        basic_string_view other, size_type other_position, size_type other_count) const
+    {
+        return substr(position, count).compare(other.substr(other_position, other_count));
+    }
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr int compare(
+        size_type position, size_type count, const Character* text) const
+    {
+        return substr(position, count).compare(basic_string_view(text));
+    }
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr int compare(
+        size_type position, size_type count, const Character* text, size_type other_count) const
+    {
+        return substr(position, count).compare(basic_string_view(text, other_count));
+    }
+#endif
     asc_stl_lib_api constexpr bool starts_with(basic_string_view value) const noexcept
     {
         return size_ >= value.size_ && basic_string_view(data_, value.size_) == value;

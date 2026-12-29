@@ -13,6 +13,10 @@
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |
 | --- | --- | --- | --- | --- |
 | [asc::std::basic_string_view](basic_string_view.md) | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::basic_string_view::at](basic_string_view_at.md) | 成员函数 | C++17+ | Host（开启异常） | Ascend 950 |
+| [asc::std::basic_string_view::copy](basic_string_view_copy.md) | 成员函数 | C++17+ | Host（开启异常） | Ascend 950 |
+| [asc::std::basic_string_view::substr](basic_string_view_substr.md) | 成员函数 | C++17+ | Host（开启异常） | Ascend 950 |
+| [asc::std::basic_string_view::compare](basic_string_view_compare.md) | 成员函数 | C++17+ | Host（位置重载需开启异常）、AI Core SIMD 和 SIMT（仅完整视图） | Ascend 950 |
 | [asc::std::char_traits](char_traits.md) | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::literals::string_view_literals](literals_string_view_literals.md) | 命名空间 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::ranges::enable_borrowed_range](ranges_enable_borrowed_range.md) | 变量模板特化 | `C++17+` | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |

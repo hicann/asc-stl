@@ -44,6 +44,7 @@ template<class T, size_t Extent = dynamic_extent> class span;
 
 ## Constraints
 
+- [`span::at`](span_at.md) requires a hosted, host-only translation unit with exceptions enabled and system `<stdexcept>` available. It throws `std::out_of_range` on an invalid index.
 - A nonempty view requires valid storage. Host library assertions check for a null pointer when constructing a nonempty view from a pointer and count. A null pointer with a zero count forms an empty view. The caller is responsible for the device address space and available capacity.
 - Both C++17 and C++20 support construction from a pointer or contiguous iterator plus a count, a contiguous iterator plus a sized sentinel, an array, another compatible span, and a contiguous sized range.
 - The element reference of the iterator or range must be convertible to the element type corresponding to `T`; when constructing a writable span, the `const` of elements must not be removed, and derived-class elements must not be converted to base-class elements in array fashion.

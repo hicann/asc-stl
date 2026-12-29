@@ -114,6 +114,34 @@
         20
       ],
       "mode": "simt"
+    },
+    "basic_string_view_at.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "host"
+    },
+    "basic_string_view_copy.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "host"
+    },
+    "basic_string_view_substr.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "host"
+    },
+    "basic_string_view_compare.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "host"
     }
   }
 }

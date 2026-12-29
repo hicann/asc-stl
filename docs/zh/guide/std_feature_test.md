@@ -78,7 +78,7 @@ C++17/C++20 的 Host、AI Core SIMD/SIMT 中均可查询。Host 支持不推导 
 
 | 标准宏后缀 | 标准修订值 | 当前缺口/未报告原因 |
 | --- | --- | --- |
-| `span` | 202002; 202311 | 静态 extent 的 iterator/count 及 dynamic→static span 转换缺少标准要求的 explicit；较新 at 也缺失 |
+| `span` | 202002; 202311 | 受检访问 `span::at` 仅供开启异常的纯 Host 编译单元使用。C++17 和 C++20 下提供此扩展，暂不声明完整标准修订。 |
 | `mdspan, submdspan` | 202207/202406; 202306/202411 | C++17/20 使用 operator()；标准多参数 operator[] 依赖原生语言支持，切片/布局也是选定子集 |
 | `expected` | 202202; 202211 | 没有 bad_expected_access 异常接口；不能由已提供的 monadic 方法推导完整支持 |
 | `optional` | 201606; 202106; 202110; 202506 | 缺少 `value()` 检查访问接口及 `bad_optional_access` 异常类型 |
@@ -92,7 +92,7 @@ C++17/C++20 的 Host、AI Core SIMD/SIMT 中均可查询。Host 支持不推导 
 | `concepts` | 202002; 202207 | C++17 是布尔判定；C++20 same_as 未保证对称约束的标准 subsumption |
 | `forward_like` | 202207 | 目前复制 T 的 volatile，标准仅合并其 const 和引用类别 |
 | `byteswap` | 202110 | 当前明确排除 bool，与标准 integral 参与集合不同 |
-| `array_constexpr` | 201603; 201811 | array 缺少 at 等完整成员，不能仅由 constexpr 遍历宣称完整修订 |
+| `array_constexpr` | 201603; 201811 | 仅开启异常的纯 Host 编译单元可用 `array::at`，其他配置无法提供完整的常量求值接口。 |
 | `nonmember_container_access` | 201411 | empty/data 缺少 initializer_list 重载 |
 | `transformation_trait_aliases, type_trait_variable_templates` | 201304; 201510 | C++17 缺少 result_of_t、is_literal_type_v 等家族成员 |
 | `destroying_delete` | 201806 | 只有本库 tag，不能启用编译器针对 std::destroying_delete_t 的语言机制 |

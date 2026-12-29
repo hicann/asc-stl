@@ -46,7 +46,8 @@ template<class CharT, class Traits = char_traits<CharT>> class basic_string_view
 - 对长度单独存储的字符串张量，应使用指针加长度构造，不要求输入以`'\0'`结束；范围内的嵌入空字符仍是数据。`find_first_not_of`/`find_last_not_of`与`remove_prefix`/`remove_suffix`可用于无复制地裁剪空白。须先处理查找返回`npos`的全空白情况，且移除数量不得超过当前`size()`。
 
 - 仅使用默认 `char_traits<CharT>` 的视图提供默认哈希。使用自定义 `Traits` 时，请为哈希容器提供与其判等规则一致的哈希函数，使相等的视图得到相同的哈希值。
-- 提供构造、迭代和除at外的访问接口，以及remove_prefix、remove_suffix、swap、data、size、starts_with、ends_with和非抛出的比较/查找接口。
+- 提供构造、迭代、下标访问、`remove_prefix`、`remove_suffix`、`swap`、`data`、`size`、`starts_with`、`ends_with`、完整视图比较和查找。
+- [`at`](basic_string_view_at.md)、[`copy`](basic_string_view_copy.md)、[`substr`](basic_string_view_substr.md) 和带位置的 [`compare`](basic_string_view_compare.md) 仅供开启异常且可用系统 `<stdexcept>` 的纯 Host 编译单元使用。
 - AI Core SIMD编程 仅支持local或generic地址空间的普通字符指针。
 
 ## 调用示例

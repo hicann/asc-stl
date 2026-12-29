@@ -47,7 +47,7 @@ constexpr const_pointer data() const noexcept;
 
 ## Constraints
 
-Call operator[] only with index < Size and call front or back only on a nonempty array. Neither specialization supplies at(). An array with volatile elements preserves volatile on access. The member functions have no overload for a volatile-qualified container object.
+Call operator[] only with index < Size and call front or back only on a nonempty array. For checked indexing in a host-only translation unit with exceptions enabled, use [`at`](array_at.md). An array with volatile elements preserves volatile on access. The member functions have no overload for a volatile-qualified container object.
 
 ## Example
 

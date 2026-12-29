@@ -46,6 +46,8 @@ constexpr reverse_iterator rend() const noexcept;
 
 ## Constraints
 
+For checked indexing in a host-only translation unit with exceptions enabled, use [`at`](span_at.md).
+
 `front()` and `back()` require a nonempty view. `operator[]` requires `index < size()`. Library assertions check these conditions when enabled. Do not dereference `end()` or `rend()`.
 
 ## Example

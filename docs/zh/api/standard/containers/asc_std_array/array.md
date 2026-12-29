@@ -53,6 +53,7 @@ array(T, Args...) -> array<T, 1 + sizeof...(Args)>;
 
 ## 约束说明
 
+- [`array::at`](array_at.md) 仅供开启异常且可用系统 `<stdexcept>` 的纯 Host 编译单元使用。越界时抛出 `std::out_of_range`。
 - 在提供标准库的纯 Host 编译环境中，支持结构化绑定。绑定名的数量须与元素数量一致。引用绑定直接访问对应元素，常量数组的元素不能通过绑定修改。
 - 在设备代码中显式写出元素类型和长度，例如 `asc::std::array<unsigned, 3> color{{10, 20, 30}};`。当前版本的类模板实参推导指引仅用于 Host，要求初始值的类型相同。
 

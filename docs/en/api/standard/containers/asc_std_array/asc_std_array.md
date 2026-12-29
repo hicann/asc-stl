@@ -37,6 +37,7 @@ Specify the element type and extent explicitly on the device.
 | [`array::reverse_iterator`](array_member_types.md) | Member type | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`array::const_reverse_iterator`](array_member_types.md) | Member type | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`array::operator[]`](array_element_access.md) | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc::std::array::at](array_at.md) | Member function | C++17+ | Host (exceptions enabled) | Ascend 950 |
 | [`array::front`](array_element_access.md) | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`array::back`](array_element_access.md) | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [`array::data`](array_element_access.md) | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |

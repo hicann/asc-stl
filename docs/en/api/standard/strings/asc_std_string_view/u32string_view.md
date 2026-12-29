@@ -44,7 +44,8 @@ using u32string_view = basic_string_view<char32_t>;
 
 - This type does not own the character storage. The storage of the original character array or string must cover the entire period of use of the view, pointers, and iterators; after the original storage is destroyed or invalidated by reallocation, it must not be accessed further through the view.
 
-- Provides construction, iteration, and access interfaces other than at, plus remove_prefix, remove_suffix, swap, data, size, starts_with, ends_with, and non-throwing compare/find interfaces.
+- Supports construction, iteration, subscripting, `remove_prefix`, `remove_suffix`, `swap`, `data`, `size`, `starts_with`, `ends_with`, whole-view comparison and search.
+- [`at`](basic_string_view_at.md), [`copy`](basic_string_view_copy.md), [`substr`](basic_string_view_substr.md) and the positional [`compare`](basic_string_view_compare.md) overloads require a hosted, host-only translation unit with exceptions enabled and system `<stdexcept>` available.
 - AI Core SIMD programming supports only plain character pointers in the local or generic address space.
 
 ## Example

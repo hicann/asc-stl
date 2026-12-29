@@ -46,6 +46,8 @@ constexpr reverse_iterator rend() const noexcept;
 
 ## 约束说明
 
+在开启异常的纯 Host 编译单元中，可使用 [`at`](span_at.md) 检查下标。
+
 `front()` 和 `back()` 要求视图非空，`operator[]` 要求 `index < size()`。开启库断言时检查这些条件。`end()` 和 `rend()` 不可解引用。
 
 ## 调用示例

@@ -32,6 +32,7 @@
 #include <asc/std/__concepts/concept_macros.h>
 #include <asc/std/__concepts/convertible_to.h>
 #include <asc/std/__concepts/equality_comparable.h>
+#include <asc/std/__exception/out_of_range.h>
 #include <asc/std/__fwd/array.h>
 #include <asc/std/__fwd/span.h>
 #include <asc/std/__iterator/access.h>
@@ -221,6 +222,14 @@ public:
         asc_stl_lib_detail_assert(!empty(), "span<T, N>::back() on empty span");
         return data_[Extent - 1];
     }
+#if asc_stl_lib_detail_has_host_out_of_range()
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr reference at(size_type index) const
+    {
+        if (index >= size())
+            ::asc::std::__throw_out_of_range("asc::std::span::at");
+        return data_[index];
+    }
+#endif
     asc_stl_lib_api constexpr reference operator[](size_type index) const noexcept
     {
         asc_stl_lib_detail_assert(index < size(), "span<T, N>::operator[](index): index out of range");
@@ -371,6 +380,14 @@ public:
         asc_stl_lib_detail_assert(!empty(), "span<T>::back() on empty span");
         return data_[size_ - 1];
     }
+#if asc_stl_lib_detail_has_host_out_of_range()
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr reference at(size_type index) const
+    {
+        if (index >= size())
+            ::asc::std::__throw_out_of_range("asc::std::span::at");
+        return data_[index];
+    }
+#endif
     asc_stl_lib_api constexpr reference operator[](size_type index) const noexcept
     {
         asc_stl_lib_detail_assert(index < size(), "span<T>::operator[](index): index out of range");

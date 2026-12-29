@@ -44,6 +44,7 @@ template<class T, size_t Extent = dynamic_extent> class span;
 
 ## 约束说明
 
+- [`span::at`](span_at.md) 仅供开启异常且可用系统 `<stdexcept>` 的纯 Host 编译单元使用。越界时抛出 `std::out_of_range`。
 - 非空视图必须指向有效存储。开启 Host 库断言时，以指针和长度构造非空视图会检查空指针。空指针与零长度可以构造空视图。设备地址空间和实际容量由调用方保证。
 - C++17和C++20均支持指针或连续迭代器与数量、连续迭代器与有大小的哨兵、数组、其他兼容span，以及连续且有大小的range构造。
 - 迭代器或range的元素引用须能转换到`T`对应的元素类型；构造可写span时不能去掉元素的`const`，也不能按数组方式将派生类元素转换成基类元素。

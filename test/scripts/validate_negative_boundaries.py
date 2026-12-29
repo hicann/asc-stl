@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import argparse
+import itertools
 import logging
 import subprocess
 import tempfile
@@ -29,11 +30,11 @@ LOGGER = logging.getLogger(__name__)
 
 
 def compile_source(
-    compiler: str, include: Path, source: Path, output: Path, standard: str
+    compiler: str, include: Path, source: Path, output: Path, *options: str
 ) -> subprocess.CompletedProcess[str]:
     return subprocess.run(
         [
-            compiler, f"-std={standard}", "-Wall", "-Wextra", "-Werror",
+            compiler, *options, "-Wall", "-Wextra", "-Werror",
             f"-I{include}", "-c", str(source), "-o", str(output),
         ],
         text=True,
@@ -46,10 +47,10 @@ def compile_source(
 def validate_language_baseline(compiler: str, include: Path, temporary: Path) -> None:
     source = temporary / "cxx17.cpp"
     source.write_text("#include <asc/__config>\nint main() { return 0; }\n", encoding="utf-8")
-    process = compile_source(compiler, include, source, source.with_suffix(".o"), "c++17")
+    process = compile_source(compiler, include, source, source.with_suffix(".o"), "-std=c++17")
     if process.returncode != 0:
         raise RuntimeError(f"C++17 consumer was rejected by the minimum baseline:\n{process.stdout}")
-    process = compile_source(compiler, include, source, source.with_suffix(".o"), "c++14")
+    process = compile_source(compiler, include, source, source.with_suffix(".o"), "-std=c++14")
     if process.returncode == 0 or "ASC-STL requires C++17 or newer" not in process.stdout:
         raise RuntimeError("pre-C++17 consumer was not rejected by the frozen baseline")
 
@@ -60,7 +61,7 @@ def validate_concept_absence(compiler: str, include: Path, temporary: Path) -> N
         "#include <asc/std/__concepts/same_as.h>\nstatic_assert(asc::std::same_as<int, int>);\n",
         encoding="utf-8",
     )
-    process = compile_source(compiler, include, source, source.with_suffix(".o"), "c++17")
+    process = compile_source(compiler, include, source, source.with_suffix(".o"), "-std=c++17")
     if process.returncode != 0:
         raise RuntimeError(f"C++17 concept predicate backport failed:\n{process.stdout}")
     source.write_text(
@@ -68,7 +69,7 @@ def validate_concept_absence(compiler: str, include: Path, temporary: Path) -> N
         "template<class T> concept native_concept = asc::std::same_as<T, int>;\n",
         encoding="utf-8",
     )
-    process = compile_source(compiler, include, source, source.with_suffix(".o"), "c++17")
+    process = compile_source(compiler, include, source, source.with_suffix(".o"), "-std=c++17")
     if process.returncode == 0 or "concept" not in process.stdout:
         raise RuntimeError(f"native concept syntax unexpectedly compiled in C++17:\n{process.stdout}")
 
@@ -97,6 +98,21 @@ int main() {
     )
 
 
+CHECKED_ACCESS_CASES = (
+    ("cases/asc/std/array/at_excluded.fail.cpp", "no member named"),
+    ("cases/asc/std/span/at_excluded.fail.cpp", "no member named"),
+    ("cases/asc/std/string_view/string_view_at.fail.cpp", "no member named"),
+    ("cases/asc/std/string_view/string_view_copy.fail.cpp", "no member named"),
+    ("cases/asc/std/string_view/string_view_substr.fail.cpp", "no member named"),
+    ("cases/asc/std/string_view/string_view_compare.fail.cpp", "no matching function"),
+)
+CHECKED_ACCESS_DISABLED = (
+    "-fno-exceptions",
+    "-Dasc_stl_lib_disable_exceptions",
+    "-Dasc_stl_lib_detail_enable_freestanding",
+)
+
+
 COMPILE_FAILURE_CASES = (
     ("cases/asc/utility/zero_step.fail.cpp", "static_for step must be nonzero"),
     ("cases/asc/numeric_types/invalid_int4.fail.cpp", "terminate"),
@@ -108,8 +124,6 @@ COMPILE_FAILURE_CASES = (
     ("cases/asc/numeric_types/unsupported.fail.cpp", "no matching function"),
     ("cases/asc/numeric_types/host_native.fail.cpp", "native_type"),
     ("cases/asc/random/seed_sequence.fail.cpp", "cannot convert"),
-    ("cases/asc/std/string_view/string_view_substr.fail.cpp", "no member named"),
-    ("cases/asc/std/string_view/string_view_at.fail.cpp", "no member named"),
     ("cases/asc/std/bitset/oversized_conversion.fail.cpp", "no matching function"),
     ("cases/asc/std/bitset/position_access.fail.cpp", "no matching function"),
     ("cases/asc/std/bitset/string_constructor.fail.cpp", "conversion"),
@@ -157,10 +171,8 @@ COMPILE_FAILURE_CASES = (
     ("cases/asc/std/__charconv/from_chars/chars_format.fail.cpp", "chars_format"),
     ("cases/asc/std/array/get_out_of_bounds.fail.cpp", "static assertion"),
     ("cases/asc/std/array/structured_binding_arity.fail.cpp", "decompos"),
-    ("cases/asc/std/array/at_excluded.fail.cpp", "no member named"),
     ("cases/asc/std/span/writable_const_span.fail.cpp", "no matching function"),
     ("cases/asc/std/span/fixed_extent_mismatch.fail.cpp", "no matching"),
-    ("cases/asc/std/span/at_excluded.fail.cpp", "no member named"),
     ("cases/asc/std/span/fixed_default.fail.cpp", "no matching function"),
     ("cases/asc/std/optional/optional_reference.fail.cpp", "rvalue"),
     ("cases/asc/std/iterator/initializer_list_data.fail.cpp", "no matching function"),
@@ -297,9 +309,21 @@ COMPILE_FAILURE_CASES = (
 )
 
 
+def validate_checked_access(compiler: str, include: Path, test_root: Path, temporary: Path) -> None:
+    for (relative, marker), standard, option in itertools.product(
+        CHECKED_ACCESS_CASES, ("c++17", "c++20"), CHECKED_ACCESS_DISABLED
+    ):
+        source = test_root / relative
+        process = compile_source(compiler, include, source, temporary / "checked.o", f"-std={standard}", option)
+        if process.returncode == 0 or marker not in process.stdout.lower():
+            raise RuntimeError(
+                f"expected {marker} in {standard} {option}: {source}\n{process.stdout}"
+            )
+
+
 def validate_compile_failures(compiler: str, include: Path, test_root: Path, temporary: Path) -> None:
     cases = COMPILE_FAILURE_CASES
-    registered = {path for path, _ in cases}
+    registered = {path for path, _ in cases + CHECKED_ACCESS_CASES}
     # These language-specific and runtime failures have dedicated tests.
     registered.update({
         "cases/asc/std/format/cxx17_absent.fail.cpp",
@@ -332,7 +356,7 @@ def validate_compile_failures(compiler: str, include: Path, test_root: Path, tem
         standards = ("c++20",) if relative in cxx20_only else ("c++17", "c++20")
         for standard in standards:
             output = temporary / f"{negative.parent.name}-{standard}.o"
-            process = compile_source(compiler, include, negative, output, standard)
+            process = compile_source(compiler, include, negative, output, f"-std={standard}")
             if process.returncode == 0 or marker not in process.stdout.lower():
                 raise RuntimeError(
                     f"negative boundary was not rejected in {standard} ({marker}): {negative}\n{process.stdout}"
@@ -341,12 +365,12 @@ def validate_compile_failures(compiler: str, include: Path, test_root: Path, tem
 
 def validate_format_cxx17_absence(compiler: str, include: Path, test_root: Path, temporary: Path) -> None:
     negative = test_root / "cases/asc/std/format/cxx17_absent.fail.cpp"
-    process = compile_source(compiler, include, negative, temporary / "format-cxx17.o", "c++17")
+    process = compile_source(compiler, include, negative, temporary / "format-cxx17.o", "-std=c++17")
     if process.returncode == 0 or "format_string" not in process.stdout:
         raise RuntimeError(f"C++17 format surface was not absent: {negative}\n{process.stdout}")
 
     negative = test_root / "cases/asc/std/compare/compare_cxx17_absent.fail.cpp"
-    process = compile_source(compiler, include, negative, temporary / "compare-cxx17.o", "c++17")
+    process = compile_source(compiler, include, negative, temporary / "compare-cxx17.o", "-std=c++17")
     if process.returncode == 0 or "compare_three_way" not in process.stdout:
         raise RuntimeError(f"C++17 comparison callable was not absent: {negative}\n{process.stdout}")
 
@@ -364,6 +388,7 @@ def main() -> int:
         validate_language_baseline(args.compiler, args.include, temporary)
         validate_concept_absence(args.compiler, args.include, temporary)
         validate_empty_headers(args.compiler, args.include, temporary)
+        validate_checked_access(args.compiler, args.include, args.test_root, temporary)
         validate_compile_failures(args.compiler, args.include, args.test_root, temporary)
         validate_format_cxx17_absence(args.compiler, args.include, args.test_root, temporary)
 
