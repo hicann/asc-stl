@@ -87,7 +87,7 @@ Documented subsets remain usable under their API contracts. This table does not 
 | `expected` | 202202; 202211 | bad_expected_access exception interface is absent; monadic methods do not imply full support |
 | `optional` | 201606; 202106; 202110; 202506 | Checked access through `value()` and the `bad_optional_access` exception are absent |
 | `variant` | 201606; 202102; 202106 | No bad_variant_access; invalid access traps |
-| `inplace_vector` | 202406 | Fixed-capacity subset lacks insert and the full standard exception surface |
+| `inplace_vector` | 202406 | Fixed-capacity subset. Checked members require a host-only build with exceptions enabled. Coverage of the standard interface is partial |
 | `allocate_at_least` | 202302 | Free-function backport lacks the standard allocator_traits member and standard allocator |
 | `format` | 201907 and later | Selected formatting facilities do not cover format/wformat, locales and the full formatter protocol |
 | `ranges` | 201911 and later | Views and selected ranges algorithms do not constitute the complete algorithm/protocol set |

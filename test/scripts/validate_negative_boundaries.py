@@ -105,6 +105,12 @@ CHECKED_ACCESS_CASES = (
     ("cases/asc/std/string_view/string_view_copy.fail.cpp", "no member named"),
     ("cases/asc/std/string_view/string_view_substr.fail.cpp", "no member named"),
     ("cases/asc/std/string_view/string_view_compare.fail.cpp", "no matching function"),
+    ("cases/asc/std/inplace_vector/host_at.fail.cpp", "no member named"),
+    ("cases/asc/std/inplace_vector/host_emplace_back.fail.cpp", "no member named"),
+    ("cases/asc/std/inplace_vector/host_insert.fail.cpp", "no member named"),
+    ("cases/asc/std/inplace_vector/host_push_back.fail.cpp", "no member named"),
+    ("cases/asc/std/inplace_vector/host_reserve.fail.cpp", "no member named"),
+    ("cases/asc/std/inplace_vector/host_resize.fail.cpp", "no member named"),
 )
 CHECKED_ACCESS_DISABLED = (
     "-fno-exceptions",

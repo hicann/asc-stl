@@ -30,7 +30,7 @@ Header: `<asc/std/inplace_vector>`.
 
 `asc::std::inplace_vector` stores elements in fixed-capacity storage inside the object.
 
-Both Host and the device side provide the listed non-throwing interface subset; basic value operations are available from C++17 onward.
+The fixed-capacity container is available on Host and Device from C++17. Checked members require a host-only translation unit with exceptions enabled.
 
 Standard semantics reference: [cppreference `inplace_vector`](https://en.cppreference.com/w/cpp/header/inplace_vector).
 
@@ -45,9 +45,10 @@ template<class T, asc::std::size_t Capacity> class inplace_vector;
 ## Constraints
 
 - Element storage is inside the container object and is not dynamically allocated; Capacity is the compile-time fixed capacity.
-- Both Host and the device side provide the listed non-throwing subset; `at`, `push_back`, `emplace_back`, `resize`, and `try_append_range` are not provided.
+- [`at`](inplace_vector_at.md), [`emplace_back`](inplace_vector_emplace_back.md), [`push_back`](inplace_vector_push_back.md), [`insert`](inplace_vector_insert.md), [`reserve`](inplace_vector_reserve.md) and [`resize`](inplace_vector_resize.md) require a hosted, host-only translation unit with exceptions enabled and system `<stdexcept>` available. Disabling exceptions or defining `asc_stl_lib_disable_exceptions` hides these members. Freestanding builds and mixed BiSheng translation units also omit them.
+- The container does not provide `try_append_range`.
 - `try_push_back` and `try_emplace_back` return `optional<T&>`; they return an empty object when capacity is insufficient. `unchecked` insertion requires the caller to guarantee remaining capacity in advance.
-- The corresponding construction, assignment, and destruction of elements must satisfy the non-throwing usage domain; the constexpr declaration does not guarantee constant evaluation for every T and language mode.
+- Element operations must not throw on Device. See each member for Host exception behavior. A `constexpr` declaration does not guarantee that the entire container can be evaluated at compile time in C++17 or C++20.
 
 ## Example
 

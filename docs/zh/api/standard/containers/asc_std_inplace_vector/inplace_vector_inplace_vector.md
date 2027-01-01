@@ -81,7 +81,7 @@ constexpr inplace_vector(inplace_vector&& other);
 ## 约束说明
 
 - 元素存储位于容器对象内，不动态分配；Capacity是编译期固定容量。
-- Host和Device均提供所列非抛出子集，不提供at、push_back、emplace_back或resize。
+- 可用的受检成员及其编译条件见 [`inplace_vector`](inplace_vector.md)。
 - 元素的对应构造、赋值和析构须满足非抛出使用域；constexpr声明不保证任意T和语言模式都能常量求值。
 
 ## 调用示例

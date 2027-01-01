@@ -267,6 +267,12 @@ NEGATIVE_DIAGNOSTIC_MARKERS = {
 }
 
 NEGATIVE_DIAGNOSTIC_OVERRIDES = {
+    ("asc/std/inplace_vector", "host_at.fail.cpp"): ("no member named 'at'",),
+    ("asc/std/inplace_vector", "host_emplace_back.fail.cpp"): ("no member named 'emplace_back'",),
+    ("asc/std/inplace_vector", "host_insert.fail.cpp"): ("no member named 'insert'",),
+    ("asc/std/inplace_vector", "host_push_back.fail.cpp"): ("no member named 'push_back'",),
+    ("asc/std/inplace_vector", "host_reserve.fail.cpp"): ("no member named 'reserve'",),
+    ("asc/std/inplace_vector", "host_resize.fail.cpp"): ("no member named 'resize'",),
     ("asc/std/numeric", "saturating_div_zero.fail.asc"): ("division by zero",),
     ("asc/std/ratio", "zero_denominator.fail.asc"): ("ratio denominator cannot be zero",),
     ("asc/std/ratio", "divide_by_zero.fail.asc"): ("ratio denominator cannot be zero",),

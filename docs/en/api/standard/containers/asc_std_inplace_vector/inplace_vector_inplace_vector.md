@@ -81,7 +81,7 @@ No return value.
 ## Constraints
 
 - Element storage is inside the container object and is not dynamically allocated; Capacity is the compile-time fixed capacity.
-- Both Host and the device side provide the listed non-throwing subset; at, push_back, emplace_back, and resize are not provided.
+- See [`inplace_vector`](inplace_vector.md) for checked members and their compilation requirements.
 - The corresponding construction, assignment, and destruction of elements must satisfy the non-throwing usage domain; the constexpr declaration does not guarantee constant evaluation for every T and language mode.
 
 ## Example

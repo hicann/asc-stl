@@ -1246,7 +1246,8 @@
 | [asc::std::unwrap_reference_t](utilities/asc_std_functional/unwrap_reference_t.md) | asc/std/functional | 别名模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::erase](containers/asc_std_inplace_vector/erase.md) | asc/std/inplace_vector | 函数模板 | C++17+ | Host、Device（设备端操作不得抛出） | Ascend 950 |
 | [asc::std::erase_if](containers/asc_std_inplace_vector/erase_if.md) | asc/std/inplace_vector | 函数模板 | C++17+ | Host、Device（设备端操作不得抛出） | Ascend 950 |
-| [asc::std::inplace_vector](containers/asc_std_inplace_vector/inplace_vector.md) | asc/std/inplace_vector | 类模板 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
+| [asc::std::inplace_vector](containers/asc_std_inplace_vector/inplace_vector.md) | asc/std/inplace_vector | 类模板 | C++17+ | Host、Device（受检成员仅限开启异常的纯 Host） | Ascend 950 |
+| [asc::std::inplace_vector::at](containers/asc_std_inplace_vector/inplace_vector_at.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::inplace_vector::back](containers/asc_std_inplace_vector/inplace_vector_back.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::begin](containers/asc_std_inplace_vector/inplace_vector_begin.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::capacity](containers/asc_std_inplace_vector/inplace_vector_capacity.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
@@ -1261,21 +1262,26 @@
 | [asc::std::inplace_vector::crend](containers/asc_std_inplace_vector/inplace_vector_crend.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::data](containers/asc_std_inplace_vector/inplace_vector_data.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::difference_type](containers/asc_std_inplace_vector/inplace_vector_difference_type.md) | asc/std/inplace_vector | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
+| [asc::std::inplace_vector::emplace_back](containers/asc_std_inplace_vector/inplace_vector_emplace_back.md) | asc/std/inplace_vector | 成员函数模板 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::inplace_vector::empty](containers/asc_std_inplace_vector/inplace_vector_empty.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::end](containers/asc_std_inplace_vector/inplace_vector_end.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::erase](containers/asc_std_inplace_vector/inplace_vector_erase.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::erase_if](containers/asc_std_inplace_vector/inplace_vector_erase_if.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::front](containers/asc_std_inplace_vector/inplace_vector_front.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::inplace_vector](containers/asc_std_inplace_vector/inplace_vector_inplace_vector.md) | asc/std/inplace_vector | 构造函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
+| [asc::std::inplace_vector::insert](containers/asc_std_inplace_vector/inplace_vector_insert.md) | asc/std/inplace_vector | 成员函数及模板 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::inplace_vector::iterator](containers/asc_std_inplace_vector/inplace_vector_iterator.md) | asc/std/inplace_vector | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::max_size](containers/asc_std_inplace_vector/inplace_vector_max_size.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::`operator=`](containers/asc_std_inplace_vector/inplace_vector_operator_assign.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::operator\[\]](containers/asc_std_inplace_vector/inplace_vector_operator_subscript.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::pointer](containers/asc_std_inplace_vector/inplace_vector_pointer.md) | asc/std/inplace_vector | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::pop_back](containers/asc_std_inplace_vector/inplace_vector_pop_back.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
+| [asc::std::inplace_vector::push_back](containers/asc_std_inplace_vector/inplace_vector_push_back.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::inplace_vector::reference](containers/asc_std_inplace_vector/inplace_vector_reference.md) | asc/std/inplace_vector | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::rbegin](containers/asc_std_inplace_vector/inplace_vector_rbegin.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::rend](containers/asc_std_inplace_vector/inplace_vector_rend.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
+| [asc::std::inplace_vector::reserve](containers/asc_std_inplace_vector/inplace_vector_reserve.md) | asc/std/inplace_vector | 静态成员函数 | C++17+ | Host（开启异常） | Ascend 950 |
+| [asc::std::inplace_vector::resize](containers/asc_std_inplace_vector/inplace_vector_resize.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::inplace_vector::reverse_iterator](containers/asc_std_inplace_vector/inplace_vector_reverse_iterator.md) | asc/std/inplace_vector | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::size](containers/asc_std_inplace_vector/inplace_vector_size.md) | asc/std/inplace_vector | 成员函数 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |
 | [asc::std::inplace_vector::size_type](containers/asc_std_inplace_vector/inplace_vector_size_type.md) | asc/std/inplace_vector | 类型别名 | C++17+ | Host、Device（非抛出接口） | Ascend 950 |

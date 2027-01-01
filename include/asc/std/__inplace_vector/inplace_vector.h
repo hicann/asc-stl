@@ -28,15 +28,24 @@
 #endif
 
 #include <asc/__detail/assert.h>
+#include <asc/std/__exception/out_of_range.h>
 #include <asc/std/__fwd/inplace_vector.h>
+#include <asc/std/__inplace_vector/checked_modifiers.h>
 #include <asc/std/__iterator/reverse_iterator.h>
 #include <asc/std/__memory/construct_at.h>
 #include <asc/std/__optional/optional.h>
+#include <asc/std/__type_traits/enable_if.h>
 #include <asc/std/__type_traits/is_nothrow_destructible.h>
 #include <asc/std/__type_traits/is_nothrow_move_assignable.h>
 #include <asc/std/__type_traits/is_trivially_destructible.h>
 #include <asc/std/__utility/declval.h>
+#include <asc/std/__utility/forward.h>
+#include <asc/std/__utility/move.h>
 #include <asc/std/__utility/swap.h>
+
+#if asc_stl_lib_detail_has_host_out_of_range()
+#include <initializer_list>
+#endif
 
 #if !asc_stl_lib_detail_device_compilation()
 #include <new>
@@ -126,13 +135,14 @@ asc_stl_lib_api constexpr bool inplace_vector_erase_nothrow() noexcept
 
 }  // namespace detail
 
-// Final-C++26 fixed-capacity vector.  Host delivers the full nonthrowing
-// member contract; Device delivers the fixed-capacity inline-storage
-// nonthrowing subset.  try_emplace_back/try_push_back return optional<T&>
-// (P3981R2); throwing members such as at/push_back/emplace_back/resize and
-// the P4022R0-removed try_append_range stay outside the delivered boundary.
+// Inline storage is shared by Host and Device. Only hosted translation units
+// with exceptions expose the checked modifiers.
 template <class T, size_t Capacity>
 class inplace_vector {
+#if asc_stl_lib_detail_has_host_out_of_range()
+    using __checked = detail::inplace_vector_checked_modifiers<inplace_vector>;
+#endif
+
 public:
     using value_type = T;
     using pointer = T*;
@@ -329,6 +339,74 @@ public:
         asc_stl_lib_detail_assert(index < size(), "inplace_vector::operator[]: index out of range");
         return data()[index];
     }
+
+#if asc_stl_lib_detail_has_host_out_of_range()
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr reference at(size_type index)
+    {
+        if (index >= size_)
+            ::asc::std::__throw_out_of_range("asc::std::inplace_vector::at");
+        return data()[index];
+    }
+    asc_stl_lib_nodiscard asc_stl_lib_host_api constexpr const_reference at(size_type index) const
+    {
+        if (index >= size_)
+            ::asc::std::__throw_out_of_range("asc::std::inplace_vector::at");
+        return data()[index];
+    }
+
+    asc_stl_lib_host_api static constexpr void reserve(size_type count)
+    {
+        if (count > Capacity)
+            throw ::std::bad_alloc();
+    }
+
+    template <class... Args>
+    asc_stl_lib_host_api constexpr reference emplace_back(Args&&... args)
+    {
+        return __checked::emplace_back(
+            *this, ::asc::std::forward<Args>(args)...);  // NOLINT(build/include_what_you_use)
+    }
+    asc_stl_lib_host_api constexpr reference push_back(const T& value)
+    {
+        return emplace_back(value);
+    }
+    asc_stl_lib_host_api constexpr reference push_back(T&& value)
+    {
+        return emplace_back(::asc::std::move(value));  // NOLINT(build/include_what_you_use)
+    }
+
+    asc_stl_lib_host_api constexpr iterator insert(const_iterator position, const T& value)
+    {
+        return __checked::insert(*this, position, [&] { push_back(value); });
+    }
+    asc_stl_lib_host_api constexpr iterator insert(const_iterator position, T&& value)
+    {
+        return __checked::insert(
+            *this, position, [&] { push_back(::asc::std::move(value)); });  // NOLINT(build/include_what_you_use)
+    }
+    asc_stl_lib_host_api constexpr iterator insert(const_iterator position, size_type count, const T& value)
+    {
+        return __checked::insert_copies(*this, position, count, value);
+    }
+    template <class InputIt, enable_if_t<__reverse_iterator_detail::__has_input_traversal<InputIt>, int> = 0>
+    asc_stl_lib_host_api constexpr iterator insert(const_iterator position, InputIt first, InputIt last)
+    {
+        return __checked::insert_range(*this, position, first, last);
+    }
+    asc_stl_lib_host_api constexpr iterator insert(const_iterator position, ::std::initializer_list<T> values)
+    {
+        return insert(position, values.begin(), values.end());
+    }
+
+    asc_stl_lib_host_api constexpr void resize(size_type count)
+    {
+        __checked::resize(*this, count);
+    }
+    asc_stl_lib_host_api constexpr void resize(size_type count, const T& value)
+    {
+        __checked::resize(*this, count, value);
+    }
+#endif
 
     template <class... Args>
     asc_stl_lib_api constexpr reference unchecked_emplace_back(Args&&... args)

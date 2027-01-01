@@ -57,6 +57,16 @@ C++17与C++20还可能保留不同年代的类型规则，例如`common_type`的
 
 本库提供的较新接口按各自子集说明维护。C++23或C++26来源接口的存在，不构成对相应完整语言模式或完整标准库的支持声明。
 
+### 固定容量容器的受检操作
+
+[`inplace_vector`](../api/standard/containers/asc_std_inplace_vector/inplace_vector.md) 的
+`at`、`push_back`、`emplace_back`、`insert`、`reserve` 和 `resize` 需要开启异常且能使用系统
+`<stdexcept>` 的纯 Host 编译单元。禁用异常、定义 `asc_stl_lib_disable_exceptions` 或启用 freestanding 时，
+这些成员不可用。毕昇混合编译单元中的 Host 函数也不能调用它们。
+
+在设备端，使用下标前先检查 `index < size()`。向尾部追加时，可以调用 `try_push_back` 或
+`try_emplace_back` 并检查返回值。两者都只在尾部插入。
+
 ## 查询ASC-STL能力
 
 包含 `<asc/std/version>` 后，可用下表中的 18 个宏查询 ASC-STL 支持的接口子集。每个宏都已定义，取值为 `0` 或 `1`。值为 `1` 时，仍须遵守具体 API 的重载、类型和执行位置约束。这些宏只描述 ASC-STL 的接口子集，不能据此判断完整的 ISO 标准支持情况或宿主 `std` 的能力。
@@ -78,7 +88,7 @@ C++17与C++20还可能保留不同年代的类型规则，例如`common_type`的
 | `asc_stl_lib_has_submdspan` | submdspan已列出的切片接口 |
 | `asc_stl_lib_has_expected` | expected已列出的非抛出接口 |
 | `asc_stl_lib_has_optional_reference` | optional<T&>已列出的引用接口 |
-| `asc_stl_lib_has_inplace_vector` | inplace_vector已列出的非抛出接口 |
+| `asc_stl_lib_has_inplace_vector` | 已列出的固定容量接口。受检成员另需开启异常的纯 Host 编译环境 |
 | `asc_stl_lib_has_philox` | Philox计数式随机引擎 |
 | `asc_stl_lib_has_allocate_at_least` | allocate_at_least成员检测与回退分派 |
 | `asc_stl_lib_has_format_to_n_result` | format_to_n_result结果聚合 |

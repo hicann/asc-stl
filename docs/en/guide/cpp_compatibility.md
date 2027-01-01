@@ -89,6 +89,17 @@ Interfaces originating in C++23 or C++26 are maintained as documented subsets;
 their presence does not promise complete support for either language or library
 revision.
 
+### Checked operations on fixed-capacity containers
+
+The `at`, `push_back`, `emplace_back`, `insert`, `reserve` and `resize` members of
+[`inplace_vector`](../api/standard/containers/asc_std_inplace_vector/inplace_vector.md)
+require a hosted, host-only translation unit with exceptions enabled and system `<stdexcept>` available.
+Disabling exceptions or defining `asc_stl_lib_disable_exceptions` hides these members.
+Freestanding builds and mixed BiSheng translation units omit them, even inside Host functions.
+
+On Device, check `index < size()` before subscripting. To append, use `try_push_back` or
+`try_emplace_back` and inspect the result. Neither operation inserts in the middle.
+
 ## Query ASC-STL capabilities
 
 After including `<asc/std/version>`, use the 18 macros in the table below to check
@@ -108,7 +119,7 @@ For example, `asc_stl_lib_has_unique_object_representations` is defined as
 | `is_constant_evaluated` | Reliable compiler distinction between constant and runtime evaluation |
 | `concept_predicates`, `native_concepts` | Boolean predicate vocabulary and native concept form, respectively |
 | `span`, `to_array`, `mdspan`, `submdspan` | Listed view, array conversion and slicing interfaces |
-| `expected`, `optional_reference`, `inplace_vector` | Listed interfaces and nonthrowing domains |
+| `expected`, `optional_reference`, `inplace_vector` | Listed interfaces, subject to their documented execution and exception requirements |
 | `philox`, `allocate_at_least` | Counter-based engine and allocator detection/fallback |
 | `format_to_n_result`, `format` | Result aggregate and typed formatting with immediate validation |
 

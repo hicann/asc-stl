@@ -7521,19 +7521,46 @@
       }
     },
     {
+      "target": "asc/std/__inplace_vector/checked_modifiers.h",
+      "visibility": "private",
+      "dependencies": [
+        "asc/__config",
+        "asc/std/__exception/out_of_range.h",
+        "asc/std/__iterator/reverse_iterator.h",
+        "asc/std/__numeric/gcd_lcm.h",
+        "asc/std/__utility/exception_guard.h",
+        "asc/std/__utility/forward.h",
+        "asc/std/__utility/move.h"
+      ],
+      "applicability": {
+        "host_header": true,
+        "device_header": true,
+        "host_semantic": true,
+        "device_compile": true,
+        "cannsim_runtime": false,
+        "hardware_runtime": false
+      },
+      "semantic_case": "asc/std/iterator"
+    },
+    {
       "target": "asc/std/__inplace_vector/inplace_vector.h",
       "visibility": "private",
       "dependencies": [
         "asc/__config",
         "asc/__detail/assert.h",
+        "asc/std/__exception/out_of_range.h",
         "asc/std/__fwd/inplace_vector.h",
+        "asc/std/__inplace_vector/checked_modifiers.h",
         "asc/std/__iterator/reverse_iterator.h",
         "asc/std/__memory/construct_at.h",
         "asc/std/__optional/optional.h",
+        "asc/std/__type_traits/enable_if.h",
         "asc/std/__type_traits/is_nothrow_destructible.h",
         "asc/std/__type_traits/is_nothrow_move_assignable.h",
         "asc/std/__type_traits/is_trivially_destructible.h",
         "asc/std/__utility/declval.h",
+        "asc/std/__utility/forward.h",
+        "asc/std/__utility/move.h",
         "asc/std/__utility/swap.h"
       ],
       "applicability": {
@@ -14466,7 +14493,8 @@
         "self_contained.pass.cpp",
         "contracts.pass.cpp",
         "free_erase.pass.cpp",
-        "types.pass.cpp"
+        "types.pass.cpp",
+        "host_modifiers.pass.cpp"
       ],
       "applicability": {
         "host_header": true,
@@ -14476,7 +14504,15 @@
         "cannsim_runtime": true,
         "hardware_runtime": true
       },
-      "runtime_case": "asc/std/bitset"
+      "runtime_case": "asc/std/bitset",
+      "negative_cases": [
+        "host_at.fail.cpp",
+        "host_emplace_back.fail.cpp",
+        "host_insert.fail.cpp",
+        "host_push_back.fail.cpp",
+        "host_reserve.fail.cpp",
+        "host_resize.fail.cpp"
+      ]
     },
     {
       "target": "asc/std/bitset",

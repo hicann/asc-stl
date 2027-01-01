@@ -83,7 +83,7 @@ C++17/C++20 的 Host、AI Core SIMD/SIMT 中均可查询。Host 支持不推导 
 | `expected` | 202202; 202211 | 没有 bad_expected_access 异常接口；不能由已提供的 monadic 方法推导完整支持 |
 | `optional` | 201606; 202106; 202110; 202506 | 缺少 `value()` 检查访问接口及 `bad_optional_access` 异常类型 |
 | `variant` | 201606; 202102; 202106 | 没有 bad_variant_access，错误访问采用 trap |
-| `inplace_vector` | 202406 | 提供固定容量子集，insert/完整异常协议等标准入口未齐 |
+| `inplace_vector` | 202406 | 提供固定容量子集。受检成员仅限开启异常的纯 Host，尚未覆盖完整标准接口 |
 | `allocate_at_least` | 202302 | 提供自由函数回移；缺少 allocator_traits::allocate_at_least 标准成员及标准 allocator |
 | `format` | 201907 及后续 | format_to 等选定格式化能力未覆盖 format/wformat、locale 和全部 formatter 协议 |
 | `ranges` | 201911 及后续 | 视图和部分 ranges 算法不是完整的 ranges 算法/协议集合 |
