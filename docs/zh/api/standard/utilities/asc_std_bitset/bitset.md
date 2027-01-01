@@ -46,6 +46,8 @@ template<size_t Size> class bitset;
 - `operator[]`不进行边界检查。
 - 提供整组set、reset、flip，位运算、移位、状态检查、计数和容量查询。
 
+开启异常的纯 Host 可以按位置调用 [`set`](bitset_set_position.md)、[`reset`](bitset_reset_position.md)、[`flip`](bitset_flip_position.md) 和 [`test`](bitset_test.md)。设备侧仍可使用位下标和已有整组操作。
+
 ## 调用示例
 
 ### SIMT

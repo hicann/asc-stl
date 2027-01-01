@@ -33,6 +33,7 @@
 #include <asc/std/__algorithm/fill.h>
 #include <asc/std/__algorithm/find.h>
 #include <asc/std/__bit/reference.h>
+#include <asc/std/__exception/out_of_range.h>
 #include <asc/std/__functional/hash.h>
 #include <asc/std/__string/char_traits.h>
 #include <asc/std/__type_traits/is_char_like_type.h>
@@ -188,6 +189,35 @@ public:
         result >>= shift;
         return result;
     }
+#if asc_stl_lib_detail_has_host_out_of_range()
+    asc_stl_lib_host_api constexpr bitset& set(size_t position, bool value = true)
+    {
+        if (position >= Size)
+            ::asc::std::__throw_out_of_range("asc::std::bitset::set");
+        this->reference_at(position) = value;
+        return *this;
+    }
+    asc_stl_lib_host_api constexpr bitset& reset(size_t position)
+    {
+        if (position >= Size)
+            ::asc::std::__throw_out_of_range("asc::std::bitset::reset");
+        this->reference_at(position) = false;
+        return *this;
+    }
+    asc_stl_lib_host_api constexpr bitset& flip(size_t position)
+    {
+        if (position >= Size)
+            ::asc::std::__throw_out_of_range("asc::std::bitset::flip");
+        this->reference_at(position).flip();
+        return *this;
+    }
+    asc_stl_lib_host_api constexpr bool test(size_t position) const
+    {
+        if (position >= Size)
+            ::asc::std::__throw_out_of_range("asc::std::bitset::test");
+        return this->value_at(position);
+    }
+#endif
     asc_stl_lib_api constexpr bitset& set() noexcept
     {
         for (size_t index = 0; index < word_count; ++index) {

@@ -282,6 +282,7 @@
 | [asc::std::bitset::const_reference](utilities/asc_std_bitset/bitset_const_reference.md) | asc/std/bitset | Type alias | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::bitset::count](utilities/asc_std_bitset/bitset_count.md) | asc/std/bitset | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::bitset::flip](utilities/asc_std_bitset/bitset_flip.md) | asc/std/bitset | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc::std::bitset::flip(position)](utilities/asc_std_bitset/bitset_flip_position.md) | asc/std/bitset | Member function | C++17+ | Host (exceptions enabled) | Ascend 950 |
 | [asc::std::bitset::none](utilities/asc_std_bitset/bitset_none.md) | asc/std/bitset | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::bitset::`operator!=`](utilities/asc_std_bitset/bitset_operator_not_equal.md) | asc/std/bitset | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::bitset::operator&=](utilities/asc_std_bitset/bitset_operator_bit_and_assign.md) | asc/std/bitset | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
@@ -296,8 +297,11 @@
 | [asc::std::bitset::operator~](utilities/asc_std_bitset/bitset_operator_bit_not.md) | asc/std/bitset | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::bitset::reference](utilities/asc_std_bitset/bitset_reference.md) | asc/std/bitset | Type alias | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::bitset::reset](utilities/asc_std_bitset/bitset_reset.md) | asc/std/bitset | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc::std::bitset::reset(position)](utilities/asc_std_bitset/bitset_reset_position.md) | asc/std/bitset | Member function | C++17+ | Host (exceptions enabled) | Ascend 950 |
 | [asc::std::bitset::set](utilities/asc_std_bitset/bitset_set.md) | asc/std/bitset | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc::std::bitset::set(position, value)](utilities/asc_std_bitset/bitset_set_position.md) | asc/std/bitset | Member function | C++17+ | Host (exceptions enabled) | Ascend 950 |
 | [asc::std::bitset::size](utilities/asc_std_bitset/bitset_size.md) | asc/std/bitset | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc::std::bitset::test](utilities/asc_std_bitset/bitset_test.md) | asc/std/bitset | Member function | C++17+ | Host (exceptions enabled) | Ascend 950 |
 | [asc::std::bitset::to_ullong](utilities/asc_std_bitset/bitset_to_ullong.md) | asc/std/bitset | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::bitset::to_ulong](utilities/asc_std_bitset/bitset_to_ulong.md) | asc/std/bitset | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::hash](utilities/asc_std_bitset/hash.md) | asc/std/bitset | Class template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |

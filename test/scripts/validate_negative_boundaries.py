@@ -100,6 +100,10 @@ int main() {
 
 CHECKED_ACCESS_CASES = (
     ("cases/asc/std/array/at_excluded.fail.cpp", "no member named"),
+    ("cases/asc/std/bitset/position_access.fail.cpp", "no matching function"),
+    ("cases/asc/std/bitset/reset_position.fail.cpp", "no matching"),
+    ("cases/asc/std/bitset/flip_position.fail.cpp", "no matching"),
+    ("cases/asc/std/bitset/test_position.fail.cpp", "no member"),
     ("cases/asc/std/span/at_excluded.fail.cpp", "no member named"),
     ("cases/asc/std/string_view/string_view_at.fail.cpp", "no member named"),
     ("cases/asc/std/string_view/string_view_copy.fail.cpp", "no member named"),
@@ -131,7 +135,6 @@ COMPILE_FAILURE_CASES = (
     ("cases/asc/numeric_types/host_native.fail.cpp", "native_type"),
     ("cases/asc/random/seed_sequence.fail.cpp", "cannot convert"),
     ("cases/asc/std/bitset/oversized_conversion.fail.cpp", "no matching function"),
-    ("cases/asc/std/bitset/position_access.fail.cpp", "no matching function"),
     ("cases/asc/std/bitset/string_constructor.fail.cpp", "conversion"),
     ("cases/asc/std/__numeric/saturating_cast/saturating_float.fail.cpp", "saturating_cast requires integer types"),
     ("cases/asc/std/__ranges/access/initializer_list_excluded.fail.cpp", "no match for call"),
@@ -282,9 +285,6 @@ COMPILE_FAILURE_CASES = (
     ("cases/asc/std/type_traits/layout_compatible.fail.cpp", "not a member"),
     ("cases/asc/std/string/move_assign.fail.cpp", "deleted"),
     ("cases/asc/std/bitset/string_view_constructor.fail.cpp", "no matching"),
-    ("cases/asc/std/bitset/reset_position.fail.cpp", "no matching"),
-    ("cases/asc/std/bitset/flip_position.fail.cpp", "no matching"),
-    ("cases/asc/std/bitset/test_position.fail.cpp", "no member"),
     ("cases/asc/std/bitset/to_ulong_overflow.fail.cpp", "no matching"),
     ("cases/asc/std/atomic/copy_assign.fail.cpp", "deleted"),
     ("cases/asc/std/atomic/flag_copy_construct.fail.cpp", "deleted"),

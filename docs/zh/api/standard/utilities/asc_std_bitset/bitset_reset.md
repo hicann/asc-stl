@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/bitset>`。
 
-`asc::std::bitset::reset`清除当前保存的值或状态。
+无参 `reset()` 将全部位清零。
 
 标准语义参考：[cppreference `bitset`](https://en.cppreference.com/w/cpp/header/bitset)。
 
@@ -53,7 +53,7 @@ constexpr bitset<Size>& reset() noexcept;
 
 ## 约束说明
 
-- 所属bitset的位数Size在编译期固定，操作不进行动态分配。该成员操作整组位，没有按位置的重载。
+- 整组操作不分配存储。开启异常的纯 Host 另有[按位置操作的重载](bitset_reset_position.md)。
 
 ## 调用示例
 

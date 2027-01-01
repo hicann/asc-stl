@@ -14525,6 +14525,7 @@
         "asc/std/__algorithm/fill.h",
         "asc/std/__algorithm/find.h",
         "asc/std/__bit/reference.h",
+        "asc/std/__exception/out_of_range.h",
         "asc/std/__functional/hash.h",
         "asc/std/__string/char_traits.h",
         "asc/std/__type_traits/is_char_like_type.h",
@@ -14557,7 +14558,8 @@
       "additional_cases": [
         "contracts.pass.cpp",
         "conversion_widths.pass.cpp",
-        "word_boundaries.pass.cpp"
+        "word_boundaries.pass.cpp",
+        "checked_positions.pass.cpp"
       ]
     },
     {

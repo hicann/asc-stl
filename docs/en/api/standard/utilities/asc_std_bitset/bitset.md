@@ -46,6 +46,8 @@ template<size_t Size> class bitset;
 - `operator[]` performs no bounds checking.
 - Provides the full set of set, reset, flip, bitwise operations, shifts, state checks, counting, and capacity queries.
 
+Host-only builds with exceptions support positional [`set`](bitset_set_position.md), [`reset`](bitset_reset_position.md), [`flip`](bitset_flip_position.md) and [`test`](bitset_test.md). Device code retains indexing and whole-set operations.
+
 ## Example
 
 ### SIMT

@@ -20,6 +20,7 @@
 | [asc::std::bitset::const_reference](bitset_const_reference.md) | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::bitset::count](bitset_count.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::bitset::flip](bitset_flip.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::bitset::flip(position)](bitset_flip_position.md) | 成员函数 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::bitset::none](bitset_none.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::bitset::`operator!=`](bitset_operator_not_equal.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::bitset::operator&=](bitset_operator_bit_and_assign.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -34,7 +35,9 @@
 | [asc::std::bitset::operator~](bitset_operator_bit_not.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::bitset::reference](bitset_reference.md) | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::bitset::reset](bitset_reset.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::bitset::reset(position)](bitset_reset_position.md) | 成员函数 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::bitset::set](bitset_set.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::bitset::set(position, value)](bitset_set_position.md) | 成员函数 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::bitset::size](bitset_size.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::bitset::to_ullong](bitset_to_ullong.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::bitset::to_ulong](bitset_to_ulong.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -42,3 +45,4 @@
 | [asc::std::operator&（bitset重载）（函数模板）](operator_bit_and.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::operator^（bitset重载）（函数模板）](operator_bit_xor.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::operator\|（bitset重载）（函数模板）](operator_bit_or.md) | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::bitset::test](bitset_test.md) | 成员函数 | C++17+ | Host（开启异常） | Ascend 950 |

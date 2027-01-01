@@ -28,7 +28,7 @@
 
 头文件路径为：`<asc/std/bitset>`。
 
-`asc::std::bitset::flip`翻转全部位；当前flip()不提供按位置重载。
+无参 `flip()` 翻转全部位。
 
 标准语义参考：[cppreference `bitset`](https://en.cppreference.com/w/cpp/header/bitset)。
 
@@ -53,7 +53,7 @@ constexpr bitset<Size>& flip() noexcept;
 
 ## 约束说明
 
-- 所属bitset的位数Size在编译期固定，操作不进行动态分配。该成员操作整组位，没有按位置的重载。
+- 整组操作不分配存储。开启异常的纯 Host 另有[按位置操作的重载](bitset_flip_position.md)。
 
 ## 调用示例
 

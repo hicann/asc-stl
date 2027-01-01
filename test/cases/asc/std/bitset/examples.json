@@ -210,6 +210,34 @@
         20
       ],
       "mode": "simt"
+    },
+    "bitset_flip_position.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "host"
+    },
+    "bitset_reset_position.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "host"
+    },
+    "bitset_set_position.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "host"
+    },
+    "bitset_test.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "host"
     }
   }
 }

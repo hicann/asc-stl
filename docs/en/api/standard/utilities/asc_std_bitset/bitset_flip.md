@@ -28,7 +28,7 @@
 
 Header: `<asc/std/bitset>`.
 
-`asc::std::bitset::flip` flips all bits; the current flip() provides no by-position overload.
+The no-argument overload `flip()` flips every bit.
 
 Standard semantics reference: [cppreference `bitset`](https://en.cppreference.com/w/cpp/header/bitset).
 
@@ -53,7 +53,7 @@ No parameters.
 
 ## Constraints
 
-- The number of bits `Size` of the owning bitset is fixed at compile time; the operation performs no dynamic allocation. This member operates on the full set of bits, with no by-position overload.
+- This whole-set operation does not allocate storage. A [positional overload](bitset_flip_position.md) is available in host-only builds with exceptions.
 
 ## Example
 
