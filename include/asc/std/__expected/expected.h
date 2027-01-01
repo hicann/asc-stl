@@ -77,7 +77,69 @@
 #include <initializer_list>
 #endif
 
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_exceptions() && \
+    __has_include(<exception>)
+#include <exception>
+#define asc_stl_lib_detail_has_host_checked_expected() 1
+#else
+#define asc_stl_lib_detail_has_host_checked_expected() 0
+#endif
+
 asc_stl_lib_begin_namespace
+
+#if asc_stl_lib_detail_has_host_checked_expected()
+template <class Error>
+class bad_expected_access;
+
+template <>
+class bad_expected_access<void> : public ::std::exception {
+protected:
+    bad_expected_access() noexcept = default;
+    bad_expected_access(const bad_expected_access&) = default;
+    bad_expected_access(bad_expected_access&&) = default;
+    bad_expected_access& operator=(const bad_expected_access&) = default;
+    bad_expected_access& operator=(bad_expected_access&&) = default;
+    ~bad_expected_access() override = default;
+
+public:
+    const char* what() const noexcept override
+    {
+        return "bad access to asc::std::expected";
+    }
+};
+
+template <class Error>
+class bad_expected_access : public bad_expected_access<void> {
+public:
+    explicit bad_expected_access(Error error) : error_(::asc::std::move(error))
+    {}
+
+    const char* what() const noexcept override
+    {
+        return bad_expected_access<void>::what();
+    }
+
+    Error& error() & noexcept
+    {
+        return error_;
+    }
+    const Error& error() const& noexcept
+    {
+        return error_;
+    }
+    Error&& error() && noexcept
+    {
+        return ::asc::std::move(error_);
+    }
+    const Error&& error() const&& noexcept
+    {
+        return ::asc::std::move(error_);
+    }
+
+private:
+    Error error_;
+};
+#endif
 
 // [expected.object.general]: instantiating expected is ill-formed when the
 // value type is a reference, a function type, in_place_t, unexpect_t, or a
@@ -418,9 +480,41 @@ public:
         return ::asc::std::addressof(this->__value());
     }
 
-    // The throwing value() access stays outside the delivered product scope.
+#if asc_stl_lib_detail_has_host_checked_expected()
+    asc_stl_lib_host_api constexpr Value& value() &
+    {
+        static_assert(is_copy_constructible_v<Error>, "expected::value requires a copyable error");
+        if (!has_value())
+            throw bad_expected_access<Error>(::asc::std::as_const(this->__error()));
+        return this->__value();
+    }
+    asc_stl_lib_host_api constexpr const Value& value() const&
+    {
+        static_assert(is_copy_constructible_v<Error>, "expected::value requires a copyable error");
+        if (!has_value())
+            throw bad_expected_access<Error>(this->__error());
+        return this->__value();
+    }
+    asc_stl_lib_host_api constexpr Value&& value() &&
+    {
+        static_assert(is_copy_constructible_v<Error>, "expected::value requires a copyable error");
+        static_assert(is_constructible_v<Error, Error&&>, "expected::value requires a constructible error");
+        if (!has_value())
+            throw bad_expected_access<Error>(::asc::std::move(this->__error()));
+        return ::asc::std::move(this->__value());
+    }
+    asc_stl_lib_host_api constexpr const Value&& value() const&&
+    {
+        static_assert(is_copy_constructible_v<Error>, "expected::value requires a copyable error");
+        static_assert(is_constructible_v<Error, const Error&&>, "expected::value requires a constructible error");
+        if (!has_value())
+            throw bad_expected_access<Error>(::asc::std::move(this->__error()));
+        return ::asc::std::move(this->__value());
+    }
+#else
     Value& value() & = delete;
     const Value& value() const& = delete;
+#endif
 
     asc_stl_lib_api constexpr Error& error() & noexcept
     {

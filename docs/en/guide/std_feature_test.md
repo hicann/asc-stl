@@ -84,8 +84,8 @@ Documented subsets remain usable under their API contracts. This table does not 
 | --- | --- | --- |
 | `span` | 202002; 202311 | Checked access through `span::at` requires a host-only translation unit with exceptions enabled. Availability as an extension in C++17 and C++20 does not establish the full revision. |
 | `mdspan, submdspan` | 202207/202406; 202306/202411 | C++17/20 use operator(); standard multidimensional operator[] requires native language support, and slicing/layouts remain subsets |
-| `expected` | 202202; 202211 | bad_expected_access exception interface is absent; monadic methods do not imply full support |
-| `optional` | 201606; 202106; 202110; 202506 | Checked access through `value()` and the `bad_optional_access` exception are absent |
+| `expected` | 202202; 202211 | Checked access requires a host-only build with exceptions. The void specialization remains unavailable |
+| `optional` | 201606; 202106; 202110; 202506 | Checked access requires a host-only build with exceptions and a value type. Checked reference access and monadic operations remain unavailable |
 | `variant` | 201606; 202102; 202106 | No bad_variant_access; invalid access traps |
 | `inplace_vector` | 202406 | Fixed-capacity subset. Checked members require a host-only build with exceptions enabled. Coverage of the standard interface is partial |
 | `allocate_at_least` | 202302 | Free-function backport lacks the standard allocator_traits member and standard allocator |

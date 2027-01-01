@@ -175,6 +175,8 @@ NEGATIVE_DIAGNOSTIC_MARKERS = {
     "reference_alternative.fail.asc": "static assertion",
     "unsupported_double.fail.asc": "static assertion",
     "invalid_requirement_type.fail.asc": "no matching function",
+    "host_bad_expected_access.fail.cpp": "no template named 'bad_expected_access'",
+    "host_bad_optional_access.fail.cpp": "no type named 'bad_optional_access'",
     "optional_reference.fail.cpp": "no matching constructor",
     "nontrivial_element.fail.cpp": "static assertion",
     "native_adopt_excluded.fail.cpp": "no member named",

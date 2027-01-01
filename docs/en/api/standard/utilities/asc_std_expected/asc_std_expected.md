@@ -12,6 +12,7 @@ Provides types that express either a success result or an error value
 
 | API | Kind | C++ Mode | Availability | Product Support |
 | --- | --- | --- | --- | --- |
+| [asc::std::bad_expected_access](bad_expected_access.md) | Class template | C++17+ | Host with exceptions | Ascend 950 |
 | [asc::std::expected](expected.md) | Class template | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::expected::and_then](expected_and_then.md) | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::expected::error](expected_error.md) | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
@@ -25,6 +26,7 @@ Provides types that express either a success result or an error value
 | [asc::std::expected::or_else](expected_or_else.md) | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::expected::transform](expected_transform.md) | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::expected::transform_error](expected_transform_error.md) | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
+| [asc::std::expected::value](expected_value.md) | Member function | C++17+ | Host with exceptions | Ascend 950 |
 | [asc::std::expected::value_or](expected_value_or.md) | Member function | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::expected::value_type](expected_value_type.md) | Type alias | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |
 | [asc::std::expected::~expected](expected_destructor_expected.md) | Destructor | C++17+ | Host, AI Core SIMD programming, AI Core SIMT programming | Ascend 950 |

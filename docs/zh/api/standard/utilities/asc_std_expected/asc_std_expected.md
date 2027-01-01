@@ -12,6 +12,7 @@
 
 | API | 类型 | C++ 模式 | 可用位置 | 产品支持 |
 | --- | --- | --- | --- | --- |
+| [asc::std::bad_expected_access](bad_expected_access.md) | 类模板 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::expected](expected.md) | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expected::and_then](expected_and_then.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expected::error](expected_error.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -25,6 +26,7 @@
 | [asc::std::expected::or_else](expected_or_else.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expected::transform](expected_transform.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expected::transform_error](expected_transform_error.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::expected::value](expected_value.md) | 成员函数 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::expected::value_or](expected_value_or.md) | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expected::value_type](expected_value_type.md) | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expected::~expected](expected_destructor_expected.md) | 析构函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |

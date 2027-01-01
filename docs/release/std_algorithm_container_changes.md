@@ -19,6 +19,7 @@
 - `list` 移动后，原元素迭代器可沿目的容器遍历和回退。`map` 与 `unordered_map` 的下标访问可为缺失的键直接构造不可移动的映射值。
 - `pair` 的引用成员可通过同型赋值写入所引用的对象。逐成员赋值可能改变赋值运算的平凡性。`tuple`、`variant` 和 `inplace_vector` 等使用元素的定制交换。
 - `visit` 保留访问器的值类别。`invoke_r` 和显式结果类型的 `visit` 要求引用结果可直接绑定。需要用户自定义转换的代理应显式返回目标引用。
+- 开启异常的纯 Host 现在可调用值型 `optional` 和 `expected` 的 `value()`。空状态抛出 `bad_optional_access`，错误状态抛出携带错误对象的 `bad_expected_access<Error>`。
 - `optional` 和 `expected` 转换为布尔值类型时会区分空或错误状态与成功值零。未初始化的复制和移动在输入迭代器抛出异常时会回滚已完成的构造。
 - 动态长度的 `span` 转换为固定长度需要显式构造。使用自定义字符特征的 `basic_string_view` 作键时，请提供与判等一致的哈希函数。容器适配器要求元素类型与底层容器一致。
 - 开启异常的纯 Host 编译单元可使用 `array::at`、`span::at`，以及 `basic_string_view` 的 `at`、`copy`、`substr` 和四个带位置的 `compare` 重载。位置越界时抛出 `std::out_of_range`。
@@ -50,6 +51,7 @@
 - Element iterators follow a moved `list` to the destination and can step back from its end. Subscript access in `map` and `unordered_map` can now construct an immovable mapped value in place for a missing key.
 - Same-type assignment of a `pair` writes through reference members. Memberwise assignment can change assignment triviality. Containers and wrappers including `tuple`, `variant` and `inplace_vector` honor custom element swaps.
 - `visit` preserves the visitor’s value category. Reference results of `invoke_r` and explicit-result `visit` require direct binding. For proxies that need a user-defined conversion, return the target reference explicitly.
+- Host-only builds with exceptions now support `value()` on value-type `optional` and `expected`. An empty optional throws `bad_optional_access`. A failed expected throws `bad_expected_access<Error>` with the stored error.
 - Converting `optional` and `expected` to wrappers of bool distinguishes empty or error states from a successful zero value. Uninitialized copy and move roll back constructed objects when input iterators throw.
 - Converting a dynamic `span` to a fixed extent requires explicit construction. Supply a matching hash for `basic_string_view` keys with custom character traits. Container adaptors require matching element types.
 - Host-only translation units with exceptions enabled now provide `array::at`, `span::at` and the `at`, `copy`, `substr` and four positional `compare` overloads of `basic_string_view`. An out-of-range position throws `std::out_of_range`.

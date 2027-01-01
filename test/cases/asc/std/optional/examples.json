@@ -203,6 +203,20 @@
         20
       ],
       "mode": "simt"
+    },
+    "optional_value.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "host"
+    },
+    "bad_optional_access.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "host"
     }
   }
 }

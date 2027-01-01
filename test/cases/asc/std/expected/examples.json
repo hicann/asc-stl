@@ -154,6 +154,20 @@
         20
       ],
       "mode": "simt"
+    },
+    "expected_value.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "host"
+    },
+    "bad_expected_access.md": {
+      "standards": [
+        17,
+        20
+      ],
+      "mode": "host"
     }
   }
 }

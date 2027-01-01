@@ -49,6 +49,7 @@
 #include <asc/std/__type_traits/remove_cv.h>
 #include <asc/std/__type_traits/remove_cvref.h>
 #include <asc/std/__utility/declval.h>
+#include <asc/std/__utility/exception_guard.h>
 #include <asc/std/__utility/forward.h>
 #include <asc/std/__utility/in_place.h>
 #include <asc/std/__utility/move.h>
@@ -59,7 +60,19 @@
 #include <initializer_list>
 #endif
 
+#if asc_stl_lib_detail_hosted() && !asc_stl_lib_detail_device_compilation() && asc_stl_lib_detail_has_exceptions() && \
+    __has_include(<optional>)
+#include <optional>
+#define asc_stl_lib_detail_has_host_checked_optional() 1
+#else
+#define asc_stl_lib_detail_has_host_checked_optional() 0
+#endif
+
 asc_stl_lib_begin_namespace
+
+#if asc_stl_lib_detail_has_host_checked_optional()
+using ::std::bad_optional_access;
+#endif
 
 // Converting-construction constraint pieces: separate constructibility and
 // implicit-conversion discriminants for the value form and the optional<U>
@@ -247,6 +260,33 @@ public:
         asc_stl_lib_detail_assert(has_value(), "optional has no value");
         return ::asc::std::addressof(this->storage_.value_);
     }
+#if asc_stl_lib_detail_has_host_checked_optional()
+    asc_stl_lib_host_api constexpr T& value() &
+    {
+        if (!has_value())
+            throw bad_optional_access();
+        return this->storage_.value_;
+    }
+    asc_stl_lib_host_api constexpr const T& value() const&
+    {
+        if (!has_value())
+            throw bad_optional_access();
+        return this->storage_.value_;
+    }
+    asc_stl_lib_host_api constexpr T&& value() &&
+    {
+        if (!has_value())
+            throw bad_optional_access();
+        return ::asc::std::move(this->storage_.value_);
+    }
+    asc_stl_lib_host_api constexpr const T&& value() const&&
+    {
+        if (!has_value())
+            throw bad_optional_access();
+        return ::asc::std::move(this->storage_.value_);
+    }
+#endif
+
     asc_stl_lib_api constexpr T& operator*() & noexcept
     {
         asc_stl_lib_detail_assert(has_value(), "optional has no value");

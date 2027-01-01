@@ -59,6 +59,8 @@ template<class T> class optional<T&>;
 - 引用特化仅允许安全的同类型左值绑定。
 - 采用借用指针语义，不提供容易产生悬空引用的转换。
 
+开启异常的纯 Host 可用 [`value()`](optional_value.md) 读取值型 `optional<T>`。空对象抛出 [`bad_optional_access`](bad_optional_access.md)。引用特化及设备侧仍应先检查 `has_value()` 再解引用。
+
 ## 调用示例
 
 ### SIMT · 保存可选的分块长度

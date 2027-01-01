@@ -44,7 +44,7 @@ template<class Value, class Error> class expected;
 
 - 复制构造要求值类型和错误类型均可复制构造。复制赋值还要求两者均可复制赋值，且至少一方的移动构造不会抛出异常。两者的复制构造都平凡时，包装类型的复制构造也平凡。若两者的复制赋值和析构也平凡，可用的复制赋值也平凡。
 - T必须为非void类型，E必须为对象类型。
-- 适用操作必须不抛出异常。
+- 设备侧使用的操作不得抛出异常。开启异常的纯 Host 可用 [`value()`](expected_value.md) 读取成功值。失败时 [`bad_expected_access<Error>`](bad_expected_access.md) 保存错误对象。
 - 提供构造、赋值、emplace和swap。
 
 ## 调用示例

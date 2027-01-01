@@ -16,9 +16,7 @@
 
 #include <asc/std/__fwd/optional.h>
 
-// The excluded optional::value() variants must not be delivered. This check
-// holds for the forward declaration, which provides no member surface, and
-// keeps holding for any future optional definition that omits value().
+// A forward declaration alone must not expose the checked accessor.
 template <class T>
 concept optional_value_absent = !requires(T&& object) { object.value(); };
 

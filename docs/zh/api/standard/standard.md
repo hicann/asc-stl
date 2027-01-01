@@ -1089,6 +1089,7 @@
 | [asc::std::execution::unsequenced_policy](algorithms/asc_std_execution/execution_unsequenced_policy.md) | asc/std/execution | 类 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::is_execution_policy](algorithms/asc_std_execution/is_execution_policy.md) | asc/std/execution | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::is_execution_policy_v](algorithms/asc_std_execution/is_execution_policy_v.md) | asc/std/execution | 变量模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::bad_expected_access](utilities/asc_std_expected/bad_expected_access.md) | asc/std/expected | 类模板 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::expected](utilities/asc_std_expected/expected.md) | asc/std/expected | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expected::and_then](utilities/asc_std_expected/expected_and_then.md) | asc/std/expected | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expected::error](utilities/asc_std_expected/expected_error.md) | asc/std/expected | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -1102,6 +1103,7 @@
 | [asc::std::expected::or_else](utilities/asc_std_expected/expected_or_else.md) | asc/std/expected | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expected::transform](utilities/asc_std_expected/expected_transform.md) | asc/std/expected | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expected::transform_error](utilities/asc_std_expected/expected_transform_error.md) | asc/std/expected | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::expected::value](utilities/asc_std_expected/expected_value.md) | asc/std/expected | 成员函数 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::expected::value_or](utilities/asc_std_expected/expected_value_or.md) | asc/std/expected | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expected::value_type](utilities/asc_std_expected/expected_value_type.md) | asc/std/expected | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::expected::~expected](utilities/asc_std_expected/expected_destructor_expected.md) | asc/std/expected | 析构函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -1782,6 +1784,7 @@
 | [`asc::std::operator<=`（optional重载）（函数模板）](utilities/asc_std_optional/operator_less_equal.md) | asc/std/optional | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator>`（optional重载）（函数模板）](utilities/asc_std_optional/operator_greater.md) | asc/std/optional | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [`asc::std::operator>=`（optional重载）（函数模板）](utilities/asc_std_optional/operator_greater_equal.md) | asc/std/optional | 函数模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::bad_optional_access](utilities/asc_std_optional/bad_optional_access.md) | asc/std/optional | 类型别名 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::optional](utilities/asc_std_optional/optional.md) | asc/std/optional | 类模板 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::optional::emplace](utilities/asc_std_optional/optional_emplace.md) | asc/std/optional | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::optional::has_value](utilities/asc_std_optional/optional_has_value.md) | asc/std/optional | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
@@ -1792,6 +1795,7 @@
 | [asc::std::optional::optional](utilities/asc_std_optional/optional_optional.md) | asc/std/optional | 构造函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::optional::reset](utilities/asc_std_optional/optional_reset.md) | asc/std/optional | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::optional::swap](utilities/asc_std_optional/optional_swap.md) | asc/std/optional | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
+| [asc::std::optional::value](utilities/asc_std_optional/optional_value.md) | asc/std/optional | 成员函数 | C++17+ | Host（开启异常） | Ascend 950 |
 | [asc::std::optional::value_or](utilities/asc_std_optional/optional_value_or.md) | asc/std/optional | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::optional::value_type](utilities/asc_std_optional/optional_value_type.md) | asc/std/optional | 类型别名 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |
 | [asc::std::optional<T&>::has_value](utilities/asc_std_optional/optional_t_has_value.md) | asc/std/optional | 成员函数 | C++17+ | Host、AI Core SIMD编程、AI Core SIMT编程 | Ascend 950 |

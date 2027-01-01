@@ -59,6 +59,8 @@ template<class T> class optional<T&>;
 - The reference specialization only allows safe same-type lvalue binding.
 - Borrowed-pointer semantics are adopted; conversions that easily produce dangling references are not provided.
 
+With exceptions enabled, host-only code can call [`value()`](optional_value.md) on a value-type `optional<T>`. Empty access throws [`bad_optional_access`](bad_optional_access.md). For references and device code, check `has_value()` before dereferencing.
+
 ## Example
 
 ### SIMT · Store an optional tile extent

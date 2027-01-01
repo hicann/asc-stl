@@ -80,8 +80,8 @@ C++17/C++20 的 Host、AI Core SIMD/SIMT 中均可查询。Host 支持不推导 
 | --- | --- | --- |
 | `span` | 202002; 202311 | 受检访问 `span::at` 仅供开启异常的纯 Host 编译单元使用。C++17 和 C++20 下提供此扩展，暂不声明完整标准修订。 |
 | `mdspan, submdspan` | 202207/202406; 202306/202411 | C++17/20 使用 operator()；标准多参数 operator[] 依赖原生语言支持，切片/布局也是选定子集 |
-| `expected` | 202202; 202211 | 没有 bad_expected_access 异常接口；不能由已提供的 monadic 方法推导完整支持 |
-| `optional` | 201606; 202106; 202110; 202506 | 缺少 `value()` 检查访问接口及 `bad_optional_access` 异常类型 |
+| `expected` | 202202; 202211 | 仅开启异常的纯 Host 提供受检取值，未覆盖 `expected<void, E>` |
+| `optional` | 201606; 202106; 202110; 202506 | 受检取值限开启异常的纯 Host 值型对象，未覆盖引用特化与组合操作 |
 | `variant` | 201606; 202102; 202106 | 没有 bad_variant_access，错误访问采用 trap |
 | `inplace_vector` | 202406 | 提供固定容量子集。受检成员仅限开启异常的纯 Host，尚未覆盖完整标准接口 |
 | `allocate_at_least` | 202302 | 提供自由函数回移；缺少 allocator_traits::allocate_at_least 标准成员及标准 allocator |

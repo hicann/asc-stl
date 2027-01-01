@@ -21,8 +21,11 @@
 template <class T>
 using throwing_access = decltype(std::declval<T>().value());
 using result = asc::std::expected<int, short>;
+static_assert(asc_stl_test::detected<throwing_access, result&> == asc_stl_lib_detail_has_host_checked_expected());
+static_assert(asc_stl_test::detected<throwing_access, const result&> == asc_stl_lib_detail_has_host_checked_expected());
+static_assert(asc_stl_test::detected<throwing_access, result&&> == asc_stl_lib_detail_has_host_checked_expected());
 static_assert(
-    !asc_stl_test::detected<throwing_access, result&> && !asc_stl_test::detected<throwing_access, const result&>);
+    asc_stl_test::detected<throwing_access, const result&&> == asc_stl_lib_detail_has_host_checked_expected());
 
 int main()
 {}

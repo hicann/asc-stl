@@ -71,11 +71,14 @@ concept lacks_or_else_const_lvalue = !requires(const T& value) { value.or_else(f
 template <class T>
 concept lacks_or_else_rvalue = !requires(T&& value) { static_cast<T&&>(value).or_else(fallback_optional{}); };
 
+using reference_optional = asc::std::optional<int&>;
+static_assert(lacks_value_lvalue<reference_optional> && lacks_value_const_lvalue<reference_optional>);
+static_assert(lacks_value_rvalue<reference_optional> && lacks_value_const_rvalue<reference_optional>);
 using tested_optional = asc::std::optional<int>;
-static_assert(lacks_value_lvalue<tested_optional>);
-static_assert(lacks_value_const_lvalue<tested_optional>);
-static_assert(lacks_value_rvalue<tested_optional>);
-static_assert(lacks_value_const_rvalue<tested_optional>);
+static_assert(lacks_value_lvalue<tested_optional> == !asc_stl_lib_detail_has_host_checked_optional());
+static_assert(lacks_value_const_lvalue<tested_optional> == !asc_stl_lib_detail_has_host_checked_optional());
+static_assert(lacks_value_rvalue<tested_optional> == !asc_stl_lib_detail_has_host_checked_optional());
+static_assert(lacks_value_const_rvalue<tested_optional> == !asc_stl_lib_detail_has_host_checked_optional());
 static_assert(lacks_and_then_lvalue<tested_optional>);
 static_assert(lacks_and_then_const_lvalue<tested_optional>);
 static_assert(lacks_and_then_rvalue<tested_optional>);

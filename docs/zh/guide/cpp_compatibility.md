@@ -86,7 +86,7 @@ C++17与C++20还可能保留不同年代的类型规则，例如`common_type`的
 | `asc_stl_lib_has_to_array` | to_array左值与右值数组重载 |
 | `asc_stl_lib_has_mdspan` | mdspan已列出的多维视图接口 |
 | `asc_stl_lib_has_submdspan` | submdspan已列出的切片接口 |
-| `asc_stl_lib_has_expected` | expected已列出的非抛出接口 |
+| `asc_stl_lib_has_expected` | 已列出的非抛出接口。受检取值还要求开启异常的纯 Host 环境 |
 | `asc_stl_lib_has_optional_reference` | optional<T&>已列出的引用接口 |
 | `asc_stl_lib_has_inplace_vector` | 已列出的固定容量接口。受检成员另需开启异常的纯 Host 编译环境 |
 | `asc_stl_lib_has_philox` | Philox计数式随机引擎 |
